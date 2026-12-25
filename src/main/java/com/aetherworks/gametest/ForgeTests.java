@@ -34,7 +34,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 public final class ForgeTests {
     private static final String BATCH = "aether_forge";
     /** Middle of the bottom layer. */
-    private static final BlockPos BASE = new BlockPos(4, 1, 4);
+    private static final BlockPos BASE = new BlockPos(4, 2, 4);
     private static final BlockPos CORE = BASE.above();
     private static final BlockPos VENT = BASE.above(3);
     /** Middle of the west wall, one layer above the controller. Never where a controller goes. */

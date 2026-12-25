@@ -39,7 +39,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(Aetherworks.MODID)
 @PrefixGameTestTemplate(false)
 public final class CombatTests {
-    private static final BlockPos CENTRE = new BlockPos(8, 1, 8);
+    private static final BlockPos CENTRE = new BlockPos(8, 2, 8);
 
     // ---- Tools and armour ----
 
@@ -72,7 +72,7 @@ public final class CombatTests {
     private static float damageBy(GameTestHelper helper, ItemStack weapon, EntityType<? extends net.minecraft.world.entity.Mob> type) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, weapon);
-        var victim = helper.spawnWithNoFreeWill(type, new BlockPos(4, 1, 4));
+        var victim = helper.spawnWithNoFreeWill(type, new BlockPos(4, 2, 4));
         float before = victim.getHealth();
         victim.hurt(helper.getLevel().damageSources().playerAttack(player), 4);
         float lost = before - victim.getHealth();
@@ -82,7 +82,7 @@ public final class CombatTests {
 
     @GameTest(template = "arena")
     public static void fullVoidsteelHalvesCorruptionDamage(GameTestHelper helper) {
-        AetherThrall wearer = helper.spawnWithNoFreeWill(EntityContent.THRALL.get(), new BlockPos(4, 1, 4));
+        AetherThrall wearer = helper.spawnWithNoFreeWill(EntityContent.THRALL.get(), new BlockPos(4, 2, 4));
         wearer.setItemSlot(EquipmentSlot.HEAD, GearSet.VOIDSTEEL.helmet.toStack());
         wearer.setItemSlot(EquipmentSlot.CHEST, GearSet.VOIDSTEEL.chestplate.toStack());
         wearer.setItemSlot(EquipmentSlot.LEGS, GearSet.VOIDSTEEL.leggings.toStack());
@@ -107,7 +107,7 @@ public final class CombatTests {
     public static void staffSpendsAetherAndRefusesWithout(GameTestHelper helper) {
         ItemStack staff = EquipmentContent.STAFF.toStack();
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-        Vec3 at = helper.absoluteVec(new Vec3(4.5, 1, 4.5));
+        Vec3 at = helper.absoluteVec(new Vec3(4.5, 2, 4.5));
         player.setPos(at.x, at.y, at.z);
         player.setItemInHand(InteractionHand.MAIN_HAND, staff);
 
@@ -129,12 +129,12 @@ public final class CombatTests {
         helper.succeed();
     }
 
-    @GameTest(template = "arena", timeoutTicks = 60)
+    @GameTest(template = "arena", timeoutTicks = 60, setupTicks = 20)
     public static void boltHurtsWhatItHits(GameTestHelper helper) {
-        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 1, 6));
-        Pig shooter = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 1, 2));
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 6));
+        Pig shooter = helper.spawnWithNoFreeWill(EntityType.PIG, new BlockPos(4, 2, 2));
         AetherBolt bolt = new AetherBolt(helper.getLevel(), shooter, 3);
-        Vec3 from = helper.absoluteVec(new Vec3(4.5, 1.4, 3.5));
+        Vec3 from = helper.absoluteVec(new Vec3(4.5, 2.4, 3.5));
         Vec3 aim = pig.position().add(0, 0.4, 0).subtract(from);
         bolt.setPos(from);
         bolt.shoot(aim.x, aim.y, aim.z, 1f, 0f);
@@ -147,7 +147,7 @@ public final class CombatTests {
 
     @GameTest(template = "arena", timeoutTicks = 60)
     public static void batteryChargesStaff(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(4, 1, 4);
+        BlockPos pos = new BlockPos(4, 2, 4);
         helper.setBlock(pos, ModBlocks.MACHINES.get(MachineType.BATTERY).get());
         MachineBlockEntity battery = helper.getBlockEntity(pos);
         battery.energy.set(5000);
@@ -167,8 +167,8 @@ public final class CombatTests {
         try {
             for (Preset preset : new Preset[]{Preset.RELAXED, Preset.CHALLENGING, Preset.HARDCORE}) {
                 AetherConfig.PRESET.set(preset);
-                AetherThrall thrall = helper.spawn(EntityContent.THRALL.get(), new BlockPos(3, 1, 3));
-                HollowEngineer boss = helper.spawn(EntityContent.HOLLOW_ENGINEER.get(), new BlockPos(5, 1, 5));
+                AetherThrall thrall = helper.spawn(EntityContent.THRALL.get(), new BlockPos(3, 2, 3));
+                HollowEngineer boss = helper.spawn(EntityContent.HOLLOW_ENGINEER.get(), new BlockPos(5, 2, 5));
                 check(helper, preset + " thrall health", thrall.getHealth(), 28 * Knob.MOB_HEALTH.forPreset(preset));
                 check(helper, preset + " thrall damage", thrall.getAttributeValue(Attributes.ATTACK_DAMAGE), 4.5 * Knob.MOB_DAMAGE.forPreset(preset));
                 check(helper, preset + " boss health", boss.getHealth(), 300 * Knob.BOSS_HEALTH.forPreset(preset));
@@ -188,9 +188,9 @@ public final class CombatTests {
 
     @GameTest(template = "arena")
     public static void thrallDrainsArmourOrSlows(GameTestHelper helper) {
-        AetherThrall thrall = helper.spawnWithNoFreeWill(EntityContent.THRALL.get(), new BlockPos(3, 1, 4));
-        AetherThrall bare = helper.spawnWithNoFreeWill(EntityContent.THRALL.get(), new BlockPos(5, 1, 4));
-        AetherThrall armoured = helper.spawnWithNoFreeWill(EntityContent.THRALL.get(), new BlockPos(6, 1, 6));
+        AetherThrall thrall = helper.spawnWithNoFreeWill(EntityContent.THRALL.get(), new BlockPos(3, 2, 4));
+        AetherThrall bare = helper.spawnWithNoFreeWill(EntityContent.THRALL.get(), new BlockPos(5, 2, 4));
+        AetherThrall armoured = helper.spawnWithNoFreeWill(EntityContent.THRALL.get(), new BlockPos(6, 2, 6));
         armoured.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
         helper.assertTrue(thrall.doHurtTarget(bare), "the first blow did not land");
         helper.assertTrue(bare.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN), "an unarmoured target should be slowed");

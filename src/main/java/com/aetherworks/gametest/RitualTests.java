@@ -43,7 +43,7 @@ import java.util.List;
 @GameTestHolder(Aetherworks.MODID)
 @PrefixGameTestTemplate(false)
 public final class RitualTests {
-    private static final BlockPos ALTAR = new BlockPos(4, 1, 4), ALTAR_LARGE = new BlockPos(8, 1, 8);
+    private static final BlockPos ALTAR = new BlockPos(4, 2, 4), ALTAR_LARGE = new BlockPos(8, 2, 8);
     private static final int[][] RING = {{-2, -2}, {0, -2}, {2, -2}, {2, 0}, {2, 2}, {0, 2}, {-2, 2}, {-2, 0}};
     /** Time for a new node to load before the ritual begins, and for the ritual with a little to spare. */
     private static final int SETTLE = 5, RITUAL = AltarBlockEntity.DURATION + 10;
@@ -308,7 +308,7 @@ public final class RitualTests {
 
     @GameTest(template = "arena")
     public static void pedestalHoldsOneItem(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(4, 1, 4);
+        BlockPos pos = new BlockPos(4, 2, 4);
         helper.setBlock(pos, RitualContent.PEDESTAL.get());
         PedestalBlockEntity pedestal = helper.getBlockEntity(pos);
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);

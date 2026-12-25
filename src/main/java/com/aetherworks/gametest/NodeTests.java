@@ -46,7 +46,7 @@ import java.util.Optional;
 @GameTestHolder(Aetherworks.MODID)
 @PrefixGameTestTemplate(false)
 public final class NodeTests {
-    private static final BlockPos CENTRE = new BlockPos(4, 2, 4);
+    private static final BlockPos CENTRE = new BlockPos(4, 3, 4);
     private static final List<Integer> MIX = List.of(1, 2, 3, 4, 5, 6);
 
     /** Every roll comes up 0, the worst luck a node can have. */
@@ -82,7 +82,7 @@ public final class NodeTests {
 
     @GameTest(template = "arena", batch = "nodes", timeoutTicks = 200)
     public static void nodeRegainsAetherUpToCapacity(GameTestHelper helper) {
-        BlockPos small = new BlockPos(2, 2, 2);
+        BlockPos small = new BlockPos(2, 3, 2);
         NodeBlockEntity node = place(helper, CENTRE, NodeType.STABLE, 1600, 500);
         NodeBlockEntity nearlyFull = place(helper, small, NodeType.BRIGHT, 1600, 1598);
         helper.assertTrue(node.drain(200) == 200 && node.aether() == 300, "drain did not remove 200");
@@ -139,7 +139,7 @@ public final class NodeTests {
         finish(helper, CENTRE);
     }
 
-    @GameTest(template = "arena", batch = "nodes")
+    @GameTest(template = "arena", batch = "nodes", setupTicks = 20)
     public static void jarCarriesANodeWithItsData(GameTestHelper helper) {
         NodeBlockEntity node = place(helper, CENTRE, NodeType.VOLATILE, 1000, 640);
         node.setContents(new NodeContents(NodeType.VOLATILE, MIX, 1000, 640, true));
@@ -159,7 +159,7 @@ public final class NodeTests {
         ItemStack reloaded = ItemStack.parseOptional(registries, (CompoundTag) filled.save(registries));
         helper.assertTrue(held.equals(NodeJarItem.contents(reloaded)), "saving the jar lost its contents");
 
-        BlockPos floor = new BlockPos(2, 0, 2), placed = floor.above();
+        BlockPos floor = new BlockPos(2, 1, 2), placed = floor.above();
         player.setItemInHand(InteractionHand.MAIN_HAND, reloaded);
         BlockPos clicked = helper.absolutePos(floor);
         helper.useBlock(floor, player, new BlockHitResult(Vec3.atCenterOf(clicked).add(0, 0.5, 0), Direction.UP, clicked, false));
@@ -185,7 +185,7 @@ public final class NodeTests {
 
     @GameTest(template = "arena_large", batch = "nodes", timeoutTicks = 200)
     public static void leyLinesRaiseRegeneration(GameTestHelper helper) {
-        BlockPos a = new BlockPos(6, 2, 8), b = new BlockPos(9, 2, 8);
+        BlockPos a = new BlockPos(6, 3, 8), b = new BlockPos(9, 3, 8);
         NodeBlockEntity first = place(helper, a, NodeType.STABLE, 800, 100), second = place(helper, b, NodeType.STABLE, 800, 100);
         float alone = first.regeneration();
         helper.assertTrue(first.links().isEmpty(), "linked before being checked");
@@ -217,7 +217,7 @@ public final class NodeTests {
 
     @GameTest(template = "arena", batch = "nodes", timeoutTicks = 300)
     public static void tapStopsAtTenPercent(GameTestHelper helper) {
-        BlockPos tapPos = new BlockPos(4, 1, 6);
+        BlockPos tapPos = new BlockPos(4, 2, 6);
         NodeBlockEntity node = place(helper, CENTRE, NodeType.STABLE, 100, 40);
         helper.setBlock(tapPos, ModBlocks.MACHINES.get(MachineType.NODE_TAP).get());
         helper.runAfterDelay(200, () -> {
@@ -231,7 +231,7 @@ public final class NodeTests {
 
     @GameTest(template = "arena", batch = "nodes", timeoutTicks = 300)
     public static void poweredTapDrawsBelowTenPercent(GameTestHelper helper) {
-        BlockPos tapPos = new BlockPos(4, 1, 6);
+        BlockPos tapPos = new BlockPos(4, 2, 6);
         NodeBlockEntity node = place(helper, CENTRE, NodeType.STABLE, 400, 60);
         helper.setBlock(tapPos, ModBlocks.MACHINES.get(MachineType.NODE_TAP).get());
         helper.setBlock(tapPos.east(), Blocks.REDSTONE_BLOCK);
@@ -240,10 +240,10 @@ public final class NodeTests {
                 .thenExecute(() -> helper.setBlock(CENTRE, Blocks.AIR)).thenSucceed();
     }
 
-    @GameTest(template = "arena", batch = "nodes")
+    @GameTest(template = "arena", batch = "nodes", setupTicks = 20)
     public static void volatileDischargeStrikesCreatures(GameTestHelper helper) {
         NodeBlockEntity node = place(helper, CENTRE, NodeType.STABLE, 1000, 1000);
-        LivingEntity cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 1, 6));
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 2, 6));
         node.discharge(helper.getLevel());
         helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "discharge did not hurt the cow");
         helper.assertTrue(node.aether() == 950, "discharge left " + node.aether());
@@ -254,10 +254,10 @@ public final class NodeTests {
         finish(helper, CENTRE);
     }
 
-    @GameTest(template = "arena", batch = "nodes")
+    @GameTest(template = "arena", batch = "nodes", setupTicks = 20)
     public static void ravenousPullRespectsSetting(GameTestHelper helper) {
         NodeBlockEntity node = place(helper, CENTRE, NodeType.STABLE, 800, 800);
-        LivingEntity cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 1, 7));
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(4, 2, 7));
         cow.setDeltaMovement(Vec3.ZERO);
         with(AetherConfig.RAVENOUS_NODES, false, () -> node.pullEntities(helper.getLevel()));
         helper.assertTrue(cow.getDeltaMovement().equals(Vec3.ZERO), "pulled while switched off");

@@ -52,7 +52,7 @@ import java.util.function.BiConsumer;
 @PrefixGameTestTemplate(false)
 public final class CorruptionTests {
     private static final String BATCH = "corruption";
-    private static final BlockPos CENTRE = new BlockPos(4, 1, 4);
+    private static final BlockPos CENTRE = new BlockPos(4, 2, 4);
 
     /** Runs the test on clean, loaded chunks and cleans up even if it fails. */
     private static void run(GameTestHelper helper, BiConsumer<ServerLevel, BlockPos> test) {
@@ -250,7 +250,7 @@ public final class CorruptionTests {
         return grown;
     }
 
-    @GameTest(template = "arena", batch = BATCH)
+    @GameTest(template = "arena", batch = BATCH, setupTicks = 20)
     public static void corruptionMutatesMonsters(GameTestHelper helper) {
         run(helper, (level, pos) -> {
             helper.assertTrue(mutations(level, pos, MobSpawnType.NATURAL) == 0, "monsters mutate on clean land");

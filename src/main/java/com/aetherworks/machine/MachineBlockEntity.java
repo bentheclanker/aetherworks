@@ -44,6 +44,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.wrapper.EmptyItemHandler;
 import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.Nullable;
 
@@ -89,7 +90,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             @Override protected void onContentsChanged(int slot) { contentsChanged(); }
             @Override public boolean isItemValid(int slot, ItemStack stack) { return acceptsItem(slot, stack); }
         };
-        this.contents = new RangedWrapper(items, 0, type.firstUpgrade());
+        // A wrapper may not cover zero slots, and some machines only handle fluids.
+        this.contents = type.firstUpgrade() == 0 ? EmptyItemHandler.INSTANCE : new RangedWrapper(items, 0, type.firstUpgrade());
         this.tanks = new FluidTank[type.tanks()];
         for (int i = 0; i < tanks.length; i++)
             tanks[i] = new FluidTank(MachineType.TANK_CAPACITY) {

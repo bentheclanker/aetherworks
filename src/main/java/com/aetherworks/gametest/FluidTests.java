@@ -15,6 +15,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -32,7 +34,7 @@ import java.util.List;
 @GameTestHolder(Aetherworks.MODID)
 @PrefixGameTestTemplate(false)
 public final class FluidTests {
-    private static final BlockPos TANK = new BlockPos(4, 1, 4);
+    private static final BlockPos TANK = new BlockPos(4, 2, 4);
 
     private static TankBlockEntity tank(GameTestHelper helper, FluidStack contents) {
         helper.setBlock(TANK, ModBlocks.TANK.get());
@@ -47,14 +49,17 @@ public final class FluidTests {
 
     // ---- Tanks ----
 
-    @GameTest(template = "arena")
+    @GameTest(template = "arena", setupTicks = 20)
     public static void tankKeepsContentsWhenBrokenAndPlaced(GameTestHelper helper) {
         FluidStack slurry = ModFluids.DIRTY.get(AetherMaterial.TIN).stack(12_345);
         TankBlockEntity tank = tank(helper, slurry);
         List<ItemStack> drops = Block.getDrops(tank.getBlockState(), helper.getLevel(), helper.absolutePos(TANK), tank);
         helper.assertValueEqual(drops.size(), 1, "stacks dropped");
         helper.setBlock(TANK, Blocks.AIR);
-        helper.placeAt(helper.makeMockPlayer(GameType.SURVIVAL), drops.getFirst(), TANK.below(), Direction.UP);
+        // The block reads its stored fluid from the item in the player's hand.
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, drops.getFirst());
+        helper.placeAt(player, player.getMainHandItem(), TANK.below(), Direction.UP);
         TankBlockEntity placed = helper.getBlockEntity(TANK);
         assertHolds(helper, placed.tank.getFluid(), slurry, "the placed tank");
         helper.succeed();
@@ -126,7 +131,7 @@ public final class FluidTests {
 
     // ---- Pump ----
 
-    private static final BlockPos PUMP = new BlockPos(3, 2, 3);
+    private static final BlockPos PUMP = new BlockPos(3, 3, 3);
 
     /** A walled pool of the given size in the layer under the pump, with its first block directly below. */
     private static PumpBlockEntity pumpOver(GameTestHelper helper, Block fluid, int width, int depth) {
@@ -160,7 +165,7 @@ public final class FluidTests {
         });
     }
 
-    @GameTest(template = "arena", timeoutTicks = 200)
+    @GameTest(template = "arena", timeoutTicks = 200, setupTicks = 20)
     public static void pumpLeavesEndlessWater(GameTestHelper helper) {
         PumpBlockEntity pump = pumpOver(helper, Blocks.WATER, 2, 2);
         helper.runAfterDelay(120, () -> {
@@ -211,7 +216,7 @@ public final class FluidTests {
 
     @GameTest(template = "arena")
     public static void drainRefusesSludgeWithoutRedstone(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(4, 1, 4);
+        BlockPos pos = new BlockPos(4, 2, 4);
         helper.setBlock(pos, ModBlocks.DRAIN.get());
         IFluidHandler drain = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.UP);
         helper.assertTrue(drain != null, "the drain has no fluid handler");

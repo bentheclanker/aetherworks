@@ -46,7 +46,7 @@ import static com.aetherworks.material.AetherMaterial.*;
 @GameTestHolder(Aetherworks.MODID)
 @PrefixGameTestTemplate(false)
 public final class MachineTests {
-    private static final BlockPos POS = new BlockPos(4, 1, 4);
+    private static final BlockPos POS = new BlockPos(4, 2, 4);
 
     private static MachineBlockEntity place(GameTestHelper helper, BlockPos pos, MachineType type) {
         helper.setBlock(pos, ModBlocks.MACHINES.get(type).get());
@@ -103,7 +103,7 @@ public final class MachineTests {
 
     @GameTest(template = "arena", timeoutTicks = 250)
     public static void pressKeepsItsDie(GameTestHelper helper) {
-        MachineBlockEntity press = place(helper, MachineType.PRESS), noDie = place(helper, new BlockPos(1, 1, 1), MachineType.PRESS);
+        MachineBlockEntity press = place(helper, MachineType.PRESS), noDie = place(helper, new BlockPos(1, 2, 1), MachineType.PRESS);
         put(press, 0, Items.IRON_INGOT, 2);
         put(press, 1, ModItems.ROD_DIE, 1);
         put(noDie, 0, Items.IRON_INGOT, 2);
@@ -119,7 +119,7 @@ public final class MachineTests {
     /** Quartz alone makes amethyst, but the recipe that uses more of what is there must win. */
     @GameTest(template = "arena", timeoutTicks = 300)
     public static void infuserPrefersTheBiggerRecipe(GameTestHelper helper) {
-        MachineBlockEntity infuser = place(helper, MachineType.INFUSER), simple = place(helper, new BlockPos(1, 1, 1), MachineType.INFUSER);
+        MachineBlockEntity infuser = place(helper, MachineType.INFUSER), simple = place(helper, new BlockPos(1, 2, 1), MachineType.INFUSER);
         for (MachineBlockEntity machine : List.of(infuser, simple)) {
             put(machine, 0, Items.QUARTZ, 2);
             int filled = machine.fluidView(null).fill(ModFluids.LIQUID_AETHER.stack(100), IFluidHandler.FluidAction.EXECUTE);
@@ -140,10 +140,10 @@ public final class MachineTests {
     /** Raw ore through crusher, mixer, washer and crystalliser: exactly three dusts, and nothing left over but sludge. */
     @GameTest(template = "arena", timeoutTicks = 1500)
     public static void slurryChainTriplesOre(GameTestHelper helper) {
-        MachineBlockEntity crusher = place(helper, new BlockPos(1, 1, 1), MachineType.CRUSHER);
-        MachineBlockEntity mixer = place(helper, new BlockPos(3, 1, 1), MachineType.SLURRY_MIXER);
-        MachineBlockEntity washer = place(helper, new BlockPos(5, 1, 1), MachineType.SLURRY_WASHER);
-        MachineBlockEntity crystalliser = place(helper, new BlockPos(7, 1, 1), MachineType.CRYSTALLISER);
+        MachineBlockEntity crusher = place(helper, new BlockPos(1, 2, 1), MachineType.CRUSHER);
+        MachineBlockEntity mixer = place(helper, new BlockPos(3, 2, 1), MachineType.SLURRY_MIXER);
+        MachineBlockEntity washer = place(helper, new BlockPos(5, 2, 1), MachineType.SLURRY_WASHER);
+        MachineBlockEntity crystalliser = place(helper, new BlockPos(7, 2, 1), MachineType.CRYSTALLISER);
         put(crusher, 0, Items.RAW_COPPER, 1);
         FluidStack water = new FluidStack(Fluids.WATER, 600);
         helper.assertTrue(mixer.fluidView(null).fill(water, IFluidHandler.FluidAction.EXECUTE) == 600, "mixer refused water");
@@ -206,7 +206,7 @@ public final class MachineTests {
 
     @GameTest(template = "arena", timeoutTicks = 200)
     public static void burnerWastesNothing(GameTestHelper helper) {
-        MachineBlockEntity full = place(helper, MachineType.AETHER_BURNER), lava = place(helper, new BlockPos(1, 1, 1), MachineType.AETHER_BURNER);
+        MachineBlockEntity full = place(helper, MachineType.AETHER_BURNER), lava = place(helper, new BlockPos(1, 2, 1), MachineType.AETHER_BURNER);
         put(full, 0, Items.COAL, 1);
         lava.energy.set(0);
         put(lava, 0, Items.LAVA_BUCKET, 1);
@@ -223,7 +223,7 @@ public final class MachineTests {
 
     @GameTest(template = "arena", timeoutTicks = 200)
     public static void upgradesChangeSpeedAndCost(GameTestHelper helper) {
-        MachineBlockEntity fast = place(helper, new BlockPos(1, 1, 1), MachineType.CRUSHER), thrifty = place(helper, MachineType.CRUSHER);
+        MachineBlockEntity fast = place(helper, new BlockPos(1, 2, 1), MachineType.CRUSHER), thrifty = place(helper, MachineType.CRUSHER);
         int slot = MachineType.CRUSHER.firstUpgrade();
         put(fast, slot, ModItems.SPEED_UPGRADE, 2);
         put(thrifty, slot + 1, ModItems.EFFICIENCY_UPGRADE, 2);
@@ -298,7 +298,7 @@ public final class MachineTests {
 
     @GameTest(template = "arena")
     public static void reloadKeepsFluids(GameTestHelper helper) {
-        MachineBlockEntity washer = place(helper, MachineType.SLURRY_WASHER), copy = place(helper, new BlockPos(1, 1, 1), MachineType.SLURRY_WASHER);
+        MachineBlockEntity washer = place(helper, MachineType.SLURRY_WASHER), copy = place(helper, new BlockPos(1, 2, 1), MachineType.SLURRY_WASHER);
         washer.energy.set(0);
         washer.fluidView(null).fill(ModFluids.DIRTY.get(TIN).stack(350), IFluidHandler.FluidAction.EXECUTE);
         copy.loadWithComponents(washer.saveWithoutMetadata(helper.getLevel().registryAccess()), helper.getLevel().registryAccess());
@@ -327,7 +327,7 @@ public final class MachineTests {
 
     @GameTest(template = "arena")
     public static void comparatorShowsContents(GameTestHelper helper) {
-        MachineBlockEntity crusher = place(helper, MachineType.CRUSHER), battery = place(helper, new BlockPos(1, 1, 1), MachineType.BATTERY);
+        MachineBlockEntity crusher = place(helper, MachineType.CRUSHER), battery = place(helper, new BlockPos(1, 2, 1), MachineType.BATTERY);
         crusher.energy.set(0);
         put(crusher, crusher.type.firstUpgrade(), ModItems.SPEED_UPGRADE, 2);
         helper.assertTrue(crusher.comparatorLevel() == 0, "upgrades count as contents");

@@ -176,7 +176,7 @@ public final class GuideTests {
         for (int y = 0; y < layers.size(); y++) {
             for (int cell = 0; cell < 9; cell++) {
                 if (!(layers.get(y).cells().get(cell).getItem() instanceof BlockItem item)) continue;
-                BlockPos pos = new BlockPos(7 + cell % 3, 1 + y, 7 + cell / 3);
+                BlockPos pos = new BlockPos(7 + cell % 3, 2 + y, 7 + cell / 3);
                 BlockState state = item.getBlock().defaultBlockState();
                 // The front is at the bottom of the drawing, which is south here.
                 if (state.hasProperty(MachineBlock.FACING)) {

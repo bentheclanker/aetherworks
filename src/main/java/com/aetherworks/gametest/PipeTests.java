@@ -36,7 +36,7 @@ public final class PipeTests {
     private static final BlockPos START = at(1), END = at(5);
 
     private static BlockPos at(int x) {
-        return new BlockPos(x, 1, 4);
+        return new BlockPos(x, 2, 4);
     }
 
     private static void line(GameTestHelper helper, Block pipe) {
@@ -113,7 +113,7 @@ public final class PipeTests {
 
     @GameTest(template = "arena", timeoutTicks = 200)
     public static void itemFilterSortsItems(GameTestHelper helper) {
-        BlockPos side = new BlockPos(3, 1, 5);
+        BlockPos side = new BlockPos(3, 2, 5);
         Container from = chest(helper, START), diamonds = chest(helper, END), rest = chest(helper, side);
         line(helper, ModBlocks.ITEM_PIPE.get());
         from.setItem(0, new ItemStack(Items.IRON_INGOT, 16));
@@ -188,11 +188,11 @@ public final class PipeTests {
     /** Two pipes of one network touch the same tank, whose space must only be promised once. */
     @GameTest(template = "arena")
     public static void simulationPromisesOnlyRealSpace(GameTestHelper helper) {
-        BlockPos shared = new BlockPos(3, 1, 5);
+        BlockPos shared = new BlockPos(3, 2, 5);
         TankBlockEntity tank = tank(helper, shared);
         helper.setBlock(at(3), ModBlocks.FLUID_PIPE.get());
         helper.setBlock(at(4), ModBlocks.FLUID_PIPE.get());
-        helper.setBlock(new BlockPos(4, 1, 5), ModBlocks.FLUID_PIPE.get());
+        helper.setBlock(new BlockPos(4, 2, 5), ModBlocks.FLUID_PIPE.get());
         FluidStack offer = new FluidStack(Fluids.WATER, 40_000);
         int promised = pipe(helper, 4).fluidView(null).fill(offer, FluidAction.SIMULATE);
         helper.assertTrue(tank.tank.isEmpty(), "simulating moved fluid");

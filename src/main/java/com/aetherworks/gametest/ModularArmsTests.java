@@ -181,7 +181,7 @@ public final class ModularArmsTests {
     @GameTest(template = "arena")
     public static void castingBasinTakesOneBlockOfBronze(GameTestHelper helper) {
         if (missing(helper, ModularArmsHooks.SMELTERY)) return;
-        BlockPos pos = new BlockPos(4, 1, 4);
+        BlockPos pos = new BlockPos(4, 2, 4);
         helper.setBlock(pos, block(ModularArmsHooks.SMELTERY, "casting_basin"));
         IFluidHandler basin = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.UP);
         helper.assertTrue(basin != null, "the casting basin does not accept fluids");
@@ -229,9 +229,9 @@ public final class ModularArmsTests {
     @GameTest(template = "arena", timeoutTicks = 200)
     public static void modularArmsGeneratorChargesBattery(GameTestHelper helper) {
         if (missing(helper, ModularArmsHooks.POWER)) return;
-        BlockPos generator = new BlockPos(1, 1, 4), battery = new BlockPos(5, 1, 4);
+        BlockPos generator = new BlockPos(1, 2, 4), battery = new BlockPos(5, 2, 4);
         helper.setBlock(generator, block(ModularArmsHooks.POWER, "generator"));
-        for (int x = 2; x <= 4; x++) helper.setBlock(new BlockPos(x, 1, 4), ModBlocks.CONDUIT.get());
+        for (int x = 2; x <= 4; x++) helper.setBlock(new BlockPos(x, 2, 4), ModBlocks.CONDUIT.get());
         helper.setBlock(battery, ModBlocks.MACHINES.get(MachineType.BATTERY).get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
         var slots = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(generator), Direction.UP);
         helper.assertTrue(slots != null, "the generator has no item slots");
@@ -255,7 +255,7 @@ public final class ModularArmsTests {
     @GameTest(template = "arena", timeoutTicks = 200)
     public static void fluidPipeEmptiesSearedTank(GameTestHelper helper) {
         if (missing(helper, ModularArmsHooks.SMELTERY)) return;
-        BlockPos seared = new BlockPos(2, 1, 4), pipe = new BlockPos(3, 1, 4), tank = new BlockPos(5, 1, 4);
+        BlockPos seared = new BlockPos(2, 2, 4), pipe = new BlockPos(3, 2, 4), tank = new BlockPos(5, 2, 4);
         helper.setBlock(seared, block(ModularArmsHooks.SMELTERY, "seared_tank"));
         helper.setBlock(pipe, ModBlocks.FLUID_PIPE.get());
         helper.setBlock(pipe.east(), ModBlocks.FLUID_PIPE.get());
