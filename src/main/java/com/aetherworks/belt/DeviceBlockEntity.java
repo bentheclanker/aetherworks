@@ -65,7 +65,7 @@ public class DeviceBlockEntity extends BeltBlockEntity implements GhostHolder {
 
     @Override
     boolean facesInventory() {
-        for (int i = 0; i < EXITS; i++) if (outlet(i).inventory() != null) return true;
+        for (int i = 0; i < EXITS; i++) if (outlet(i).worthAsking()) return true;
         return false;
     }
 
@@ -112,7 +112,8 @@ public class DeviceBlockEntity extends BeltBlockEntity implements GhostHolder {
         setChanged();
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
         if (engine == null) return;
-        // It may be waiting for an exit that it does not want any more.
+        // It may be waiting for an exit that it does not want any more. That belt must not keep a gap for it.
+        for (Outlet outlet : outlets) if (outlet != null && outlet.belt != null) outlet.belt.forget(this);
         releaseTargets();
         engine.nudge(worldPosition);
     }

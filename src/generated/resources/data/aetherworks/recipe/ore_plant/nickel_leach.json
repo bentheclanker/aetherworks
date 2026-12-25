@@ -1,0 +1,24 @@
+{
+  "type": "aetherworks:ore_plant",
+  "acid": {
+    "amount": 200,
+    "id": "aetherworks:sulfuric_acid"
+  },
+  "corruption": 0.05,
+  "energy": 14000,
+  "ingredient": [
+    {
+      "tag": "c:raw_materials/nickel"
+    },
+    {
+      "tag": "c:ores/nickel"
+    }
+  ],
+  "lubricant": 2,
+  "result": {
+    "count": 4,
+    "id": "aetherworks:nickel_dust"
+  },
+  "stage": "leach",
+  "time": 800
+}

@@ -318,6 +318,13 @@ public class AltarBlockEntity extends PedestalBlockEntity {
         super.onBroken();
     }
 
+    /** A ritual ends without failing. If the altar was moved, the copy goes on with it. */
+    @Override
+    public void clearContent() {
+        reset();
+        super.clearContent();
+    }
+
     // ---- Show ----
 
     private Vec3 top() {

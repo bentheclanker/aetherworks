@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aetherworks:block/dense_charge_cell"
+    }
+  }
+}

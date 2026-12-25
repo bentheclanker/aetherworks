@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -15,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 /** One displayed item, kept in step with clients. The altar builds on this. */
-public class PedestalBlockEntity extends BlockEntity {
+public class PedestalBlockEntity extends BlockEntity implements Clearable {
     /** Hoppers and pipes use this directly. */
     public final ItemStackHandler items = new ItemStackHandler(1) {
         @Override
@@ -52,6 +53,12 @@ public class PedestalBlockEntity extends BlockEntity {
 
     void onBroken() {
         Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), item());
+    }
+
+    /** Commands that move or replace blocks call this first, so that nothing drops as well. */
+    @Override
+    public void clearContent() {
+        setItem(ItemStack.EMPTY);
     }
 
     @Override

@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "aetherworks:block/ore_drum",
+      "y": 90
+    },
+    "axis=z": {
+      "model": "aetherworks:block/ore_drum"
+    }
+  }
+}

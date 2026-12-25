@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "aetherworks:vault_casing"
+    },
+    {
+      "tag": "c:plates/stainless_steel"
+    },
+    {
+      "item": "aetherworks:rubber_gasket"
+    },
+    {
+      "item": "aetherworks:fluid_pipe"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:vault_valve"
+  }
+}

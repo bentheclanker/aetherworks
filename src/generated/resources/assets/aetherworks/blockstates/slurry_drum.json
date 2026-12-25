@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "aetherworks:block/slurry_drum",
+      "y": 90
+    },
+    "axis=z": {
+      "model": "aetherworks:block/slurry_drum"
+    }
+  }
+}

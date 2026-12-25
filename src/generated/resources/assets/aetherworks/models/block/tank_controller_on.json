@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/tank_controller_front_on",
+    "side": "aetherworks:block/vault_casing",
+    "top": "aetherworks:block/vault_casing"
+  }
+}

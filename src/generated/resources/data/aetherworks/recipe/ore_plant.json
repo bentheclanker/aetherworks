@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "aetherworks:aether_core"
+    },
+    "C": {
+      "item": "aetherworks:etched_circuit"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "M": {
+      "item": "aetherworks:aether_motor"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    }
+  },
+  "pattern": [
+    "SAS",
+    "MFM",
+    "SCS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:ore_plant"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_charge_cell": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:charge_cell"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:dense_charge_cell"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_charge_cell"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:dense_charge_cell"
+    ]
+  }
+}

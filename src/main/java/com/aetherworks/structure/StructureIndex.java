@@ -29,6 +29,8 @@ import java.util.Set;
 @EventBusSubscriber(modid = Aetherworks.MODID)
 public final class StructureIndex {
     private static final int CHECKS_PER_TICK = 2;
+    /** Small structures are quick to look at, so there may be more checks until this much time has gone. */
+    private static final long CHECK_NANOS = 500_000;
 
     private static final class Loaded {
         final Set<StructureController> all = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -126,7 +128,8 @@ public final class StructureIndex {
         // Spread over time by position, so that many structures do not all look on the same tick.
         for (StructureController c : loaded.all)
             if (Math.floorMod(event.getLevel().getGameTime() + c.getBlockPos().asLong(), c.checkInterval()) == 0) loaded.regular.add(c);
-        for (int i = 0; i < CHECKS_PER_TICK; i++) {
+        long start = System.nanoTime();
+        for (int i = 0; i < CHECKS_PER_TICK || System.nanoTime() - start < CHECK_NANOS; i++) {
             StructureController due = next(loaded);
             if (due == null) break;
             // A structure that is only half loaded keeps its state, or it would flicker off at the edge of the loaded world.

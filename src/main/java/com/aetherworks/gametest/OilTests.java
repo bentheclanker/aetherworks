@@ -8,6 +8,7 @@ import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.fluid.OilFluids;
 import com.aetherworks.fluid.TankBlockEntity;
 import com.aetherworks.machine.EssenceBonus.Effect;
+import com.aetherworks.machine.Upgrades;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.PartItems;
@@ -29,6 +30,7 @@ import com.aetherworks.oil.refinery.RefiningRecipe;
 import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModItems;
+import com.aetherworks.structure.FixedPattern;
 import com.aetherworks.structure.PlantBlockEntity;
 import com.aetherworks.structure.PlantControllerBlock;
 import com.aetherworks.structure.PortBlockEntity;
@@ -53,6 +55,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import com.aetherworks.config.Preset;
+import com.aetherworks.network.PipeNetworks;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -121,6 +125,17 @@ public final class OilTests {
         int reserve = (int) (field.reserve() * Knob.OIL_RESERVE.get() / 1000);
         helper.assertTrue(first.x() == field.x() && first.z() == field.z() && first.kind() == Kind.GASSY && first.depth() == 60, "the nearest is " + first);
         helper.assertTrue(first.reserve() == reserve && first.left() == reserve - 1000 && first.wells() == 0, "amounts " + first);
+        // A new well with no upgrades must give the flow that the map shows, also where machines are faster.
+        Preset preset = AetherConfig.PRESET.get();
+        try {
+            for (Preset each : List.of(Preset.RELAXED, Preset.CHALLENGING, Preset.HARDCORE)) {
+                AetherConfig.PRESET.set(each);
+                double flow = 7 * Knob.OIL_FLOW.forPreset(each) * Upgrades.speedFactor(0, false);
+                near(helper, LeySounderItem.survey(level, Vec3.atCenterOf(helper.absolutePos(POS))).fields().getFirst().flow(), flow, 0.051, "flow with the preset " + each);
+            }
+        } finally {
+            AetherConfig.PRESET.set(preset);
+        }
         helper.assertTrue(near.fields().stream().allMatch(f -> data.at(new ChunkPos(f.x(), f.z())) != null), "a field on the map was not written down");
 
         // Far from everything, somewhere with no field on the map but one further out.
@@ -298,16 +313,26 @@ public final class OilTests {
     @GameTest(template = "arena_large")
     public static void nothingHappensWithoutOil(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        // Whether the test world has oil here is up to its seed, so the check only runs where it has none.
-        PumpjackBlockEntity jack = pumpjack(helper, POS, Direction.NORTH);
-        boolean dry = OilFields.at(level, new ChunkPos(jack.getBlockPos())) == null;
-        helper.startSequence().thenExecuteAfter(3, () -> {
-            jack.energy.set(1000);
-            jack.items.setStackInSlot(0, pipes(1));
-            if (!dry) return;
-            helper.assertTrue(!jack.work(level) && jack.status() == Status.NO_OIL, "drills with no oil below");
-            helper.assertTrue(jack.items.getStackInSlot(0).getCount() == 1 && jack.energy.stored() == 1000 && jack.comparatorLevel() == 0, "something was used");
-        }).thenSucceed();
+        // Whether the arena has oil is up to the seed of the test world, so this goes to the first chunk without any, far from every arena.
+        ChunkPos chunk = new ChunkPos(helper.absolutePos(POS).offset(-4096, 0, 0));
+        while (OilFields.at(level, chunk) != null) chunk = new ChunkPos(chunk.x - 1, chunk.z);
+        level.getChunk(chunk.x, chunk.z);
+        BlockPos pos = chunk.getMiddleBlockPosition(200).subtract(helper.absolutePos(BlockPos.ZERO));
+        PumpjackBlockEntity jack = pumpjack(helper, pos, Direction.NORTH);
+        helper.assertTrue(jack.formed() && new ChunkPos(jack.getBlockPos()).equals(chunk), "did not form in " + chunk + ", missing " + jack.missing());
+        jack.energy.set(1000);
+        jack.items.setStackInSlot(0, pipes(1));
+        helper.assertTrue(!jack.work(level) && jack.status() == Status.NO_OIL, "drills with no oil below: " + jack.status());
+        helper.assertTrue(jack.items.getStackInSlot(0).getCount() == 1 && jack.energy.stored() == 1000 && jack.comparatorLevel() == 0, "something was used");
+        jack.clearContent();
+        remove(helper, PumpjackBlockEntity.PATTERN, pos, Direction.NORTH, 0, "CSP");
+        helper.succeed();
+    }
+
+    /** Takes away what was built outside the arena, where nothing else would. */
+    private static void remove(GameTestHelper helper, FixedPattern pattern, BlockPos controller, Direction facing, int repeats, String letters) {
+        helper.setBlock(controller, Blocks.AIR);
+        for (char letter : letters.toCharArray()) pattern.positions(controller, facing, repeats, letter).forEach(at -> helper.setBlock(at, Blocks.AIR));
     }
 
     /** A thousand ticks give what the formula says, to the millibucket, and the field loses exactly that. */
@@ -494,6 +519,52 @@ public final class OilTests {
         }).thenSucceed();
     }
 
+    /** What is left of a shard that can do nothing any more makes way for one that can, but is not thrown away for nothing. */
+    @GameTest(template = "arena_large")
+    public static void uselessEssencesMakeWay(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var stock = OilFieldData.of(level).replace(small(helper, POS, Kind.PLAIN, 9000, 3, 40));
+        PumpjackBlockEntity jack = pumpjack(helper, POS, Direction.WEST);
+        Corruption.set(level, jack.getBlockPos(), 0);
+        drill(helper, jack);
+        ItemStack terra = new ItemStack(ModItems.essenceShard(Essence.TERRA)), gale = new ItemStack(ModItems.essenceShard(Essence.GALE));
+        boolean depletes = AetherConfig.OIL_DEPLETES.get();
+        AetherConfig.OIL_DEPLETES.set(true);
+        try {
+            jack.items.setStackInSlot(jack.essenceSlot(), terra.copy());
+            pump(jack, level, 1);
+            helper.assertTrue(jack.essence.has(Effect.SPARING_FIELD), "Terra does nothing");
+            int uses = jack.essence.uses();
+            helper.assertTrue(uses > 0, "one use from a shard");
+            // Gale has to wait for its turn while Terra still helps.
+            jack.items.setStackInSlot(jack.essenceSlot(), gale.copy());
+            pump(jack, level, PumpjackBlockEntity.ESSENCE_TICKS);
+            helper.assertTrue(jack.essence.has(Effect.SPARING_FIELD) && jack.essence.uses() == uses - 1, "Terra was thrown away while it helped");
+
+            // More of the same is no reason to throw the old one away.
+            jack.items.setStackInSlot(jack.essenceSlot(), terra.copy());
+            stock.setLeft(0);
+            pump(jack, level, PumpjackBlockEntity.ESSENCE_TICKS + 5);
+            helper.assertTrue(jack.essence.uses() == uses - 1 && !jack.essence.has(Effect.SPARING_FIELD) && !jack.items.getStackInSlot(jack.essenceSlot()).isEmpty(), "Terra is used up on an empty field");
+            jack.items.setStackInSlot(jack.essenceSlot(), gale.copy());
+            pump(jack, level, 1);
+            helper.assertTrue(jack.essence.has(Effect.FAST) && jack.essence.essence() == Essence.GALE && jack.items.getStackInSlot(jack.essenceSlot()).isEmpty(), "Gale waits behind Terra that does nothing");
+            helper.assertValueEqual(jack.essence.uses(), uses, "uses of the new shard");
+        } finally {
+            AetherConfig.OIL_DEPLETES.set(depletes);
+        }
+        helper.succeed();
+    }
+
+    /** With room and aether for every tick. */
+    private static void pump(PumpjackBlockEntity jack, ServerLevel level, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            jack.energy.set(PumpjackBlockEntity.ENERGY);
+            jack.tanks().forEach(tank -> tank.drain(Integer.MAX_VALUE, FluidAction.EXECUTE));
+            jack.work(level);
+        }
+    }
+
     /** Built across a chunk border, with real pipes and no help from the test but aether. */
     @GameTest(template = "arena_large", timeoutTicks = 200)
     public static void pumpjacksWorkAcrossAChunkBorder(GameTestHelper helper) {
@@ -523,6 +594,70 @@ public final class OilTests {
             if (AetherConfig.OIL_DEPLETES.get()) helper.assertValueEqual(stock.reserve() - stock.left(), (long) (tank.tank.getFluidAmount() + jack.crude.getFluidAmount()), "oil altogether");
             helper.assertBlockProperty(pos, PlantControllerBlock.LIT, true);
         }).thenSucceed();
+    }
+
+    /** Its trays are not saved, so it has to count them before its first work and not whenever its turn comes. */
+    @GameTest(template = "arena_tall")
+    public static void loadedRefineriesWorkAtOnce(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        RefineryBlockEntity tower = refinery(helper, Direction.NORTH, true, tower(4));
+        tower.crude.fill(OilFluids.CRUDE_OIL.stack(5000), FluidAction.EXECUTE);
+        tower.energy.set(RefineryBlockEntity.ENERGY);
+        var registries = level.registryAccess();
+        RefineryBlockEntity loaded = (RefineryBlockEntity) BlockEntity.loadStatic(tower.getBlockPos(), tower.getBlockState(), tower.saveWithFullMetadata(registries), registries);
+        level.setBlockEntity(loaded);
+        loaded.getBlockState().getTicker(level, OilContent.REFINERY_BE.get()).tick(level, loaded.getBlockPos(), loaded.getBlockState(), loaded);
+        helper.assertTrue(loaded.fractionTrays() == 4 && loaded.status() == Status.REFINING, "first tick after loading: " + loaded.status() + " with " + loaded.fractionTrays() + " trays");
+        empty(loaded);
+        helper.succeed();
+    }
+
+    /** The chunk of its controller is loaded well before the other, so the check that loading asks for comes too early. */
+    @GameTest(template = "arena", timeoutTicks = 40_000)
+    public static void refineriesOnAChunkBorderWorkAtOnce(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Far from every arena. Two chunks beyond a forced one is the last that is loaded.
+        ChunkPos near = new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(8192, 0, 0)), far = new ChunkPos(near.x + 1, near.z), before = new ChunkPos(near.x - 2, near.z);
+        BlockPos at = new BlockPos(near.getMaxBlockX(), 200, near.getMinBlockZ() + 8), other = at.east(), pos = at.subtract(helper.absolutePos(BlockPos.ZERO));
+        boolean[] back = new boolean[1];
+        RefineryBlockEntity[] old = new RefineryBlockEntity[1];
+        level.setChunkForced(near.x, near.z, true);
+        helper.onEachTick(() -> {
+            if (back[0] && PipeNetworks.isReady(level, at) && level.getBlockEntity(at) instanceof RefineryBlockEntity tower)
+                helper.assertFalse(tower.status() == Status.TOO_FEW_TRAYS, "the tower does not know its trays");
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(PipeNetworks.isReady(level, at) && PipeNetworks.isReady(level, other) && PipeNetworks.isReady(level, other.east(16)), "not loaded yet"))
+                .thenExecute(() -> {
+                    trays(helper, pos, Direction.WEST, tower(4));
+                    helper.setBlock(top(pos, Direction.WEST, 4), StructureContent.PLANT_CASING.get());
+                    helper.setBlock(pos, OilContent.REFINERY.get().defaultBlockState().setValue(PlantControllerBlock.FACING, Direction.WEST));
+                    old[0] = checked(helper, pos);
+                    helper.assertTrue(old[0].formed(), "did not form, missing " + old[0].missing());
+                    level.setChunkForced(near.x, near.z, false);
+                })
+                // A chunk that is wanted again before it is really gone comes back with the same block entities.
+                .thenWaitUntil(() -> helper.assertTrue(old[0].isRemoved() && !PipeNetworks.isReady(level, at) && !PipeNetworks.isReady(level, other), "not unloaded yet"))
+                .thenExecute(() -> level.setChunkForced(before.x, before.z, true))
+                .thenWaitUntil(() -> helper.assertTrue(PipeNetworks.isReady(level, at), "the first chunk is not back yet"))
+                .thenExecuteAfter(5, () -> {
+                    helper.assertFalse(PipeNetworks.isReady(level, other), "both chunks came at once");
+                    RefineryBlockEntity tower = helper.getBlockEntity(pos);
+                    helper.assertTrue(tower.formed() && tower.fractionTrays() == 0, "it was looked at while half of it is missing");
+                    tower.crude.fill(OilFluids.CRUDE_OIL.stack(20_000), FluidAction.EXECUTE);
+                    tower.energy.set(RefineryBlockEntity.ENERGY);
+                    back[0] = true;
+                    level.setChunkForced(near.x, near.z, true);
+                })
+                .thenWaitUntil(() -> helper.assertValueEqual(helper.<RefineryBlockEntity>getBlockEntity(pos).status(), Status.REFINING, "status"))
+                .thenExecute(() -> {
+                    helper.<RefineryBlockEntity>getBlockEntity(pos).clearContent();
+                    back[0] = false;
+                    remove(helper, RefineryBlockEntity.PATTERN, pos, Direction.WEST, 4, "CEGTF");
+                    level.setChunkForced(before.x, before.z, false);
+                    level.setChunkForced(near.x, near.z, false);
+                })
+                .thenSucceed();
     }
 
     /** What each way through a port lets a pipe do. */

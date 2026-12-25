@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Player;
@@ -44,7 +45,7 @@ import java.util.Map;
  * <p>
  * Slots: first the plant's own, then {@link MachineType#UPGRADES} for upgrades, then the essence.
  */
-public abstract class PlantBlockEntity extends BlockEntity implements StructureController, MenuProvider {
+public abstract class PlantBlockEntity extends BlockEntity implements StructureController, MenuProvider, Clearable {
     public final Plant plant;
     /** Number of slots before the upgrades. */
     public final int ownSlots;
@@ -54,6 +55,8 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
 
     private boolean formed;
     private int repeats;
+    /** Whether the blocks were looked at since this was loaded. What was counted then is not saved. */
+    private boolean checked;
     private int stalled;
     private int lastSignal = -1;
 
@@ -94,6 +97,9 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
 
     /** Drops anything besides slots and tanks. */
     protected void dropMore() {}
+
+    /** Makes whatever {@link #dropMore} would drop vanish instead. */
+    protected void clearMore() {}
 
     public int comparatorLevel() {
         return 0;
@@ -138,6 +144,7 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
     @Override
     public void check() {
         if (!(level instanceof ServerLevel server)) return;
+        checked = true;
         BoundingBox before = area();
         boolean was = formed;
         int had = repeats;
@@ -184,6 +191,8 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
     // ---- Ticking ----
 
     static void serverTick(Level level, BlockPos pos, BlockState state, PlantBlockEntity plant) {
+        // The parts are counted before the first work after loading, however long the index takes to come round.
+        if (plant.formed && !plant.checked && StructureIndex.isReady(level, plant.area())) plant.check();
         boolean active = plant.formed && StructureIndex.isReady(level, plant.area()) && plant.work((ServerLevel) level);
         // Short pauses, such as waiting one tick for power, should not make the front flicker.
         plant.stalled = active ? 0 : Math.min(plant.stalled + 1, 20);
@@ -250,6 +259,15 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), items.getStackInSlot(i));
         tanks().forEach(this::emptyTank);
         dropMore();
+    }
+
+    /** Commands that move or replace blocks call this first, so that nothing drops or spills as well. */
+    @Override
+    public void clearContent() {
+        for (int i = 0; i < items.getSlots(); i++) items.setStackInSlot(i, ItemStack.EMPTY);
+        tanks().forEach(tank -> tank.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE));
+        clearMore();
+        setChanged();
     }
 
     void open(Player player) {

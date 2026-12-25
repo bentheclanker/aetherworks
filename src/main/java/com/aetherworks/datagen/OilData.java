@@ -121,7 +121,7 @@ final class OilData implements FeatureData {
 
         add.accept("gui.aetherworks.survey.none", "No oil on this map.");
         add.accept("gui.aetherworks.survey.north", "North");
-        add.accept("gui.aetherworks.survey.nothing", "Nothing further out either.");
+        add.accept("gui.aetherworks.survey.nothing", "Nothing within %s chunks either.");
         add.accept("gui.aetherworks.survey.nearest", "The nearest field is about %s blocks %s.");
         add.accept("gui.aetherworks.survey.place", "Middle: X %s, Z %s");
         add.accept("gui.aetherworks.survey.flow", "Flow: %s mB a tick");
@@ -198,7 +198,7 @@ final class OilData implements FeatureData {
         add.accept("intro", "Crude oil lies in fields deep below the ground. It is in old land as well as new, and there is more of it below deserts, badlands, swamps and oceans.");
         add.accept("find", "Finding a field");
         add.accept("seep", "In newly made land, a dark patch of tar sand lies above the middle of each field. Look for it on the sea floor too.");
-        add.accept("sounder", "Hold right-click to listen. The map shows %s chunks on every side, and points to the nearest field if there is none on it. Each use takes %s aether. Charge it in an Aether Battery.");
+        add.accept("sounder", "Hold right-click to listen. The map shows %s chunks on every side, and points to the nearest field within %s chunks if there is none on it. Each use takes %s aether. Charge it in an Aether Battery.");
         add.accept("pumpjack", "Pumpjack");
         add.accept("pumpjack_text", "Build it in any chunk of a field. The Pumpjack itself is the wellhead at the front. The space around the beam must stay free.");
         add.accept("pumpjack_layer", "Layer %s");
@@ -210,7 +210,7 @@ final class OilData implements FeatureData {
         add.accept("deplete_text", "As a field empties, its pressure falls and the oil comes more slowly. An empty field still gives a trickle for ever. A comparator on the Pumpjack shows the pressure.");
         add.accept("endless", "In this world, oil fields never run dry.");
         add.accept("brine", "Brine comes up as well, and more of it as the pressure falls. A pumpjack stops when its oil or brine tank is full, so give the brine somewhere to go.");
-        add.accept("gas", "Some fields also give petroleum gas. If its tank is full, the gas is burnt off at the wellhead, which adds to the corruption.");
+        add.accept("gas", "Every field also gives some petroleum gas, and gassy fields give much more. If its tank is full, the gas is burnt off at the wellhead, which adds to the corruption.");
         add.accept("blight", "Where corruption reaches %s, blight oil comes up instead of crude oil.");
         add.accept("refinery", "Refinery");
         add.accept("refinery_text", "The Refinery splits crude oil. Its tower has %s to %s trays, one above the other. The walls around them may be Aetherglass. It can have two more ports than it has trays.");

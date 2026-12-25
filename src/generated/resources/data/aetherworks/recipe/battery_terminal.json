@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "aetherworks:vault_casing"
+    },
+    {
+      "item": "aetherworks:hushsteel_plate"
+    },
+    {
+      "item": "aetherworks:leygold_wire"
+    },
+    {
+      "item": "aetherworks:leygold_wire"
+    },
+    {
+      "item": "aetherworks:aether_conduit"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:battery_terminal"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:ore_plant",
+  "corruption": 0.15,
+  "energy": 14400,
+  "ingredient": [
+    {
+      "tag": "c:raw_materials/copper"
+    },
+    {
+      "tag": "c:ores/copper"
+    }
+  ],
+  "lubricant": 2,
+  "result": {
+    "count": 3,
+    "id": "aetherworks:copper_dust"
+  },
+  "sludge": 150,
+  "stage": "wash",
+  "time": 600,
+  "water": 1200
+}

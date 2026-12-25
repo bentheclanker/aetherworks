@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "aetherworks:block/vault_valve"
+    },
+    "lit=true": {
+      "model": "aetherworks:block/vault_valve_on"
+    }
+  }
+}

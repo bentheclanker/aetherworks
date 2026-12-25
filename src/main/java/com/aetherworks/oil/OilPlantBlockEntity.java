@@ -78,8 +78,7 @@ public abstract class OilPlantBlockEntity extends PlantBlockEntity {
             return;
         }
         essence.endJob();
-        Effect next = essence.next();
-        if (next != null && helps.test(next) && essence.use()) essenceTicks = ESSENCE_TICKS - 1;
+        if (essence.next(helps) != null && essence.use()) essenceTicks = ESSENCE_TICKS - 1;
     }
 
     protected void pollute(ServerLevel level, float corruption) {

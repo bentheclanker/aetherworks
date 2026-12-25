@@ -39,6 +39,17 @@
     "aetherworks:fraction_tray",
     "aetherworks:washing_tray",
     "aetherworks:cracking_tray",
-    "aetherworks:flare_stack"
+    "aetherworks:flare_stack",
+    "aetherworks:ore_plant",
+    "aetherworks:ore_drum",
+    "aetherworks:slurry_drum",
+    "aetherworks:leaching_rack",
+    "aetherworks:vault_casing",
+    "aetherworks:tank_controller",
+    "aetherworks:battery_controller",
+    "aetherworks:vault_valve",
+    "aetherworks:battery_terminal",
+    "aetherworks:charge_cell",
+    "aetherworks:dense_charge_cell"
   ]
 }

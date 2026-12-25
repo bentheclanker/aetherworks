@@ -18,6 +18,8 @@ import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.machine.SideMode;
 import com.aetherworks.network.PipeBlockEntity;
+import com.aetherworks.network.PipeNetworks;
+import com.aetherworks.network.SideSettings.Control;
 import com.aetherworks.network.SideSettings.Mode;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModItems;
@@ -25,6 +27,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -35,9 +38,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
@@ -366,6 +372,44 @@ public final class BeltTests {
         helper.succeed();
     }
 
+    /** A player has only the first of two chunks. Piles that go from a belt or a splitter there onto one in the next chunk must leave at once. */
+    @GameTest(template = "arena")
+    public static void pilesLeaveForChunksThatAClientDoesNotHave(GameTestHelper helper) {
+        for (Block last : List.of(BeltContent.BELT.get(), BeltContent.SPLITTER.get())) {
+            long near = ChunkPos.asLong(0, 0);
+            List<BeltEvent> sent = new ArrayList<>();
+            Line server = new Line(new BeltEngine(null, false, new BeltEngine.Listener() {
+                @Override public boolean listens() { return true; }
+                @Override public void on(BeltEvent event, BlockPos pos, @Nullable BlockPos also) {
+                    if (ChunkPos.asLong(pos) == near || also != null && ChunkPos.asLong(also) == near) sent.add(event);
+                }
+                @Override public void flush() {}
+            })), client = new Line(new BeltEngine(null, true, null));
+            for (Line line : List.of(server, client)) {
+                for (int x = 10; x < 15; x++) line.put(x, 8, Direction.EAST);
+                line.put(last, 15, 0, 8, Direction.EAST, BeltShape.STRAIGHT);
+            }
+            // Into the side of another line.
+            for (int z = 6; z < 12; z++) server.put(16, z, Direction.SOUTH);
+            int arrived = 0;
+            for (int i = 0; i < 600; i++) {
+                server.engine.drop(server.belts.getFirst(), stones(4));
+                if (server.takeArrived(server.last()) != null) arrived++;
+                server.run(1);
+                client.run(1);
+                client.engine.apply(List.copyOf(sent));
+                sent.clear();
+                for (int b = 0; b < 6; b++) {
+                    List<Integer> there = server.belts.get(b).piles().stream().map(p -> p.id).toList();
+                    for (int other = 0; other < 6; other++) if (Math.abs(other - b) == 1) there = java.util.stream.Stream.concat(there.stream(), server.belts.get(other).piles().stream().map(p -> p.id)).toList();
+                    for (Pile pile : client.belts.get(b).piles()) helper.assertTrue(there.contains(pile.id), "after " + i + " ticks the client still sees a pile on belt " + b + " that is gone");
+                }
+            }
+            helper.assertTrue(arrived > 60, "only " + arrived + " piles came through");
+        }
+        helper.succeed();
+    }
+
     private static String describe(BeltBlockEntity belt) {
         return belt.piles().stream().map(p -> p.id + ":" + p.stack.getCount() + "@" + p.pos()).toList().toString();
     }
@@ -679,6 +723,130 @@ public final class BeltTests {
             helper.assertValueEqual(out[1].countItem(Items.COBBLESTONE), 30, "stones in front");
             helper.succeed();
         });
+    }
+
+    /** A pile waits in a sorter for a gap on a busy belt. Then its exit is changed to one that is full, and the belt must not wait for it any longer. */
+    @GameTest(template = "arena", timeoutTicks = 600)
+    public static void sortersLetGoOfABeltTheyNoLongerWant(GameTestHelper helper) {
+        for (int x = 1; x < 7; x++) belt(helper, new BlockPos(x, 2, 5), Direction.EAST);
+        belt(helper, new BlockPos(3, 2, 4), Direction.EAST);
+        BlockPos at = new BlockPos(4, 2, 4), end = new BlockPos(7, 2, 5);
+        place(helper, BeltContent.SORTER.get(), at, Direction.EAST, null);
+        Container full = chest(helper, new BlockPos(4, 2, 3));
+        for (int i = 0; i < 27; i++) full.setItem(i, new ItemStack(Items.DIRT, 64));
+        DeviceBlockEntity sorter = helper.getBlockEntity(at);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SorterMenu menu = new SorterMenu(1, player.getInventory(), sorter);
+        menu.setCarried(new ItemStack(Items.IRON_INGOT));
+        menu.clicked(DeviceBlockEntity.RIGHT * DeviceBlockEntity.SAMPLES, 0, ClickType.PICKUP, player);
+        // The main belt has no end yet, so it fills up and leaves the sorter no gap.
+        int[] put = {0};
+        helper.onEachTick(() -> {
+            if (helper.getTick() > 2 && helper.getTick() < 200) put[0] += drop(helper, new BlockPos(1, 2, 5), stones(4));
+        });
+        helper.runAfterDelay(200, () -> helper.assertValueEqual(drop(helper, new BlockPos(3, 2, 4), new ItemStack(Items.IRON_INGOT)), 1, "iron on its way"));
+        helper.runAfterDelay(260, () -> {
+            helper.assertTrue(sorter.count() == 1 && on(helper, new BlockPos(4, 2, 5)).piles().size() == 4, "the iron does not wait beside a full belt");
+            menu.setCarried(ItemStack.EMPTY);
+            menu.clicked(DeviceBlockEntity.RIGHT * DeviceBlockEntity.SAMPLES, 0, ClickType.PICKUP, player);
+            menu.setCarried(new ItemStack(Items.IRON_INGOT));
+            menu.clicked(DeviceBlockEntity.LEFT * DeviceBlockEntity.SAMPLES, 0, ClickType.PICKUP, player);
+        });
+        helper.runAfterDelay(265, () -> chest(helper, end));
+        helper.runAfterDelay(550, () -> {
+            helper.assertValueEqual(count(helper.<ChestBlockEntity>getBlockEntity(end)), put[0], "stones that came past the sorter");
+            helper.assertValueEqual(sorter.count(), 1, "iron in the sorter");
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Loaders in the last loaded chunk, right at its edge. One obeys redstone and gives to a chest beside it, the other would
+     * give to half a double chest whose other half is in the next chunk. Neither may load that chunk, and both work once it is there.
+     */
+    @GameTest(template = "arena", timeoutTicks = 40_000)
+    public static void loadersLoadNoChunks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Far from every arena. Two chunks beyond a forced one is the last that is loaded.
+        ChunkPos forced = new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(12_288, 0, 0)), last = new ChunkPos(forced.x + 2, forced.z);
+        BlockPos edge = new BlockPos(last.getMaxBlockX(), 200, last.getMinBlockZ() + 4), beyond = edge.east(), half = edge.south(5);
+        var facing = BeltContent.LOADER.get().defaultBlockState();
+        // Without telling anything beside them, which would load the chunk by itself.
+        int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        List<BlockPos> built = List.of(edge, edge.above(), edge.west(), half, half.west());
+        boolean[] placed = new boolean[1];
+        level.setChunkForced(forced.x, forced.z, true);
+        helper.onEachTick(() -> helper.assertFalse(placed[0] && PipeNetworks.isReady(level, beyond), "a loader loaded the chunk next to it"));
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(PipeNetworks.isReady(level, edge), "the last chunk is not loaded yet"))
+                .thenExecute(() -> {
+                    helper.assertFalse(PipeNetworks.isReady(level, beyond), "the chunk beyond is loaded anyway");
+                    level.setBlock(edge.above(), Blocks.REDSTONE_BLOCK.defaultBlockState(), quiet);
+                    level.setBlock(edge.west(), Blocks.CHEST.defaultBlockState(), quiet);
+                    level.setBlock(edge, facing.setValue(BeltBase.FACING, Direction.WEST), quiet);
+                    // Its right half would be in the next chunk.
+                    level.setBlock(half, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT), quiet);
+                    level.setBlock(half.west(), facing.setValue(BeltBase.FACING, Direction.EAST), quiet);
+                    helper.assertValueEqual(ChestBlock.getConnectedDirection(level.getBlockState(half)), Direction.EAST, "where the other half is");
+                    LoaderBlockEntity obeys = (LoaderBlockEntity) level.getBlockEntity(edge), gives = (LoaderBlockEntity) level.getBlockEntity(half.west());
+                    obeys.control = Control.WITH_SIGNAL;
+                    obeys.itemView(Direction.EAST).insertItem(0, stones(5), false);
+                    gives.itemView(Direction.WEST).insertItem(0, stones(7), false);
+                    placed[0] = true;
+                    // A belt that keeps a gap asks this in every tick.
+                    helper.assertTrue(obeys.waiting() == null, "it knows the signal although a chunk is missing");
+                    helper.assertFalse(PipeNetworks.isReady(level, beyond), "asking whether it waits loads the next chunk");
+                })
+                .thenExecuteAfter(100, () -> {
+                    helper.assertValueEqual(((LoaderBlockEntity) level.getBlockEntity(edge)).held().getCount(), 5, "stones held at the edge");
+                    helper.assertValueEqual(((LoaderBlockEntity) level.getBlockEntity(half.west())).held().getCount(), 7, "stones held beside half a chest");
+                    placed[0] = false;
+                    level.setChunkForced(last.x, last.z, true);
+                })
+                .thenWaitUntil(() -> {
+                    helper.assertValueEqual(count((Container) level.getBlockEntity(edge.west())), 5, "stones in the chest once the next chunk is there");
+                    helper.assertValueEqual(count((Container) level.getBlockEntity(half)), 7, "stones in the half chest once the next chunk is there");
+                })
+                .thenExecute(() -> {
+                    for (BlockPos pos : built) {
+                        net.minecraft.world.Clearable.tryClear(level.getBlockEntity(pos));
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), quiet);
+                    }
+                    level.setChunkForced(last.x, last.z, false);
+                    level.setChunkForced(forced.x, forced.z, false);
+                })
+                .thenSucceed();
+    }
+
+    /** The command copies a block with its contents before it takes the old one away. */
+    @GameTest(template = "arena")
+    public static void clonedBeltsMoveTheirItemsOnce(GameTestHelper helper) {
+        BlockPos from = new BlockPos(1, 2, 1), to = new BlockPos(1, 2, 5);
+        for (int x = 1; x < 4; x++) belt(helper, new BlockPos(x, 2, 1), Direction.EAST);
+        place(helper, BeltContent.SORTER.get(), new BlockPos(4, 2, 1), Direction.EAST, null);
+        place(helper, BeltContent.LOADER.get(), new BlockPos(6, 2, 1), Direction.EAST, null);
+        helper.<LoaderBlockEntity>getBlockEntity(new BlockPos(6, 2, 1)).itemView(Direction.WEST).insertItem(0, stones(5), false);
+        helper.runAfterDelay(3, () -> {
+            for (int x = 1; x < 5; x++) helper.assertValueEqual(drop(helper, new BlockPos(x, 2, 1), stones(3)), 3, "stones put on a belt");
+            helper.assertValueEqual(everything(helper), 17, "items before");
+            clone(helper, from, new BlockPos(6, 2, 1), to);
+            helper.assertBlockPresent(Blocks.AIR, from);
+            helper.assertBlockPresent(BeltContent.BELT.get(), to);
+            helper.assertValueEqual(on(helper, to).count(), 3, "stones on the first belt after it was moved");
+            helper.assertValueEqual(helper.<LoaderBlockEntity>getBlockEntity(new BlockPos(6, 2, 5)).held().getCount(), 5, "stones in the loader after it was moved");
+            helper.assertValueEqual(everything(helper), 17, "items after");
+        });
+        helper.runAfterDelay(40, () -> {
+            helper.assertValueEqual(everything(helper), 17, "items later");
+            helper.succeed();
+        });
+    }
+
+    static void clone(GameTestHelper helper, BlockPos from, BlockPos last, BlockPos to) {
+        ServerLevel level = helper.getLevel();
+        BlockPos a = helper.absolutePos(from), b = helper.absolutePos(last), c = helper.absolutePos(to);
+        level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withLevel(level).withPermission(4).withSuppressedOutput(),
+                "clone %d %d %d %d %d %d %d %d %d replace move".formatted(a.getX(), a.getY(), a.getZ(), b.getX(), b.getY(), b.getZ(), c.getX(), c.getY(), c.getZ()));
     }
 
     @GameTest(template = "arena", timeoutTicks = 200)

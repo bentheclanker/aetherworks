@@ -1,0 +1,37 @@
+{
+  "parent": "aetherworks:progress/plastic",
+  "criteria": {
+    "ore_plant": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:ore_plant"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.ore_plant.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:ore_plant"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.ore_plant"
+    }
+  },
+  "requirements": [
+    [
+      "ore_plant"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}

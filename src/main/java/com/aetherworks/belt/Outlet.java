@@ -5,6 +5,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -37,11 +41,26 @@ final class Outlet {
         closed = true;
     }
 
-    /** The inventory, unless its chunk is not loaded. */
+    /** Whether it leads to a chunk that is not loaded, or is the last one that is. An inventory there may have a part in the next chunk, which asking would load. */
+    private boolean outOfReach() {
+        return cache != null && !closed && !cache.level().getChunkSource().isPositionTicking(ChunkPos.asLong(cache.pos()));
+    }
+
+    /** The inventory, unless it is out of reach. */
     @Nullable
     IItemHandler inventory() {
-        IItemHandler handler = cache == null || closed ? null : cache.getCapability();
-        return handler != null && !pipes && cache.level().getBlockState(cache.pos()).getBlock() instanceof PipeBlock ? null : handler;
+        IItemHandler handler = cache == null || closed || outOfReach() ? null : cache.getCapability();
+        if (handler == null) return null;
+        BlockState state = cache.level().getBlockState(cache.pos());
+        if (!pipes && state.getBlock() instanceof PipeBlock) return null;
+        // The other half may have been unloaded and loaded again since, and the cache would not know.
+        boolean twoHalves = state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE;
+        return twoHalves ? cache.level().getCapability(Capabilities.ItemHandler.BLOCK, cache.pos(), cache.context()) : handler;
+    }
+
+    /** Whether there is an inventory, or one may come into reach. Neither always says so. */
+    boolean worthAsking() {
+        return outOfReach() || inventory() != null;
     }
 
     /**

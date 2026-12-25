@@ -95,8 +95,10 @@ public class LeySounderItem extends Item {
             OilFieldData.Stock stock = data.keep(field);
             // While fields do not run dry, what was taken before does not count.
             long reserve = stock.reserve(), left = AetherConfig.OIL_DEPLETES.get() ? stock.left() : reserve;
+            // What a new well with no upgrades gives.
+            double flow = field.flow() * Knob.OIL_FLOW.get() * Knob.MACHINE_SPEED.get();
             found.add(new SurveyPayload.Found(field.x(), field.z(), field.radius(), field.kind(), (int) (reserve / 1000), (int) (left / 1000),
-                    Math.round(field.flow() * Knob.OIL_FLOW.get() * 10) / 10f, field.depth(), stock.wells(level.getGameTime())));
+                    Math.round(flow * 10) / 10f, field.depth(), stock.wells(level.getGameTime())));
         }
         if (found.isEmpty()) {
             List<OilField> far = OilFields.near(level, centre, FAR_RANGE);

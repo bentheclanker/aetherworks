@@ -64,7 +64,10 @@ public final class StructureTests {
 
     private static TestPlant controller(GameTestHelper helper, BlockPos pos, Direction facing) {
         helper.setBlock(pos, TestPlant.block.defaultBlockState().setValue(PlantControllerBlock.FACING, facing));
-        return helper.getBlockEntity(pos);
+        TestPlant plant = helper.getBlockEntity(pos);
+        // Only a few structures are looked at in each tick, and with many tests at once a new one may have to wait.
+        plant.check();
+        return plant;
     }
 
     private static void clear(GameTestHelper helper, BlockPos pos) {
@@ -98,24 +101,28 @@ public final class StructureTests {
         sequence.thenSucceed();
     }
 
-    @GameTest(template = "arena_large", timeoutTicks = 200)
+    @GameTest(template = "arena_large", timeoutTicks = 400)
     public static void oneWrongBlockBreaksAStructure(GameTestHelper helper) {
         TestPlant plant = build(helper, POS, Direction.EAST, 2);
         BlockPos wall = POS.offset(-2, 2, 0), core = POS.offset(-1, 1, 0);
         int[] worked = new int[1];
         helper.startSequence()
                 .thenExecuteAfter(5, () -> helper.assertTrue(plant.formed(), "did not form"))
-                .thenExecute(() -> helper.setBlock(wall, Blocks.STONE))
+                .thenExecute(() -> {
+                    helper.setBlock(wall, Blocks.STONE);
+                    plant.check();
+                })
                 .thenExecuteAfter(3, () -> {
                     helper.assertFalse(plant.formed(), "stone counts as a casing");
                     worked[0] = plant.worked;
                 })
                 .thenExecuteAfter(5, () -> helper.assertValueEqual(plant.worked, worked[0], "work done while broken"))
+                // This time the block has to report itself.
                 .thenExecute(() -> helper.setBlock(wall, StructureContent.PLANT_CASING.get()))
-                .thenExecuteAfter(3, () -> helper.assertTrue(plant.formed(), "the repaired structure did not form again"))
+                .thenWaitUntil(() -> helper.assertTrue(plant.formed(), "the repaired structure did not form again"))
                 // Nothing reports a stone in the core, so the regular check has to notice it.
                 .thenExecute(() -> helper.setBlock(core, Blocks.STONE))
-                .thenExecuteAfter(105, () -> helper.assertFalse(plant.formed(), "a blocked core went unnoticed"))
+                .thenWaitUntil(() -> helper.assertFalse(plant.formed(), "a blocked core went unnoticed"))
                 .thenSucceed();
     }
 
@@ -180,6 +187,7 @@ public final class StructureTests {
                     var held = cache.getCapability();
                     helper.assertTrue(held != null, "the port does not work");
                     helper.setBlock(corner, Blocks.AIR);
+                    plant.check();
                 })
                 .thenExecuteAfter(3, () -> {
                     helper.assertFalse(plant.formed(), "did not break");
@@ -191,6 +199,7 @@ public final class StructureTests {
                 .thenExecuteAfter(30, () -> {
                     helper.assertValueEqual(plant.fluid(), left[0], "fluid left in the broken structure");
                     helper.setBlock(corner, StructureContent.PLANT_CASING.get());
+                    plant.check();
                 })
                 .thenExecuteAfter(3, () -> helper.assertTrue(cache.getCapability() != null, "the port did not tell its neighbours that it works again"))
                 .thenExecuteAfter(300, () -> {
@@ -328,6 +337,7 @@ public final class StructureTests {
                 .thenExecuteAfter(3, () -> {
                     helper.assertBlockProperty(at, PortBlock.LIT, false);
                     helper.setBlock(POS, plant.getBlockState().setValue(PlantControllerBlock.FACING, Direction.NORTH));
+                    plant.check();
                 })
                 .thenExecuteAfter(3, () -> {
                     helper.assertTrue(plant.formed(), "did not form when it was turned back");

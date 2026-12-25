@@ -35,7 +35,7 @@ public interface StructureController {
     /** While formed, the structure. Otherwise every place where a block could still matter. */
     BoundingBox area();
 
-    /** Looks at the blocks again. Called by {@link StructureIndex}, at most twice in a tick for all structures together. */
+    /** Looks at the blocks again. Called by {@link StructureIndex}, which looks at only a few structures in each tick. */
     void check();
 
     /** Ticks between checks that nothing asked for. They notice blocks that do not report themselves, such as stone in the core. */

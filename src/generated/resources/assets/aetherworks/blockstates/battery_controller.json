@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=down,lit=false": {
+      "model": "aetherworks:block/battery_controller",
+      "x": 90
+    },
+    "facing=down,lit=true": {
+      "model": "aetherworks:block/battery_controller_on",
+      "x": 90
+    },
+    "facing=east,lit=false": {
+      "model": "aetherworks:block/battery_controller",
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "aetherworks:block/battery_controller_on",
+      "y": 90
+    },
+    "facing=north,lit=false": {
+      "model": "aetherworks:block/battery_controller"
+    },
+    "facing=north,lit=true": {
+      "model": "aetherworks:block/battery_controller_on"
+    },
+    "facing=south,lit=false": {
+      "model": "aetherworks:block/battery_controller",
+      "y": 180
+    },
+    "facing=south,lit=true": {
+      "model": "aetherworks:block/battery_controller_on",
+      "y": 180
+    },
+    "facing=up,lit=false": {
+      "model": "aetherworks:block/battery_controller",
+      "x": 270
+    },
+    "facing=up,lit=true": {
+      "model": "aetherworks:block/battery_controller_on",
+      "x": 270
+    },
+    "facing=west,lit=false": {
+      "model": "aetherworks:block/battery_controller",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "aetherworks:block/battery_controller_on",
+      "y": 270
+    }
+  }
+}

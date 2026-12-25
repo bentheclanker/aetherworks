@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "aetherworks:block/dense_charge_cell_top",
+    "side": "aetherworks:block/dense_charge_cell_side"
+  }
+}

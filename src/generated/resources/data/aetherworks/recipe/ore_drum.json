@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "aetherworks:steel_gear"
+    },
+    "M": {
+      "item": "aetherworks:aether_motor"
+    },
+    "P": {
+      "item": "aetherworks:steel_plate"
+    },
+    "T": {
+      "tag": "c:ingots/tungsten"
+    }
+  },
+  "pattern": [
+    "TGT",
+    "PMP",
+    "TGT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:ore_drum"
+  }
+}

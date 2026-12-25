@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "type": "neoforge:components",
+      "components": {
+        "minecraft:attribute_modifiers": {
+          "modifiers": []
+        },
+        "minecraft:enchantments": {
+          "levels": {}
+        },
+        "minecraft:lore": [],
+        "minecraft:max_stack_size": 64,
+        "minecraft:rarity": "common",
+        "minecraft:repair_cost": 0
+      },
+      "items": "aetherworks:battery",
+      "strict": true
+    },
+    "C": {
+      "item": "aetherworks:vault_casing"
+    },
+    "D": {
+      "item": "aetherworks:dawnglass_crystal"
+    },
+    "H": {
+      "item": "aetherworks:hushsteel_plate"
+    },
+    "R": {
+      "item": "aetherworks:resonant_circuit"
+    }
+  },
+  "pattern": [
+    "CRC",
+    "HBH",
+    "CDC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:battery_controller"
+  }
+}

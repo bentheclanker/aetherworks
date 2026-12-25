@@ -1,6 +1,7 @@
 package com.aetherworks.belt;
 
 import com.aetherworks.network.SideSettings.Control;
+import com.aetherworks.structure.StructureIndex;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -8,16 +9,18 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 /** Takes a pile from what is behind it and gives it to what is in front. It sleeps while there is nothing to do. */
-public class LoaderBlockEntity extends BlockEntity implements BeltSource, GhostHolder {
+public class LoaderBlockEntity extends BlockEntity implements BeltSource, GhostHolder, Clearable {
     public static final int SAMPLES = 9;
     private static final int INTERVAL = 4;
 
@@ -53,8 +56,13 @@ public class LoaderBlockEntity extends BlockEntity implements BeltSource, GhostH
         return samples.isEmpty(0, SAMPLES) || samples.contains(stack, 0, SAMPLES) != deny;
     }
 
+    /** A signal can come through a block beside it, so from two blocks away. Asking for it must not load a chunk. */
+    private boolean signalLoaded() {
+        return control == Control.ALWAYS || StructureIndex.isReady(level, new BoundingBox(worldPosition).inflatedBy(2));
+    }
+
     private boolean switchedOn() {
-        return control == Control.ALWAYS || level.hasNeighborSignal(worldPosition) == (control == Control.WITH_SIGNAL);
+        return control == Control.ALWAYS || signalLoaded() && level.hasNeighborSignal(worldPosition) == (control == Control.WITH_SIGNAL);
     }
 
     // ---- Work ----
@@ -86,8 +94,13 @@ public class LoaderBlockEntity extends BlockEntity implements BeltSource, GhostH
     }
 
     private boolean work() {
-        if (level.isClientSide || isRemoved() || !switchedOn()) return false;
+        if (level.isClientSide || isRemoved()) return false;
         BeltEngine engine = engine();
+        if (!switchedOn()) {
+            // Nothing tells it when the chunk beside it arrives.
+            if (!signalLoaded()) engine.retry(task);
+            return false;
+        }
         if (front == null) front = new Outlet(engine, worldPosition, facing(), 0, true, this);
         if (back == null) back = new Outlet(engine, worldPosition, facing().getOpposite(), 0, false, this);
         if (engine.time < ready) {
@@ -104,7 +117,7 @@ public class LoaderBlockEntity extends BlockEntity implements BeltSource, GhostH
             ready = engine.time + INTERVAL;
             task.delay = 0;
             engine.after(task, INTERVAL);
-        } else if ((held == null ? back : front).inventory() != null) engine.retry(task);
+        } else if ((held == null ? back : front).worthAsking()) engine.retry(task);
         return false;
     }
 
@@ -230,7 +243,15 @@ public class LoaderBlockEntity extends BlockEntity implements BeltSource, GhostH
 
     void dropContents() {
         if (held != null) Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), held.stack);
+        clearContent();
+    }
+
+    /** Commands that move or replace blocks call this first, so that nothing drops as well. */
+    @Override
+    public void clearContent() {
         held = null;
+        setChanged();
+        if (joined != null && front != null && front.belt != null) joined.stir(front.belt);
     }
 
     private void saveSettings(CompoundTag tag, HolderLookup.Provider registries) {

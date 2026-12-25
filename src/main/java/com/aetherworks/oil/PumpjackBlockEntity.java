@@ -219,6 +219,11 @@ public class PumpjackBlockEntity extends OilPlantBlockEntity {
     @Override
     protected void dropMore() {
         if (pipes > 0) Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), new ItemStack(OilContent.WELL_PIPE.get(), pipes));
+        clearMore();
+    }
+
+    @Override
+    protected void clearMore() {
         pipes = depth = 0;
     }
 

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/ore_plant_front_on",
+    "side": "aetherworks:block/plant_casing",
+    "top": "aetherworks:block/plant_casing"
+  }
+}

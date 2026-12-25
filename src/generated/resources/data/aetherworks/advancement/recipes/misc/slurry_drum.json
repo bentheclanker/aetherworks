@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ore_drum": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:ore_drum"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:slurry_drum"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ore_drum"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:slurry_drum"
+    ]
+  }
+}

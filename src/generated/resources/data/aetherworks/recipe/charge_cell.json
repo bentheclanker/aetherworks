@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "D": {
+      "item": "aetherworks:dawnglass_crystal"
+    },
+    "S": {
+      "item": "aetherworks:storage_cell"
+    }
+  },
+  "pattern": [
+    "SAS",
+    "ADA",
+    "SAS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:charge_cell"
+  }
+}

@@ -35,6 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -67,7 +68,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** The one block entity behind every machine. {@link MachineType} decides what it does. */
-public class MachineBlockEntity extends BlockEntity implements MenuProvider, NetworkNode {
+public class MachineBlockEntity extends BlockEntity implements MenuProvider, NetworkNode, Clearable {
     public static final int TAP_RANGE = 4;
     /** A tap leaves this share of a node alone unless it has a redstone signal. */
     public static final float SAFE_LEVEL = 0.10f;
@@ -781,6 +782,13 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         for (int i = 0; i < items.getSlots(); i++)
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), items.getStackInSlot(i));
         for (int i = 0; i < tanks.length; i++) emptyTank(i);
+    }
+
+    /** Commands that move or replace blocks call this first, so that nothing drops or spills as well. */
+    @Override
+    public void clearContent() {
+        for (int i = 0; i < items.getSlots(); i++) items.setStackInSlot(i, ItemStack.EMPTY);
+        for (FluidTank tank : tanks) tank.drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
     }
 
     /** Throws away a tank's fluid. Some fluids harm the land. */

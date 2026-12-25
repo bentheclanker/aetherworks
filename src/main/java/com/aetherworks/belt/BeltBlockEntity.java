@@ -9,6 +9,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.Clearable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -21,7 +22,7 @@ import java.util.Collections;
 import java.util.List;
 
 /** The piles on one belt. {@link BeltEngine} moves them; the belt itself never ticks. */
-public class BeltBlockEntity extends BlockEntity implements BeltSource {
+public class BeltBlockEntity extends BlockEntity implements BeltSource, Clearable {
     private record Waiting(BeltSource source, Pile pile, int entry) {}
 
     /** Front first. */
@@ -119,9 +120,9 @@ public class BeltBlockEntity extends BlockEntity implements BeltSource {
         if (next != null) engine.stir(next);
     }
 
-    /** Whether an inventory has just refused something, so that it is worth asking again. */
+    /** Whether an inventory has just refused something or cannot be reached yet, so that it is worth asking again. */
     boolean facesInventory() {
-        return front().inventory() != null;
+        return front().worthAsking();
     }
 
     @Nullable
@@ -160,6 +161,12 @@ public class BeltBlockEntity extends BlockEntity implements BeltSource {
         return null;
     }
 
+    /** The source may want another way now. If it still wants this one, it will say so again. */
+    void forget(BeltSource source) {
+        if (!waiting.isEmpty()) waiting.removeIf(w -> w.source == source);
+        wakeWaiting();
+    }
+
     void wakeWaiting() {
         if (engine != null) for (Waiting w : waiting) engine.wake(w.source.task());
     }
@@ -187,8 +194,19 @@ public class BeltBlockEntity extends BlockEntity implements BeltSource {
 
     void dropContents() {
         for (Pile pile : piles) Containers.dropItemStack(level, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5, pile.stack);
+        clearContent();
+    }
+
+    /** Commands that move or replace blocks call this first, so that nothing drops as well. */
+    @Override
+    public void clearContent() {
         if (engine != null) for (Pile pile : piles) engine.tell(BeltEvent.remove(worldPosition, pile), worldPosition, null);
         piles.clear();
+        if (level != null) level.blockEntityChanged(worldPosition);
+        if (engine == null) return;
+        engine.stir(this);
+        wakeWaiting();
+        releaseTargets();
     }
 
     @Override

@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/plastic",
+  "criteria": {
+    "tank_controller": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:tank_controller"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.giant_tank.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:tank_controller"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.giant_tank"
+    }
+  },
+  "requirements": [
+    [
+      "tank_controller"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

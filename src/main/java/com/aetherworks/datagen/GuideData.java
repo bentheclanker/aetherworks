@@ -243,8 +243,8 @@ final class GuideData implements FeatureData {
                 .put("tideglass", "Under oceans, rivers and swamps, between heights -20 and 50. Needs an iron pickaxe.")
                 .put("zephyrite", "High in mountains, between heights 90 and 220. Needs an iron pickaxe.")
                 .put("alloys", "Alloys")
-                .put("kiln", "The Alloy Kiln takes ingots or dusts:")
-                .put("forged", "Steel and voidsteel can only be made in the Aether Forge.")
+                .put("kiln", "The Alloy Kiln melts things together. Most metals can go in as ingots or dusts:")
+                .put("forged", "Steel, voidsteel and hushsteel can only be made in the Aether Forge.")
                 .put("shapes", "Shapes")
                 .put("press", "The Press shapes ingots with a die. Some examples:")
                 .put("vanilla", "Vanilla recipes")
@@ -263,7 +263,7 @@ final class GuideData implements FeatureData {
                 .put("press", "Presses ingots into plates, gears, rods and wires. The die goes in the lowest slot.")
                 .put("battery", "Holds %s aether. It gives aether out through its front and takes it in on every other side. It can also charge an Aether Staff.")
                 .put("tier2", "Tier 2")
-                .put("core", "Every Tier 2 machine needs an Aether Core.")
+                .put("core", "Every Tier 2 machine except the Fuel Engine needs an Aether Core.")
                 .put("node_tap", "Draws aether from a node within %s blocks. It also makes Liquid Aether, and now and then an essence shard.")
                 .put("infuser", "Soaks items in Liquid Aether to change them.")
                 .put("slurry_mixer", "Mixes crushed ore and water into dirty slurry.")
@@ -274,7 +274,7 @@ final class GuideData implements FeatureData {
                 .put("centrifuge", "Spins things until they separate.")
                 .put("chemical_reactor", "Lets items and fluids react. The lowest input slot holds what chooses the reaction and is not used up.")
                 .put("electrolyser", "Splits fluids with aether. The electrode goes in the lowest input slot and never wears out.")
-                .put("air_separator", "Takes gases out of plain air. The sieve in its slot decides which, and never wears out.")
+                .put("air_separator", "Takes nitrogen and oxygen out of plain air. It needs only aether, and its slot can stay empty.")
                 .put("fuel_engine", "Burns liquid and gas fuels to make far more aether than a burner. Stops burning while it is full.")
                 .put("infusing", "Infuser recipes")
                 .put("upgrades", "Upgrades")
@@ -305,7 +305,7 @@ final class GuideData implements FeatureData {
                 .put("drain", "Destroys any fluid piped into it. Sludge, oil and acids corrupt the land, so it only takes those while it has a redstone signal.")
                 .put("buckets", "Buckets work on tanks and machines. Shift-click a tank in a machine's screen to empty it.")
                 .put("liquid", "Liquid Aether")
-                .put("liquid_text", "Made by the Node Tap. Used by the Infuser and to forge voidsteel.");
+                .put("liquid_text", "Made by the Node Tap. Used by the Infuser, for some reactions in the Chemical Reactor, and to forge voidsteel and hushsteel.");
     }
 
     private static void pipes(Text t) {
@@ -378,7 +378,7 @@ final class GuideData implements FeatureData {
 
     private static void forge(Text t) {
         t.put("title", "Aether Forge")
-                .put("intro", "The Aether Forge is a structure, 3 by 3 blocks and 4 high. It is the only way to make steel and voidsteel.")
+                .put("intro", "The Aether Forge is a structure, 3 by 3 blocks and 4 high. It is the only way to make steel, voidsteel and hushsteel.")
                 .put("build", "Build these layers from the bottom up, with %s Forge Casings. They are seen from above, with the front at the bottom.")
                 .put("layer", "Layer %s")
                 .put("front", "The controller sits in the middle of the front, in layer 2, facing out. The two blocks inside must be empty.")
@@ -440,13 +440,13 @@ final class GuideData implements FeatureData {
     private static void modularArms(Text t) {
         t.put("title", "Modular Arms")
                 .put("intro", "Modular Arms is installed, so the two mods work together. The Weaponsmith's Manual has a chapter with the details.")
-                .put("parts", "Lead, bronze, nickel, brass, silver, invar, electrum, aetherium, steel and voidsteel all make tool parts.")
+                .put("parts", "Lead, bronze, nickel, brass, silver, invar, electrum, aetherium, titanium, tungsten, steel, stainless steel, voidsteel, hushsteel, starbrass and emberbronze all make tool parts.")
                 .put("traits", "Aetherium parts repair themselves near a node. Voidsteel parts hit corrupted creatures harder.")
                 .put("smeltery", "Smeltery")
-                .put("melting", "Every Aetherworks metal can be melted and cast, and the Smeltery can make bronze, brass, invar and electrum.")
-                .put("forged", "It cannot make steel or voidsteel. Those still need the Aether Forge.")
+                .put("melting", "Every metal that makes tool parts can be melted and cast. Titanium and tungsten melt as ingots, not as ore or dust. The Smeltery can also make bronze, brass, invar and electrum.")
+                .put("forged", "It cannot make steel, voidsteel or hushsteel, which need the Aether Forge, or the newer alloys, which need the Alloy Kiln.")
                 .put("fuel", "Liquid Aether is a hot, long-lasting fuel.")
-                .put("cast_only", "Aetherium, steel and voidsteel parts must be cast.")
+                .put("cast_only", "Parts of aetherium, steel, voidsteel and the newer metals must be cast.")
                 .put("power", "Power")
                 .put("power_text", "Aether and FE are the same, so conduits connect to its generators, solar panels and batteries.");
     }

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:charge_cell"
+    },
+    "D": {
+      "item": "aetherworks:dawnglass_crystal"
+    },
+    "H": {
+      "item": "aetherworks:hushsteel_plate"
+    },
+    "R": {
+      "item": "aetherworks:resonant_circuit"
+    },
+    "W": {
+      "item": "aetherworks:leygold_wire"
+    }
+  },
+  "pattern": [
+    "HRH",
+    "WCW",
+    "HDH"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:dense_charge_cell"
+  }
+}

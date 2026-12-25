@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:cauldron"
+    },
+    "G": {
+      "tag": "c:gears/bronze"
+    },
+    "M": {
+      "item": "aetherworks:aether_motor"
+    },
+    "R": {
+      "item": "aetherworks:rubber_gasket"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    }
+  },
+  "pattern": [
+    "SMS",
+    "RCR",
+    "SGS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:slurry_drum"
+  }
+}

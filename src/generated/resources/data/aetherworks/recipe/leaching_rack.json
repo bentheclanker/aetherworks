@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "tag": "c:plates/lead"
+    },
+    "M": {
+      "item": "aetherworks:membrane"
+    },
+    "T": {
+      "tag": "c:plates/titanium"
+    },
+    "V": {
+      "item": "aetherworks:leaching_vat"
+    }
+  },
+  "pattern": [
+    "LML",
+    "TVT",
+    "LML"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:leaching_rack"
+  }
+}

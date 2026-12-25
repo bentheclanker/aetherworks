@@ -338,7 +338,8 @@ public final class BeltEngine {
         pile.step = 0;
         belt.insert(pile);
         markUnsaved(ChunkPos.asLong(belt.getBlockPos()));
-        tell(BeltEvent.put(pile, from), belt.getBlockPos(), null);
+        // From points back to where it was, which may be a chunk that a player has without this one.
+        tell(BeltEvent.put(pile, from), belt.getBlockPos(), from == null ? null : belt.getBlockPos().relative(from));
         stir(belt);
         if (at >= BeltPath.MIDDLE) belt.takers.forEach(loader -> wake(loader.task()));
     }

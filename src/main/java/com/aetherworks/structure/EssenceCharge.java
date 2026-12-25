@@ -9,6 +9,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.function.Predicate;
 
 /**
  * The essence of a plant: takes shards from a slot and turns each into a number of uses, as single machines do. At the start
@@ -39,6 +40,21 @@ public final class EssenceCharge {
     @Nullable
     public Effect next() {
         return plant.effect(uses > 0 ? essence : EssenceBonus.shard(items.getStackInSlot(slot)));
+    }
+
+    /**
+     * What {@link #use} would do now, or null if that does not help. If only the shard in the slot helps, what is left of the
+     * one in use is given up for it, or it would be in the way for as long as it does not help.
+     */
+    @Nullable
+    public Effect next(Predicate<Effect> helps) {
+        Effect now = next();
+        if (now != null && helps.test(now)) return now;
+        Effect waiting = plant.effect(EssenceBonus.shard(items.getStackInSlot(slot)));
+        if (uses <= 0 || waiting == null || !helps.test(waiting)) return null;
+        uses = 0;
+        changed.run();
+        return waiting;
     }
 
     /** Spends one use and sets the bonus. Returns false if there is no essence. */

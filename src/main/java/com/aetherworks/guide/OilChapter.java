@@ -13,6 +13,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.world.item.crafting.RecipeManager;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 import static com.aetherworks.guide.GuideBook.number;
 
 /** Finding oil, pumping it up and splitting it. */
@@ -21,13 +24,13 @@ final class OilChapter {
         GuideBook.Writer w = new GuideBook.Writer("oil", recipes);
         w.text("intro");
         w.heading("find").entry(OilContent.TAR_SAND, "seep")
-                .entry(OilContent.LEY_SOUNDER, "sounder", LeySounderItem.RANGE, number(LeySounderItem.COST)).craft(OilContent.LEY_SOUNDER);
+                .entry(OilContent.LEY_SOUNDER, "sounder", LeySounderItem.RANGE, LeySounderItem.FAR_RANGE, number(LeySounderItem.COST)).craft(OilContent.LEY_SOUNDER);
 
         w.heading("pumpjack").text("pumpjack_text")
                 .layers(GuideBook.Layers.of(PumpjackBlockEntity.PATTERN, 0, OilContent.PUMPJACK, n -> w.say("pumpjack_layer", n)))
                 .craft(OilContent.PUMPJACK, OilContent.WELL_PIPE)
                 .text("ports")
-                .text("drill", number(Knob.ENERGY_USE.scale(PumpjackBlockEntity.DRILL_ENERGY)), PumpjackBlockEntity.METRES_PER_PIPE)
+                .text("drill", number((int) Math.round(Knob.ENERGY_USE.scale(PumpjackBlockEntity.DRILL_ENERGY) / Knob.MACHINE_SPEED.get())), PumpjackBlockEntity.METRES_PER_PIPE)
                 .text("pump", number(Knob.ENERGY_USE.scale(PumpjackBlockEntity.PUMP_ENERGY)), Math.round(100 * (PumpjackBlockEntity.LUBRICATED - 1)))
                 .text("wells");
         w.heading("deplete").text(AetherConfig.OIL_DEPLETES.get() ? "deplete_text" : "endless").text("brine").text("gas").text("blight", Math.round(Corruption.MUTATION));
@@ -38,7 +41,7 @@ final class OilChapter {
         w.layers(GuideBook.Layers.of(RefineryBlockEntity.PATTERN, 1, OilContent.REFINERY,
                 n -> n == 2 ? w.say("refinery_tray", trays + 1) : w.say("refinery_layer", n == 1 ? 1 : trays + 2)));
         w.craft(OilContent.REFINERY, OilContent.EMBER_COIL).text("full");
-        w.heading("trays").entry(OilContent.FRACTION_TRAY, "fraction", RefineryBlockEntity.SPEED);
+        w.heading("trays").entry(OilContent.FRACTION_TRAY, "fraction", BigDecimal.valueOf(RefineryBlockEntity.SPEED * Knob.MACHINE_SPEED.get()).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString());
         for (var holder : RefiningRecipe.all(recipes)) {
             RefiningRecipe recipe = holder.value();
             if (!recipe.input().ingredient().test(OilFluids.CRUDE_OIL.stack(1))) continue;

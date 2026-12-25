@@ -91,7 +91,7 @@ public class SurveyScreen extends Screen {
         int y = top + MAP_Y;
         if (field == null) {
             y = say(g, y, Component.translatable("gui.aetherworks.survey.none"));
-            say(g, y + 4, survey.distance() < 0 ? Component.translatable("gui.aetherworks.survey.nothing")
+            say(g, y + 4, survey.distance() < 0 ? Component.translatable("gui.aetherworks.survey.nothing", LeySounderItem.FAR_RANGE)
                     : Component.translatable("gui.aetherworks.survey.nearest", survey.distance(), Component.translatable("direction.aetherworks." + AetherLensItem.DIRECTIONS[survey.direction()])));
         } else {
             y = say(g, y, field.kind().text()) + 3;

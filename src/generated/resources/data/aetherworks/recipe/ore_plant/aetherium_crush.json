@@ -1,0 +1,19 @@
+{
+  "type": "aetherworks:ore_plant",
+  "energy": 1200,
+  "ingredient": [
+    {
+      "tag": "c:raw_materials/aetherium"
+    },
+    {
+      "tag": "c:ores/aetherium"
+    }
+  ],
+  "lubricant": 1,
+  "result": {
+    "count": 2,
+    "id": "aetherworks:crushed_aetherium_ore"
+  },
+  "stage": "crush",
+  "time": 200
+}

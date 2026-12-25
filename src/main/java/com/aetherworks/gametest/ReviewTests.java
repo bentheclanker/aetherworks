@@ -22,7 +22,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
+import com.aetherworks.fluid.OilFluids;
+import com.aetherworks.oil.OilContent;
+import com.aetherworks.oil.PumpjackBlockEntity;
+import com.aetherworks.ritual.PedestalBlockEntity;
+import com.aetherworks.ritual.RitualContent;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -124,6 +130,42 @@ public final class ReviewTests {
         helper.setBlock(POS, Blocks.AIR);
         helper.assertValueEqual(items.insertItem(0, ore, false).getCount(), 1, "items refused");
         helper.assertValueEqual(fluids.fill(new FluidStack(Fluids.WATER, 1000), FluidAction.EXECUTE), 0, "fluid accepted");
+        helper.succeed();
+    }
+
+    /** The command copies a block with its contents before it takes the old one away, so the old one must not drop them as well. */
+    @GameTest(template = "arena")
+    public static void clonedBlocksMoveTheirContentsOnce(GameTestHelper helper) {
+        BlockPos crusher = new BlockPos(1, 2, 1), pedestal = new BlockPos(2, 2, 1), altar = new BlockPos(3, 2, 1), mixer = new BlockPos(4, 2, 1), jack = new BlockPos(5, 2, 1);
+        helper.setBlock(crusher, ModBlocks.MACHINES.get(MachineType.CRUSHER).get());
+        helper.<MachineBlockEntity>getBlockEntity(crusher).items.setStackInSlot(0, new ItemStack(Items.RAW_IRON, 5));
+        helper.setBlock(pedestal, RitualContent.PEDESTAL.get());
+        helper.<PedestalBlockEntity>getBlockEntity(pedestal).setItem(new ItemStack(Items.DIAMOND));
+        helper.setBlock(altar, RitualContent.ALTAR.get());
+        helper.<PedestalBlockEntity>getBlockEntity(altar).setItem(new ItemStack(Items.EMERALD));
+        helper.setBlock(mixer, ModBlocks.MACHINES.get(MachineType.SLURRY_MIXER).get());
+        helper.<MachineBlockEntity>getBlockEntity(mixer).tanks[0].fill(new FluidStack(Fluids.WATER, 700), FluidAction.EXECUTE);
+        helper.setBlock(jack, OilContent.PUMPJACK.get());
+        PumpjackBlockEntity pumpjack = helper.getBlockEntity(jack);
+        pumpjack.items.setStackInSlot(0, new ItemStack(OilContent.WELL_PIPE.get(), 7));
+        pumpjack.crude.fill(OilFluids.CRUDE_OIL.stack(900), FluidAction.EXECUTE);
+        // As if it had drilled 20 metres.
+        var registries = helper.getLevel().registryAccess();
+        var tag = pumpjack.saveWithFullMetadata(registries);
+        tag.putInt("Pipes", 2);
+        tag.putInt("Depth", 20);
+        pumpjack.loadWithComponents(tag, registries);
+
+        BeltTests.clone(helper, crusher, jack, crusher.south(4));
+        helper.assertBlockPresent(Blocks.AIR, crusher);
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(2)).isEmpty(), "something was dropped as well");
+        helper.assertValueEqual(helper.<MachineBlockEntity>getBlockEntity(crusher.south(4)).items.getStackInSlot(0).getCount(), 5, "raw iron in the crusher");
+        helper.assertTrue(helper.<PedestalBlockEntity>getBlockEntity(pedestal.south(4)).item().is(Items.DIAMOND), "the pedestal is empty");
+        helper.assertTrue(helper.<PedestalBlockEntity>getBlockEntity(altar.south(4)).item().is(Items.EMERALD), "the altar is empty");
+        helper.assertValueEqual(helper.<MachineBlockEntity>getBlockEntity(mixer.south(4)).tanks[0].getFluidAmount(), 700, "water in the mixer");
+        PumpjackBlockEntity moved = helper.getBlockEntity(jack.south(4));
+        helper.assertTrue(moved.pipes() == 2 && moved.depth() == 20 && moved.items.getStackInSlot(0).getCount() == 7 && moved.crude.getFluidAmount() == 900, "the pumpjack lost something");
+        moved.clearContent();
         helper.succeed();
     }
 

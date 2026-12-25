@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "aetherworks:block/battery_terminal"
+    },
+    "lit=true": {
+      "model": "aetherworks:block/battery_terminal_on"
+    }
+  }
+}

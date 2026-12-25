@@ -1,0 +1,47 @@
+{
+  "parent": "aetherworks:progress/plastic",
+  "criteria": {
+    "battery_controller": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:battery_controller"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "dense_charge_cell": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:dense_charge_cell"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.giant_battery.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:battery_controller"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.giant_battery"
+    }
+  },
+  "requirements": [
+    [
+      "battery_controller"
+    ],
+    [
+      "dense_charge_cell"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

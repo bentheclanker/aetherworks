@@ -181,11 +181,13 @@ public final class Lane {
         Effect bonus = plant.essence.next();
         // With extreme settings, a full stack could give more than there are slots for.
         while (count > 1 && !plant.couldEverHold(resultsOf(r, count, bonus == Effect.RICH_LOAD))) count /= 2;
+        int batch = count;
         boolean richer = bonus == Effect.RICH_LOAD && extra(r, count) > 0;
         List<ItemStack> made = resultsOf(r, count, richer);
         if (!plant.hasRoom(made)) return Status.RESULTS_FULL;
 
-        if (richer || bonus == Effect.THRIFTY) plant.essence.use();
+        // If Terra would add nothing here, Lumen from the slot may take its place. That changes no result, so the room is still right.
+        if (plant.essence.next(effect -> effect == Effect.THRIFTY || effect == Effect.RICH_LOAD && extra(r, batch) > 0) != null) plant.essence.use();
         double speed = plant.speedFactor(), use = plant.energyFactor();
         // Each lane has a batch of its own, so the bonus is settled here and not kept.
         plant.essence.endJob();
@@ -270,7 +272,8 @@ public final class Lane {
         return (int) (total * (tick + 1) / time - total * tick / time);
     }
 
-    private void clear() {
+    /** Forgets the batch and its ore. */
+    void clear() {
         held = ItemStack.EMPTY;
         results = List.of();
         recipe = null;
