@@ -79,7 +79,7 @@ final class NodeData implements FeatureData {
         add.accept("item.aetherworks.creative_good_node.tooltip", "Places a random stable or bright node.");
         add.accept("item.aetherworks.creative_bad_node", "Bad Node");
         add.accept("item.aetherworks.creative_bad_node.tooltip", "Places a random troubled node.");
-        add.accept("tooltip.aetherworks.creative_only", "Creative mode only");
+        add.accept("tooltip.aetherworks.creative_only", "Only from creative mode or commands");
         for (NodeType type : NodeType.values()) add.accept(type.translationKey(), type.displayName);
         for (Essence e : Essence.values()) add.accept("essence.aetherworks." + e.id, e.displayName);
 

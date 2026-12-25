@@ -183,16 +183,19 @@ public final class NodeTests {
     public static void creativeItemsPlaceGoodAndBadNodes(GameTestHelper helper) {
         BlockPos floor = new BlockPos(2, 1, 2), above = floor.above();
         Player creative = helper.makeMockPlayer(GameType.CREATIVE), survival = helper.makeMockPlayer(GameType.SURVIVAL);
+        // A mock player says it is creative but lacks the abilities that come with it.
+        GameType.CREATIVE.updatePlayerAbilities(creative.getAbilities());
         for (var item : List.of(NodeFeatureContent.GOOD_NODE.get(), NodeFeatureContent.BAD_NODE.get())) {
             boolean bad = item == NodeFeatureContent.BAD_NODE.get();
-            useOnFloor(helper, survival, new ItemStack(item), floor);
-            helper.assertBlockPresent(Blocks.AIR, above);
-
-            useOnFloor(helper, creative, new ItemStack(item), floor);
-            NodeBlockEntity node = helper.getBlockEntity(above);
-            helper.assertTrue(node.contents().type().troubled == bad, item + " placed " + node.contents().type());
-            helper.assertTrue(node.contents().capacity() >= 400 && node.isPlaced(), "placed node is " + node.contents());
-            helper.setBlock(above, Blocks.AIR);
+            // Works in every game mode; only creative players keep the item.
+            for (Player player : List.of(survival, creative)) {
+                useOnFloor(helper, player, new ItemStack(item, 2), floor);
+                NodeBlockEntity node = helper.getBlockEntity(above);
+                helper.assertTrue(node.contents().type().troubled == bad, item + " placed " + node.contents().type());
+                helper.assertTrue(node.contents().capacity() >= 400 && node.isPlaced(), "placed node is " + node.contents());
+                helper.assertValueEqual(player.getMainHandItem().getCount(), player == creative ? 2 : 1, "items left");
+                helper.setBlock(above, Blocks.AIR);
+            }
 
             // Every matching type turns up, and nothing else.
             RandomSource random = RandomSource.create(7);

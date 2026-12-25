@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 import java.util.List;
 import java.util.stream.Stream;
 
-/** Creative only: places a random node that is either all good or all bad. The place decides its essences, as in world generation. */
+/** Cannot be crafted or found, but works in any game mode: places a random node, either always good or always bad. The place decides its essences, as in world generation. */
 public final class CreativeNodeItem extends Item {
     private final boolean troubled;
 
@@ -34,9 +34,11 @@ public final class CreativeNodeItem extends Item {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
-        if (player == null || !player.isCreative()) return InteractionResult.FAIL;
+        if (player == null) return InteractionResult.PASS;
         Level level = context.getLevel();
-        return NodeJarItem.placeNode(context, player, (server, pos) -> NodeGenerator.create(server, pos, level.random, pickType(level.random)));
+        InteractionResult result = NodeJarItem.placeNode(context, player, (server, pos) -> NodeGenerator.create(server, pos, level.random, pickType(level.random)));
+        if (result.consumesAction() && !level.isClientSide) context.getItemInHand().consume(1, player);
+        return result;
     }
 
     @Override

@@ -763,7 +763,7 @@
   "tooltip.aetherworks.aether_lens": "Hold or wear to see nodes and ley lines clearly.",
   "tooltip.aetherworks.aether_lens.use": "Use to find the nearest natural node. Sneak and use to wear.",
   "tooltip.aetherworks.aether_sludge_bucket": "Pouring this out corrupts the land",
-  "tooltip.aetherworks.creative_only": "Creative mode only",
+  "tooltip.aetherworks.creative_only": "Only from creative mode or commands",
   "tooltip.aetherworks.fluid_drain": "Destroys any fluid piped into it",
   "tooltip.aetherworks.fluid_drain_sludge": "Needs a redstone signal to accept Aether Sludge, which corrupts the land",
   "tooltip.aetherworks.fluid_pipe": "Moves fluids between tanks and machines",
