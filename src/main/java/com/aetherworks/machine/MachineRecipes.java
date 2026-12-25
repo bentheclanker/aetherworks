@@ -9,10 +9,12 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -83,15 +85,28 @@ final class MachineRecipes {
         return cached.getOrDefault(type.id, NONE);
     }
 
-    /** Everything a furnace smelts, from any mod or data pack, as jobs for the Aether Furnace. */
+    /** What a furnace would do with that item. The recipe itself decides, as some of them look at more than the kind of item. */
+    @Nullable
+    static RecipeHolder<MachineRecipe> smelt(Level level, ItemStack stack) {
+        var input = new SingleRecipeInput(stack);
+        var found = stack.isEmpty() ? null : level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level).orElse(null);
+        if (found == null) return null;
+        ItemStack result = found.value().assemble(input, level.registryAccess());
+        return result.isEmpty() ? null : new RecipeHolder<>(found.id(), job(Ingredient.of(stack.getItem()), result, found.value().getCookingTime()));
+    }
+
+    private static MachineRecipe job(Ingredient ingredient, ItemStack result, int cookingTime) {
+        return new MachineRecipe(MachineType.AETHER_FURNACE.id, List.of(new SizedIngredient(ingredient, 1)), Optional.empty(), List.of(), List.of(result), List.of(),
+                Math.max(1, cookingTime / 2), SMELTING_ENERGY, 0);
+    }
+
+    /** Everything a furnace smelts, from any mod or data pack. Tells which items go in; {@link #smelt} tells what becomes of them. */
     private static List<RecipeHolder<MachineRecipe>> smelting(Level level) {
         List<RecipeHolder<MachineRecipe>> jobs = new ArrayList<>();
         for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING)) {
             var recipe = holder.value();
-            ItemStack result = recipe.getResultItem(level.registryAccess());
-            if (result.isEmpty() || recipe.getIngredients().isEmpty() || recipe.getIngredients().getFirst().isEmpty()) continue;
-            jobs.add(new RecipeHolder<>(holder.id(), new MachineRecipe(MachineType.AETHER_FURNACE.id, List.of(new SizedIngredient(recipe.getIngredients().getFirst(), 1)),
-                    Optional.empty(), List.of(), List.of(result.copy()), List.of(), Math.max(1, recipe.getCookingTime() / 2), SMELTING_ENERGY, 0)));
+            if (recipe.getIngredients().isEmpty() || recipe.getIngredients().getFirst().isEmpty()) continue;
+            jobs.add(new RecipeHolder<>(holder.id(), job(recipe.getIngredients().getFirst(), recipe.getResultItem(level.registryAccess()), recipe.getCookingTime())));
         }
         jobs.sort(Comparator.comparing(RecipeHolder::id));
         return jobs;

@@ -4,6 +4,7 @@ import com.aetherworks.config.AetherConfig;
 import com.aetherworks.config.Knob;
 import com.aetherworks.corruption.Corruption;
 import com.aetherworks.fluid.OilFluids;
+import com.aetherworks.material.PartItems;
 import com.aetherworks.oil.LeySounderItem;
 import com.aetherworks.oil.OilContent;
 import com.aetherworks.oil.PumpjackBlockEntity;
@@ -40,7 +41,7 @@ final class OilChapter {
         // One tray layer stands for all of them.
         w.layers(GuideBook.Layers.of(RefineryBlockEntity.PATTERN, 1, OilContent.REFINERY,
                 n -> n == 2 ? w.say("refinery_tray", trays + 1) : w.say("refinery_layer", n == 1 ? 1 : trays + 2)));
-        w.craft(OilContent.REFINERY, OilContent.EMBER_COIL).text("full");
+        w.craft(PartItems.HEATING_COIL, OilContent.REFINERY, OilContent.EMBER_COIL).text("full");
         w.heading("trays").entry(OilContent.FRACTION_TRAY, "fraction", BigDecimal.valueOf(RefineryBlockEntity.SPEED * Knob.MACHINE_SPEED.get()).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString());
         for (var holder : RefiningRecipe.all(recipes)) {
             RefiningRecipe recipe = holder.value();

@@ -3,6 +3,7 @@ package com.aetherworks.vault;
 import com.aetherworks.fluid.Hazards;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.structure.Cuboid;
+import com.aetherworks.structure.StructureIndex;
 import com.aetherworks.structure.PortMode;
 import com.aetherworks.structure.StructureAccess;
 import com.aetherworks.structure.StructureContent;
@@ -89,6 +90,8 @@ public class TankVaultBlockEntity extends VaultBlockEntity {
         fluid = FluidStack.EMPTY;
         setChanged();
         if (level instanceof ServerLevel server) Hazards.spill(server, worldPosition, lost);
+        // Two fluids in one box may have been all that was wrong.
+        if (!formed()) StructureIndex.changed(level, worldPosition);
     }
 
     @Nullable

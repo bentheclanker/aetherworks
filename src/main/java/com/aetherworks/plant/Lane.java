@@ -157,7 +157,7 @@ public final class Lane {
         for (int s = Math.min(parts, chosen == null ? Stage.values().length : chosen.parts()) - 1; s >= 0; s--) {
             var found = recipes.find(ore, Stage.values()[s]);
             if (found == null) continue;
-            // Left to itself, a lane only does what it can finish. If the player chose the stage, it starts and waits for more.
+            // Left to itself, a lane only starts what the tanks hold enough for. It keeps nothing back for other lanes, or one of them would always stand still. If the player chose the stage, it starts and waits for more.
             reason = missing(found.value(), chosen == null ? ore.getCount() : 1);
             if (reason == null) return begin(found, ore);
             if (chosen != null) break;
@@ -204,7 +204,7 @@ public final class Lane {
         sludge = floor(r.sludge() * count * Knob.SLUDGE_AMOUNT.get());
         // Faster work takes more aether in a tick, but for fewer ticks.
         energy = Math.round((double) r.energy() * count * use / speed);
-        corruption = r.corruption() * count;
+        corruption = plant.cleaned(r.corruption() * count);
         results = made;
         plant.setChanged();
         return null;
@@ -261,7 +261,7 @@ public final class Lane {
             List<ItemStack> made = results;
             clear();
             plant.store(made, false);
-            if (corruption > 0) Corruption.add(level, plant.getBlockPos(), plant.cleaned(corruption));
+            if (corruption > 0) Corruption.add(level, plant.getBlockPos(), corruption);
         }
         plant.setChanged();
         return Status.WORKING;

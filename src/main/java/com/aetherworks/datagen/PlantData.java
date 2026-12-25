@@ -109,7 +109,7 @@ final class PlantData implements FeatureData {
         gui.accept("progress", "%s%%, %s s left");
         gui.accept("needs", "Needs %s");
         gui.accept("best", "Best stage");
-        gui.accept("best.hint", "Each lane goes as far as its drums can, if there is enough fluid for the whole batch.");
+        gui.accept("best.hint", "Each lane goes as far as its drums can, if the tanks hold enough for its batch when it starts. All lanes share the tanks, so keep them filled.");
         gui.accept("only", "%s only");
         gui.accept("only.hint", "Lanes go no further than this, and wait for the fluids it takes.");
         gui.accept("click", "Click to change");

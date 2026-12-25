@@ -353,6 +353,19 @@ public final class VaultTests {
 
     // ---- Several controllers ----
 
+    /** Throwing one of two fluids away is enough. Nobody has to break a block or wait for the slow regular look. */
+    @GameTest(template = "arena_large", timeoutTicks = 200)
+    public static void tanksRecoverOnceOneFluidIsGone(GameTestHelper helper) {
+        TankVaultBlockEntity water = tank(helper, LOW, 5, 5, 5);
+        fill(water, Fluids.WATER, 300_000);
+        ItemStack more = new ItemStack(VaultContent.TANK_CONTROLLER.get());
+        more.set(ModContent.FLUID.get(), SimpleFluidContent.copyOf(new FluidStack(Fluids.LAVA, 7000)));
+        TankVaultBlockEntity lava = place(helper, more, LOW.offset(3, 3, 4), Direction.SOUTH);
+        helper.assertTrue(!water.formed() && water.status() == Status.TWO_FLUIDS, "water and lava: " + water.status());
+        helper.assertTrue(new VaultMenu(0, lava).clickMenuButton(helper.makeMockPlayer(GameType.SURVIVAL), 0), "cannot be emptied");
+        helper.succeedWhen(() -> helper.assertTrue(water.leader().formed() && water.leader() == lava.leader() && water.leader().stored() == 300_000, "still closed: " + water.status()));
+    }
+
     @GameTest(template = "arena_large")
     public static void controllersInOneBoxJoin(GameTestHelper helper) {
         BlockPos other = LOW.offset(3, 3, 4), third = LOW.offset(2, 4, 2);

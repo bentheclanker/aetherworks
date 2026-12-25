@@ -547,7 +547,7 @@
   "gui.aetherworks.oil.wells": "Wells at work: %s",
   "gui.aetherworks.ore_plant.batch": "%s x %s",
   "gui.aetherworks.ore_plant.best": "Best stage",
-  "gui.aetherworks.ore_plant.best.hint": "Each lane goes as far as its drums can, if there is enough fluid for the whole batch.",
+  "gui.aetherworks.ore_plant.best.hint": "Each lane goes as far as its drums can, if the tanks hold enough for its batch when it starts. All lanes share the tanks, so keep them filled.",
   "gui.aetherworks.ore_plant.click": "Click to change",
   "gui.aetherworks.ore_plant.lane": "Lane %s: %s",
   "gui.aetherworks.ore_plant.needs": "Needs %s",

@@ -404,6 +404,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     /** The matching recipe that uses the most inputs, so a simple one never eats part of a bigger one. Ties go to the one in progress. */
     @Nullable
     private RecipeHolder<MachineRecipe> findRecipe(ServerLevel level) {
+        if (type.smelts()) return MachineRecipes.smelt(level, items.getStackInSlot(0));
         RecipeHolder<MachineRecipe> best = null;
         int bestSize = -1;
         for (var holder : MachineRecipes.of(level, type).recipes) {
