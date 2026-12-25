@@ -41,3 +41,5 @@ repo/
 
 ### Local dependencies ###
 libs/*.jar
+
+__pycache__/
