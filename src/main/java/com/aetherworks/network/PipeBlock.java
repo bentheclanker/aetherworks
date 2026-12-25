@@ -128,6 +128,7 @@ public class PipeBlock extends BaseEntityBlock {
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
         super.onPlace(state, level, pos, old, moved);
         PipeNetworks.invalidate(level, pos);
+        PipeNetworks.wakeLinked(level, pos);
     }
 
     @Override
@@ -137,6 +138,7 @@ public class PipeBlock extends BaseEntityBlock {
         Conduit redstone = bundle == null ? null : bundle.conduit(PipeKind.REDSTONE);
         super.onRemove(state, level, pos, newState, moved);
         PipeNetworks.invalidate(level, pos);
+        PipeNetworks.wakeLinked(level, pos);
         if (redstone != null && !state.is(newState.getBlock())) bundle.releaseSignals(redstone);
     }
 

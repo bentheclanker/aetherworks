@@ -1,5 +1,6 @@
 package com.aetherworks.network;
 
+import com.aetherworks.api.ConduitLinks.Place;
 import com.aetherworks.network.SideSettings.Mode;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
@@ -58,6 +59,9 @@ public class PipeBlockEntity extends BlockEntity {
 
     /** Hears about neighbours that start or stop accepting things. Kept in a field because the level only holds it weakly. */
     private final ICapabilityInvalidationListener neighbourListener = this::neighbourChanged;
+
+    /** The far ends of links that the listener was added to. */
+    private final Place[] heard = new Place[6];
 
     public PipeBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.PIPE_BE.get(), pos, state);
@@ -151,7 +155,7 @@ public class PipeBlockEntity extends BlockEntity {
         if (conduit(conduit.kind) == conduit) changed();
     }
 
-    private void changed() {
+    void changed() {
         shape = null;
         findWork();
         setChanged();
@@ -161,8 +165,8 @@ public class PipeBlockEntity extends BlockEntity {
         refresh();
         scheduleUpdate();
         for (Direction side : Direction.values()) {
-            BlockPos next = worldPosition.relative(side);
-            if (!PipeNetworks.isReady(level, next) || !(level.getBlockEntity(next) instanceof PipeBlockEntity other)) continue;
+            Place next = PipeNetworks.neighbour(level, worldPosition, side);
+            if (next == null || !PipeNetworks.isReady(next) || !(next.level().getBlockEntity(next.pos()) instanceof PipeBlockEntity other)) continue;
             other.refresh();
             other.scheduleUpdate();
         }
@@ -188,19 +192,24 @@ public class PipeBlockEntity extends BlockEntity {
         int now = 0;
         boolean changed = false;
         for (Direction side : Direction.values()) {
-            BlockPos next = worldPosition.relative(side);
+            Place next = PipeNetworks.neighbour(level, worldPosition, side);
+            boolean far = PipeNetworks.isFar(level, worldPosition, side, next);
+            if (far && next != null) hear(side, next);
+            else heard[side.ordinal()] = null;
             int bit = 1 << side.ordinal();
             // Keep everything as it was until the chunk on that side has loaded.
-            if (!PipeNetworks.isReady(level, next)) {
+            if (next == null || !PipeNetworks.isReady(next)) {
                 if (solid != -1) now |= solid & bit;
+                if (far) for (Conduit conduit : conduits.values()) changed |= showLink(conduit, side);
                 continue;
             }
-            boolean air = level.getBlockState(next).isAir();
+            boolean air = next.level().getBlockState(next.pos()).isAir();
             if (!air) now |= bit;
-            PipeBlockEntity other = level.getBlockEntity(next) instanceof PipeBlockEntity be ? be : null;
+            PipeBlockEntity other = next.level().getBlockEntity(next.pos()) instanceof PipeBlockEntity be ? be : null;
             for (Conduit conduit : conduits.values()) {
-                boolean link = other != null && PipeNetworks.joined(conduit, side);
-                boolean end = other == null && !air && conduit.joins(side) && conduit.kind.canServe(level, next, side.getOpposite());
+                boolean link = other != null && PipeNetworks.joined(conduit, side, next);
+                // A linked block next to it always shows its arm, whatever is at the far end.
+                boolean end = far ? !link && conduit.joins(side) : other == null && !air && conduit.joins(side) && conduit.kind.canServe(level, next.pos(), next.face());
                 boolean plate = link && conduit.kind != PipeKind.POWER && conduits.size() == 1 && other.conduits.size() > 1;
                 int links = link ? conduit.links | bit : conduit.links & ~bit;
                 int ends = end ? conduit.ends | bit : conduit.ends & ~bit;
@@ -221,6 +230,26 @@ public class PipeBlockEntity extends BlockEntity {
             setChanged();
             sync();
         }
+    }
+
+    /** Shows an arm to a link whose far end cannot be seen now, and keeps one that is already there. Returns whether anything changed. */
+    private static boolean showLink(Conduit conduit, Direction side) {
+        int bit = 1 << side.ordinal();
+        if (conduit.joins(side) == conduit.connected(side)) return false;
+        if (conduit.joins(side)) conduit.ends |= bit;
+        else {
+            conduit.links &= ~bit;
+            conduit.ends &= ~bit;
+            conduit.plates &= ~bit;
+        }
+        return true;
+    }
+
+    /** Listens to the far end of a link, and asks to be woken if its chunk still has to load. */
+    private void hear(Direction side, Place far) {
+        if (!far.equals(heard[side.ordinal()])) far.level().registerCapabilityListener(far.pos(), neighbourListener);
+        heard[side.ordinal()] = far;
+        if (!PipeNetworks.isReady(far)) PipeNetworks.waitFor(far, level, worldPosition);
     }
 
     /** Runs one tick after something nearby changed. */
@@ -258,10 +287,10 @@ public class PipeBlockEntity extends BlockEntity {
     void releaseSignals(Conduit conduit) {
         for (Direction side : Direction.values()) {
             if (conduit.emitted[side.ordinal()] == 0) continue;
-            BlockPos target = worldPosition.relative(side);
-            if (!PipeNetworks.isReady(level, target)) continue;
-            level.neighborChanged(target, getBlockState().getBlock(), worldPosition);
-            level.updateNeighborsAt(target, getBlockState().getBlock());
+            Place target = PipeNetworks.neighbour(level, worldPosition, side);
+            if (target == null || !PipeNetworks.isReady(target)) continue;
+            target.level().neighborChanged(target.pos(), getBlockState().getBlock(), target.pos().relative(target.face()));
+            target.level().updateNeighborsAt(target.pos(), getBlockState().getBlock());
         }
     }
 

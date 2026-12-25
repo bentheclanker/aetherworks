@@ -1,5 +1,6 @@
 package com.aetherworks.machine;
 
+import com.aetherworks.api.ConduitLinks.Place;
 import com.aetherworks.equipment.EquipmentContent;
 import net.minecraft.core.component.DataComponentMap;
 import net.neoforged.neoforge.fluids.FluidUtil;
@@ -504,7 +505,12 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
 
     private void pushEnergyTo(Direction side, int max) {
         if (energy.stored() <= 0 || !sides[side.ordinal()].output) return;
-        IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, worldPosition.relative(side), side.getOpposite());
+        IEnergyStorage target;
+        if (conducting) {
+            // An upgraded tap reaches through links, as conduits do.
+            Place next = PipeNetworks.neighbour(this, side);
+            target = next == null || !PipeNetworks.isReady(next) ? null : next.level().getCapability(Capabilities.EnergyStorage.BLOCK, next.pos(), next.face());
+        } else target = level.getCapability(Capabilities.EnergyStorage.BLOCK, worldPosition.relative(side), side.getOpposite());
         if (target != null && target.canReceive()) energy.take(target.receiveEnergy(Math.min(max, energy.stored()), false), false);
     }
 
@@ -614,7 +620,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             @Override
             public int receiveEnergy(int max, boolean simulate) {
                 if (!conducting || !mode.input) return 0;
-                return PipeNetworks.insertEnergy(MachineBlockEntity.this, max, side == null ? null : worldPosition.relative(side), 0, simulate);
+                return PipeNetworks.insertEnergy(MachineBlockEntity.this, max, PipeNetworks.neighbour(MachineBlockEntity.this, side), 0, simulate);
             }
 
             @Override public int extractEnergy(int max, boolean simulate) { return mode.output ? energy.take(max, simulate) : 0; }

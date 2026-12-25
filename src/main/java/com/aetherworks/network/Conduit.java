@@ -1,5 +1,6 @@
 package com.aetherworks.network;
 
+import com.aetherworks.api.ConduitLinks.Place;
 import com.aetherworks.config.Knob;
 import com.aetherworks.network.SideSettings.Control;
 import com.aetherworks.network.SideSettings.Mode;
@@ -175,21 +176,21 @@ public final class Conduit implements NetworkNode {
         if (kind != PipeKind.POWER && (level.getGameTime() + getBlockPos().asLong()) % INTERVAL != 0) return;
         for (Direction side : Direction.values()) {
             if (!mode(side).extracts() || !active(side)) continue;
-            BlockPos from = getBlockPos().relative(side);
-            if (!PipeNetworks.isReady(level, from)) continue;
+            Place from = PipeNetworks.neighbour(level, getBlockPos(), side);
+            if (from == null || !PipeNetworks.isReady(from)) continue;
             // Conduits pass things on by themselves; only other blocks are emptied.
-            if (level.getBlockEntity(from) instanceof PipeBlockEntity) continue;
+            if (from.level().getBlockEntity(from.pos()) instanceof PipeBlockEntity) continue;
             switch (kind) {
-                case POWER -> extractPower(level, side, from);
-                case ITEM -> extractItems(level, side, from);
+                case POWER -> extractPower(side, from);
+                case ITEM -> extractItems(side, from);
                 case FLUID, AETHER -> extractFluid(level, side, from);
                 case REDSTONE -> {}
             }
         }
     }
 
-    private void extractPower(Level level, Direction side, BlockPos from) {
-        IEnergyStorage source = level.getCapability(Capabilities.EnergyStorage.BLOCK, from, side.getOpposite());
+    private void extractPower(Direction side, Place from) {
+        IEnergyStorage source = from.level().getCapability(Capabilities.EnergyStorage.BLOCK, from.pos(), from.face());
         if (source == null || !source.canExtract()) return;
         int offered = source.extractEnergy(PipeNetworks.powerLimit(this), true);
         // Insert first, then remove exactly what was accepted, so nothing is lost or copied.
@@ -197,8 +198,8 @@ public final class Conduit implements NetworkNode {
         if (moved > 0) source.extractEnergy(moved, false);
     }
 
-    private void extractItems(Level level, Direction side, BlockPos from) {
-        IItemHandler source = level.getCapability(Capabilities.ItemHandler.BLOCK, from, side.getOpposite());
+    private void extractItems(Direction side, Place from) {
+        IItemHandler source = from.level().getCapability(Capabilities.ItemHandler.BLOCK, from.pos(), from.face());
         var network = PipeNetworks.idle(this);
         if (source == null || network == null) return;
         SideSettings settings = side(side);
@@ -221,8 +222,8 @@ public final class Conduit implements NetworkNode {
         }
     }
 
-    private void extractFluid(Level level, Direction side, BlockPos from) {
-        IFluidHandler source = level.getCapability(Capabilities.FluidHandler.BLOCK, from, side.getOpposite());
+    private void extractFluid(Level level, Direction side, Place from) {
+        IFluidHandler source = from.level().getCapability(Capabilities.FluidHandler.BLOCK, from.pos(), from.face());
         var network = PipeNetworks.idle(this);
         if (source == null || network == null) return;
         int budget = Knob.PIPE_RATE.scale(FLUID_PER_MOVE * network.tier.speed);
@@ -233,7 +234,7 @@ public final class Conduit implements NetworkNode {
     }
 
     /** Moves up to budget from one of the source's tanks. Returns whether anything moved. */
-    private boolean moveFluid(Direction side, BlockPos from, IFluidHandler source, int budget) {
+    private boolean moveFluid(Direction side, Place from, IFluidHandler source, int budget) {
         SideSettings settings = side(side);
         for (int tank = 0; tank < source.getTanks(); tank++) {
             FluidStack held = source.getFluidInTank(tank);
@@ -256,20 +257,19 @@ public final class Conduit implements NetworkNode {
 
     // ---- Delivering to the network ----
 
-    private ItemStack insertItem(ItemStack stack, @Nullable BlockPos except, int channel, boolean simulate) {
+    private ItemStack insertItem(ItemStack stack, @Nullable Place except, int channel, boolean simulate) {
         var network = PipeNetworks.idle(this);
         if (network == null) return stack;
-        Level level = getLevel();
         network.busy = true;
-        BlockPos from = PipeNetworks.owner(level, except);
+        var from = PipeNetworks.owner(except);
         // A block touched by two conduits must not have its space counted twice in a simulation.
-        Set<BlockPos> counted = new HashSet<>();
+        Set<PipeNetworks.Spot> counted = new HashSet<>();
         try {
             for (var end : network.endpoints) {
                 if (stack.isEmpty()) break;
-                BlockPos owner = PipeNetworks.owner(level, end.target());
+                var owner = PipeNetworks.owner(end.target());
                 if (!end.serves(channel) || !end.settings().allows(stack) || counted.contains(owner)) continue;
-                IItemHandler target = PipeNetworks.handler(level, end, Capabilities.ItemHandler.BLOCK, from);
+                IItemHandler target = PipeNetworks.handler(end, Capabilities.ItemHandler.BLOCK, from);
                 if (target == null) continue;
                 int before = stack.getCount();
                 stack = ItemHandlerHelper.insertItemStacked(target, stack, simulate);
@@ -281,20 +281,19 @@ public final class Conduit implements NetworkNode {
         }
     }
 
-    private int insertFluid(FluidStack stack, @Nullable BlockPos except, int channel, IFluidHandler.FluidAction action) {
+    private int insertFluid(FluidStack stack, @Nullable Place except, int channel, IFluidHandler.FluidAction action) {
         var network = PipeNetworks.idle(this);
         if (network == null || !kind.carries(stack)) return 0;
-        Level level = getLevel();
         network.busy = true;
-        BlockPos from = PipeNetworks.owner(level, except);
-        Set<BlockPos> counted = new HashSet<>();
+        var from = PipeNetworks.owner(except);
+        Set<PipeNetworks.Spot> counted = new HashSet<>();
         int left = stack.getAmount();
         try {
             for (var end : network.endpoints) {
                 if (left <= 0) break;
-                BlockPos owner = PipeNetworks.owner(level, end.target());
+                var owner = PipeNetworks.owner(end.target());
                 if (!end.serves(channel) || !end.settings().allows(stack) || counted.contains(owner)) continue;
-                IFluidHandler target = PipeNetworks.handler(level, end, Capabilities.FluidHandler.BLOCK, from);
+                IFluidHandler target = PipeNetworks.handler(end, Capabilities.FluidHandler.BLOCK, from);
                 if (target == null) continue;
                 int filled = target.fill(stack.copyWithAmount(left), action);
                 left -= filled;
@@ -308,11 +307,6 @@ public final class Conduit implements NetworkNode {
 
     // ---- What neighbours see. A null side is open and reaches every colour. ----
 
-    @Nullable
-    private BlockPos origin(@Nullable Direction side) {
-        return side == null ? null : getBlockPos().relative(side);
-    }
-
     private int colour(@Nullable Direction side) {
         return side == null ? PipeNetworks.ANY_CHANNEL : channel(side);
     }
@@ -325,7 +319,7 @@ public final class Conduit implements NetworkNode {
     public IEnergyStorage energyView(@Nullable Direction side) {
         if (kind != PipeKind.POWER || side != null && !joins(side)) return null;
         return new IEnergyStorage() {
-            @Override public int receiveEnergy(int max, boolean simulate) { return open(side) ? PipeNetworks.insertEnergy(Conduit.this, max, origin(side), colour(side), simulate) : 0; }
+            @Override public int receiveEnergy(int max, boolean simulate) { return open(side) ? PipeNetworks.insertEnergy(Conduit.this, max, PipeNetworks.neighbour(Conduit.this, side), colour(side), simulate) : 0; }
             @Override public int extractEnergy(int max, boolean simulate) { return 0; }
             @Override public int getEnergyStored() { return 0; }
             @Override public int getMaxEnergyStored() { return PipeNetworks.CONDUIT_LIMIT * tier.speed; }
@@ -340,7 +334,7 @@ public final class Conduit implements NetworkNode {
         return new IItemHandler() {
             @Override public int getSlots() { return 1; }
             @Override public ItemStack getStackInSlot(int slot) { return ItemStack.EMPTY; }
-            @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return open(side) ? Conduit.this.insertItem(stack.copy(), origin(side), colour(side), simulate) : stack; }
+            @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return open(side) ? Conduit.this.insertItem(stack.copy(), PipeNetworks.neighbour(Conduit.this, side), colour(side), simulate) : stack; }
             @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
             @Override public int getSlotLimit(int slot) { return 64; }
             @Override public boolean isItemValid(int slot, ItemStack stack) { return true; }
@@ -356,7 +350,7 @@ public final class Conduit implements NetworkNode {
             // Conduits hold nothing: the only limit is what the far ends accept.
             @Override public int getTankCapacity(int tank) { return FLUID_PER_MOVE * tier.speed; }
             @Override public boolean isFluidValid(int tank, FluidStack stack) { return kind.carries(stack); }
-            @Override public int fill(FluidStack resource, FluidAction action) { return resource.isEmpty() || !open(side) ? 0 : insertFluid(resource, origin(side), colour(side), action); }
+            @Override public int fill(FluidStack resource, FluidAction action) { return resource.isEmpty() || !open(side) ? 0 : insertFluid(resource, PipeNetworks.neighbour(Conduit.this, side), colour(side), action); }
             @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
             @Override public FluidStack drain(int max, FluidAction action) { return FluidStack.EMPTY; }
         };
