@@ -20,7 +20,9 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     private static final int GAUGE_Y = 17, GAUGE_HEIGHT = 52;
     private static final int ENERGY_X = 8, ENERGY_WIDTH = 12, TANK_WIDTH = 16;
     private static final int[] TANKS_IN = {24, 41}, TANKS_OUT = {134, 152};
-    private static final int ARROW_X = 83, ARROW_Y = 35;
+    public static final int ARROW_X = 83, ARROW_Y = 35;
+    /** Set when a recipe viewer opens a machine's recipes from its progress arrow. */
+    public static boolean arrowShowsRecipes;
     private static final int TAB_X = 173, TAB_Y = 10, TAB_WIDTH = 31, TAB_HEIGHT = 48;
     /** Free space right of the input slots, for text. */
     private static final int TEXT_CENTRE = 124, TEXT_WIDTH = 88;
@@ -109,6 +111,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             lines.add(Component.translatable("gui.aetherworks.amount", number(menu.energy()), number(type.energy)).withStyle(ChatFormatting.GRAY));
         } else if (type.kind != MachineType.Kind.BATTERY && isHovering(ARROW_X, ARROW_Y, GuiParts.ARROW_WIDTH, GuiParts.ARROW_HEIGHT, mouseX, mouseY)) {
             progressTooltip(lines);
+            if (arrowShowsRecipes && type.kind == MachineType.Kind.RECIPE)
+                lines.add(Component.translatable("gui.aetherworks.show_recipes").withStyle(ChatFormatting.DARK_GRAY));
         } else if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index >= type.firstUpgrade() && hoveredSlot.index < type.slots()) {
             lines.add(Component.translatable("gui.aetherworks.upgrade_slot"));
             lines.add(Component.translatable("gui.aetherworks.upgrade_slot.hint").withStyle(ChatFormatting.GRAY));

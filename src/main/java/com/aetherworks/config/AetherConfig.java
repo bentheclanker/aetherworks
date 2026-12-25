@@ -21,6 +21,7 @@ public final class AetherConfig {
     public static final ModConfigSpec.BooleanValue MUTATED_MOBS;
     public static final ModConfigSpec.BooleanValue RAVENOUS_NODES;
     public static final ModConfigSpec.BooleanValue DISCHARGE_BLOCK_DAMAGE;
+    public static final ModConfigSpec.BooleanValue LENS_FINDS_PLACED;
 
     static {
         var c = new ModConfigSpec.Builder();
@@ -49,6 +50,7 @@ public final class AetherConfig {
         MUTATED_MOBS = s.comment("Corrupted land spawns mutated mobs.").translation(key("mutatedMobs")).define("mutatedMobs", true);
         RAVENOUS_NODES = s.comment("Ravenous nodes pull in and hurt nearby creatures.").translation(key("ravenousNodes")).define("ravenousNodes", true);
         DISCHARGE_BLOCK_DAMAGE = s.comment("Volatile node discharges can break blocks.").translation(key("dischargeBlockDamage")).define("dischargeBlockDamage", false);
+        LENS_FINDS_PLACED = s.comment("The Aether Lens also points to nodes that players have placed.").translation(key("lensFindsPlacedNodes")).define("lensFindsPlacedNodes", false);
         s.pop();
         for (String section : new String[]{"machines", "fluids", "nodes", "corruption", "combat"}) {
             s.translation(key("section." + section)).push(section + "Multipliers");

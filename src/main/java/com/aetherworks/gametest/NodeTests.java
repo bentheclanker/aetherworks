@@ -39,8 +39,10 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /** Nodes from tests running alongside can be close enough to form ley links, so tests allow for a changing number of them. */
 @GameTestHolder(Aetherworks.MODID)
@@ -167,6 +169,87 @@ public final class NodeTests {
         helper.assertTrue(moved.contents().equals(held), "placed node is " + moved.contents());
         helper.assertTrue(NodeJarItem.contents(player.getMainHandItem()) == null && player.getMainHandItem().is(NodeFeatureContent.JAR.get()), "no empty jar came back");
         finish(helper, placed);
+    }
+
+    /** Uses an item on top of a floor block and returns where a node would then be. */
+    private static BlockPos useOnFloor(GameTestHelper helper, Player player, ItemStack stack, BlockPos floor) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockPos clicked = helper.absolutePos(floor);
+        helper.useBlock(floor, player, new BlockHitResult(Vec3.atCenterOf(clicked).add(0, 0.5, 0), Direction.UP, clicked, false));
+        return floor.above();
+    }
+
+    @GameTest(template = "arena", batch = "nodes")
+    public static void creativeItemsPlaceGoodAndBadNodes(GameTestHelper helper) {
+        BlockPos floor = new BlockPos(2, 1, 2), above = floor.above();
+        Player creative = helper.makeMockPlayer(GameType.CREATIVE), survival = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (var item : List.of(NodeFeatureContent.GOOD_NODE.get(), NodeFeatureContent.BAD_NODE.get())) {
+            boolean bad = item == NodeFeatureContent.BAD_NODE.get();
+            useOnFloor(helper, survival, new ItemStack(item), floor);
+            helper.assertBlockPresent(Blocks.AIR, above);
+
+            useOnFloor(helper, creative, new ItemStack(item), floor);
+            NodeBlockEntity node = helper.getBlockEntity(above);
+            helper.assertTrue(node.contents().type().troubled == bad, item + " placed " + node.contents().type());
+            helper.assertTrue(node.contents().capacity() >= 400 && node.isPlaced(), "placed node is " + node.contents());
+            helper.setBlock(above, Blocks.AIR);
+
+            // Every matching type turns up, and nothing else.
+            RandomSource random = RandomSource.create(7);
+            Set<NodeType> seen = EnumSet.noneOf(NodeType.class);
+            for (int i = 0; i < 500; i++) seen.add(item.pickType(random));
+            Set<NodeType> wanted = EnumSet.allOf(NodeType.class);
+            wanted.removeIf(t -> t.troubled != bad);
+            helper.assertTrue(seen.equals(wanted), item + " picks " + seen);
+        }
+        with(AetherConfig.RAVENOUS_NODES, false, () -> {
+            RandomSource random = RandomSource.create(7);
+            for (int i = 0; i < 500; i++) helper.assertTrue(NodeFeatureContent.BAD_NODE.get().pickType(random) != NodeType.RAVENOUS, "picked a ravenous node while they are off");
+        });
+        helper.succeed();
+    }
+
+    @GameTest(template = "arena", batch = "nodes")
+    public static void catalystImprovesANodeStepByStep(GameTestHelper helper) {
+        for (NodeType type : NodeType.values()) {
+            NodeContents better = new NodeContents(type, MIX, 1000, 10, true).improved();
+            helper.assertTrue(better.equals(new NodeContents(type.troubled ? NodeType.STABLE : NodeType.BRIGHT, MIX, 1250, 1250, false)), type + " became " + better);
+        }
+        NodeBlockEntity node = place(helper, CENTRE, NodeType.TAINTED, 1000, 10);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(NodeFeatureContent.CATALYST.get(), 16));
+        helper.useBlock(CENTRE, player);
+        helper.assertTrue(node.contents().type() == NodeType.STABLE && player.getMainHandItem().getCount() == 15, "after one use: " + node.contents());
+        for (int i = 0; i < 9; i++) helper.useBlock(CENTRE, player);
+        helper.assertTrue(node.contents().type() == NodeType.BRIGHT && node.contents().capacity() == NodeContents.MAX_CAPACITY, "after ten uses: " + node.contents());
+        // 1000 needs six steps to reach 3200. A perfect node uses nothing up, even when it is not full.
+        node.setContents(node.contents().withAether(5));
+        helper.useBlock(CENTRE, player);
+        helper.assertTrue(player.getMainHandItem().getCount() == 10 && node.contents().aether() == 5, "wasted on a perfect node, " + player.getMainHandItem().getCount() + " left");
+        // A larger node than the limit is never made smaller.
+        helper.assertTrue(new NodeContents(NodeType.STABLE, MIX, 5000, 0, false).improved().capacity() == 5000, "a large node shrank");
+        finish(helper, CENTRE);
+    }
+
+    @GameTest(template = "arena", batch = "nodes")
+    public static void lensScanSkipsPlacedNodes(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        NodeBlockEntity natural = place(helper, CENTRE, NodeType.STABLE, 800, 800);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos home = useOnFloor(helper, player, NodeJarItem.filled(NodeContents.DEFAULT), new BlockPos(2, 1, 2));
+        NodeBlockEntity placed = helper.getBlockEntity(home);
+        BlockPos from = helper.absolutePos(home);
+        helper.assertTrue(placed.isPlaced() && !natural.isPlaced(), "wrong node is marked as placed");
+        RegistryAccess registries = level.registryAccess();
+        NodeBlockEntity copy = new NodeBlockEntity(placed.getBlockPos(), placed.getBlockState());
+        copy.loadWithComponents(placed.saveWithoutMetadata(registries), registries);
+        helper.assertTrue(copy.isPlaced(), "saving lost the mark");
+        // Nodes are listed from the tick after they appear.
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(AetherLensItem.findFor(level, from) == natural, "the scan did not skip the placed node");
+            with(AetherConfig.LENS_FINDS_PLACED, true, () -> helper.assertTrue(AetherLensItem.findFor(level, from) == placed, "the setting does not bring placed nodes back"));
+            finish(helper, CENTRE, home);
+        });
     }
 
     @GameTest(template = "arena", batch = "nodes")

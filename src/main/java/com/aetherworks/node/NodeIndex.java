@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 
 /** Finds loaded nodes without scanning blocks, and joins them with ley lines. Used on the server thread only. */
 @EventBusSubscriber(modid = Aetherworks.MODID)
@@ -37,13 +38,19 @@ public final class NodeIndex {
     /** Closest loaded node whose centre is within range blocks, or null. */
     @Nullable
     public static NodeBlockEntity nearest(ServerLevel level, BlockPos pos, double range) {
+        return nearest(level, pos, range, node -> true);
+    }
+
+    /** As above, but only among nodes that match. */
+    @Nullable
+    public static NodeBlockEntity nearest(ServerLevel level, BlockPos pos, double range, Predicate<NodeBlockEntity> wanted) {
         LevelNodes loaded = LEVELS.get(level);
         if (loaded == null) return null;
         NodeBlockEntity best = null;
         double bestDistance = range * range;
         for (NodeBlockEntity node : loaded.nodes.values()) {
             double distance = node.getBlockPos().distSqr(pos);
-            if (distance <= bestDistance) {
+            if (distance <= bestDistance && wanted.test(node)) {
                 best = node;
                 bestDistance = distance;
             }

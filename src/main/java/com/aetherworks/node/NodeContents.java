@@ -18,7 +18,8 @@ import java.util.List;
  * @param degraded whether the node has ever been permanently weakened
  */
 public record NodeContents(NodeType type, List<Integer> essences, int capacity, int aether, boolean degraded) {
-    public static final int MIN_CAPACITY = 100;
+    /** Natural nodes reach 1600; a catalyst can double that. */
+    public static final int MIN_CAPACITY = 100, MAX_CAPACITY = 3200;
     private static final int KINDS = Essence.values().length;
 
     /** Used for nodes placed by command, so they are predictable. */
@@ -60,6 +61,13 @@ public record NodeContents(NodeType type, List<Integer> essences, int capacity, 
     /** Never goes below {@link #MIN_CAPACITY}, unless the node was already smaller than that. */
     public NodeContents withLessCapacity(int lost) {
         return new NodeContents(type, essences, Math.max(Math.min(capacity, MIN_CAPACITY), capacity - lost), aether, degraded);
+    }
+
+    /** One step better: troubled, then stable, then bright. Also mends it, fills it and adds a quarter to its capacity. */
+    public NodeContents improved() {
+        NodeType better = type.troubled ? NodeType.STABLE : NodeType.BRIGHT;
+        int larger = Math.max(capacity, Math.min(MAX_CAPACITY, capacity + Math.max(1, capacity / 4)));
+        return new NodeContents(better, essences, larger, larger, false);
     }
 
     public NodeContents asDegraded() {

@@ -140,6 +140,7 @@ final class MachineData implements FeatureData {
         add.accept("gui.aetherworks.running", "Running");
         add.accept("gui.aetherworks.idle", "Idle");
         add.accept("gui.aetherworks.progress", "%s%% done, %s s left");
+        add.accept("gui.aetherworks.show_recipes", "Click to show recipes");
         add.accept("gui.aetherworks.fuel_left", "Fuel left: %s s");
         add.accept("gui.aetherworks.paused", "Paused: check aether and free space");
         configLang(add);
@@ -170,6 +171,7 @@ final class MachineData implements FeatureData {
         // One key serves both the switch and the multiplier of the same name.
         option(add, "nodeDegradation", "Node degradation", "Over-drained nodes can be permanently weakened. The multiplier sets how likely this is, and is used only when the preset is CUSTOM.");
         option(add, "mutatedMobs", "Mutated mobs", "Corrupted land spawns mutated mobs.");
+        option(add, "lensFindsPlacedNodes", "Lens finds placed nodes", "The Aether Lens also points to nodes that players have placed.");
         option(add, "ravenousNodes", "Ravenous nodes", "Ravenous nodes pull in and hurt nearby creatures.");
         option(add, "dischargeBlockDamage", "Discharges break blocks", "Volatile node discharges can break blocks.");
 

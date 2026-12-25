@@ -18,11 +18,13 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
+import mezz.jei.api.recipe.IFocusFactory;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IRecipesGui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
@@ -79,8 +81,27 @@ public final class AetherJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(RitualContent.PEDESTAL, RITUAL);
     }
 
+    /** Opens the machine's recipes. The screen has its own tooltip there, so JEI must not draw a second one over it. */
+    private record ArrowArea(RecipeType<?> type) implements IGuiClickableArea {
+        @Override
+        public Rect2i getArea() {
+            return new Rect2i(MachineScreen.ARROW_X, MachineScreen.ARROW_Y, GuiParts.ARROW_WIDTH, GuiParts.ARROW_HEIGHT);
+        }
+
+        @Override
+        public boolean isTooltipEnabled() {
+            return false;
+        }
+
+        @Override
+        public void onClick(IFocusFactory focusFactory, IRecipesGui recipesGui) {
+            recipesGui.showTypes(List.of(type));
+        }
+    }
+
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        MachineScreen.arrowShowsRecipes = true;
         registration.addGuiContainerHandler(MachineScreen.class, new IGuiContainerHandler<MachineScreen>() {
             /** Keeps JEI's item list off the upgrade tab. */
             @Override
@@ -92,7 +113,7 @@ public final class AetherJeiPlugin implements IModPlugin {
             @Override
             public Collection<IGuiClickableArea> getGuiClickableAreas(MachineScreen screen, double mouseX, double mouseY) {
                 RecipeType<?> type = MACHINES.get(screen.getMenu().type);
-                return type == null ? List.of() : List.of(IGuiClickableArea.createBasic(83, 35, GuiParts.ARROW_WIDTH, GuiParts.ARROW_HEIGHT, type));
+                return type == null ? List.of() : List.of(new ArrowArea(type));
             }
         });
     }

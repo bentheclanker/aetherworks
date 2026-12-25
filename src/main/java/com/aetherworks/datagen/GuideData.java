@@ -109,8 +109,9 @@ final class GuideData implements FeatureData {
         all(save, voidsteel, "voidsteel_armour", GearSet.VOIDSTEEL.chestplate, AdvancementType.CHALLENGE, 100,
                 GearSet.VOIDSTEEL.helmet, GearSet.VOIDSTEEL.chestplate, GearSet.VOIDSTEEL.leggings, GearSet.VOIDSTEEL.boots);
         var altar = all(save, voidsteel, "altar", RitualContent.ALTAR, AdvancementType.TASK, 0, RitualContent.ALTAR, RitualContent.PEDESTAL);
-        display(altar, "hollow_engineer", ModItems.HOLLOW_CORE, AdvancementType.CHALLENGE).rewards(AdvancementRewards.Builder.experience(200))
+        var boss = display(altar, "hollow_engineer", ModItems.HOLLOW_CORE, AdvancementType.CHALLENGE).rewards(AdvancementRewards.Builder.experience(200))
                 .addCriterion("hollow_engineer", killed(EntityContent.HOLLOW_ENGINEER.get())).save(save, id("hollow_engineer"));
+        item(save, boss, "catalyst", NodeFeatureContent.CATALYST, AdvancementType.GOAL);
     }
 
     private static Criterion<?> killed(EntityType<?> type) {
@@ -211,6 +212,7 @@ final class GuideData implements FeatureData {
         advancement(add, "core", "Beating Heart", "Craft an Aether Core");
         advancement(add, "tap", "On Tap", "Build a Node Tap");
         advancement(add, "jar", "Node to Go", "Craft a Node Jar");
+        advancement(add, "catalyst", "Better Than Nature", "Craft a Node Catalyst from a Hollow Core");
         advancement(add, "shard", "Essentially Yours", "Collect an essence shard");
         advancement(add, "all_shards", "Full Spectrum", "Collect a shard of all six essences");
         advancement(add, "infuser", "Steeped", "Build an Infuser");
@@ -347,12 +349,13 @@ final class GuideData implements FeatureData {
     private static void nodes(Text t) {
         t.put("title", "Nodes")
                 .put("intro", "Nodes are knots of aether that float above ground, in caves and in other dimensions. They are hard to see without help.")
-                .put("lens", "Hold or wear it to see nodes, their contents and their ley lines. Use it to point to the nearest node within %s blocks. Sneak and use to put it on.")
+                .put("lens", "Hold or wear it to see nodes, their contents and their ley lines. Use it to point to the nearest natural node within %s blocks. Nodes that players have placed are left out. Sneak and use to put it on.")
                 .put("using", "Using a node")
                 .put("tap", "Place a Node Tap within %s blocks. It stops when %s of the node's aether is left, and the node slowly refills.")
                 .put("overdrain", "A redstone signal makes the tap take everything. That corrupts the land and can weaken the node for good.")
                 .put("ley", "Nodes within %s blocks of each other are joined by ley lines, up to %s for each node. Every line makes a node refill faster.")
                 .put("jar", "Use it on a node to pick the node up, and use it again to place it. Each move costs the node a little capacity.")
+                .put("catalyst", "Use it on a node to improve it for good. A troubled node becomes stable, and a stable one becomes bright. Each use also mends the node, fills it and adds a quarter to its capacity, up to %s.")
                 .put("types", "Types of node")
                 .put("type.stable", "%s: steady and safe.")
                 .put("type.bright", "%s: large, and refills twice as fast.")
@@ -427,7 +430,7 @@ final class GuideData implements FeatureData {
                 .put("phase2", "2. It hides behind a shield and calls thralls. Kill them all to break the shield early.")
                 .put("phase3", "3. It speeds up and slams the ground. Get out of the ring of particles.")
                 .put("leave", "If everyone goes further than %s blocks away, it heals and starts again.")
-                .put("drops", "Always dropped by the boss, along with voidsteel and shards. It has no use yet, but will open Tier 3 in a later version.");
+                .put("drops", "Always dropped by the boss, along with voidsteel and shards. It makes Node Catalysts, which improve nodes for good.");
     }
 
     private static void settings(Text t) {

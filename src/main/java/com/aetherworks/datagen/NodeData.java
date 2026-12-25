@@ -56,6 +56,9 @@ final class NodeData implements FeatureData {
     @Override
     public void itemModels(ItemModelProvider p) {
         p.basicItem(NodeFeatureContent.LENS.get());
+        p.basicItem(NodeFeatureContent.CATALYST.get());
+        p.basicItem(NodeFeatureContent.GOOD_NODE.get());
+        p.basicItem(NodeFeatureContent.BAD_NODE.get());
         var filled = p.withExistingParent("node_jar_filled", "item/generated")
                 .texture("layer0", p.modLoc("item/node_jar")).texture("layer1", p.modLoc("item/node_jar_glow"));
         p.basicItem(NodeFeatureContent.JAR.get()).override().predicate(Aetherworks.id("filled"), 1).model(filled);
@@ -67,6 +70,16 @@ final class NodeData implements FeatureData {
         add.accept("item.aetherworks.aether_lens", "Aether Lens");
         add.accept("item.aetherworks.node_jar", "Node Jar");
         add.accept("item.aetherworks.node_jar.filled", "Filled Node Jar");
+        add.accept("item.aetherworks.node_catalyst", "Node Catalyst");
+        add.accept("tooltip.aetherworks.node_catalyst", "Use on a node to improve it for good. Used up.");
+        add.accept("tooltip.aetherworks.node_catalyst.steps", "Troubled becomes stable, stable becomes bright.");
+        add.accept("message.aetherworks.catalyst.improved", "%s Node, capacity %s");
+        add.accept("message.aetherworks.catalyst.perfect", "This node cannot get any better");
+        add.accept("item.aetherworks.creative_good_node", "Good Node");
+        add.accept("item.aetherworks.creative_good_node.tooltip", "Places a random stable or bright node.");
+        add.accept("item.aetherworks.creative_bad_node", "Bad Node");
+        add.accept("item.aetherworks.creative_bad_node.tooltip", "Places a random troubled node.");
+        add.accept("tooltip.aetherworks.creative_only", "Creative mode only");
         for (NodeType type : NodeType.values()) add.accept(type.translationKey(), type.displayName);
         for (Essence e : Essence.values()) add.accept("essence.aetherworks." + e.id, e.displayName);
 
@@ -77,9 +90,10 @@ final class NodeData implements FeatureData {
         add.accept("tooltip.aetherworks.node.essence", "%s: %s");
         add.accept("tooltip.aetherworks.node_jar", "Use on a node to pick it up. Each move costs it a little capacity.");
         add.accept("tooltip.aetherworks.aether_lens", "Hold or wear to see nodes and ley lines clearly.");
-        add.accept("tooltip.aetherworks.aether_lens.use", "Use to find the nearest node. Sneak and use to wear.");
+        add.accept("tooltip.aetherworks.aether_lens.use", "Use to find the nearest natural node. Sneak and use to wear.");
 
         add.accept("message.aetherworks.lens.none", "No node within %s blocks");
+        add.accept("message.aetherworks.lens.none_natural", "No natural node within %s blocks");
         add.accept("message.aetherworks.lens.found", "Node %1$s blocks %2$s");
         add.accept("message.aetherworks.lens.found_above", "Node %1$s blocks %2$s, %3$s up");
         add.accept("message.aetherworks.lens.found_below", "Node %1$s blocks %2$s, %3$s down");
@@ -107,6 +121,12 @@ final class NodeData implements FeatureData {
                 .define('G', Tags.Items.GLASS_BLOCKS).define('W', Form.WIRE.itemTag(AetherMaterial.AETHERIUM))
                 .unlockedBy("has_core", DataGen.has(ModItems.AETHER_CORE))
                 .save(out, Aetherworks.id("node_jar"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, NodeFeatureContent.CATALYST, 2)
+                .pattern("PCP").pattern("AHA").pattern("PCP")
+                .define('P', Form.PLATE.itemTag(AetherMaterial.VOIDSTEEL)).define('C', ModItems.AETHER_CORE)
+                .define('A', Form.INGOT.itemTag(AetherMaterial.AETHERIUM)).define('H', ModItems.HOLLOW_CORE)
+                .unlockedBy("has_hollow_core", DataGen.has(ModItems.HOLLOW_CORE))
+                .save(out, Aetherworks.id("node_catalyst"));
     }
 
     @Override

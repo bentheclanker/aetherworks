@@ -12,6 +12,7 @@ import com.aetherworks.machine.MachineType;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.multiblock.ForgePattern;
+import com.aetherworks.node.CreativeNodeItem;
 import com.aetherworks.node.Essence;
 import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.recipe.RitualRecipe;
@@ -240,7 +241,8 @@ public final class GuideTests {
             DisplayInfo display = a.value().display().orElseThrow();
             checkText(lang, display.getTitle(), wrong);
             checkText(lang, display.getDescription(), wrong);
-            helper.assertFalse(a.value().parent().filter(Aetherworks.id("progress/hollow_engineer")::equals).isPresent(), a.id() + " comes after the boss");
+            // Only what is made from the boss's own drop may follow it.
+            if (!a.id().getPath().equals("progress/catalyst")) helper.assertFalse(a.value().parent().filter(Aetherworks.id("progress/hollow_engineer")::equals).isPresent(), a.id() + " comes after the boss");
         }
         helper.assertTrue(wrong.isEmpty(), "missing text: " + wrong);
 
@@ -278,7 +280,7 @@ public final class GuideTests {
         Set<String> missing = new TreeSet<>();
         for (var entry : ModItems.ITEMS.getEntries()) {
             Item item = entry.get();
-            if (!progress.items.contains(item) && !expected.contains(item) && !(item instanceof SpawnEggItem)) missing.add(entry.getId().getPath());
+            if (!progress.items.contains(item) && !expected.contains(item) && !(item instanceof SpawnEggItem) && !(item instanceof CreativeNodeItem)) missing.add(entry.getId().getPath());
         }
         helper.assertTrue(missing.isEmpty(), "cannot be obtained: " + missing);
         helper.succeed();

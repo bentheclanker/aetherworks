@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "tag": "c:ingots/aetherium"
+    },
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "H": {
+      "item": "aetherworks:hollow_core"
+    },
+    "P": {
+      "tag": "c:plates/voidsteel"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "AHA",
+    "PCP"
+  ],
+  "result": {
+    "count": 2,
+    "id": "aetherworks:node_catalyst"
+  }
+}

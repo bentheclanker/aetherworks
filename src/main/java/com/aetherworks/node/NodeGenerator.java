@@ -32,16 +32,29 @@ public final class NodeGenerator {
     }
 
     public static NodeContents roll(ServerLevelAccessor level, BlockPos pos, RandomSource random) {
+        NodeGenerator g = at(level, pos, random);
+        if (!ravenousAllowed(level, pos)) g.odds[RAVENOUS.ordinal()] = 0;
+        return g.build(g.pickType());
+    }
+
+    /** As {@link #roll}, but of a chosen type. */
+    public static NodeContents create(ServerLevelAccessor level, BlockPos pos, RandomSource random, NodeType type) {
+        return at(level, pos, random).build(type);
+    }
+
+    private static NodeGenerator at(ServerLevelAccessor level, BlockPos pos, RandomSource random) {
         NodeGenerator g = new NodeGenerator(random, level.getBiome(pos));
         g.applyBiome(pos.getY() < 0 && g.biome.is(BiomeTags.IS_OVERWORLD));
-        if (!ravenousAllowed(level, pos)) g.odds[RAVENOUS.ordinal()] = 0;
-        NodeType type = g.pickType();
+        return g;
+    }
+
+    private NodeContents build(NodeType type) {
         // Two dice make middling sizes common: 400-1600, about 870 on average for most types.
         int capacity = 400 + random.nextInt(471) + random.nextInt(471);
         if (type == BRIGHT) capacity = Math.min(1600, capacity * 3 / 2);
         if (type == FADING) capacity = Math.max(400, capacity * 3 / 4);
         float fill = type == FADING ? 0.4f : 0.8f + 0.2f * random.nextFloat();
-        return new NodeContents(type, Arrays.stream(g.essences).boxed().toList(), capacity, Math.round(capacity * fill), false);
+        return new NodeContents(type, Arrays.stream(essences).boxed().toList(), capacity, Math.round(capacity * fill), false);
     }
 
     private static boolean ravenousAllowed(ServerLevelAccessor level, BlockPos pos) {

@@ -5,6 +5,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.BiFunction;
 
 /** Carries a node. Each trip costs the node a little of its capacity. */
 public final class NodeJarItem extends Item {
@@ -69,22 +71,30 @@ public final class NodeJarItem extends Item {
     }
 
     private static InteractionResult release(UseOnContext context, Player player, NodeContents held) {
+        InteractionResult result = placeNode(context, player, (level, pos) -> held);
+        if (result.consumesAction() && !context.getLevel().isClientSide && !player.hasInfiniteMaterials())
+            player.setItemInHand(context.getHand(), new ItemStack(NodeFeatureContent.JAR.get()));
+        return result;
+    }
+
+    /** Places a node on behalf of a player, where a block would go. The contents are only asked for on the server. */
+    static InteractionResult placeNode(UseOnContext context, Player player, BiFunction<ServerLevel, BlockPos, NodeContents> contents) {
         Level level = context.getLevel();
         BlockPlaceContext place = new BlockPlaceContext(context);
         BlockPos pos = place.getClickedPos();
         if (!place.canPlace() || level.isOutsideBuildHeight(pos) || !mayChange(context, player, pos)) return InteractionResult.FAIL;
-        if (!level.isClientSide) {
+        if (level instanceof ServerLevel server) {
             FluidState fluid = level.getFluidState(pos);
             BlockState state = NodeFeatureContent.NODE.get().defaultBlockState().setValue(AetherNodeBlock.WATERLOGGED, fluid.getType() == Fluids.WATER);
             if (!level.setBlock(pos, state, Block.UPDATE_ALL) || !(level.getBlockEntity(pos) instanceof NodeBlockEntity node)) return InteractionResult.FAIL;
-            node.setContents(held);
+            node.setContents(contents.apply(server, pos));
+            node.markPlaced();
             level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1f, 0.8f);
-            if (!player.hasInfiniteMaterials()) player.setItemInHand(context.getHand(), new ItemStack(NodeFeatureContent.JAR.get()));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static boolean mayChange(UseOnContext context, Player player, BlockPos pos) {
+    static boolean mayChange(UseOnContext context, Player player, BlockPos pos) {
         return context.getLevel().mayInteract(player, pos) && player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand());
     }
 

@@ -1,0 +1,34 @@
+{
+  "parent": "aetherworks:progress/hollow_engineer",
+  "criteria": {
+    "node_catalyst": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:node_catalyst"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.catalyst.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:node_catalyst"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.catalyst"
+    }
+  },
+  "requirements": [
+    [
+      "node_catalyst"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

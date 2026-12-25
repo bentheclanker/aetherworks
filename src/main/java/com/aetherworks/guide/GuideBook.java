@@ -25,6 +25,7 @@ import com.aetherworks.multiblock.ForgeContent;
 import com.aetherworks.multiblock.ForgePattern;
 import com.aetherworks.node.AetherLensItem;
 import com.aetherworks.node.Essence;
+import com.aetherworks.node.NodeContents;
 import com.aetherworks.node.NodeFeatureContent;
 import com.aetherworks.node.NodeIndex;
 import com.aetherworks.node.NodeType;
@@ -285,6 +286,7 @@ public final class GuideBook {
                 .heading("using").text("tap", MachineBlockEntity.TAP_RANGE, percent(MachineBlockEntity.SAFE_LEVEL)).text("overdrain")
                 .text("ley", (int) NodeIndex.LINK_RANGE, NodeIndex.MAX_LINKS)
                 .entry(NodeFeatureContent.JAR, "jar").craft(NodeFeatureContent.JAR)
+                .entry(NodeFeatureContent.CATALYST, "catalyst", number(NodeContents.MAX_CAPACITY)).craft(NodeFeatureContent.CATALYST)
                 .heading("types");
         for (NodeType type : NodeType.values())
             w.elements.add(new Text(w.say("type." + type.id, Component.translatable(type.translationKey()).withStyle(s -> s.withBold(true)))));

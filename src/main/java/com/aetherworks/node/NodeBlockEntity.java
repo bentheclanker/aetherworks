@@ -58,6 +58,8 @@ public class NodeBlockEntity extends BlockEntity {
     private List<BlockPos> links = List.of();
     private float carry;
     private boolean unsynced;
+    /** Set when a player put this node here, so that the lens can tell it from a natural one. */
+    private boolean placed;
 
     public NodeBlockEntity(BlockPos pos, BlockState state) {
         super(NodeFeatureContent.NODE_BE.get(), pos, state);
@@ -86,6 +88,15 @@ public class NodeBlockEntity extends BlockEntity {
         if (next.equals(contents)) return;
         contents = next;
         unsynced = true;
+        setChanged();
+    }
+
+    public boolean isPlaced() {
+        return placed;
+    }
+
+    public void markPlaced() {
+        placed = true;
         setChanged();
     }
 
@@ -277,12 +288,14 @@ public class NodeBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("Node", NodeContents.CODEC.encodeStart(NbtOps.INSTANCE, contents).getOrThrow());
+        if (placed) tag.putBoolean("Placed", true);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         if (tag.contains("Node")) contents = NodeContents.CODEC.parse(NbtOps.INSTANCE, tag.get("Node")).result().orElse(contents);
+        placed = tag.getBoolean("Placed");
         // Only sent to clients: the server works links out again whenever nodes load.
         if (tag.contains("Links")) links = Arrays.stream(tag.getLongArray("Links")).mapToObj(BlockPos::of).toList();
     }

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hollow_core": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:hollow_core"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:node_catalyst"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hollow_core"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:node_catalyst"
+    ]
+  }
+}

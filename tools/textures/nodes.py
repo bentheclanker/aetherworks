@@ -162,6 +162,41 @@ def jar_glow():
         ".....122221.....",
         "......1..1......"], p)
 
+def orb(inner, middle, outer, mark):
+    """A small node for the creative items, with a badge to tell good from bad without relying on colour."""
+    img = new()
+    for y in range(16):
+        for x in range(16):
+            d, a = math.hypot(x - 7.5, y - 7.5), math.atan2(y - 7.5, x - 7.5)
+            edge = 6.2 + 1.3 * math.cos(a * 8)
+            if d < edge: img.putpixel((x, y), (WHITE if d < 1.6 else inner if d < 3 else middle if d < 4.7 else outer) + (255,))
+    for x, y in ((x, y) for y in range(10, 16) for x in range(10, 16)): img.putpixel((x, y), (30, 26, 38, 255))
+    for x, y in mark: img.putpixel((x, y), (255, 255, 255, 255))
+    return img
+
+PLUS = [(12, 11), (13, 11), (12, 14), (13, 14)] + [(x, y) for x in range(11, 15) for y in (12, 13)]
+MINUS = [(x, y) for x in range(11, 15) for y in (12, 13)]
+
+def catalyst():
+    b, t, v = ramp(0xD9A441), ramp(0x4FE3D0), ramp(0x5B3A8C)
+    return draw([
+        ".......kk.......",
+        "......kGGk......",
+        "...kk.kwGk.kk...",
+        "..kBbkkGgkkbdk..",
+        "..kbvvkggkvvdk..",
+        "...kvVVkkVVvk...",
+        ".kkkVVwGGgVvkkk.",
+        "kGGkkVGwGgVkkggk",
+        "kwGgkVGGggVkgggk",
+        ".kkkVVGgggVvkkk.",
+        "...kvVVkkVVvk...",
+        "..kBvvkGgkvvdk..",
+        "..kbdkkGgkkddk..",
+        "...kk.kGgk.kk...",
+        "......kggk......",
+        ".......kk......."], {'k': (30, 26, 38), 'B': b[3], 'b': b[2], 'd': b[1], 'g': t[2], 'G': t[3], 'w': (236, 255, 251), 'v': v[1], 'V': v[2]})
+
 def particle():
     t = ramp(0x4FE3D0); img = new()
     for y in range(16):
@@ -174,6 +209,9 @@ def generate():
     for name, make in {'glow': glow, 'core': core, 'rays': rays, 'ring': ring, 'sparks': sparks, 'blight': blight, 'maw': maw, 'ley': ley}.items():
         save(make(), 'node/' + name)
     save(lens(), 'item/aether_lens')
+    save(catalyst(), 'item/node_catalyst')
+    save(orb(rgb(0xBFFFF4), rgb(0x4FE3D0), rgb(0xF2C14E), PLUS), 'item/creative_good_node')
+    save(orb(rgb(0xFF9AA8), rgb(0xB0304E), rgb(0x5A2A86), MINUS), 'item/creative_bad_node')
     save(jar(), 'item/node_jar')
     save(jar_glow(), 'item/node_jar_glow')
     save(particle(), 'block/aether_node')
