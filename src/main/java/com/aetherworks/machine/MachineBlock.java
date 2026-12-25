@@ -1,5 +1,6 @@
 package com.aetherworks.machine;
 
+import com.aetherworks.multiblock.ForgePartBlockEntity;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
 import com.mojang.serialization.MapCodec;
@@ -98,7 +99,7 @@ public class MachineBlock extends BaseEntityBlock {
         if (type.tanks() > 0 && FluidUtil.getFluidHandler(stack).isPresent()) {
             // Buckets may always use the machine, whatever its side settings are.
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-            if (FluidUtil.interactWithFluidHandler(player, hand, machine.fluidView(null))) return ItemInteractionResult.CONSUME;
+            if (machine.useContainer(player, hand)) return ItemInteractionResult.CONSUME;
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
@@ -116,6 +117,7 @@ public class MachineBlock extends BaseEntityBlock {
             level.updateNeighbourForOutputSignal(pos, this);
         }
         super.onRemove(state, level, pos, newState, moved);
+        if (type.isMultiblock() && !state.is(newState.getBlock())) ForgePartBlockEntity.refreshNear(level, pos);
     }
 
     @Override

@@ -65,7 +65,7 @@ public final class AetherConfig {
                     "Relaxed " + knob.forPreset(Preset.RELAXED) + ", Challenging " + knob.forPreset(Preset.CHALLENGING)
                             + ", Hardcore " + knob.forPreset(Preset.HARDCORE)).translation(key(knob.key()));
             if (knob.isCommon()) b.worldRestart();
-            knob.value = b.defineInRange(knob.key(), 1.0, 0.1, 10.0);
+            knob.value = b.defineInRange(knob.key(), 1.0, 0.1, knob.max());
         }
     }
 

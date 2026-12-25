@@ -11,6 +11,15 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "aetherworks:stored_aether"
+              ],
+              "source": "block_entity"
+            }
+          ],
           "name": "aetherworks:battery"
         }
       ],

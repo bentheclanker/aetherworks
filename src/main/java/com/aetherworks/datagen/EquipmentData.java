@@ -48,6 +48,7 @@ final class EquipmentData implements FeatureData {
         for (GearSet s : GearSet.values()) {
             tags.item(ItemTags.SWORDS, s.sword);
             tags.item(ItemTags.PICKAXES, s.pickaxe);
+            tags.item(ItemTags.CLUSTER_MAX_HARVESTABLES, s.pickaxe);
             tags.item(ItemTags.AXES, s.axe);
             tags.item(ItemTags.SHOVELS, s.shovel);
             tags.item(ItemTags.HOES, s.hoe);

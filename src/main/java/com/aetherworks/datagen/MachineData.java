@@ -1,5 +1,11 @@
 package com.aetherworks.datagen;
 
+import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.LootPool;
+import com.aetherworks.equipment.EquipmentContent;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.config.Knob;
@@ -87,7 +93,10 @@ final class MachineData implements FeatureData {
 
     @Override
     public void blockLoot(BlockLoot loot) {
-        for (MachineType type : MachineType.values()) loot.dropSelf(machine(type));
+        for (MachineType type : MachineType.values()) if (type != MachineType.BATTERY) loot.dropSelf(machine(type));
+        loot.add(machine(MachineType.BATTERY), LootTable.lootTable().withPool(LootPool.lootPool().when(ExplosionCondition.survivesExplosion())
+                .add(LootItem.lootTableItem(machine(MachineType.BATTERY)).apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                        .include(EquipmentContent.STORED_AETHER.get())))));
         loot.dropSelf(ModBlocks.MACHINE_FRAME.get());
     }
 

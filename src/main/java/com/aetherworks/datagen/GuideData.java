@@ -284,14 +284,14 @@ final class GuideData implements FeatureData {
                 .put("shapes", "Shapes")
                 .put("press", "The Press shapes ingots with a die. Some examples:")
                 .put("vanilla", "Vanilla recipes")
-                .put("gating", "Diamond tools and armour, enchanting tables, ender chests and beacons also need Aetherworks materials. The Relaxed preset leaves them as they were.");
+                .put("gating", "Diamond tools and armour, enchanting tables, ender chests and beacons also need Aetherworks materials. To turn this off, set Harder vanilla recipes to OFF in the shared settings and restart.");
     }
 
     private static void machines(Text t) {
         t.put("title", "Machines")
                 .put("intro", "Right-click a machine to open it. Its front lights up while it works.")
                 .put("sides", "Every side lets things in and out. Use the Aether Wrench on a side to change that, or sneak to change the far side.")
-                .put("breaking", "A broken machine drops its items, but fluids inside it are lost.")
+                .put("breaking", "A broken machine drops its items, but fluids and aether inside it are lost. Only the Aether Battery keeps its aether.")
                 .put("tier1", "Tier 1")
                 .put("aether_burner", "Burns furnace fuel to make aether. Stops burning while it is full.")
                 .put("crusher", "Crushes raw ore into two crushed ores, and ingots into dust.")
@@ -433,19 +433,19 @@ final class GuideData implements FeatureData {
     private static void settings(Text t) {
         t.put("title", "Settings")
                 .put("intro", "You can change how hard Aetherworks is. Open the Mods list, choose Aetherworks and press Config.")
-                .put("current", "This world uses the %s preset.")
+                .put("current", "This world's own settings use the %s preset.")
                 .put("presets", "Presets")
                 .put("preset.relaxed", "Relaxed")
                 .put("preset.challenging", "Challenging")
                 .put("preset.hardcore", "Hardcore")
                 .put("preset.custom", "Custom")
-                .put("preset.relaxed.text", "%s: faster machines, richer veins, weaker monsters and little corruption.")
+                .put("preset.relaxed.text", "%s: faster machines, weaker monsters and little corruption. As the shared preset: richer veins and normal vanilla recipes.")
                 .put("preset.challenging.text", "%s: the normal game.")
-                .put("preset.hardcore.text", "%s: slow machines, rare veins, strong monsters and fast corruption.")
+                .put("preset.hardcore.text", "%s: slow machines, strong monsters and fast corruption. As the shared preset: rare veins.")
                 .put("preset.custom.text", "%s: uses the numbers you set yourself.")
                 .put("where", "Two sets of settings")
                 .put("world", "World settings belong to one world. They cover machines, fluids, nodes, corruption and combat, and most changes work at once.")
-                .put("shared", "Shared settings cover ores, nodes in new land, vanilla recipes and Modular Arms. Changes to them need a restart, and only new chunks get different ores.")
+                .put("shared", "Shared settings have their own preset, called World generation preset. They cover ores, nodes in new land, vanilla recipes and Modular Arms. Changes to them need a restart, and only new chunks get different ores.")
                 .put("switches", "You can also turn off corruption, node damage, mutated monsters and ravenous nodes completely.");
     }
 

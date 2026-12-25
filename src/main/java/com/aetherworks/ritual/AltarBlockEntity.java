@@ -189,6 +189,7 @@ public class AltarBlockEntity extends PedestalBlockEntity {
         // Someone may switch to Peaceful or build over the altar while the ritual runs.
         Component obstacle = recipe.effect() == RitualRecipe.Effect.SUMMON && time % 10 == 0 ? obstacle(server, recipe) : null;
         if (obstacle != null) {
+            refund(server);
             fail(server, obstacle);
             return;
         }
@@ -240,11 +241,16 @@ public class AltarBlockEntity extends PedestalBlockEntity {
         server.playSound(null, offering.pos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 2f, 0.7f + 0.6f * time / DURATION);
     }
 
+    /** Gives back what was used up, for when something other than the player's handling stopped the ritual. */
+    private void refund(ServerLevel server) {
+        for (ItemStack stack : spent) Containers.dropItemStack(server, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), stack.copy());
+    }
+
     private void finish(ServerLevel server, RitualRecipe recipe) {
         Component problem = perform(server, recipe);
         if (problem != null) {
             // The player did everything right, so give back what was used up.
-            for (ItemStack stack : spent) Containers.dropItemStack(server, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), stack.copy());
+            refund(server);
             fail(server, problem);
             return;
         }

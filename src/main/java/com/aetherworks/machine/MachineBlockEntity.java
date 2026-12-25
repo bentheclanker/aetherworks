@@ -1,5 +1,10 @@
 package com.aetherworks.machine;
 
+import com.aetherworks.equipment.EquipmentContent;
+import net.minecraft.core.component.DataComponentMap;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.aetherworks.config.Knob;
 import com.aetherworks.corruption.Corruption;
 import com.aetherworks.fluid.ModFluids;
@@ -451,7 +456,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             @Override public int getSlots() { return type.itemsIn + type.itemsOut; }
             @Override public ItemStack getStackInSlot(int slot) { return items.getStackInSlot(slot); }
             @Override public int getSlotLimit(int slot) { return items.getSlotLimit(slot); }
-            @Override public boolean isItemValid(int slot, ItemStack stack) { return mode.input && slot < type.itemsIn && items.isItemValid(slot, stack); }
+            @Override public boolean isItemValid(int slot, ItemStack stack) { return !isRemoved() && mode.input && slot < type.itemsIn && items.isItemValid(slot, stack); }
 
             @Override
             public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
@@ -465,7 +470,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
 
             @Override
             public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                return mode.output && (slot >= type.itemsIn || isSpent(items.getStackInSlot(slot))) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+                return !isRemoved() && mode.output && (slot >= type.itemsIn || isSpent(items.getStackInSlot(slot))) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
             }
         };
     }
@@ -496,7 +501,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
 
             @Override
             public int fill(FluidStack resource, FluidAction action) {
-                if (resource.isEmpty()) return 0;
+                // Ports and other mods may hold on to this for a moment after the machine is gone.
+                if (resource.isEmpty() || isRemoved()) return 0;
                 // Two input tanks must never hold the same fluid, or the machine could never get its other one.
                 for (int i = 0; i < type.tanksIn; i++)
                     if (FluidStack.isSameFluidSameComponents(tanks[i].getFluid(), resource)) return mode.input ? tanks[i].fill(resource, action) : 0;
@@ -506,7 +512,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
 
             @Override
             public FluidStack drain(FluidStack resource, FluidAction action) {
-                if (mode.output) for (int i = type.tanksIn; i < tanks.length; i++) {
+                if (mode.output && !isRemoved()) for (int i = type.tanksIn; i < tanks.length; i++) {
                     FluidStack out = tanks[i].drain(resource, action);
                     if (!out.isEmpty()) return out;
                 }
@@ -515,7 +521,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
 
             @Override
             public FluidStack drain(int max, FluidAction action) {
-                if (mode.output) for (int i = type.tanksIn; i < tanks.length; i++) {
+                if (mode.output && !isRemoved()) for (int i = type.tanksIn; i < tanks.length; i++) {
                     FluidStack out = tanks[i].drain(max, action);
                     if (!out.isEmpty()) return out;
                 }
@@ -557,7 +563,37 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     void open(Player player) {
-        if (player instanceof ServerPlayer sp) sp.openMenu(this, worldPosition);
+        if (player instanceof ServerPlayer sp) sp.openMenu(this);
+    }
+
+    /** Written here rather than in open, because the game opens the menu itself for spectators. */
+    @Override
+    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(worldPosition);
+    }
+
+    /** Fills the held container from the first output tank that suits it, or else empties it into the machine. */
+    public boolean useContainer(Player player, InteractionHand hand) {
+        IItemHandler inventory = player.getCapability(Capabilities.ItemHandler.ENTITY);
+        if (inventory != null) for (int i = type.tanksIn; i < tanks.length; i++) {
+            var result = FluidUtil.tryFillContainerAndStow(player.getItemInHand(hand), tanks[i], inventory, Integer.MAX_VALUE, player, true);
+            if (!result.isSuccess()) continue;
+            player.setItemInHand(hand, result.getResult());
+            return true;
+        }
+        return FluidUtil.interactWithFluidHandler(player, hand, fluidView(null));
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        if (type.kind == MachineType.Kind.BATTERY) energy.set(Math.clamp(input.getOrDefault(EquipmentContent.STORED_AETHER.get(), 0), 0, energy.capacity));
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (type.kind == MachineType.Kind.BATTERY && energy.stored() > 0) builder.set(EquipmentContent.STORED_AETHER.get(), energy.stored());
     }
 
     @Override

@@ -29,7 +29,7 @@ public class ForgePartBlockEntity extends BlockEntity {
     }
 
     /** Rechecks every other port and vent that could share a forge with the block at pos. A new one checks itself on its first tick. */
-    static void refreshNear(Level level, BlockPos pos) {
+    public static void refreshNear(Level level, BlockPos pos) {
         if (level.isClientSide) return;
         for (BlockPos at : BlockPos.betweenClosed(pos.offset(-2, -3, -2), pos.offset(2, 3, 2)))
             if (!at.equals(pos) && level.isLoaded(at) && level.getBlockState(at).getBlock() instanceof ForgePartBlock
@@ -49,6 +49,12 @@ public class ForgePartBlockEntity extends BlockEntity {
         if (changed) level.invalidateCapabilities(worldPosition);
         boolean lit = found != null && (!(state.getBlock() instanceof ForgeVentBlock) || level.getBlockState(found).getValue(MachineBlock.LIT));
         if (state.getValue(ForgePartBlock.LIT) != lit) level.setBlock(worldPosition, state.setValue(ForgePartBlock.LIT, lit), Block.UPDATE_ALL);
+    }
+
+    /** The controller this part is linked to, or null. */
+    @Nullable
+    public BlockPos controller() {
+        return controller;
     }
 
     /** One of the controller's handlers, or null unless this is a port in a complete forge. */

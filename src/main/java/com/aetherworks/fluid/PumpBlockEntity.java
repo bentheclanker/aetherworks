@@ -73,6 +73,9 @@ public class PumpBlockEntity extends BlockEntity {
             IFluidHandler target = level.getCapability(Capabilities.FluidHandler.BLOCK, next, side.getOpposite());
             if (target != null) {
                 int moved = target.fill(be.tank.getFluid().copyWithAmount(Math.min(PUSH_PER_TICK, be.tank.getFluidAmount())), IFluidHandler.FluidAction.EXECUTE);
+                // Cauldrons only accept whole buckets.
+                if (moved == 0 && be.tank.getFluidAmount() >= FluidType.BUCKET_VOLUME)
+                    moved = target.fill(be.tank.getFluid().copyWithAmount(FluidType.BUCKET_VOLUME), IFluidHandler.FluidAction.EXECUTE);
                 be.tank.drain(moved, IFluidHandler.FluidAction.EXECUTE);
             }
         }

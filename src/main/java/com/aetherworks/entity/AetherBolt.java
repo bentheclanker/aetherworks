@@ -37,6 +37,8 @@ public class AetherBolt extends ThrowableProjectile {
     @Override
     public void tick() {
         super.tick();
+        // Aether is not slowed by water: undo the stronger drag thrown items get there (0.8 instead of 0.99).
+        if (isInWater()) setDeltaMovement(getDeltaMovement().scale(0.99 / 0.8));
         if (level().isClientSide) {
             level().addParticle(DUST, getX(), getY() + getBbHeight() / 2, getZ(), 0, 0, 0);
             if (tickCount % 2 == 0) level().addParticle(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + getBbHeight() / 2, getZ(), 0, 0, 0);

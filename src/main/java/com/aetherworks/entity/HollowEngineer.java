@@ -1,5 +1,7 @@
 package com.aetherworks.entity;
 
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.level.ClipContext;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.config.Knob;
 import net.minecraft.core.BlockPos;
@@ -89,7 +91,8 @@ public class HollowEngineer extends Monster implements PowerableMob {
     private int cooldown = 40;
     private int shieldTicks;
     private int summonCooldown;
-    private int idleTicks;
+    /** Game time when a player who could fight was last near, or -1 before the first check. */
+    private long lastFought = -1;
     private int outOfReach;
 
     public HollowEngineer(EntityType<? extends HollowEngineer> type, Level level) {
@@ -239,23 +242,38 @@ public class HollowEngineer extends Monster implements PowerableMob {
         } else {
             getNavigation().stop();
         }
-        if (distance <= SWEEP_REACH + 1) {
+        int patience = phase() == 3 ? 80 : 140;
+        boolean canAttack = canAttackFrom(position(), target);
+        if (distance <= SWEEP_REACH + 1 && canAttack) {
             outOfReach = 0;
-        } else if (++outOfReach >= (phase() == 3 ? 80 : 140)) {
-            outOfReach = 40;
+        } else if (++outOfReach >= patience) {
+            outOfReach = patience - 40;
             if (blinkTo(level, target)) {
                 outOfReach = 0;
-            } else if (!hasLineOfSight(target)) {
-                // Sealed away where nothing can reach the player: standing there only undoes the damage done.
+            } else if (!canAttack) {
+                // Sealed away where nothing can reach the player: shield up and undo the damage done.
+                setShield(SHIELD_TICKS);
                 heal(getMaxHealth() * 0.04f);
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY(0.6), getZ(), 12, 0.8, 1, 0.8, 0);
             }
         }
     }
 
+    /** Whether the hammer or the cannon could reach the target from here. */
+    private boolean canAttackFrom(Vec3 feet, LivingEntity target) {
+        if (feet.distanceTo(target.position()) <= SWEEP_REACH) return true;
+        Vec3 eye = feet.add(0, getEyeHeight(), 0);
+        return level().clip(new ClipContext(eye, target.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
+    }
+
     /** Steps through the aether to a clear spot near the target. The pause afterwards gives the player time to react. */
     private boolean blinkTo(ServerLevel level, LivingEntity target) {
-        Vec3 spot = standingSpot(level, target.position(), 3, 6, getType());
+        Vec3 spot = null;
+        for (int i = 0; i < 4 && spot == null; i++) {
+            Vec3 found = standingSpot(level, target.position(), 3, 6, getType());
+            if (found == null) return false;
+            if (canAttackFrom(found, target)) spot = found;
+        }
         if (spot == null) return false;
         burst(level, ParticleTypes.REVERSE_PORTAL, 40);
         getNavigation().stop();
@@ -446,8 +464,12 @@ public class HollowEngineer extends Monster implements PowerableMob {
     /** Counts up while no player who could fight is near. Creative and spectating players do not count. */
     private boolean abandoned(ServerLevel level) {
         Player player = level.getNearestPlayer(getX(), getY(), getZ(), ARENA_RADIUS, EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(Entity::isAlive));
-        idleTicks = player == null ? idleTicks + 20 : 0;
-        return idleTicks >= RESET_TICKS && (getHealth() < getMaxHealth() || phase() > 1);
+        long now = level.getGameTime();
+        if (lastFought < 0) lastFought = now;
+        // Checked before the timer is renewed, so time spent unloaded counts too.
+        boolean away = now - lastFought >= RESET_TICKS;
+        if (player != null) lastFought = now;
+        return away && (getHealth() < getMaxHealth() || phase() > 1);
     }
 
     private void reset(ServerLevel level) {
@@ -525,7 +547,7 @@ public class HollowEngineer extends Monster implements PowerableMob {
         tag.putInt("Phase", phase());
         tag.putInt("ShieldTicks", shieldTicks);
         tag.putInt("SummonCooldown", summonCooldown);
-        tag.putInt("IdleTicks", idleTicks);
+        tag.putLong("LastFought", lastFought);
     }
 
     @Override
@@ -534,7 +556,7 @@ public class HollowEngineer extends Monster implements PowerableMob {
         if (tag.contains("Phase")) setPhase(Mth.clamp(tag.getInt("Phase"), 1, 3));
         setShield(tag.getInt("ShieldTicks"));
         summonCooldown = tag.getInt("SummonCooldown");
-        idleTicks = tag.getInt("IdleTicks");
+        lastFought = tag.contains("LastFought") ? tag.getLong("LastFought") : -1;
         bossBar.setName(getDisplayName());
     }
 }

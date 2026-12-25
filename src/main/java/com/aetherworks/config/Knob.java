@@ -59,6 +59,11 @@ public enum Knob {
         return forPreset(isCommon() ? AetherConfig.GLOBAL_PRESET.get() : AetherConfig.PRESET.get());
     }
 
+    /** Highest value the config accepts. Minecraft caps any creature at 1024 health, and the boss starts from 300. */
+    double max() {
+        return this == BOSS_HEALTH ? 3.4 : 10;
+    }
+
     public int scale(int base) {
         return base <= 0 ? 0 : Math.max(1, (int) Math.round(base * get()));
     }
