@@ -59,6 +59,9 @@ import java.util.stream.Stream;
 public final class GuideBook {
     public sealed interface Element {}
 
+    /** An illustration, scaled down if the page is too small for it. */
+    public record Picture(ResourceLocation texture, int width, int height) implements Element {}
+
     public record Heading(Component text) implements Element {}
 
     public record Text(Component text) implements Element {}
@@ -97,6 +100,11 @@ public final class GuideBook {
 
         MutableComponent say(String key, Object... args) {
             return Component.translatable("guide.aetherworks." + id + "." + key, args);
+        }
+
+        Writer picture(String name, int width, int height) {
+            elements.add(new Picture(Aetherworks.id("textures/gui/guide/" + name + ".png"), width, height));
+            return this;
         }
 
         Writer heading(String key) {
@@ -184,6 +192,7 @@ public final class GuideBook {
 
     private static Chapter start(RecipeManager recipes) {
         return new Writer("start", recipes)
+                .picture("logo", 146, 85)
                 .text("intro")
                 .heading("first").text("ores").text("bronze").craft(Aetherworks.id("bronze_dust_by_hand"))
                 .text("frame").craft(ModBlocks.MACHINE_FRAME, machine(MachineType.AETHER_BURNER), machine(MachineType.CRUSHER), machine(MachineType.ALLOY_KILN), machine(MachineType.PRESS))
@@ -344,7 +353,7 @@ public final class GuideBook {
                 .entry(EquipmentContent.STAFF, "staff", MachineFigures.decimal(AetherStaffItem.DAMAGE), number(AetherStaffItem.COST), number(AetherStaffItem.CAPACITY))
                 .craft(EquipmentContent.STAFF)
                 .heading("mobs").text("thrall").text("shardling")
-                .heading("boss").text("summon").text("health", number((int) Math.round(health))).text("phase1").text("phase2").text("phase3")
+                .heading("boss").picture("hollow_engineer", 92, 128).text("summon").text("health", number((int) Math.round(health))).text("phase1").text("phase2").text("phase3")
                 .text("leave", (int) HollowEngineer.ARENA_RADIUS)
                 .entry(ModItems.HOLLOW_CORE, "drops")
                 .bind(GearSet.VOIDSTEEL.sword);

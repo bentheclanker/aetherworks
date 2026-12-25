@@ -204,3 +204,8 @@ tasks.register('writeCheckClasspath') {
         out.get().asFile.text = cp.files.collect { it.absolutePath }.join(File.pathSeparator)
     }
 }
+
+// The in-game tests and their arenas are only for development.
+tasks.named('jar', Jar) {
+    exclude 'com/aetherworks/gametest/**', 'data/aetherworks/structure/arena*.nbt'
+}

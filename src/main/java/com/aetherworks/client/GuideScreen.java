@@ -163,6 +163,7 @@ public final class GuideScreen extends Screen {
                 g.drawString(font, h.text().copy().withStyle(ChatFormatting.BOLD), x, y + 1, ACCENT, false);
                 g.fill(x, y + LINE + 1, x + bodyWidth, y + LINE + 2, PAPER_EDGE);
             }));
+            case GuideBook.Picture p -> addPicture(out, p);
             case GuideBook.Text t -> addLines(out, font.split(t.text(), bodyWidth));
             case GuideBook.Entry e -> addEntry(out, e);
             case GuideBook.Crafting c -> addCrafting(out, c);
@@ -170,6 +171,16 @@ public final class GuideScreen extends Screen {
             case GuideBook.Layers l -> addLayers(out, l);
             case GuideBook.Ritual r -> addRitual(out, r);
         }
+    }
+
+    private void addPicture(List<Block> out, GuideBook.Picture picture) {
+        float scale = Math.min(1, Math.min((bodyWidth - 2f) / picture.width(), (bodyHeight - 2f) / picture.height()));
+        int w = Math.round(picture.width() * scale), h = Math.round(picture.height() * scale);
+        out.add(new Block(h + 2, 5, false, (g, x, y, mx, my) -> {
+            int at = x + (bodyWidth - w) / 2;
+            g.fill(at - 1, y, at + w + 1, y + h + 2, INK);
+            g.blit(picture.texture(), at, y + 1, 0, 0, w, h, w, h);
+        }));
     }
 
     /** One block for each line, so a long paragraph can continue on the next page. */

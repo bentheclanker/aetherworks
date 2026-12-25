@@ -98,6 +98,8 @@ public final class GuideTests {
             checkText(lang, chapter.title(), wrong);
             for (var element : chapter.elements()) {
                 switch (element) {
+                    case GuideBook.Picture p -> helper.assertTrue(
+                            GuideBook.class.getResource("/assets/" + p.texture().getNamespace() + "/" + p.texture().getPath()) != null, "no picture at " + p.texture());
                     case GuideBook.Heading h -> checkText(lang, h.text(), wrong);
                     case GuideBook.Text t -> checkText(lang, t.text(), wrong);
                     case GuideBook.Entry e -> {
