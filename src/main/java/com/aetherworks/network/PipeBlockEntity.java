@@ -353,7 +353,7 @@ public class PipeBlockEntity extends BlockEntity {
         return new IFluidHandler() {
             @Override public int getTanks() { return 2; }
             @Override public FluidStack getFluidInTank(int tank) { return FluidStack.EMPTY; }
-            @Override public int getTankCapacity(int tank) { return Integer.MAX_VALUE; }
+            @Override public int getTankCapacity(int tank) { return Conduit.FLUID_PER_MOVE; }
             @Override public boolean isFluidValid(int tank, FluidStack stack) { return (tank == 0 ? first : second).isFluidValid(0, stack); }
             @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
             @Override public FluidStack drain(int max, FluidAction action) { return FluidStack.EMPTY; }

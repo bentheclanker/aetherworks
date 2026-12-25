@@ -354,7 +354,7 @@ public final class Conduit implements NetworkNode {
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int tank) { return FluidStack.EMPTY; }
             // Conduits hold nothing: the only limit is what the far ends accept.
-            @Override public int getTankCapacity(int tank) { return Integer.MAX_VALUE; }
+            @Override public int getTankCapacity(int tank) { return FLUID_PER_MOVE * tier.speed; }
             @Override public boolean isFluidValid(int tank, FluidStack stack) { return kind.carries(stack); }
             @Override public int fill(FluidStack resource, FluidAction action) { return resource.isEmpty() || !open(side) ? 0 : insertFluid(resource, origin(side), colour(side), action); }
             @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }

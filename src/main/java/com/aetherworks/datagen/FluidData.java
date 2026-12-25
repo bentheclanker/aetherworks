@@ -189,7 +189,7 @@ final class FluidData implements FeatureData {
         add.accept("message.aetherworks.pipe_mode.signal_extract", "Read signal");
 
         String gui = "gui.aetherworks.conduit.";
-        String[][] sides = {{"down", "Down"}, {"up", "Up"}, {"north", "N"}, {"south", "S"}, {"west", "W"}, {"east", "E"}};
+        String[][] sides = {{"down", "D"}, {"up", "U"}, {"north", "N"}, {"south", "S"}, {"west", "W"}, {"east", "E"}};
         for (String[] side : sides) add.accept(gui + "side." + side[0], side[1]);
         add.accept(gui + "mode", "Mode");
         add.accept(gui + "mode.hint", "Insert fills the block on this side. Extract takes from it.");

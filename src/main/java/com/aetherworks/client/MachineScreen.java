@@ -123,7 +123,10 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
         List<Component> lines = tooltip(mouseX, mouseY);
-        if (!lines.isEmpty() && menu.getCarried().isEmpty()) g.renderComponentTooltip(font, lines, mouseX, mouseY);
+        if (lines.isEmpty() || !menu.getCarried().isEmpty()) return;
+        // Wrapped to fit beside the mouse. A line that is too long would flip to the left and cover the slots.
+        int room = Math.max(120, width - mouseX - 24);
+        g.renderTooltip(font, lines.stream().flatMap(line -> font.split(line, room).stream()).toList(), mouseX, mouseY);
     }
 
     private List<Component> tooltip(int mouseX, int mouseY) {
