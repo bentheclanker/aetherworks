@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:plates/electrum"
+    },
+    {
+      "count": 4,
+      "item": "aetherworks:aether_conduit"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:lumen_shard"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:conduit_upgrade"
+    }
+  ],
+  "time": 200
+}

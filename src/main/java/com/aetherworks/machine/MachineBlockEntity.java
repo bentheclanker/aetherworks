@@ -10,6 +10,9 @@ import com.aetherworks.corruption.Corruption;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.multiblock.ForgePattern;
 import com.aetherworks.node.NodeBlockEntity;
+import com.aetherworks.network.NetworkNode;
+import com.aetherworks.network.PipeKind;
+import com.aetherworks.network.PipeNetworks;
 import com.aetherworks.node.NodeIndex;
 import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.registry.MaterialItems;
@@ -59,7 +62,7 @@ import java.util.List;
 import java.util.Objects;
 
 /** The one block entity behind every machine. {@link MachineType} decides what it does. */
-public class MachineBlockEntity extends BlockEntity implements MenuProvider {
+public class MachineBlockEntity extends BlockEntity implements MenuProvider, NetworkNode {
     public static final int TAP_RANGE = 4;
     /** A tap leaves this share of a node alone unless it has a redstone signal. */
     public static final float SAFE_LEVEL = 0.10f;
@@ -86,6 +89,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     /** The recipe that progress belongs to. Saved, so reloading a world does not restart it. */
     @Nullable private ResourceLocation recipeId;
     private boolean recheck = true;
+    /** Whether this is a tap with a Conduit Upgrade. Kept, so that the network hears when it changes. */
+    private boolean conducting;
 
     public MachineBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.MACHINE_BE.get(), pos, state);
@@ -108,6 +113,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     void contentsChanged() {
         recheck = true;
         setChanged();
+        updateConducting();
     }
 
     /** Working machines change every tick, so comparators are told separately and only when their signal changes. */
@@ -389,7 +395,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     // ---- What goes where ----
 
     public boolean acceptsItem(int slot, ItemStack stack) {
-        if (slot >= type.firstUpgrade()) return stack.is(ModItems.SPEED_UPGRADE.get()) || stack.is(ModItems.EFFICIENCY_UPGRADE.get());
+        if (slot >= type.firstUpgrade()) return stack.is(ModItems.CONDUIT_UPGRADE.get()) ? type.kind == MachineType.Kind.TAP : stack.is(ModItems.SPEED_UPGRADE.get()) || stack.is(ModItems.EFFICIENCY_UPGRADE.get());
         if (slot >= type.itemsIn) return false;
         return switch (type.kind) {
             case GENERATOR -> stack.getBurnTime(null) > 0;
@@ -429,10 +435,74 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     public SideMode cycleSide(Direction side) {
         sides[side.ordinal()] = sides[side.ordinal()].next();
         setChanged();
+        PipeNetworks.invalidate(level, worldPosition);
         level.invalidateCapabilities(worldPosition);
         // Lets pipes redraw their connection to this side.
         level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
         return sides[side.ordinal()];
+    }
+
+    // ---- A tap with a Conduit Upgrade is part of the conduit network it touches ----
+
+    private void updateConducting() {
+        boolean now = type.kind == MachineType.Kind.TAP && upgrades(ModItems.CONDUIT_UPGRADE.get()) > 0;
+        if (now == conducting) return;
+        conducting = now;
+        if (level == null) return;
+        PipeNetworks.invalidate(level, worldPosition);
+        level.invalidateCapabilities(worldPosition);
+    }
+
+    @Nullable
+    @Override
+    public PipeKind carries() {
+        return conducting ? PipeKind.AETHER : null;
+    }
+
+    /** Networks work both ways, so a side set to input or output only is treated as a neighbour instead. */
+    @Override
+    public boolean joins(Direction side) {
+        return conducting && sides[side.ordinal()] == SideMode.BOTH;
+    }
+
+    @Override
+    public boolean accepts(Direction side) {
+        return conducting && sides[side.ordinal()].input;
+    }
+
+    @Override
+    public boolean delivers(Direction side) {
+        return conducting && sides[side.ordinal()].output;
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (type.kind == MachineType.Kind.TAP) PipeNetworks.invalidate(level, worldPosition);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (type.kind == MachineType.Kind.TAP && level != null) PipeNetworks.invalidate(level, worldPosition);
+    }
+
+    /** Passes aether on without storing it. Taking aether out still uses the tap's own buffer. */
+    private IEnergyStorage conductingView(@Nullable Direction side, SideMode mode) {
+        return new IEnergyStorage() {
+            @Override
+            public int receiveEnergy(int max, boolean simulate) {
+                if (!conducting || !mode.input) return 0;
+                return PipeNetworks.insertEnergy(MachineBlockEntity.this, max, side == null ? null : worldPosition.relative(side), simulate);
+            }
+
+            @Override public int extractEnergy(int max, boolean simulate) { return mode.output ? energy.take(max, simulate) : 0; }
+            @Override public int getEnergyStored() { return energy.stored(); }
+            // Always shows some room, or other mods would stop sending when the tap's own buffer is full.
+            @Override public int getMaxEnergyStored() { return energy.capacity + PipeNetworks.CONDUIT_LIMIT; }
+            @Override public boolean canExtract() { return mode.output; }
+            @Override public boolean canReceive() { return conducting && mode.input; }
+        };
     }
 
     // ---- Capabilities. A null side means unrestricted access. ----
@@ -445,6 +515,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             boolean front = side == getBlockState().getValue(MachineBlock.FACING);
             return energy.view(mode.input && !front, mode.output && (side == null || front));
         }
+        if (conducting) return conductingView(side, mode);
         return energy.view(!type.isSource() && mode.input, type.isSource() && mode.output);
     }
 
@@ -635,5 +706,6 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         byte[] modes = tag.getByteArray("Sides");
         for (int i = 0; i < Math.min(6, modes.length); i++) sides[i] = SideMode.values()[Math.floorMod(modes[i], SideMode.values().length)];
         recheck = true;
+        updateConducting();
     }
 }

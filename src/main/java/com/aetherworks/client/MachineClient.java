@@ -32,7 +32,7 @@ final class MachineClient {
 
     @SubscribeEvent
     static void tooltips(ItemTooltipEvent event) {
-        for (var item : new DeferredItem<?>[]{ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE,
+        for (var item : new DeferredItem<?>[]{ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE,
                 ModItems.PLATE_DIE, ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE, ModItems.WRENCH, ModItems.PIPE_FILTER, ModItems.HOLLOW_CORE})
             if (event.getItemStack().is(item.get()))
                 event.getToolTip().add(Component.translatable(item.get().getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));

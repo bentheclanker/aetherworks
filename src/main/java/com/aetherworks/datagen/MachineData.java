@@ -79,7 +79,7 @@ final class MachineData implements FeatureData {
     @Override
     public void itemModels(ItemModelProvider p) {
         p.handheldItem(ModItems.WRENCH.get());
-        for (var item : List.of(ModItems.PIPE_FILTER, ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.PLATE_DIE,
+        for (var item : List.of(ModItems.PIPE_FILTER, ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE, ModItems.PLATE_DIE,
                 ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE, ModItems.AETHER_CORE, ModItems.HOLLOW_CORE)) p.basicItem(item.get());
         for (Essence e : Essence.values()) p.basicItem(ModItems.essenceShard(e));
     }
@@ -134,6 +134,8 @@ final class MachineData implements FeatureData {
         add.accept("gui.aetherworks.empty", "Empty");
         add.accept("gui.aetherworks.empty_tank", "Shift-click to throw away");
         add.accept("gui.aetherworks.upgrade_slot", "Upgrade slot");
+        item(add, "conduit_upgrade", "Conduit Upgrade", "Fits a Node Tap. Aether can then pass through it, as through a conduit.");
+        add.accept("gui.aetherworks.upgrade_slot.hint.tap", "A Conduit Upgrade lets aether pass through the tap");
         add.accept("gui.aetherworks.upgrade_slot.hint", "Holds up to 2 speed or efficiency upgrades");
         add.accept("gui.aetherworks.incomplete", "Structure incomplete");
         add.accept("gui.aetherworks.incomplete.hint", "Finish the Aether Forge around this controller");
@@ -332,6 +334,7 @@ final class MachineData implements FeatureData {
     private static void infusing(RecipeOutput out) {
         infusion(500).input(in(BRASS, GEAR), 1).input(Ingredient.of(Tags.Items.DUSTS_REDSTONE), 4).input(shard(Essence.GALE), 1).output(ModItems.SPEED_UPGRADE, 1).save(out, "speed_upgrade");
         infusion(500).input(in(INVAR, GEAR), 1).input(Ingredient.of(Tags.Items.GEMS_LAPIS), 4).input(shard(Essence.TERRA), 1).output(ModItems.EFFICIENCY_UPGRADE, 1).save(out, "efficiency_upgrade");
+        infusion(500).input(in(ELECTRUM, PLATE), 1).input(Ingredient.of(ModBlocks.CONDUIT), 4).input(shard(Essence.LUMEN), 1).output(ModItems.CONDUIT_UPGRADE, 1).save(out, "conduit_upgrade");
         // Half the aetherium, amethyst and wire of the crafted core.
         infusion(250).input(in(AETHERIUM, INGOT), 1).input(Ingredient.of(Tags.Items.GEMS_AMETHYST), 4).input(in(ELECTRUM, WIRE), 4).output(ModItems.AETHER_CORE, 2).save(out, "aether_core");
         infusion(100).input(Ingredient.of(Tags.Items.GEMS_QUARTZ), 1).output(Items.AMETHYST_SHARD, 1).save(out, "amethyst_shard");

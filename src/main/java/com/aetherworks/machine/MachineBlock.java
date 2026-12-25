@@ -1,6 +1,7 @@
 package com.aetherworks.machine;
 
 import com.aetherworks.multiblock.ForgePartBlockEntity;
+import com.aetherworks.network.PipeNetworks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
 import com.mojang.serialization.MapCodec;
@@ -118,6 +119,13 @@ public class MachineBlock extends BaseEntityBlock {
         }
         super.onRemove(state, level, pos, newState, moved);
         if (type.isMultiblock() && !state.is(newState.getBlock())) ForgePartBlockEntity.refreshNear(level, pos);
+    }
+
+    /** An upgraded tap hands aether to its neighbours as a conduit does, so its network must notice new ones. */
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
+        super.neighborChanged(state, level, pos, block, from, moved);
+        if (type.kind == MachineType.Kind.TAP) PipeNetworks.invalidate(level, pos);
     }
 
     @Override

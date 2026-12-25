@@ -248,7 +248,7 @@ public final class GuideBook {
         return w.craft(machine(MachineType.BATTERY), machine(MachineType.NODE_TAP), machine(MachineType.INFUSER), machine(MachineType.SLURRY_MIXER),
                         machine(MachineType.SLURRY_WASHER), machine(MachineType.CRYSTALLISER), machine(MachineType.PURIFIER))
                 .heading("infusing").jobs(MachineType.INFUSER)
-                .heading("upgrades").text("slots", MachineType.UPGRADES).entry(ModItems.SPEED_UPGRADE, "speed").entry(ModItems.EFFICIENCY_UPGRADE, "efficiency")
+                .heading("upgrades").text("slots", MachineType.UPGRADES).entry(ModItems.SPEED_UPGRADE, "speed").entry(ModItems.EFFICIENCY_UPGRADE, "efficiency").entry(ModItems.CONDUIT_UPGRADE, "conduit_upgrade")
                 .bind(ModBlocks.MACHINE_FRAME);
     }
 

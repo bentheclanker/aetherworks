@@ -91,7 +91,7 @@ final class GuideData implements FeatureData {
         var shard = any(save, tap, "shard", ModItems.essenceShard(Essence.LUMEN), AdvancementType.TASK, shards);
         all(save, shard, "all_shards", ModItems.essenceShard(Essence.UMBRA), AdvancementType.GOAL, 50, shards);
         var infuser = item(save, tap, "infuser", machine(MachineType.INFUSER), AdvancementType.TASK);
-        any(save, infuser, "upgrade", ModItems.SPEED_UPGRADE, AdvancementType.TASK, ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE);
+        any(save, infuser, "upgrade", ModItems.SPEED_UPGRADE, AdvancementType.TASK, ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE);
         var slurry = all(save, core, "slurry", machine(MachineType.SLURRY_WASHER), AdvancementType.GOAL, 50,
                 machine(MachineType.SLURRY_MIXER), machine(MachineType.SLURRY_WASHER), machine(MachineType.CRYSTALLISER));
         item(save, slurry, "purifier", machine(MachineType.PURIFIER), AdvancementType.TASK);
@@ -310,7 +310,8 @@ final class GuideData implements FeatureData {
                 .put("purifier", "Uses aether to clean sludge and the land around it.")
                 .put("infusing", "Infuser recipes")
                 .put("upgrades", "Upgrades")
-                .put("slots", "The tab beside a machine has %s upgrade slots. Each holds two upgrades. They only help machines that run recipes.")
+                .put("slots", "The tab beside a machine has %s upgrade slots. Each holds two upgrades. Speed and efficiency only help machines that run recipes.")
+                .put("conduit_upgrade", "Only fits a Node Tap, and one is enough. The tap becomes part of the conduits it touches, so aether from other machines and taps can pass through it.")
                 .put("speed", "Works faster, but uses more aether in all.")
                 .put("efficiency", "Uses less aether at the same speed.");
     }

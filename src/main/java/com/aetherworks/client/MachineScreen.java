@@ -115,7 +115,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 lines.add(Component.translatable("gui.aetherworks.show_recipes").withStyle(ChatFormatting.DARK_GRAY));
         } else if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index >= type.firstUpgrade() && hoveredSlot.index < type.slots()) {
             lines.add(Component.translatable("gui.aetherworks.upgrade_slot"));
-            lines.add(Component.translatable("gui.aetherworks.upgrade_slot.hint").withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("gui.aetherworks.upgrade_slot.hint" + (type.kind == MachineType.Kind.TAP ? ".tap" : "")).withStyle(ChatFormatting.GRAY));
         }
         return lines;
     }

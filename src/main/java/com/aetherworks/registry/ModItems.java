@@ -17,12 +17,13 @@ public final class ModItems {
     public static final DeferredItem<Item> PIPE_FILTER = ITEMS.registerSimpleItem("pipe_filter");
     public static final DeferredItem<Item> SPEED_UPGRADE = ITEMS.registerSimpleItem("speed_upgrade");
     public static final DeferredItem<Item> EFFICIENCY_UPGRADE = ITEMS.registerSimpleItem("efficiency_upgrade");
+    public static final DeferredItem<Item> CONDUIT_UPGRADE = ITEMS.registerSimpleItem("conduit_upgrade");
     public static final DeferredItem<Item> PLATE_DIE = ITEMS.registerSimpleItem("plate_die", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> GEAR_DIE = ITEMS.registerSimpleItem("gear_die", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> ROD_DIE = ITEMS.registerSimpleItem("rod_die", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> WIRE_DIE = ITEMS.registerSimpleItem("wire_die", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> AETHER_CORE = ITEMS.registerSimpleItem("aether_core");
-    /** Dropped by the Hollow Engineer; opens Tier 3 in a later version. */
+    /** Dropped by the Hollow Engineer; makes the Node Catalyst. */
     public static final DeferredItem<Item> HOLLOW_CORE = ITEMS.registerSimpleItem("hollow_core", new Item.Properties().fireResistant());
     private static final Map<Essence, DeferredItem<Item>> SHARDS = new EnumMap<>(Essence.class);
 

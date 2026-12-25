@@ -1,6 +1,16 @@
 {
   "parent": "aetherworks:progress/infuser",
   "criteria": {
+    "conduit_upgrade": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:conduit_upgrade"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
     "efficiency_upgrade": {
       "conditions": {
         "items": [
@@ -37,7 +47,8 @@
   "requirements": [
     [
       "speed_upgrade",
-      "efficiency_upgrade"
+      "efficiency_upgrade",
+      "conduit_upgrade"
     ]
   ],
   "sends_telemetry_event": true

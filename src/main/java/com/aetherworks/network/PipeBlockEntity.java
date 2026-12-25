@@ -1,9 +1,6 @@
 package com.aetherworks.network;
 
 import net.neoforged.neoforge.fluids.FluidType;
-import net.minecraft.world.level.block.state.properties.ChestType;
-import net.minecraft.world.level.block.ChestBlock;
-import com.aetherworks.multiblock.ForgePartBlockEntity;
 import com.aetherworks.config.Knob;
 import com.aetherworks.registry.ModContent;
 import net.minecraft.core.BlockPos;
@@ -21,7 +18,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -34,15 +30,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
-public class PipeBlockEntity extends BlockEntity {
+public class PipeBlockEntity extends BlockEntity implements NetworkNode {
     public enum Mode { INSERT, EXTRACT, OFF }
 
-    public static final int CONDUIT_LIMIT = 8000;
     private static final int INTERVAL = 10;
     private static final int ITEMS_PER_MOVE = 8;
     private static final int FLUID_PER_MOVE = 500;
@@ -65,6 +57,27 @@ public class PipeBlockEntity extends BlockEntity {
         return modes[side.ordinal()];
     }
 
+    @Override
+    public PipeKind carries() {
+        return kind;
+    }
+
+    @Override
+    public boolean joins(Direction side) {
+        return mode(side) != Mode.OFF;
+    }
+
+    @Override
+    public boolean accepts(Direction side) {
+        return joins(side);
+    }
+
+    @Override
+    public boolean delivers(Direction side) {
+        return mode(side) == Mode.INSERT;
+    }
+
+    @Override
     public int priority(Direction side) {
         return priorities[side.ordinal()];
     }
@@ -181,48 +194,19 @@ public class PipeBlockEntity extends BlockEntity {
 
     // ---- Delivering to the network ----
 
-    /** The network to deliver to, or null if this pipe is gone or the network is already delivering something. */
-    @Nullable
-    private PipeNetworks.Network idleNetwork() {
-        if (isRemoved() || !(level instanceof ServerLevel)) return null;
-        var network = PipeNetworks.get(this);
-        return network.busy ? null : network;
-    }
-
-    /** One position for all blocks that share an inventory: both halves of a chest, or a forge and its ports. */
-    @Nullable
-    private BlockPos owner(@Nullable BlockPos pos) {
-        if (pos == null || !PipeNetworks.isReady(level, pos)) return pos;
-        BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-            BlockPos other = pos.relative(ChestBlock.getConnectedDirection(state));
-            return pos.compareTo(other) <= 0 ? pos : other;
-        }
-        if (level.getBlockEntity(pos) instanceof ForgePartBlockEntity part && part.controller() != null) return part.controller();
-        return pos;
-    }
-
-    /** What an endpoint delivers into, or null if it cannot be used now. The except owner is where the goods came from. */
-    @Nullable
-    private <H> H handler(PipeNetworks.Endpoint end, BlockCapability<H, Direction> capability, @Nullable BlockPos except) {
-        if (end.pipe().isRemoved() || end.pipe().mode(end.side()) != Mode.INSERT || !PipeNetworks.isReady(level, end.target())
-                || owner(end.target()).equals(except)) return null;
-        return level.getCapability(capability, end.target(), end.side().getOpposite());
-    }
-
     private ItemStack insertItem(ItemStack stack, @Nullable BlockPos except, boolean simulate) {
-        var network = idleNetwork();
+        var network = PipeNetworks.idle(this);
         if (network == null) return stack;
         network.busy = true;
-        BlockPos from = owner(except);
+        BlockPos from = PipeNetworks.owner(level, except);
         // A block touched by two pipes must not have its space counted twice in a simulation.
         Set<BlockPos> counted = new HashSet<>();
         try {
             for (var end : network.endpoints) {
                 if (stack.isEmpty()) break;
-                BlockPos owner = owner(end.target());
+                BlockPos owner = PipeNetworks.owner(level, end.target());
                 if (!end.pipe().allows(end.side(), stack) || counted.contains(owner)) continue;
-                IItemHandler target = handler(end, Capabilities.ItemHandler.BLOCK, from);
+                IItemHandler target = PipeNetworks.handler(level, end, Capabilities.ItemHandler.BLOCK, from);
                 if (target == null) continue;
                 int before = stack.getCount();
                 stack = ItemHandlerHelper.insertItemStacked(target, stack, simulate);
@@ -235,57 +219,24 @@ public class PipeBlockEntity extends BlockEntity {
     }
 
     private int insertFluid(FluidStack stack, @Nullable BlockPos except, IFluidHandler.FluidAction action) {
-        var network = idleNetwork();
+        var network = PipeNetworks.idle(this);
         if (network == null) return 0;
         network.busy = true;
-        BlockPos from = owner(except);
+        BlockPos from = PipeNetworks.owner(level, except);
         Set<BlockPos> counted = new HashSet<>();
         int left = stack.getAmount();
         try {
             for (var end : network.endpoints) {
                 if (left <= 0) break;
-                BlockPos owner = owner(end.target());
+                BlockPos owner = PipeNetworks.owner(level, end.target());
                 if (!end.pipe().allows(end.side(), stack) || counted.contains(owner)) continue;
-                IFluidHandler target = handler(end, Capabilities.FluidHandler.BLOCK, from);
+                IFluidHandler target = PipeNetworks.handler(level, end, Capabilities.FluidHandler.BLOCK, from);
                 if (target == null) continue;
                 int filled = target.fill(stack.copyWithAmount(left), action);
                 left -= filled;
                 if (action.simulate() && filled > 0) counted.add(owner);
             }
             return stack.getAmount() - left;
-        } finally {
-            network.busy = false;
-        }
-    }
-
-    /** Shares aether between everything that wants it, starting with a different machine each time. */
-    private int insertEnergy(int amount, @Nullable BlockPos except, boolean simulate) {
-        var network = idleNetwork();
-        if (network == null || amount <= 0) return 0;
-        network.busy = true;
-        BlockPos from = owner(except);
-        int offered = Math.min(amount, CONDUIT_LIMIT), left = offered;
-        try {
-            // One entry for each block, so touching a machine twice does not give it two shares.
-            Map<BlockPos, IEnergyStorage> found = new LinkedHashMap<>();
-            for (var end : network.endpoints) {
-                BlockPos owner = owner(end.target());
-                if (found.containsKey(owner)) continue;
-                IEnergyStorage target = handler(end, Capabilities.EnergyStorage.BLOCK, from);
-                if (target != null && target.canReceive()) found.put(owner, target);
-            }
-            if (found.isEmpty()) return 0;
-            List<IEnergyStorage> targets = List.copyOf(found.values());
-            int count = targets.size(), start = network.next % count;
-            // First pass gives everyone an equal share; second pass hands out what is left.
-            // A simulation only needs the second, and running both would count the same space twice.
-            for (int pass = simulate ? 1 : 0; pass < 2; pass++) {
-                int share = pass == 0 ? Math.max(1, left / count) : left;
-                for (int i = 0; i < count && left > 0; i++)
-                    left -= targets.get((start + i) % count).receiveEnergy(Math.min(share, left), simulate);
-            }
-            if (!simulate) network.next = start + 1;
-            return offered - left;
         } finally {
             network.busy = false;
         }
@@ -306,10 +257,10 @@ public class PipeBlockEntity extends BlockEntity {
     public IEnergyStorage energyView(@Nullable Direction side) {
         if (kind != PipeKind.AETHER || !open(side)) return null;
         return new IEnergyStorage() {
-            @Override public int receiveEnergy(int max, boolean simulate) { return insertEnergy(max, origin(side), simulate); }
+            @Override public int receiveEnergy(int max, boolean simulate) { return PipeNetworks.insertEnergy(PipeBlockEntity.this, max, origin(side), simulate); }
             @Override public int extractEnergy(int max, boolean simulate) { return 0; }
             @Override public int getEnergyStored() { return 0; }
-            @Override public int getMaxEnergyStored() { return CONDUIT_LIMIT; }
+            @Override public int getMaxEnergyStored() { return PipeNetworks.CONDUIT_LIMIT; }
             @Override public boolean canExtract() { return false; }
             @Override public boolean canReceive() { return true; }
         };
