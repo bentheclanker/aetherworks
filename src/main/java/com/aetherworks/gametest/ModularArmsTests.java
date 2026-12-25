@@ -12,6 +12,7 @@ import com.aetherworks.machine.MachineType;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.network.PipeBlockEntity;
+import com.aetherworks.network.SideSettings;
 import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModBlocks;
@@ -264,7 +265,7 @@ public final class ModularArmsTests {
         helper.assertTrue(source != null, "the Seared Tank does not accept pipes");
         var bronze = ModFluids.MOLTEN.get(AetherMaterial.BRONZE).stack(1000);
         helper.assertValueEqual(source.fill(bronze, IFluidHandler.FluidAction.EXECUTE), 1000, "molten bronze accepted by the Seared Tank");
-        helper.<PipeBlockEntity>getBlockEntity(pipe).setMode(Direction.WEST, PipeBlockEntity.Mode.EXTRACT);
+        helper.<PipeBlockEntity>getBlockEntity(pipe).first().setMode(Direction.WEST, SideSettings.Mode.EXTRACT);
         helper.succeedWhen(() -> {
             var moved = helper.<TankBlockEntity>getBlockEntity(tank).tank.getFluid();
             helper.assertTrue(source.getFluidInTank(0).isEmpty() && moved.is(bronze.getFluid()), "the bronze has not moved");

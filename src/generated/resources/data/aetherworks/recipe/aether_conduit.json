@@ -1,12 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
+  "group": "aether_conduit",
   "key": {
+    "B": {
+      "tag": "c:plates/bronze"
+    },
     "C": {
       "tag": "c:wires/copper"
-    },
-    "G": {
-      "tag": "c:wires/gold"
     },
     "R": {
       "tag": "c:dusts/redstone"
@@ -14,7 +15,7 @@
   },
   "pattern": [
     "CCC",
-    "GRG",
+    "BRB",
     "CCC"
   ],
   "result": {

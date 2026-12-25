@@ -107,7 +107,7 @@ final class MachineData implements FeatureData {
         add.accept("itemGroup.aetherworks", "Aetherworks");
 
         item(add, "aether_wrench", "Aether Wrench", "Right-click a side to change it. Sneak to change the far side.");
-        item(add, "pipe_filter", "Pipe Filter", "Right-click a pipe side while holding a sample in your other hand.");
+        item(add, "pipe_filter", "Pipe Filter", "Right-click a side of an item or fluid pipe while holding a sample in your other hand.");
         item(add, "speed_upgrade", "Speed Upgrade", "Machine works 50%% faster and uses 70%% more aether.");
         item(add, "efficiency_upgrade", "Efficiency Upgrade", "Machine uses 20%% less aether.");
         item(add, "plate_die", "Plate Die", "Goes in the Press. Never wears out.");

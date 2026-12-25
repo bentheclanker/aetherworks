@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "liquid_aether_conduit",
+  "key": {
+    "A": {
+      "tag": "c:dusts/aetherium"
+    },
+    "B": {
+      "tag": "c:plates/bronze"
+    },
+    "G": {
+      "tag": "c:glass_blocks/cheap"
+    }
+  },
+  "pattern": [
+    "BGB",
+    " A "
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:liquid_aether_conduit"
+  }
+}

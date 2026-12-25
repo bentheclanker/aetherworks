@@ -1,14 +1,18 @@
 package com.aetherworks.network;
 
-import net.neoforged.neoforge.fluids.FluidType;
-import com.aetherworks.config.Knob;
+import com.aetherworks.network.SideSettings.Mode;
+import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
+import com.aetherworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -18,279 +22,329 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
+import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
-public class PipeBlockEntity extends BlockEntity implements NetworkNode {
-    public enum Mode { INSERT, EXTRACT, OFF }
-
-    private static final int INTERVAL = 10;
-    private static final int ITEMS_PER_MOVE = 8;
-    private static final int FLUID_PER_MOVE = 500;
-
-    public final PipeKind kind;
-    private final Mode[] modes = new Mode[6];
-    private final int[] priorities = new int[6];
-    private final ItemStack[] filters = new ItemStack[6];
+/** All conduits in one block, at most one of each kind, and the facade that hides them. */
+public class PipeBlockEntity extends BlockEntity {
+    private final Map<PipeKind, Conduit> conduits = new EnumMap<>(PipeKind.class);
+    @Nullable private BlockState facade;
+    /** One bit for each side where a block that is not air is next to this one. */
+    private int solid = -1;
+    /** Whether any conduit takes things from a neighbour. */
+    private boolean working;
+    /** Set while the block changes into that of another conduit, which must not lose its contents. */
+    boolean swapping;
+    @Nullable private VoxelShape shape;
     /** Hears about neighbours that start or stop accepting things. Kept in a field because the level only holds it weakly. */
     private final ICapabilityInvalidationListener neighbourListener = this::neighbourChanged;
 
     public PipeBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.PIPE_BE.get(), pos, state);
-        kind = ((PipeBlock) state.getBlock()).kind;
-        Arrays.fill(modes, Mode.INSERT);
-        Arrays.fill(filters, ItemStack.EMPTY);
+        PipeBlock block = (PipeBlock) state.getBlock();
+        conduits.put(block.kind, new Conduit(this, block.kind, block.tier));
     }
 
-    public Mode mode(Direction side) {
-        return modes[side.ordinal()];
+    // ---- Contents ----
+
+    @Nullable
+    public Conduit conduit(PipeKind kind) {
+        return conduits.get(kind);
     }
 
-    @Override
-    public PipeKind carries() {
-        return kind;
+    /** In the order of {@link PipeKind}. Never empty. */
+    public Collection<Conduit> conduits() {
+        return conduits.values();
     }
 
-    @Override
-    public boolean joins(Direction side) {
-        return mode(side) != Mode.OFF;
+    public Conduit first() {
+        return conduits.values().iterator().next();
     }
 
-    @Override
-    public boolean accepts(Direction side) {
-        return joins(side);
+    @Nullable
+    public BlockState facade() {
+        return facade;
     }
 
-    @Override
-    public boolean delivers(Direction side) {
-        return mode(side) == Mode.INSERT;
-    }
-
-    @Override
-    public int priority(Direction side) {
-        return priorities[side.ordinal()];
-    }
-
-    /** Conduits have nothing to extract, so they only switch between on and off. */
-    public Mode cycleMode(Direction side) {
-        Mode next = switch (mode(side)) {
-            case INSERT -> kind == PipeKind.AETHER ? Mode.OFF : Mode.EXTRACT;
-            case EXTRACT -> Mode.OFF;
-            case OFF -> Mode.INSERT;
-        };
-        setMode(side, next);
-        return next;
-    }
-
-    public void setMode(Direction side, Mode mode) {
-        modes[side.ordinal()] = mode;
+    public void setFacade(@Nullable BlockState look) {
+        facade = look;
         changed();
     }
 
-    public int cyclePriority(Direction side) {
-        priorities[side.ordinal()] = (priorities[side.ordinal()] + 1) % 5;
+    /** Adds a conduit. One of the same kind is replaced, but its settings stay. */
+    public void add(PipeKind kind, ConduitTier tier) {
+        Conduit added = new Conduit(this, kind, tier), old = conduits.put(kind, added);
+        if (old != null) {
+            added.copySettings(old, level.registryAccess());
+            System.arraycopy(old.emitted, 0, added.emitted, 0, 6);
+        }
+        matchBlock();
         changed();
-        return priorities[side.ordinal()];
     }
 
-    public void setFilter(Direction side, ItemStack sample) {
-        filters[side.ordinal()] = sample;
+    /** Takes out one conduit of several. The last one leaves with the block. */
+    public void remove(PipeKind kind) {
+        if (conduits.size() < 2) return;
+        Conduit old = conduits.remove(kind);
+        if (old == null) return;
+        matchBlock();
         changed();
+        releaseSignals(old);
+    }
+
+    /** The block is always that of a conduit it holds, so its name and drops make sense to other mods. */
+    private void matchBlock() {
+        PipeBlock block = (PipeBlock) getBlockState().getBlock();
+        Conduit same = conduits.get(block.kind);
+        if (level == null || level.isClientSide || same != null && same.tier == block.tier) return;
+        Conduit next = same != null ? same : first();
+        swapping = true;
+        try {
+            level.setBlock(worldPosition, ModBlocks.conduit(next.kind, next.tier).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        } finally {
+            swapping = false;
+        }
+    }
+
+    public List<ItemStack> drops() {
+        List<ItemStack> drops = new ArrayList<>();
+        for (Conduit conduit : conduits.values()) drops.add(conduit.asItem());
+        if (facade != null) drops.add(new ItemStack(ModItems.FACADE.get()));
+        return drops;
+    }
+
+    // ---- Keeping up with changes ----
+
+    void settingsChanged(Conduit conduit) {
+        if (conduit(conduit.kind) == conduit) changed();
     }
 
     private void changed() {
+        shape = null;
+        findWork();
         setChanged();
-        if (level == null) return;
+        if (!(level instanceof ServerLevel)) return;
         PipeNetworks.invalidate(level, worldPosition);
         level.invalidateCapabilities(worldPosition);
+        refresh();
+        scheduleUpdate();
+        for (Direction side : Direction.values()) {
+            BlockPos next = worldPosition.relative(side);
+            if (!PipeNetworks.isReady(level, next) || !(level.getBlockEntity(next) instanceof PipeBlockEntity other)) continue;
+            other.refresh();
+            other.scheduleUpdate();
+        }
+        sync();
+    }
+
+    private void findWork() {
+        working = false;
+        for (Conduit conduit : conduits.values()) working |= conduit.extracts();
+    }
+
+    private void sync() {
         level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
-    private boolean allows(Direction side, ItemStack stack) {
-        ItemStack filter = filters[side.ordinal()];
-        return filter.isEmpty() || ItemStack.isSameItem(filter, stack);
+    void scheduleUpdate() {
+        level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
     }
 
-    private boolean allows(Direction side, FluidStack stack) {
-        ItemStack filter = filters[side.ordinal()];
-        return filter.isEmpty() || FluidUtil.getFluidContained(filter).filter(f -> FluidStack.isSameFluid(f, stack)).isPresent();
-    }
-
-    // ---- Moving things out of inventories and tanks ----
-
-    public static void serverTick(Level level, BlockPos pos, BlockState state, PipeBlockEntity pipe) {
-        if ((level.getGameTime() + pos.asLong()) % INTERVAL != 0) return;
+    /** Looks at every neighbour again. */
+    void refresh() {
+        if (!(level instanceof ServerLevel)) return;
+        int now = 0;
+        boolean changed = false;
         for (Direction side : Direction.values()) {
-            if (pipe.mode(side) != Mode.EXTRACT) continue;
-            if (pipe.kind == PipeKind.ITEM) pipe.extractItems(side);
-            else pipe.extractFluid(side);
-        }
-    }
-
-    private void extractItems(Direction side) {
-        BlockPos from = worldPosition.relative(side);
-        IItemHandler source = PipeNetworks.isReady(level, from) ? level.getCapability(Capabilities.ItemHandler.BLOCK, from, side.getOpposite()) : null;
-        if (source == null) return;
-        int budget = Knob.PIPE_RATE.scale(ITEMS_PER_MOVE);
-        for (int slot = 0; slot < source.getSlots() && budget > 0; slot++) {
-            ItemStack offered = source.extractItem(slot, budget, true);
-            if (offered.isEmpty() || !allows(side, offered)) continue;
-            int room = offered.getCount() - insertItem(offered.copy(), from, true).getCount();
-            if (room <= 0) continue;
-            // Ask again for exactly that much, because some inventories only give all or nothing.
-            offered = source.extractItem(slot, room, true);
-            if (offered.isEmpty()) continue;
-            // Insert first, then remove exactly what was accepted, so nothing is lost or copied.
-            int moved = offered.getCount() - insertItem(offered.copy(), from, false).getCount();
-            if (moved > 0) {
-                source.extractItem(slot, moved, false);
-                budget -= moved;
+            BlockPos next = worldPosition.relative(side);
+            int bit = 1 << side.ordinal();
+            // Keep everything as it was until the chunk on that side has loaded.
+            if (!PipeNetworks.isReady(level, next)) {
+                now |= solid & bit;
+                continue;
+            }
+            boolean air = level.getBlockState(next).isAir();
+            if (!air) now |= bit;
+            PipeBlockEntity other = level.getBlockEntity(next) instanceof PipeBlockEntity be ? be : null;
+            for (Conduit conduit : conduits.values()) {
+                boolean link = other != null && PipeNetworks.joined(conduit, side);
+                boolean end = other == null && !air && conduit.joins(side) && conduit.kind.canServe(level, next, side.getOpposite());
+                boolean plate = link && conduit.kind != PipeKind.POWER && conduits.size() == 1 && other.conduits.size() > 1;
+                int links = link ? conduit.links | bit : conduit.links & ~bit;
+                int ends = end ? conduit.ends | bit : conduit.ends & ~bit;
+                int plates = plate ? conduit.plates | bit : conduit.plates & ~bit;
+                changed |= links != conduit.links || ends != conduit.ends || plates != conduit.plates;
+                conduit.links = links;
+                conduit.ends = ends;
+                conduit.plates = plates;
             }
         }
-    }
-
-    private void extractFluid(Direction side) {
-        BlockPos from = worldPosition.relative(side);
-        IFluidHandler source = PipeNetworks.isReady(level, from) ? level.getCapability(Capabilities.FluidHandler.BLOCK, from, side.getOpposite()) : null;
-        if (source == null) return;
-        int budget = Knob.PIPE_RATE.scale(FLUID_PER_MOVE);
-        if (moveFluid(side, from, source, budget) || budget >= FluidType.BUCKET_VOLUME) return;
-        // Cauldrons only move whole buckets, so try one as often as the normal rate would add up to it.
-        int every = Math.ceilDiv(FluidType.BUCKET_VOLUME, budget);
-        if ((level.getGameTime() + worldPosition.asLong()) / INTERVAL % every == 0) moveFluid(side, from, source, FluidType.BUCKET_VOLUME);
-    }
-
-    /** Moves up to budget from one of the source's tanks. Returns whether anything moved. */
-    private boolean moveFluid(Direction side, BlockPos from, IFluidHandler source, int budget) {
-        for (int tank = 0; tank < source.getTanks(); tank++) {
-            FluidStack held = source.getFluidInTank(tank);
-            if (held.isEmpty() || !allows(side, held)) continue;
-            FluidStack offered = source.drain(held.copyWithAmount(budget), IFluidHandler.FluidAction.SIMULATE);
-            if (offered.isEmpty()) continue;
-            int room = insertFluid(offered, from, IFluidHandler.FluidAction.SIMULATE);
-            if (room <= 0) continue;
-            // As with items: a cauldron, for example, refuses to give part of its contents.
-            offered = source.drain(offered.copyWithAmount(room), IFluidHandler.FluidAction.SIMULATE);
-            if (offered.isEmpty()) continue;
-            int moved = insertFluid(offered, from, IFluidHandler.FluidAction.EXECUTE);
-            if (moved > 0) {
-                source.drain(offered.copyWithAmount(moved), IFluidHandler.FluidAction.EXECUTE);
-                return true;
-            }
+        if (now != solid) {
+            solid = now;
+            PipeNetworks.invalidate(level, worldPosition);
         }
-        return false;
-    }
-
-    // ---- Delivering to the network ----
-
-    private ItemStack insertItem(ItemStack stack, @Nullable BlockPos except, boolean simulate) {
-        var network = PipeNetworks.idle(this);
-        if (network == null) return stack;
-        network.busy = true;
-        BlockPos from = PipeNetworks.owner(level, except);
-        // A block touched by two pipes must not have its space counted twice in a simulation.
-        Set<BlockPos> counted = new HashSet<>();
-        try {
-            for (var end : network.endpoints) {
-                if (stack.isEmpty()) break;
-                BlockPos owner = PipeNetworks.owner(level, end.target());
-                if (!end.pipe().allows(end.side(), stack) || counted.contains(owner)) continue;
-                IItemHandler target = PipeNetworks.handler(level, end, Capabilities.ItemHandler.BLOCK, from);
-                if (target == null) continue;
-                int before = stack.getCount();
-                stack = ItemHandlerHelper.insertItemStacked(target, stack, simulate);
-                if (simulate && stack.getCount() < before) counted.add(owner);
-            }
-            return stack;
-        } finally {
-            network.busy = false;
+        if (changed) {
+            shape = null;
+            setChanged();
+            sync();
         }
     }
 
-    private int insertFluid(FluidStack stack, @Nullable BlockPos except, IFluidHandler.FluidAction action) {
-        var network = PipeNetworks.idle(this);
-        if (network == null) return 0;
-        network.busy = true;
-        BlockPos from = PipeNetworks.owner(level, except);
-        Set<BlockPos> counted = new HashSet<>();
-        int left = stack.getAmount();
-        try {
-            for (var end : network.endpoints) {
-                if (left <= 0) break;
-                BlockPos owner = PipeNetworks.owner(level, end.target());
-                if (!end.pipe().allows(end.side(), stack) || counted.contains(owner)) continue;
-                IFluidHandler target = PipeNetworks.handler(level, end, Capabilities.FluidHandler.BLOCK, from);
-                if (target == null) continue;
-                int filled = target.fill(stack.copyWithAmount(left), action);
-                left -= filled;
-                if (action.simulate() && filled > 0) counted.add(owner);
-            }
-            return stack.getAmount() - left;
-        } finally {
-            network.busy = false;
+    /** Runs one tick after something nearby changed. */
+    void update() {
+        refresh();
+        Conduit redstone = conduit(PipeKind.REDSTONE);
+        if (redstone != null) PipeNetworks.updateRedstone(redstone);
+    }
+
+    static void serverTick(Level level, BlockPos pos, BlockState state, PipeBlockEntity bundle) {
+        if (!bundle.working) return;
+        for (Conduit conduit : List.copyOf(bundle.conduits.values())) if (conduit.extracts()) conduit.tick();
+    }
+
+    private boolean neighbourChanged() {
+        if (isRemoved()) return false;
+        if (PipeNetworks.isReady(level, worldPosition)) scheduleUpdate();
+        return true;
+    }
+
+    // ---- Redstone ----
+
+    /** Whether sides that depend on redstone are switched on: by that colour of a redstone conduit in this block, or without one, by any signal. */
+    boolean hasSignal(int channel) {
+        Conduit redstone = conduit(PipeKind.REDSTONE);
+        return redstone != null ? PipeNetworks.signal(redstone, channel) > 0 : level.hasNeighborSignal(worldPosition);
+    }
+
+    int emitted(Direction side) {
+        Conduit redstone = conduit(PipeKind.REDSTONE);
+        return redstone == null || level instanceof ServerLevel && PipeNetworks.isMuted(redstone) ? 0 : redstone.emitted[side.ordinal()];
+    }
+
+    /** Tells neighbours that the signals of a conduit that is gone have ended. */
+    void releaseSignals(Conduit conduit) {
+        for (Direction side : Direction.values()) {
+            if (conduit.emitted[side.ordinal()] == 0) continue;
+            BlockPos target = worldPosition.relative(side);
+            if (!PipeNetworks.isReady(level, target)) continue;
+            level.neighborChanged(target, getBlockState().getBlock(), worldPosition);
+            level.updateNeighborsAt(target, getBlockState().getBlock());
         }
+    }
+
+    // ---- Shape ----
+
+    VoxelShape shape() {
+        if (facade != null) return Shapes.block();
+        VoxelShape result = shape;
+        if (result == null) {
+            result = Shapes.empty();
+            boolean alone = conduits.size() == 1;
+            for (Conduit conduit : conduits.values()) {
+                result = Shapes.or(result, box(ConduitShape.core(conduit.kind, alone)));
+                for (Direction side : Direction.values()) {
+                    if (conduit.connected(side)) result = Shapes.or(result, box(ConduitShape.arm(conduit.kind, alone, side)));
+                    if (BundleLook.has(conduit.plates, side)) result = Shapes.or(result, box(ConduitShape.plate(conduit.kind, side)));
+                }
+            }
+            shape = result;
+        }
+        return result;
+    }
+
+    private static VoxelShape box(AABB pixels) {
+        return Block.box(pixels.minX, pixels.minY, pixels.minZ, pixels.maxX, pixels.maxY, pixels.maxZ);
+    }
+
+    public record Target(Conduit conduit, Direction side) {}
+
+    /** The conduit and side at a point in the level: the arm that was hit, or for a core the face that was hit. */
+    public Target target(Vec3 hit, Direction face) {
+        if (facade != null) return new Target(first(), face);
+        Vec3 point = hit.subtract(Vec3.atLowerCornerOf(worldPosition)).scale(16);
+        boolean alone = conduits.size() == 1;
+        Target best = null;
+        double nearest = Double.MAX_VALUE;
+        for (Conduit conduit : conduits.values()) {
+            double distance = ConduitShape.core(conduit.kind, alone).distanceToSqr(point);
+            if (distance < nearest) {
+                nearest = distance;
+                best = new Target(conduit, face);
+            }
+            for (Direction side : Direction.values()) {
+                if (!conduit.connected(side)) continue;
+                distance = ConduitShape.arm(conduit.kind, alone, side).distanceToSqr(point);
+                if (BundleLook.has(conduit.plates, side)) distance = Math.min(distance, ConduitShape.plate(conduit.kind, side).distanceToSqr(point));
+                if (distance < nearest) {
+                    nearest = distance;
+                    best = new Target(conduit, side);
+                }
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public ModelData getModelData() {
+        List<BundleLook.Part> parts = new ArrayList<>();
+        for (Conduit c : conduits.values()) {
+            Mode[] modes = new Mode[6];
+            for (Direction side : Direction.values()) modes[side.ordinal()] = c.mode(side);
+            parts.add(new BundleLook.Part(c.kind, c.tier, c.links, c.ends, c.plates, List.of(modes)));
+        }
+        return ModelData.builder().with(BundleLook.PROPERTY, new BundleLook(List.copyOf(parts), facade)).build();
     }
 
     // ---- Capabilities ----
 
     @Nullable
-    private BlockPos origin(@Nullable Direction side) {
-        return side == null ? null : worldPosition.relative(side);
-    }
-
-    private boolean open(@Nullable Direction side) {
-        return side == null || mode(side) != Mode.OFF;
-    }
-
-    @Nullable
     public IEnergyStorage energyView(@Nullable Direction side) {
-        if (kind != PipeKind.AETHER || !open(side)) return null;
-        return new IEnergyStorage() {
-            @Override public int receiveEnergy(int max, boolean simulate) { return PipeNetworks.insertEnergy(PipeBlockEntity.this, max, origin(side), simulate); }
-            @Override public int extractEnergy(int max, boolean simulate) { return 0; }
-            @Override public int getEnergyStored() { return 0; }
-            @Override public int getMaxEnergyStored() { return PipeNetworks.CONDUIT_LIMIT; }
-            @Override public boolean canExtract() { return false; }
-            @Override public boolean canReceive() { return true; }
-        };
+        Conduit conduit = conduit(PipeKind.POWER);
+        return conduit == null ? null : conduit.energyView(side);
     }
 
     @Nullable
     public IItemHandler itemView(@Nullable Direction side) {
-        if (kind != PipeKind.ITEM || !open(side)) return null;
-        return new IItemHandler() {
-            @Override public int getSlots() { return 1; }
-            @Override public ItemStack getStackInSlot(int slot) { return ItemStack.EMPTY; }
-            @Override public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) { return PipeBlockEntity.this.insertItem(stack.copy(), origin(side), simulate); }
-            @Override public ItemStack extractItem(int slot, int amount, boolean simulate) { return ItemStack.EMPTY; }
-            @Override public int getSlotLimit(int slot) { return 64; }
-            @Override public boolean isItemValid(int slot, ItemStack stack) { return true; }
-        };
+        Conduit conduit = conduit(PipeKind.ITEM);
+        return conduit == null ? null : conduit.itemView(side);
     }
 
+    /** Liquid Aether goes into its own conduit first, and into the fluid pipe if that has no room. */
     @Nullable
     public IFluidHandler fluidView(@Nullable Direction side) {
-        if (kind != PipeKind.FLUID || !open(side)) return null;
+        Conduit aether = conduit(PipeKind.AETHER), other = conduit(PipeKind.FLUID);
+        IFluidHandler first = aether == null ? null : aether.fluidView(side), second = other == null ? null : other.fluidView(side);
+        if (first == null || second == null) return first == null ? second : first;
         return new IFluidHandler() {
-            @Override public int getTanks() { return 1; }
+            @Override public int getTanks() { return 2; }
             @Override public FluidStack getFluidInTank(int tank) { return FluidStack.EMPTY; }
-            // Pipes hold nothing: the only limit is what the far ends accept.
             @Override public int getTankCapacity(int tank) { return Integer.MAX_VALUE; }
-            @Override public boolean isFluidValid(int tank, FluidStack stack) { return true; }
-            @Override public int fill(FluidStack resource, FluidAction action) { return resource.isEmpty() ? 0 : insertFluid(resource, origin(side), action); }
+            @Override public boolean isFluidValid(int tank, FluidStack stack) { return (tank == 0 ? first : second).isFluidValid(0, stack); }
             @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
             @Override public FluidStack drain(int max, FluidAction action) { return FluidStack.EMPTY; }
+
+            @Override
+            public int fill(FluidStack resource, FluidAction action) {
+                int filled = first.fill(resource, action);
+                // Both may lead to the same tank, so a simulation must not add up what each of them promises.
+                if (action.simulate()) return Math.max(filled, second.fill(resource, action));
+                return filled >= resource.getAmount() ? filled : filled + second.fill(resource.copyWithAmount(resource.getAmount() - filled), action);
+            }
         };
     }
 
@@ -300,16 +354,11 @@ public class PipeBlockEntity extends BlockEntity implements NetworkNode {
     public void onLoad() {
         super.onLoad();
         if (!(level instanceof ServerLevel server)) return;
+        findWork();
         PipeNetworks.invalidate(level, worldPosition);
         for (Direction side : Direction.values()) server.registerCapabilityListener(worldPosition.relative(side), neighbourListener);
         // Neighbours in other chunks may have changed while this one was unloaded.
-        server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
-    }
-
-    private boolean neighbourChanged() {
-        if (isRemoved()) return false;
-        if (PipeNetworks.isReady(level, worldPosition)) level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
-        return true;
+        scheduleUpdate();
     }
 
     @Override
@@ -321,27 +370,34 @@ public class PipeBlockEntity extends BlockEntity implements NetworkNode {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        int[] m = new int[6];
-        ListTag f = new ListTag();
-        for (int i = 0; i < 6; i++) {
-            m[i] = modes[i].ordinal();
-            f.add(filters[i].saveOptional(registries));
-        }
-        tag.putIntArray("Modes", m);
-        tag.putIntArray("Priorities", priorities.clone());
-        tag.put("Filters", f);
+        ListTag list = new ListTag();
+        for (Conduit conduit : conduits.values()) list.add(conduit.save(registries));
+        tag.put("Conduits", list);
+        if (facade != null) tag.put("Facade", NbtUtils.writeBlockState(facade));
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        int[] m = tag.getIntArray("Modes"), p = tag.getIntArray("Priorities");
-        ListTag f = tag.getList("Filters", Tag.TAG_COMPOUND);
-        for (int i = 0; i < 6; i++) {
-            if (i < m.length) modes[i] = Mode.values()[Math.floorMod(m[i], 3)];
-            if (i < p.length) priorities[i] = p[i];
-            if (i < f.size()) filters[i] = ItemStack.parseOptional(registries, f.getCompound(i));
+        if (tag.contains("Modes", Tag.TAG_INT_ARRAY)) {
+            // Saved when every block held a single conduit, that of the block itself.
+            first().loadOld(tag, registries);
+        } else {
+            Map<PipeKind, Conduit> loaded = new EnumMap<>(PipeKind.class);
+            for (Tag entry : tag.getList("Conduits", Tag.TAG_COMPOUND)) {
+                Conduit conduit = Conduit.load(this, (CompoundTag) entry, registries);
+                if (conduit != null) loaded.put(conduit.kind, conduit);
+            }
+            if (!loaded.isEmpty()) {
+                conduits.clear();
+                conduits.putAll(loaded);
+            }
         }
+        facade = tag.contains("Facade", Tag.TAG_COMPOUND) ? NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), tag.getCompound("Facade")) : null;
+        // The block it copied may belong to a mod that was removed.
+        if (facade != null && facade.isAir()) facade = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        shape = null;
+        if (level instanceof ServerLevel) changed();
     }
 
     @Override
@@ -352,5 +408,13 @@ public class PipeBlockEntity extends BlockEntity implements NetworkNode {
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        super.onDataPacket(connection, packet, registries);
+        requestModelDataUpdate();
+        // Draw the chunk again: the block itself has not changed.
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
     }
 }

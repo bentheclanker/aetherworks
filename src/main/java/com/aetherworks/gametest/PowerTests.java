@@ -185,7 +185,7 @@ public final class PowerTests {
             var registries = helper.getLevel().registryAccess();
             MachineBlockEntity copy = new MachineBlockEntity(tap.getBlockPos(), tap.getBlockState());
             copy.loadWithComponents(tap.saveWithoutMetadata(registries), registries);
-            helper.assertTrue(copy.carries() == PipeKind.AETHER, "the upgrade was forgotten");
+            helper.assertTrue(copy.carries() == PipeKind.POWER, "the upgrade was forgotten");
             // Only taps can use it.
             ItemStack upgrade = new ItemStack(ModItems.CONDUIT_UPGRADE.get());
             MachineBlockEntity crusher = machine(helper, new BlockPos(1, 2, 1), MachineType.CRUSHER, Direction.NORTH);

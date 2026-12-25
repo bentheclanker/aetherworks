@@ -7,6 +7,7 @@ import com.aetherworks.fluid.PumpBlockEntity;
 import com.aetherworks.fluid.TankBlockEntity;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineMenu;
+import com.aetherworks.network.ConduitMenu;
 import com.aetherworks.network.PipeBlockEntity;
 import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.recipe.RitualRecipe;
@@ -43,13 +44,14 @@ public final class ModContent {
     public static final Supplier<BlockEntityType<MachineBlockEntity>> MACHINE_BE = BLOCK_ENTITIES.register("machine", () -> BlockEntityType.Builder
             .of(MachineBlockEntity::new, ModBlocks.MACHINES.values().stream().map(Supplier::get).toArray(Block[]::new)).build(null));
     public static final Supplier<BlockEntityType<PipeBlockEntity>> PIPE_BE = BLOCK_ENTITIES.register("pipe", () -> BlockEntityType.Builder
-            .of(PipeBlockEntity::new, ModBlocks.CONDUIT.get(), ModBlocks.ITEM_PIPE.get(), ModBlocks.FLUID_PIPE.get()).build(null));
+            .of(PipeBlockEntity::new, ModBlocks.allConduits().toArray(Block[]::new)).build(null));
     public static final Supplier<BlockEntityType<TankBlockEntity>> TANK_BE = BLOCK_ENTITIES.register("tank",
             () -> BlockEntityType.Builder.of(TankBlockEntity::new, ModBlocks.TANK.get()).build(null));
     public static final Supplier<BlockEntityType<PumpBlockEntity>> PUMP_BE = BLOCK_ENTITIES.register("pump",
             () -> BlockEntityType.Builder.of(PumpBlockEntity::new, ModBlocks.PUMP.get()).build(null));
 
     public static final Supplier<MenuType<MachineMenu>> MACHINE_MENU = MENUS.register("machine", () -> IMenuTypeExtension.create(MachineMenu::fromNetwork));
+    public static final Supplier<MenuType<ConduitMenu>> CONDUIT_MENU = MENUS.register("conduit", () -> IMenuTypeExtension.create(ConduitMenu::fromNetwork));
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<MachineRecipe>> MACHINE_RECIPE = RECIPE_TYPES.register("machine", () -> RecipeType.simple(Aetherworks.id("machine")));
     public static final DeferredHolder<RecipeType<?>, RecipeType<RitualRecipe>> RITUAL_RECIPE = RECIPE_TYPES.register("ritual", () -> RecipeType.simple(Aetherworks.id("ritual")));

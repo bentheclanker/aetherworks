@@ -456,7 +456,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     @Nullable
     @Override
     public PipeKind carries() {
-        return conducting ? PipeKind.AETHER : null;
+        return conducting ? PipeKind.POWER : null;
     }
 
     /** Networks work both ways, so a side set to input or output only is treated as a neighbour instead. */
@@ -493,7 +493,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             @Override
             public int receiveEnergy(int max, boolean simulate) {
                 if (!conducting || !mode.input) return 0;
-                return PipeNetworks.insertEnergy(MachineBlockEntity.this, max, side == null ? null : worldPosition.relative(side), simulate);
+                return PipeNetworks.insertEnergy(MachineBlockEntity.this, max, side == null ? null : worldPosition.relative(side), 0, simulate);
             }
 
             @Override public int extractEnergy(int max, boolean simulate) { return mode.output ? energy.take(max, simulate) : 0; }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "aetherworks:conduits",
+  "textures": {
+    "particle": "aetherworks:block/advanced_liquid_aether_conduit"
+  }
+}

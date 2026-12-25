@@ -1,6 +1,7 @@
 package com.aetherworks.client.jei;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.client.ConduitScreen;
 import com.aetherworks.client.GuiParts;
 import com.aetherworks.client.MachineScreen;
 import com.aetherworks.guide.GuideBook;
@@ -102,6 +103,13 @@ public final class AetherJeiPlugin implements IModPlugin {
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         MachineScreen.arrowShowsRecipes = true;
+        registration.addGuiContainerHandler(ConduitScreen.class, new IGuiContainerHandler<ConduitScreen>() {
+            /** Keeps JEI's bookmarks off the tabs. */
+            @Override
+            public List<Rect2i> getGuiExtraAreas(ConduitScreen screen) {
+                return List.of(screen.tabArea());
+            }
+        });
         registration.addGuiContainerHandler(MachineScreen.class, new IGuiContainerHandler<MachineScreen>() {
             /** Keeps JEI's item list off the upgrade tab. */
             @Override

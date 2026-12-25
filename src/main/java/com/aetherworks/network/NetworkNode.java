@@ -5,7 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-/** A block entity that can be part of a pipe network: every pipe, and a Node Tap with a Conduit Upgrade. */
+/** A member of a network: every conduit, and a Node Tap with a Conduit Upgrade. */
 public interface NetworkNode {
     Level getLevel();
 
@@ -26,7 +26,16 @@ public interface NetworkNode {
     /** Whether it hands things to a block on that side. */
     boolean delivers(Direction side);
 
+    /** False while a side is switched off by redstone. Unlike the others this may change without rebuilding the network. */
+    default boolean active(Direction side) {
+        return true;
+    }
+
     default int priority(Direction side) {
+        return 0;
+    }
+
+    default int channel(Direction side) {
         return 0;
     }
 }

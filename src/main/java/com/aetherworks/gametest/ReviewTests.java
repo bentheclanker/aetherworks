@@ -10,6 +10,7 @@ import com.aetherworks.machine.MachineMenu;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.network.PipeBlockEntity;
+import com.aetherworks.network.SideSettings;
 import com.aetherworks.registry.ModBlocks;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
@@ -66,7 +67,7 @@ public final class ReviewTests {
         helper.setBlock(far, Blocks.CHEST);
         for (int x = 2; x <= 5; x++) helper.setBlock(new BlockPos(x, 2, 4), ModBlocks.ITEM_PIPE.get());
         helper.<ChestBlockEntity>getBlockEntity(left).setItem(0, new ItemStack(Items.COBBLESTONE, 32));
-        helper.runAfterDelay(5, () -> helper.<PipeBlockEntity>getBlockEntity(new BlockPos(2, 2, 4)).setMode(Direction.NORTH, PipeBlockEntity.Mode.EXTRACT));
+        helper.runAfterDelay(5, () -> helper.<PipeBlockEntity>getBlockEntity(new BlockPos(2, 2, 4)).first().setMode(Direction.NORTH, SideSettings.Mode.EXTRACT));
         helper.succeedWhen(() -> helper.assertValueEqual(helper.<ChestBlockEntity>getBlockEntity(far).countItem(Items.COBBLESTONE), 32, "items delivered"));
     }
 

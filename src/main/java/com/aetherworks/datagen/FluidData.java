@@ -4,11 +4,15 @@ import com.aetherworks.Aetherworks;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
+import com.aetherworks.network.ConduitTier;
 import com.aetherworks.network.PipeBlock;
+import com.aetherworks.network.PipeKind;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
+import com.aetherworks.registry.ModItems;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -20,7 +24,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
@@ -29,6 +34,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.client.model.generators.loaders.DynamicFluidContainerModelBuilder;
@@ -36,18 +42,16 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.stream.Stream;
 
 final class FluidData implements FeatureData {
     // ---- Models ----
 
     @Override
     public void blockStates(BlockStateProvider p) {
-        pipe(p, ModBlocks.CONDUIT, true);
-        pipe(p, ModBlocks.ITEM_PIPE, false);
-        pipe(p, ModBlocks.FLUID_PIPE, false);
+        ModBlocks.allConduits().forEach(block -> conduit(p, block));
 
         // Glass and frame share a texture: the frame parts take its opaque edges, the panes its clear middle.
         BlockModelBuilder tank = p.models().withExistingParent("portable_tank", p.mcLoc("block/block")).renderType("cutout")
@@ -70,31 +74,27 @@ final class FluidData implements FeatureData {
         }
     }
 
-    private static void pipe(BlockStateProvider p, DeferredBlock<PipeBlock> block, boolean glows) {
-        String name = block.getId().getPath();
-        BlockModelBuilder core = pipeModel(p, name, "_core", glows), arm = pipeModel(p, name, "_arm", glows), item = pipeModel(p, name, "_inventory", glows);
-        core(core, glows);
-        arm(arm, false, glows);
+    /** Placed conduits are drawn by ConduitModel. Only the item has a model of its own. */
+    private static void conduit(BlockStateProvider p, PipeBlock block) {
+        String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+        boolean glows = block.kind == PipeKind.POWER;
+        BlockModelBuilder placed = p.models().withExistingParent(name, p.mcLoc("block/block")).texture("particle", p.modLoc("block/" + name));
+        placed.customLoader((parent, files) -> new CustomLoaderBuilder<BlockModelBuilder>(Aetherworks.id("conduits"), parent, files, false) {});
+        p.simpleBlock(block, placed);
+
+        BlockModelBuilder item = pipeModel(p, name, "_inventory", glows);
         core(item, glows);
         arm(item, false, glows);
         arm(item, true, glows);
-        // Pipes are thin, so show them larger than a full block in the inventory.
+        // Conduits are thin, so show them larger than a full block in the inventory.
         item.transforms().transform(ItemDisplayContext.GUI).rotation(30, 225, 0).scale(0.9f).end().end();
-
-        var states = p.getMultipartBuilder(block.get());
-        states.part().modelFile(core).addModel().end();
-        for (Direction side : Direction.values()) {
-            int x = side == Direction.DOWN ? 90 : side == Direction.UP ? 270 : 0;
-            int y = side.getAxis() == Direction.Axis.Y ? 0 : ((int) side.toYRot() + 180) % 360;
-            states.part().modelFile(arm).rotationX(x).rotationY(y).addModel().condition(PipeBlock.SIDES.get(side), true).end();
-        }
-        p.simpleBlockItem(block.get(), item);
+        p.simpleBlockItem(block, item);
     }
 
     private static BlockModelBuilder pipeModel(BlockStateProvider p, String name, String suffix, boolean glows) {
         var model = p.models().withExistingParent(name + suffix, p.mcLoc("block/block"))
                 .texture("particle", p.modLoc("block/" + name)).texture("pipe", p.modLoc("block/" + name));
-        return glows ? model.texture("glow", p.modLoc("block/" + name + "_glow")).renderType("cutout") : model;
+        return glows ? model.texture("glow", p.modLoc("block/aether_conduit_glow")).renderType("cutout") : model;
     }
 
     /** The texture layout used here is described in tools/textures/fluids.py. */
@@ -122,6 +122,7 @@ final class FluidData implements FeatureData {
 
     @Override
     public void itemModels(ItemModelProvider p) {
+        p.basicItem(ModItems.FACADE.get());
         for (ModFluids.Entry fluid : ModFluids.all())
             p.getBuilder(fluid.bucket().getId().getPath()).parent(new ModelFile.UncheckedModelFile("neoforge:item/default"))
                     .texture("base", p.modLoc("item/fluid_bucket")).texture("fluid", p.modLoc("item/fluid_bucket_fluid"))
@@ -136,9 +137,7 @@ final class FluidData implements FeatureData {
             add.accept("fluid_type.aetherworks." + fluid.id(), fluid.name());
             add.accept("item.aetherworks." + fluid.id() + "_bucket", fluid.name() + " Bucket");
         }
-        add.accept("block.aetherworks.aether_conduit", "Aether Conduit");
-        add.accept("block.aetherworks.item_pipe", "Item Pipe");
-        add.accept("block.aetherworks.fluid_pipe", "Fluid Pipe");
+        conduitText(add);
         add.accept("block.aetherworks.portable_tank", "Portable Tank");
         add.accept("block.aetherworks.pump", "Pump");
         add.accept("block.aetherworks.fluid_drain", "Fluid Drain");
@@ -149,25 +148,70 @@ final class FluidData implements FeatureData {
         add.accept("message.aetherworks.filter_set", "%s: only %s may pass");
         add.accept("message.aetherworks.filter_cleared", "%s: filter cleared");
         add.accept("message.aetherworks.filter_no_fluid", "%s does not hold a fluid");
-        add.accept("message.aetherworks.priority", "%s: priority %s");
-        add.accept("message.aetherworks.pipe_mode.insert", "insert");
-        add.accept("message.aetherworks.pipe_mode.extract", "extract");
-        add.accept("message.aetherworks.pipe_mode.off", "off");
 
         tooltip(add, "portable_tank", "%s: %s / %s mB");
         tooltip(add, "portable_tank_empty", "Empty. Holds %s mB");
         tooltip(add, "portable_tank_keeps", "Keeps its contents when broken");
-        tooltip(add, "aether_conduit", "Carries aether between machines");
-        tooltip(add, "aether_conduit_wrench", "Wrench: switch a side on or off");
-        tooltip(add, "item_pipe", "Moves items between inventories");
-        tooltip(add, "fluid_pipe", "Moves fluids between tanks and machines");
-        tooltip(add, "pipe_wrench", "Wrench: set a side to insert, extract or off");
-        tooltip(add, "pipe_priority", "Sneak + wrench: set priority. Higher fills first");
-        tooltip(add, "pipe_filter", "Pipe Filter: only pass the sample in your off hand");
         tooltip(add, "pump", "Uses aether to lift fluid from the pool below");
         tooltip(add, "fluid_drain", "Destroys any fluid piped into it");
         tooltip(add, "fluid_drain_sludge", "Needs a redstone signal to accept Aether Sludge, which corrupts the land");
         tooltip(add, "aether_sludge_bucket", "Pouring this out corrupts the land");
+    }
+
+    private static void conduitText(BiConsumer<String, String> add) {
+        Map<PipeKind, String> names = Map.of(PipeKind.POWER, "Aether Conduit", PipeKind.ITEM, "Item Pipe", PipeKind.FLUID, "Fluid Pipe",
+                PipeKind.AETHER, "Liquid Aether Conduit", PipeKind.REDSTONE, "Redstone Conduit");
+        ModBlocks.allConduits().forEach(block -> add.accept(block.getDescriptionId(), switch (block.tier) {
+            case BASIC -> "";
+            case IMPROVED -> "Improved ";
+            case ADVANCED -> "Advanced ";
+        } + names.get(block.kind)));
+        add.accept(PipeKind.POWER.translationKey() + ".tooltip", "Carries aether, which is the same as FE, between machines");
+        add.accept(PipeKind.ITEM.translationKey() + ".tooltip", "Moves items between inventories");
+        add.accept(PipeKind.FLUID.translationKey() + ".tooltip", "Moves fluids between tanks and machines");
+        add.accept(PipeKind.AETHER.translationKey() + ".tooltip", "Moves only Liquid Aether, apart from other fluids");
+        add.accept(PipeKind.REDSTONE.translationKey() + ".tooltip", "Carries 16 separate redstone signals");
+        tooltip(add, "conduit.speed", "Moves %s times as much as the basic one");
+        tooltip(add, "conduit.share", "Different conduits can share one block. Sneak-click to swap tiers");
+        tooltip(add, "conduit.wrench", "Wrench: open the settings of a side. Sneak + wrench: change its mode");
+        tooltip(add, "conduit.redstone", "Lets other conduits in its block obey a chosen colour");
+        add.accept("item.aetherworks.conduit_facade", "Conduit Facade");
+        add.accept("item.aetherworks.conduit_facade.tooltip", "Right-click a conduit while holding a full block in your other hand. The block is not used up.");
+
+        add.accept("message.aetherworks.conduit_side", "%s, %s");
+        add.accept("message.aetherworks.filter_none", "%s cannot be filtered");
+        add.accept("message.aetherworks.facade_sample", "Hold a full block in your other hand for the facade to copy");
+        add.accept("message.aetherworks.pipe_mode.insert", "Insert");
+        add.accept("message.aetherworks.pipe_mode.extract", "Extract");
+        add.accept("message.aetherworks.pipe_mode.both", "Insert and extract");
+        add.accept("message.aetherworks.pipe_mode.off", "Off");
+        add.accept("message.aetherworks.pipe_mode.signal_insert", "Send signal");
+        add.accept("message.aetherworks.pipe_mode.signal_extract", "Read signal");
+
+        String gui = "gui.aetherworks.conduit.";
+        String[][] sides = {{"down", "Down"}, {"up", "Up"}, {"north", "N"}, {"south", "S"}, {"west", "W"}, {"east", "E"}};
+        for (String[] side : sides) add.accept(gui + "side." + side[0], side[1]);
+        add.accept(gui + "mode", "Mode");
+        add.accept(gui + "mode.hint", "Insert fills the block on this side. Extract takes from it.");
+        add.accept(gui + "mode.redstone.hint", "Read takes the signal of the block on this side. Send passes the signal on to it.");
+        add.accept(gui + "priority", "Priority");
+        add.accept(gui + "priority.hint", "Sides with a higher priority are filled first.");
+        add.accept(gui + "channel", "Colour");
+        add.accept(gui + "channel.hint", "Things only travel between sides of the same colour. Right-click to go back.");
+        add.accept(gui + "control", "Works");
+        add.accept(gui + "control.hint", "Whether this side needs a redstone signal, next to this block or from a Redstone Conduit in it.");
+        add.accept(gui + "control.always", "Always");
+        add.accept(gui + "control.with_signal", "With signal");
+        add.accept(gui + "control.without_signal", "Without signal");
+        add.accept(gui + "signal.hint", "The colour of the Redstone Conduit that this side obeys. Right-click to go back.");
+        add.accept(gui + "allow", "Allow listed");
+        add.accept(gui + "deny", "Block listed");
+        add.accept(gui + "deny.hint", "Whether only the things in the filter may pass, or everything else. An empty filter lets everything pass.");
+        add.accept(gui + "same_item", "Ignore details");
+        add.accept(gui + "exact", "Match details");
+        add.accept(gui + "exact.hint", "Whether names, enchantments and wear must match too.");
+        add.accept(gui + "filter.hint", "Click with an item to add it to the filter. The item is not used up.");
+        add.accept(gui + "filter.fluid.hint", "Click with a filled bucket or tank to add its fluid to the filter. It is not used up.");
     }
 
     private static void tooltip(BiConsumer<String, String> add, String key, String text) {
@@ -178,23 +222,32 @@ final class FluidData implements FeatureData {
 
     @Override
     public void recipes(RecipeOutput out, HolderLookup.Provider registries) {
-        TagKey<Item> copperWire = Form.WIRE.itemTag(AetherMaterial.COPPER), goldWire = Form.WIRE.itemTag(AetherMaterial.GOLD);
+        TagKey<Item> copperWire = Form.WIRE.itemTag(AetherMaterial.COPPER);
         TagKey<Item> tin = Form.PLATE.itemTag(AetherMaterial.TIN), lead = Form.PLATE.itemTag(AetherMaterial.LEAD);
         TagKey<Item> bronze = Form.PLATE.itemTag(AetherMaterial.BRONZE), copper = Form.PLATE.itemTag(AetherMaterial.COPPER);
         TagKey<Item> gear = Form.GEAR.itemTag(AetherMaterial.BRONZE);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.CONDUIT, 8)
-                .pattern("CCC").pattern("GRG").pattern("CCC")
-                .define('C', copperWire).define('G', goldWire).define('R', Tags.Items.DUSTS_REDSTONE)
-                .unlockedBy("has_copper_wire", DataGen.has(copperWire)).save(out, Aetherworks.id("aether_conduit"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.ITEM_PIPE, 6)
-                .pattern("PGP").define('P', tin).define('G', Tags.Items.GLASS_BLOCKS_CHEAP)
-                .unlockedBy("has_tin_plate", DataGen.has(tin)).save(out, Aetherworks.id("item_pipe"));
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.FLUID_PIPE, 6)
-                .pattern("PGP").define('G', Tags.Items.GLASS_BLOCKS_CHEAP)
-                .define('P', Ingredient.fromValues(Stream.of(new Ingredient.TagValue(bronze), new Ingredient.TagValue(copper))))
-                .unlockedBy("has_bronze_plate", DataGen.has(bronze)).unlockedBy("has_copper_plate", DataGen.has(copper))
-                .save(out, Aetherworks.id("fluid_pipe"));
+        TagKey<Item> aetherium = Form.PLATE.itemTag(AetherMaterial.AETHERIUM), voidsteel = Form.PLATE.itemTag(AetherMaterial.VOIDSTEEL);
+        conduit(ModBlocks.CONDUIT, 8, "CCC", "BRB", "CCC").define('C', copperWire).define('B', bronze).define('R', Tags.Items.DUSTS_REDSTONE)
+                .unlockedBy("has_copper_wire", DataGen.has(copperWire)).save(out);
+        conduit(ModBlocks.ITEM_PIPE, 8, "BGB", " T ").define('B', bronze).define('T', tin).define('G', Tags.Items.GLASS_BLOCKS_CHEAP)
+                .unlockedBy("has_bronze_plate", DataGen.has(bronze)).save(out);
+        conduit(ModBlocks.FLUID_PIPE, 8, "BGB", " C ").define('B', bronze).define('C', copper).define('G', Tags.Items.GLASS_BLOCKS_CHEAP)
+                .unlockedBy("has_bronze_plate", DataGen.has(bronze)).save(out);
+        TagKey<Item> dust = Form.DUST.itemTag(AetherMaterial.AETHERIUM);
+        conduit(ModBlocks.LIQUID_AETHER_CONDUIT, 8, "BGB", " A ").define('B', bronze).define('A', dust).define('G', Tags.Items.GLASS_BLOCKS_CHEAP)
+                .unlockedBy("has_aetherium_dust", DataGen.has(dust)).save(out);
+        conduit(ModBlocks.REDSTONE_CONDUIT, 8, "RBR", "BGB", "RBR").define('B', bronze).define('R', Tags.Items.DUSTS_REDSTONE).define('G', Tags.Items.GLASS_BLOCKS_CHEAP)
+                .unlockedBy("has_bronze_plate", DataGen.has(bronze)).save(out);
+        ModBlocks.CONDUITS.values().stream().filter(tiers -> tiers.size() > 1).forEach(tiers -> {
+            var basic = tiers.get(ConduitTier.BASIC);
+            var improved = tiers.get(ConduitTier.IMPROVED);
+            conduit(improved, 8, "PPP", "PMP", "PPP").define('P', basic).define('M', aetherium).unlockedBy("has_basic", DataGen.has(basic)).save(out);
+            conduit(tiers.get(ConduitTier.ADVANCED), 8, "PPP", "PMP", "PPP").define('P', improved).define('M', voidsteel).unlockedBy("has_improved", DataGen.has(improved)).save(out);
+        });
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModItems.FACADE, 8)
+                .pattern("NPN").pattern("P P").pattern("NPN").define('N', Tags.Items.NUGGETS_IRON).define('P', Items.PAPER)
+                .unlockedBy("has_conduit", DataGen.has(ModBlocks.CONDUIT)).save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, ModBlocks.TANK)
                 .pattern("PGP").pattern("G G").pattern("PGP").define('P', tin).define('G', Tags.Items.GLASS_BLOCKS_CHEAP)
                 .unlockedBy("has_tin_plate", DataGen.has(tin)).save(out, Aetherworks.id("portable_tank"));
@@ -207,17 +260,21 @@ final class FluidData implements FeatureData {
                 .unlockedBy("has_lead_plate", DataGen.has(lead)).save(out, Aetherworks.id("fluid_drain"));
     }
 
+    private static ShapedRecipeBuilder conduit(ItemLike result, int count, String... rows) {
+        var builder = ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, result, count).group(DataGen.name(result));
+        for (String row : rows) builder.pattern(row);
+        return builder;
+    }
+
     @Override
     public void tags(TagSink tags) {
-        tags.block(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.CONDUIT.get(), ModBlocks.ITEM_PIPE.get(), ModBlocks.FLUID_PIPE.get(),
-                ModBlocks.TANK.get(), ModBlocks.PUMP.get(), ModBlocks.DRAIN.get());
+        tags.block(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.allConduits().toArray(Block[]::new));
+        tags.block(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.TANK.get(), ModBlocks.PUMP.get(), ModBlocks.DRAIN.get());
     }
 
     @Override
     public void blockLoot(BlockLoot loot) {
-        loot.dropSelf(ModBlocks.CONDUIT.get());
-        loot.dropSelf(ModBlocks.ITEM_PIPE.get());
-        loot.dropSelf(ModBlocks.FLUID_PIPE.get());
+        ModBlocks.allConduits().forEach(loot::dropSelf);
         loot.dropSelf(ModBlocks.PUMP.get());
         loot.dropSelf(ModBlocks.DRAIN.get());
         loot.add(ModBlocks.TANK.get(), LootTable.lootTable().withPool(LootPool.lootPool().add(LootItem.lootTableItem(ModBlocks.TANK)

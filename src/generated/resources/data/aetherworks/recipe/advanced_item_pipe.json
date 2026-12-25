@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "advanced_item_pipe",
+  "key": {
+    "M": {
+      "tag": "c:plates/voidsteel"
+    },
+    "P": {
+      "item": "aetherworks:improved_item_pipe"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PMP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:advanced_item_pipe"
+  }
+}

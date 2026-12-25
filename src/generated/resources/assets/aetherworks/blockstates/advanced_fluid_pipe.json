@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "aetherworks:block/advanced_fluid_pipe"
+    }
+  }
+}

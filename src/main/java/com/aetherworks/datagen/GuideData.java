@@ -336,15 +336,25 @@ final class GuideData implements FeatureData {
 
     private static void pipes(Text t) {
         t.put("title", "Pipes and conduits")
-                .put("intro", "Each kind connects to its own kind and to anything that can use it, including other mods' machines.")
-                .put("conduit", "Carries aether and shares it evenly. Aether is the same as FE.")
+                .put("intro", "Each kind connects to its own kind and to anything that can use it, including other mods' machines. Different kinds can share one block.")
+                .put("conduit", "Carries up to %s aether each tick and shares it evenly. Aether is the same as FE.")
                 .put("item", "Moves items between machines and chests.")
                 .put("fluid", "Moves fluids between machines and tanks.")
+                .put("liquid_aether", "Moves only Liquid Aether, so it never mixes with other fluids.")
+                .put("redstone", "Carries 16 redstone signals, one for each colour. Set a side to read a signal, and the others send it on.")
+                .put("sharing", "Several in one block")
+                .put("adding", "Use a conduit on a block that holds other kinds to add it. Breaking the block takes out only the one you look at.")
+                .put("facade", "Hides conduits behind the look of a full block in your other hand. Break the block once to take the facade off.")
+                .put("tiers", "Faster conduits")
+                .put("improved", "Moves %s times as much. A line is only as fast as its slowest piece. Sneak and use a conduit on another tier to swap them.")
+                .put("advanced", "Moves %s times as much as the basic one.")
                 .put("settings", "Pipe settings")
-                .put("modes", "Use it on the side of a pipe to choose insert, extract or off. On a conduit it switches the side on or off.")
-                .put("extract", "Machines and chests do not push things out. Set the pipe side that touches them to extract.")
-                .put("priority", "Sneak and use the wrench to set a side's priority from 0 to 4. Higher priorities are filled first.")
-                .put("filter", "Use it on a pipe side with a sample in your other hand, and only that may pass. For fluids, use a filled bucket or tank. An empty hand clears the filter.");
+                .put("modes", "Use it on the side of a conduit to open its settings. Sneak and use it to change only the mode.")
+                .put("extract", "Machines and chests do not push things out. Set the side that touches them to extract.")
+                .put("priority", "Sides with a higher priority, from 0 to 9, are filled first.")
+                .put("filter", "Sets a filter without opening the settings: use it on a side with a sample in your other hand. The settings hold up to nine samples and can block them instead.")
+                .put("colours", "Things only travel between sides of the same colour, so one line can carry 16 separate routes.")
+                .put("control", "A side can work always, only with a redstone signal, or only without one. A Redstone Conduit in the same block lets you choose a colour to obey.");
     }
 
     private static void nodes(Text t) {

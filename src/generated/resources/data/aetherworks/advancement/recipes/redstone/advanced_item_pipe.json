@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_improved": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:improved_item_pipe"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:advanced_item_pipe"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_improved"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:advanced_item_pipe"
+    ]
+  }
+}

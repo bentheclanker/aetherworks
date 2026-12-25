@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "improved_liquid_aether_conduit",
+  "key": {
+    "M": {
+      "tag": "c:plates/aetherium"
+    },
+    "P": {
+      "item": "aetherworks:liquid_aether_conduit"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PMP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:improved_liquid_aether_conduit"
+  }
+}

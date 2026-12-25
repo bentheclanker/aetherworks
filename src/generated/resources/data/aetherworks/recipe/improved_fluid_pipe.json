@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "improved_fluid_pipe",
+  "key": {
+    "M": {
+      "tag": "c:plates/aetherium"
+    },
+    "P": {
+      "item": "aetherworks:fluid_pipe"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PMP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:improved_fluid_pipe"
+  }
+}

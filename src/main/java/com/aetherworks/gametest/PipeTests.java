@@ -6,9 +6,9 @@ import com.aetherworks.machine.MachineBlock;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.machine.SideMode;
-import com.aetherworks.network.PipeBlock;
+import com.aetherworks.network.Conduit;
 import com.aetherworks.network.PipeBlockEntity;
-import com.aetherworks.network.PipeBlockEntity.Mode;
+import com.aetherworks.network.SideSettings.Mode;
 import com.aetherworks.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,8 +43,8 @@ public final class PipeTests {
         for (int x = 2; x <= 4; x++) helper.setBlock(at(x), pipe);
     }
 
-    private static PipeBlockEntity pipe(GameTestHelper helper, int x) {
-        return helper.getBlockEntity(at(x));
+    private static Conduit pipe(GameTestHelper helper, int x) {
+        return helper.<PipeBlockEntity>getBlockEntity(at(x)).first();
     }
 
     private static TankBlockEntity tank(GameTestHelper helper, BlockPos pos) {
@@ -64,7 +64,7 @@ public final class PipeTests {
     }
 
     /** Offers fluid to a pipe, as a machine next to it would. */
-    private static int fill(PipeBlockEntity pipe, Fluid fluid, int amount) {
+    private static int fill(Conduit pipe, Fluid fluid, int amount) {
         return pipe.fluidView(null).fill(new FluidStack(fluid, amount), FluidAction.EXECUTE);
     }
 
@@ -172,13 +172,13 @@ public final class PipeTests {
     public static void breakingAPipeSplitsTheNetwork(GameTestHelper helper) {
         TankBlockEntity to = tank(helper, END);
         line(helper, ModBlocks.FLUID_PIPE.get());
-        PipeBlockEntity start = pipe(helper, 2);
+        Conduit start = pipe(helper, 2);
         helper.assertValueEqual(fill(start, Fluids.WATER, 100), 100, "fluid sent through the whole line");
-        PipeBlockEntity removed = pipe(helper, 3);
+        Conduit removed = pipe(helper, 3);
         helper.setBlock(at(3), Blocks.AIR);
         helper.assertValueEqual(fill(start, Fluids.WATER, 100), 0, "fluid sent across the gap");
         helper.assertValueEqual(fill(removed, Fluids.WATER, 100), 0, "fluid sent through a removed pipe");
-        helper.assertBlockProperty(at(2), PipeBlock.SIDES.get(Direction.EAST), false);
+        helper.assertFalse(pipe(helper, 2).connected(Direction.EAST), "an arm still points into the gap");
         helper.setBlock(at(3), ModBlocks.FLUID_PIPE.get());
         helper.assertValueEqual(fill(start, Fluids.WATER, 100), 100, "fluid sent after the repair");
         helper.assertValueEqual(to.tank.getFluidAmount(), 200, "fluid delivered");
@@ -222,16 +222,15 @@ public final class PipeTests {
     /** Closing a machine's side does not change its block, so the conduit has to be told. */
     @GameTest(template = "arena")
     public static void armsFollowMachineSides(GameTestHelper helper) {
-        var arm = PipeBlock.SIDES.get(Direction.EAST);
         helper.setBlock(at(4), ModBlocks.CONDUIT.get());
         helper.setBlock(END, ModBlocks.MACHINES.get(MachineType.CRUSHER).get());
         helper.runAfterDelay(5, () -> {
-            helper.assertBlockProperty(at(4), arm, true);
+            helper.assertTrue(pipe(helper, 4).connected(Direction.EAST), "no arm towards the machine");
             MachineBlockEntity machine = helper.getBlockEntity(END);
             while (machine.side(Direction.WEST) != SideMode.OFF) machine.cycleSide(Direction.WEST);
         });
         helper.runAfterDelay(10, () -> {
-            helper.assertBlockProperty(at(4), arm, false);
+            helper.assertFalse(pipe(helper, 4).connected(Direction.EAST), "an arm towards a closed side");
             helper.succeed();
         });
     }
@@ -240,17 +239,17 @@ public final class PipeTests {
     public static void pipeSettingsSurviveSaving(GameTestHelper helper) {
         TankBlockEntity to = tank(helper, END);
         helper.setBlock(at(4), ModBlocks.FLUID_PIPE.get());
-        PipeBlockEntity before = pipe(helper, 4);
+        Conduit before = pipe(helper, 4);
         before.setMode(Direction.UP, Mode.OFF);
         before.setMode(Direction.NORTH, Mode.EXTRACT);
         before.cyclePriority(Direction.EAST);
         before.cyclePriority(Direction.EAST);
         before.setFilter(Direction.EAST, new ItemStack(Items.LAVA_BUCKET));
-        CompoundTag saved = before.saveWithoutMetadata(helper.getLevel().registryAccess());
+        CompoundTag saved = before.bundle.saveWithoutMetadata(helper.getLevel().registryAccess());
         helper.setBlock(at(4), Blocks.AIR);
         helper.setBlock(at(4), ModBlocks.FLUID_PIPE.get());
-        PipeBlockEntity after = pipe(helper, 4);
-        after.loadWithComponents(saved, helper.getLevel().registryAccess());
+        pipe(helper, 4).bundle.loadWithComponents(saved, helper.getLevel().registryAccess());
+        Conduit after = pipe(helper, 4);
         helper.assertValueEqual(after.mode(Direction.UP), Mode.OFF, "top side");
         helper.assertValueEqual(after.mode(Direction.NORTH), Mode.EXTRACT, "north side");
         helper.assertValueEqual(after.mode(Direction.EAST), Mode.INSERT, "east side");

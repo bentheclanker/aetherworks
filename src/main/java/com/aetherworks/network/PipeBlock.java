@@ -1,5 +1,6 @@
 package com.aetherworks.network;
 
+import com.aetherworks.network.PipeBlockEntity.Target;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
 import com.mojang.serialization.MapCodec;
@@ -10,12 +11,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -23,68 +26,48 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Map;
+import java.util.List;
 
-/** Aether conduit, item pipe or fluid pipe. */
+/**
+ * There is one block for each conduit item. It starts with that conduit, and others can join it: what the block really
+ * holds is up to its {@link PipeBlockEntity}.
+ */
 public class PipeBlock extends BaseEntityBlock {
-    public static final Map<Direction, BooleanProperty> SIDES = net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
-    private static final VoxelShape[] SHAPES = makeShapes();
     public final PipeKind kind;
+    public final ConduitTier tier;
 
-    public PipeBlock(PipeKind kind, Properties properties) {
+    public PipeBlock(PipeKind kind, ConduitTier tier, Properties properties) {
         super(properties);
         this.kind = kind;
-        BlockState state = stateDefinition.any();
-        for (BooleanProperty side : SIDES.values()) state = state.setValue(side, false);
-        registerDefaultState(state);
+        this.tier = tier;
     }
 
     @Override
     protected MapCodec<? extends BaseEntityBlock> codec() {
-        return simpleCodec(p -> new PipeBlock(kind, p));
+        return simpleCodec(p -> new PipeBlock(kind, tier, p));
     }
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        SIDES.values().forEach(builder::add);
+    @Nullable
+    static PipeBlockEntity bundle(BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof PipeBlockEntity bundle ? bundle : null;
     }
 
-    private static VoxelShape[] makeShapes() {
-        VoxelShape[] shapes = new VoxelShape[64];
-        for (int mask = 0; mask < 64; mask++) {
-            VoxelShape shape = Block.box(5, 5, 5, 11, 11, 11);
-            for (Direction d : Direction.values()) if ((mask & 1 << d.ordinal()) != 0) shape = Shapes.or(shape, arm(d));
-            shapes[mask] = shape;
-        }
-        return shapes;
-    }
-
-    private static VoxelShape arm(Direction d) {
-        return switch (d) {
-            case DOWN -> Block.box(6, 0, 6, 10, 5, 10);
-            case UP -> Block.box(6, 11, 6, 10, 16, 10);
-            case NORTH -> Block.box(6, 6, 0, 10, 10, 5);
-            case SOUTH -> Block.box(6, 6, 11, 10, 10, 16);
-            case WEST -> Block.box(0, 6, 6, 5, 10, 10);
-            case EAST -> Block.box(11, 6, 6, 16, 10, 10);
-        };
-    }
+    // ---- Shape and signals ----
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        int mask = 0;
-        for (Direction d : Direction.values()) if (state.getValue(SIDES.get(d))) mask |= 1 << d.ordinal();
-        return SHAPES[mask];
+        PipeBlockEntity bundle = bundle(level, pos);
+        return bundle == null ? Block.box(5, 5, 5, 11, 11, 11) : bundle.shape();
     }
 
     @Override
@@ -92,47 +75,53 @@ public class PipeBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
-    private boolean connects(LevelAccessor accessor, BlockPos pos, BlockState state, Direction dir) {
-        if (accessor.getBlockEntity(pos) instanceof PipeBlockEntity self && self.mode(dir) == PipeBlockEntity.Mode.OFF) return false;
-        BlockPos other = pos.relative(dir);
-        // Keep the arm as it was until the chunk it points into has loaded.
-        if (accessor instanceof Level level && !PipeNetworks.isReady(level, other)) return state.getValue(SIDES.get(dir));
-        if (accessor.getBlockState(other).getBlock() instanceof PipeBlock pipe)
-            return pipe.kind == kind && !(accessor.getBlockEntity(other) instanceof PipeBlockEntity be && be.mode(dir.getOpposite()) == PipeBlockEntity.Mode.OFF);
-        return accessor instanceof Level level && kind.canServe(level, other, dir.getOpposite());
+    @Override
+    protected boolean isSignalSource(BlockState state) {
+        return true;
     }
 
-    BlockState withConnections(LevelAccessor level, BlockPos pos, BlockState state) {
-        for (Direction d : Direction.values()) state = state.setValue(SIDES.get(d), connects(level, pos, state, d));
-        return state;
+    /** The direction is seen from the block that asks. */
+    @Override
+    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        PipeBlockEntity bundle = bundle(level, pos);
+        return bundle == null ? 0 : bundle.emitted(direction.getOpposite());
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return withConnections(context.getLevel(), context.getClickedPos(), defaultBlockState());
+    protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        return getSignal(state, level, pos, direction);
     }
 
+    /** Redstone dust only turns towards redstone conduits. */
     @Override
-    protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        return state.setValue(SIDES.get(dir), connects(level, pos, state, dir));
+    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+        PipeBlockEntity bundle = bundle(level, pos);
+        Conduit redstone = bundle == null || direction == null ? null : bundle.conduit(PipeKind.REDSTONE);
+        return redstone != null && redstone.joins(direction.getOpposite());
     }
+
+    // ---- Changes around it ----
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
         super.neighborChanged(state, level, pos, block, from, moved);
-        if (!level.isClientSide) refresh(state, level, pos);
+        PipeBlockEntity bundle = level.isClientSide ? null : bundle(level, pos);
+        if (bundle == null) return;
+        bundle.refresh();
+        if (bundle.conduit(PipeKind.REDSTONE) != null) bundle.scheduleUpdate();
     }
 
-    /** Scheduled by the block entity when a neighbour changes what it offers without changing its block. */
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        refresh(state, level, pos);
+        PipeBlockEntity bundle = bundle(level, pos);
+        if (bundle != null) bundle.update();
     }
 
-    private void refresh(BlockState state, Level level, BlockPos pos) {
-        PipeNetworks.invalidate(level, pos);
-        BlockState updated = withConnections(level, pos, state);
-        if (updated != state) level.setBlock(pos, updated, Block.UPDATE_CLIENTS);
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        PipeBlockEntity bundle = bundle(level, pos);
+        if (bundle != null) bundle.refresh();
     }
 
     @Override
@@ -143,46 +132,107 @@ public class PipeBlock extends BaseEntityBlock {
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        PipeBlockEntity bundle = bundle(level, pos);
+        if (bundle != null && bundle.swapping) return;
+        Conduit redstone = bundle == null ? null : bundle.conduit(PipeKind.REDSTONE);
         super.onRemove(state, level, pos, newState, moved);
         PipeNetworks.invalidate(level, pos);
+        if (redstone != null && !state.is(newState.getBlock())) bundle.releaseSignals(redstone);
     }
 
-    /** The arm that was clicked, or the face of the core if no arm was hit. */
-    private static Direction clickedSide(BlockHitResult hit, BlockPos pos) {
-        Vec3 v = hit.getLocation().subtract(Vec3.atCenterOf(pos));
-        double x = Math.abs(v.x), y = Math.abs(v.y), z = Math.abs(v.z);
-        if (Math.max(x, Math.max(y, z)) <= 3.01 / 16) return hit.getDirection();
-        return Direction.getNearest(v.x, v.y, v.z);
+    // ---- Taking it apart ----
+
+    @Nullable
+    private static Target looksAt(PipeBlockEntity bundle, @Nullable HitResult hit) {
+        return hit instanceof BlockHitResult at && at.getBlockPos().equals(bundle.getBlockPos()) ? bundle.target(at.getLocation(), at.getDirection()) : null;
     }
+
+    /** Breaks the facade first, then only the conduit that the player looks at, until one is left. */
+    @Override
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+        PipeBlockEntity bundle = bundle(level, pos);
+        if (bundle == null || bundle.facade() == null && bundle.conduits().size() < 2) return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+        if (level.isClientSide) return false;
+        ItemStack drop;
+        if (bundle.facade() != null) {
+            bundle.setFacade(null);
+            drop = new ItemStack(ModItems.FACADE.get());
+        } else {
+            Target target = looksAt(bundle, player.pick(player.blockInteractionRange() + 1, 1, false));
+            Conduit conduit = target == null ? bundle.first() : target.conduit();
+            drop = conduit.asItem();
+            bundle.remove(conduit.kind);
+        }
+        if (willHarvest) popResource(level, pos, drop);
+        return false;
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof PipeBlockEntity bundle ? bundle.drops() : super.getDrops(state, params);
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockState state, HitResult hit, LevelReader level, BlockPos pos, Player player) {
+        PipeBlockEntity bundle = bundle(level, pos);
+        Target target = bundle == null || bundle.facade() != null ? null : looksAt(bundle, hit);
+        return target == null ? super.getCloneItemStack(state, hit, level, pos, player) : target.conduit().asItem();
+    }
+
+    // ---- Tools ----
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
-        boolean wrench = stack.is(ModItems.WRENCH.get());
-        boolean filter = stack.is(ModItems.PIPE_FILTER.get()) && kind != PipeKind.AETHER;
-        if (!wrench && !filter || !(level.getBlockEntity(pos) instanceof PipeBlockEntity pipe)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        boolean wrench = stack.is(ModItems.WRENCH.get()), filter = stack.is(ModItems.PIPE_FILTER.get()), facade = stack.is(ModItems.FACADE.get());
+        PipeBlockEntity bundle = bundle(level, pos);
+        if (!wrench && !filter && !facade || bundle == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
-        Direction side = clickedSide(hit, pos);
-        Component where = Component.translatable("message.aetherworks.direction." + side.getName());
-        if (filter) {
-            ItemStack sample = player.getOffhandItem();
-            if (kind == PipeKind.FLUID && !sample.isEmpty() && FluidUtil.getFluidContained(sample).isEmpty()) {
-                player.displayClientMessage(Component.translatable("message.aetherworks.filter_no_fluid", sample.getHoverName()), true);
-                return ItemInteractionResult.CONSUME;
-            }
-            pipe.setFilter(side, sample.copyWithCount(sample.isEmpty() ? 0 : 1));
-            player.displayClientMessage(sample.isEmpty() ? Component.translatable("message.aetherworks.filter_cleared", where)
-                    : Component.translatable("message.aetherworks.filter_set", where, sample.getHoverName()), true);
-        } else if (player.isSecondaryUseActive() && kind != PipeKind.AETHER) {
-            player.displayClientMessage(Component.translatable("message.aetherworks.priority", where, pipe.cyclePriority(side)), true);
-        } else {
-            PipeBlockEntity.Mode mode = pipe.cycleMode(side);
-            BlockState updated = withConnections(level, pos, state);
-            level.setBlock(pos, updated, Block.UPDATE_ALL);
-            player.displayClientMessage(Component.translatable("message.aetherworks.side", where,
-                    Component.translatable("message.aetherworks.pipe_mode." + mode.name().toLowerCase(java.util.Locale.ROOT))), true);
-        }
+        Target target = bundle.target(hit.getLocation(), hit.getDirection());
+        if (facade) useFacade(stack, bundle, player);
+        else if (filter) useFilter(target, player);
+        else if (player.isSecondaryUseActive()) {
+            var mode = target.conduit().cycleMode(target.side());
+            player.displayClientMessage(Component.translatable("message.aetherworks.side", where(target), mode.text(target.conduit().kind)), true);
+        } else ConduitMenu.open(player, target);
         return ItemInteractionResult.CONSUME;
+    }
+
+    private static Component where(Target target) {
+        return Component.translatable("message.aetherworks.conduit_side", target.conduit().asItem().getHoverName(),
+                Component.translatable("message.aetherworks.direction." + target.side().getName()));
+    }
+
+    private static void useFilter(Target target, Player player) {
+        ItemStack sample = player.getOffhandItem();
+        PipeKind kind = target.conduit().kind;
+        Component message;
+        if (!kind.hasFilter()) message = Component.translatable("message.aetherworks.filter_none", target.conduit().asItem().getHoverName());
+        else if (kind == PipeKind.FLUID && !sample.isEmpty() && FluidUtil.getFluidContained(sample).isEmpty())
+            message = Component.translatable("message.aetherworks.filter_no_fluid", sample.getHoverName());
+        else {
+            target.conduit().setFilter(target.side(), sample.copyWithCount(sample.isEmpty() ? 0 : 1));
+            message = sample.isEmpty() ? Component.translatable("message.aetherworks.filter_cleared", where(target))
+                    : Component.translatable("message.aetherworks.filter_set", where(target), sample.getHoverName());
+        }
+        player.displayClientMessage(message, true);
+    }
+
+    private static void useFacade(ItemStack stack, PipeBlockEntity bundle, Player player) {
+        BlockState look = player.getOffhandItem().getItem() instanceof BlockItem item ? item.getBlock().defaultBlockState() : null;
+        if (look == null || !canImitate(look)) {
+            player.displayClientMessage(Component.translatable("message.aetherworks.facade_sample"), true);
+            return;
+        }
+        if (bundle.facade() == null) stack.consume(1, player);
+        bundle.setFacade(look);
+        bundle.getLevel().playSound(null, bundle.getBlockPos(), look.getSoundType().getPlaceSound(), net.minecraft.sounds.SoundSource.BLOCKS, 1, 1);
+    }
+
+    /** Only plain full blocks, because nothing else can hide a conduit. */
+    public static boolean canImitate(BlockState look) {
+        return look.getRenderShape() == RenderShape.MODEL && !look.hasBlockEntity() && !(look.getBlock() instanceof PipeBlock)
+                && Block.isShapeFullBlock(look.getShape(EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
     }
 
     @Override
@@ -193,7 +243,6 @@ public class PipeBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        // Conduits only react to aether pushed into them, so they never need to tick.
-        return level.isClientSide || kind == PipeKind.AETHER ? null : createTickerHelper(type, ModContent.PIPE_BE.get(), PipeBlockEntity::serverTick);
+        return level.isClientSide ? null : createTickerHelper(type, ModContent.PIPE_BE.get(), PipeBlockEntity::serverTick);
     }
 }

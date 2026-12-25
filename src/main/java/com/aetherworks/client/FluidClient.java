@@ -28,7 +28,7 @@ import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 import java.util.List;
 
-/** How fluids, tanks and pipes look and describe themselves. */
+/** How fluids and tanks look and describe themselves. */
 @EventBusSubscriber(modid = Aetherworks.MODID, value = Dist.CLIENT)
 final class FluidClient {
     @SubscribeEvent
@@ -83,14 +83,6 @@ final class FluidClient {
             lines.add(fluid.isEmpty() ? grey("portable_tank_empty", TankBlockEntity.CAPACITY)
                     : grey("portable_tank", fluid.getHoverName(), fluid.getAmount(), TankBlockEntity.CAPACITY));
             lines.add(grey("portable_tank_keeps"));
-        } else if (stack.is(ModBlocks.CONDUIT.asItem())) {
-            lines.add(grey("aether_conduit"));
-            lines.add(grey("aether_conduit_wrench"));
-        } else if (stack.is(ModBlocks.ITEM_PIPE.asItem()) || stack.is(ModBlocks.FLUID_PIPE.asItem())) {
-            lines.add(grey(stack.is(ModBlocks.ITEM_PIPE.asItem()) ? "item_pipe" : "fluid_pipe"));
-            lines.add(grey("pipe_wrench"));
-            lines.add(grey("pipe_priority"));
-            lines.add(grey("pipe_filter"));
         } else if (stack.is(ModBlocks.PUMP.asItem())) {
             lines.add(grey("pump"));
         } else if (stack.is(ModBlocks.DRAIN.asItem())) {

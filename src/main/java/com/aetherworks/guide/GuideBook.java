@@ -32,6 +32,9 @@ import com.aetherworks.node.NodeType;
 import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.recipe.RitualRecipe;
 import com.aetherworks.registry.MaterialItems;
+import com.aetherworks.network.ConduitTier;
+import com.aetherworks.network.PipeKind;
+import com.aetherworks.network.PipeNetworks;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
@@ -273,10 +276,15 @@ public final class GuideBook {
     private static Chapter pipes(RecipeManager recipes) {
         return new Writer("pipes", recipes)
                 .text("intro")
-                .entry(ModBlocks.CONDUIT, "conduit").entry(ModBlocks.ITEM_PIPE, "item").entry(ModBlocks.FLUID_PIPE, "fluid")
-                .craft(ModBlocks.CONDUIT, ModBlocks.ITEM_PIPE, ModBlocks.FLUID_PIPE)
+                .entry(ModBlocks.CONDUIT, "conduit", number(PipeNetworks.CONDUIT_LIMIT)).entry(ModBlocks.ITEM_PIPE, "item").entry(ModBlocks.FLUID_PIPE, "fluid")
+                .entry(ModBlocks.LIQUID_AETHER_CONDUIT, "liquid_aether").entry(ModBlocks.REDSTONE_CONDUIT, "redstone")
+                .craft(ModBlocks.CONDUIT, ModBlocks.ITEM_PIPE, ModBlocks.FLUID_PIPE, ModBlocks.LIQUID_AETHER_CONDUIT, ModBlocks.REDSTONE_CONDUIT)
+                .heading("sharing").text("adding").entry(ModItems.FACADE, "facade").craft(ModItems.FACADE)
+                .heading("tiers").entry(ModBlocks.conduit(PipeKind.ITEM, ConduitTier.IMPROVED), "improved", ConduitTier.IMPROVED.speed)
+                .entry(ModBlocks.conduit(PipeKind.ITEM, ConduitTier.ADVANCED), "advanced", ConduitTier.ADVANCED.speed)
+                .craft(ModBlocks.conduit(PipeKind.ITEM, ConduitTier.IMPROVED), ModBlocks.conduit(PipeKind.ITEM, ConduitTier.ADVANCED))
                 .heading("settings").entry(ModItems.WRENCH, "modes").text("extract").text("priority")
-                .entry(ModItems.PIPE_FILTER, "filter").craft(ModItems.PIPE_FILTER)
+                .entry(ModItems.PIPE_FILTER, "filter").text("colours").text("control").craft(ModItems.PIPE_FILTER)
                 .bind(ModBlocks.ITEM_PIPE);
     }
 

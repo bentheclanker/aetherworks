@@ -15,6 +15,8 @@ public final class ModItems {
 
     public static final DeferredItem<Item> WRENCH = ITEMS.registerSimpleItem("aether_wrench", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> PIPE_FILTER = ITEMS.registerSimpleItem("pipe_filter");
+    /** Makes conduits look like another block. */
+    public static final DeferredItem<Item> FACADE = ITEMS.registerSimpleItem("conduit_facade");
     public static final DeferredItem<Item> SPEED_UPGRADE = ITEMS.registerSimpleItem("speed_upgrade");
     public static final DeferredItem<Item> EFFICIENCY_UPGRADE = ITEMS.registerSimpleItem("efficiency_upgrade");
     public static final DeferredItem<Item> CONDUIT_UPGRADE = ITEMS.registerSimpleItem("conduit_upgrade");

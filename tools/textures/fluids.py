@@ -108,12 +108,21 @@ def pipe(name, core, arm, cap, palette, base):
         for x, ch in enumerate(row): put(10 + x, y, ch)
     save(img, 'block/' + name)
 
+# The tiers have the same shape. Their metal takes on the colour of what they are made of.
+TIERS = (('', None), ('improved_', 0x4FE3D0), ('advanced_', 0x6B45A8))
+
+def tiered(name, core, arm, cap, palette, base):
+    """palette(metal) gives the colours for a metal."""
+    for prefix, tint in TIERS:
+        metal = rgb(base) if tint is None else mix(rgb(base), rgb(tint), 0.7)
+        pipe(prefix + name, core, arm, cap, palette(metal), metal)
+
 def pipes():
     b, s, t = ramp(BRASS), ramp(STEEL), ramp(TEAL)
-    # Brass cage around a glowing core
-    pipe('aether_conduit', ["432332", "3    1", "2 11 1", "2 11 1", "3    1", "211110"],
+    # Cage around a glowing core
+    tiered('aether_conduit', ["432332", "3    1", "2 11 1", "2 11 1", "3    1", "211110"],
          ["4332", "3  1", "3  1", "3  1", "2  1"], ["4332", "3gg1", "3gg1", "2110"],
-         {**ramp_palette(BRASS), 'g': t[3]}, BRASS)
+         lambda m: {**ramp_palette(m), 'g': t[3]}, BRASS)
     glow = []
     for f in range(8):
         img = new()
@@ -123,15 +132,45 @@ def pipes():
                 img.putpixel((x, y), mix(t[2], t[4], round(v * 3) / 3) + (255,))
         glow.append(img)
     save_animation(glow, 'block/aether_conduit_glow', 3)
-    # Pale tin with dark slots
-    pipe('item_pipe', ["443332", "4dddd2", "3dbbd2", "3dbbd1", "3dddd1", "221110"],
+    # Pale metal with dark slots
+    tiered('item_pipe', ["443332", "4dddd2", "3dbbd2", "3dbbd1", "3dddd1", "221110"],
          ["bBBn", "4dd2", "3332", "4dd2", "3332"], ["4332", "3dd1", "3dd1", "2110"],
-         {**ramp_palette(TIN), 'd': shade(rgb(STEEL), 0.45), 'b': b[3], 'B': b[4], 'n': b[1]}, TIN)
-    # Bronze with a riveted flange and a blue sight glass
+         lambda m: {**ramp_palette(m), 'd': shade(rgb(STEEL), 0.45), 'b': b[3], 'B': b[4], 'n': b[1]}, TIN)
+    # A riveted flange and a blue sight glass
     glass, shine = (62, 120, 168), (158, 214, 236)
-    pipe('fluid_pipe', ["4r33r2", "rwwww1", "3wgGw1", "3wggw1", "rwwwwr", "2r11r0"],
+    tiered('fluid_pipe', ["4r33r2", "rwwww1", "3wgGw1", "3wggw1", "rwwwwr", "2r11r0"],
          ["r44r", "2110", "4332", "4Gg2", "4gg2"], ["4332", "3ww1", "3ww1", "2110"],
-         {**ramp_palette(BRONZE), 'r': s[2], 'w': ramp(BRONZE)[0], 'g': glass, 'G': shine}, BRONZE)
+         lambda m: {**ramp_palette(m), 'r': s[2], 'w': ramp(m)[0], 'g': glass, 'G': shine}, BRONZE)
+    # A glass tube full of teal light, held by thin rings
+    tiered('liquid_aether_conduit', ["433332", "3gGGg1", "3GWGg1", "3GGgg1", "3ggdd1", "221110"],
+         ["4332", "GWgd", "GWgd", "3221", "GWgd"], ["4332", "3gg1", "3gg1", "2110"],
+         lambda m: {**ramp_palette(m), 'd': t[1], 'g': t[2], 'G': t[3], 'W': t[4]}, LEAD)
+    r = ramp(0xD8281E)
+    pipe('redstone_conduit', ["433332", "3dddd1", "3drRd1", "3drrd1", "3dddd1", "221110"],
+         ["4332", "drrd", "dRrd", "drrd", "dRrd"], ["4332", "3rr1", "3rr1", "2110"],
+         {**ramp_palette(0x5A5560), 'd': (38, 30, 36), 'r': r[2], 'R': r[4]}, 0x5A5560)
+    # Greyscale: the game tints it with the colour of the side's mode.
+    save(bevel(noise(0xD0D0D0, 41, 0.04, 5, 5)).crop((0, 0, 16, 16)), 'block/conduit_connector')
+
+def facade():
+    """A sheet folded like a cover, with a corner peeled back to show a conduit."""
+    save(draw([
+        "................",
+        ".44444444444443.",
+        ".43333333333332.",
+        ".43222222222332.",
+        ".43233333332332.",
+        ".43233333332332.",
+        ".43233333332332.",
+        ".43233333332332.",
+        ".43233333332332.",
+        ".43233333332221.",
+        ".43222222221bBb.",
+        ".4333333331bBTB.",
+        ".433333331bBTtb.",
+        ".32222221BTtTB..",
+        ".........bBbb...",
+        "................"], {**ramp_palette(0xB9AE98), 'b': ramp(BRASS)[1], 'B': ramp(BRASS)[3], 't': ramp(TEAL)[3], 'T': ramp(TEAL)[4]}), 'item/conduit_facade')
 
 # ---- Blocks ----
 
@@ -199,4 +238,4 @@ def generate():
     for name, make in (('slurry', slurry), ('molten', molten), ('aether', aether)):
         save_animation(make(16, 16, 0), 'block/fluid/' + name, 4)
         save_animation(make(32, 16, 1), 'block/fluid/' + name + '_flow', 3)
-    bucket(); pipes(); tank(); pump(); drain()
+    bucket(); pipes(); facade(); tank(); pump(); drain()

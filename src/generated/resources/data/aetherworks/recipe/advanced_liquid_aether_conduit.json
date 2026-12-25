@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "group": "advanced_liquid_aether_conduit",
+  "key": {
+    "M": {
+      "tag": "c:plates/voidsteel"
+    },
+    "P": {
+      "item": "aetherworks:improved_liquid_aether_conduit"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "PMP",
+    "PPP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:advanced_liquid_aether_conduit"
+  }
+}
