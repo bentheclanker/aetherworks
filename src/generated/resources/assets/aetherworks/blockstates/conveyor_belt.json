@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "facing=east,shape=down": {
+      "model": "aetherworks:block/conveyor_belt_down",
+      "y": 90
+    },
+    "facing=east,shape=left": {
+      "model": "aetherworks:block/conveyor_belt_left",
+      "y": 90
+    },
+    "facing=east,shape=right": {
+      "model": "aetherworks:block/conveyor_belt_right",
+      "y": 90
+    },
+    "facing=east,shape=straight": {
+      "model": "aetherworks:block/conveyor_belt",
+      "y": 90
+    },
+    "facing=east,shape=up": {
+      "model": "aetherworks:block/conveyor_belt_up",
+      "y": 90
+    },
+    "facing=north,shape=down": {
+      "model": "aetherworks:block/conveyor_belt_down"
+    },
+    "facing=north,shape=left": {
+      "model": "aetherworks:block/conveyor_belt_left"
+    },
+    "facing=north,shape=right": {
+      "model": "aetherworks:block/conveyor_belt_right"
+    },
+    "facing=north,shape=straight": {
+      "model": "aetherworks:block/conveyor_belt"
+    },
+    "facing=north,shape=up": {
+      "model": "aetherworks:block/conveyor_belt_up"
+    },
+    "facing=south,shape=down": {
+      "model": "aetherworks:block/conveyor_belt_down",
+      "y": 180
+    },
+    "facing=south,shape=left": {
+      "model": "aetherworks:block/conveyor_belt_left",
+      "y": 180
+    },
+    "facing=south,shape=right": {
+      "model": "aetherworks:block/conveyor_belt_right",
+      "y": 180
+    },
+    "facing=south,shape=straight": {
+      "model": "aetherworks:block/conveyor_belt",
+      "y": 180
+    },
+    "facing=south,shape=up": {
+      "model": "aetherworks:block/conveyor_belt_up",
+      "y": 180
+    },
+    "facing=west,shape=down": {
+      "model": "aetherworks:block/conveyor_belt_down",
+      "y": 270
+    },
+    "facing=west,shape=left": {
+      "model": "aetherworks:block/conveyor_belt_left",
+      "y": 270
+    },
+    "facing=west,shape=right": {
+      "model": "aetherworks:block/conveyor_belt_right",
+      "y": 270
+    },
+    "facing=west,shape=straight": {
+      "model": "aetherworks:block/conveyor_belt",
+      "y": 270
+    },
+    "facing=west,shape=up": {
+      "model": "aetherworks:block/conveyor_belt_up",
+      "y": 270
+    }
+  }
+}

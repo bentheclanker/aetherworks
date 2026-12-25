@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#93A5B0",
+  "durability": 1000,
+  "attack": 4.0,
+  "handle_modifier": 1.2,
+  "extra_durability": 200,
+  "mining_speed": 7.5,
+  "harvest_tier": "diamond",
+  "ingredient": {
+    "tag": "c:ingots/stainless_steel"
+  },
+  "trait": "modulararms:aquadynamic",
+  "icon": "aetherworks:stainless_steel_ingot",
+  "sort": 112,
+  "part_builder": false,
+  "stats": {
+    "enchantability": 11
+  }
+}

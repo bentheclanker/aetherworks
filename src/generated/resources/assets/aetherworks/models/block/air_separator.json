@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/air_separator_front",
+    "side": "aetherworks:block/air_separator_side",
+    "top": "aetherworks:block/air_separator_top"
+  }
+}

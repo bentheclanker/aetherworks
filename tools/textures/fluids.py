@@ -66,6 +66,41 @@ def aether(size, frames, flow):
         out.append(img)
     return out
 
+def liquid(size, frames, flow):
+    """Clear and smooth, with thin bright lines where the light gathers."""
+    ws, out = waves(41, 5, 2), []
+    for f in range(frames):
+        img, t = new(size, size), f / frames
+        for y in range(size):
+            for x in range(size):
+                v = field(ws, x, y, t, size, flow)
+                img.putpixel((x, y), (250, 250, 250, 255) if abs(v - 0.12) < 0.035 else grey((168, 184, 200, 214), v))
+        out.append(img)
+    return out
+
+def gas(size, frames, flow):
+    """Pale billows that fade into one another."""
+    ws, out = waves(53, 4, 1), []
+    for f in range(frames):
+        img, t = new(size, size), f / frames
+        for y in range(size):
+            for x in range(size):
+                img.putpixel((x, y), grey((186, 196, 206, 216, 226, 236, 246), field(ws, x, y, t, size, flow)))
+        out.append(img)
+    return out
+
+def oil(size, frames, flow):
+    """Thick and dark, with a broad sheen."""
+    ws, out = waves(67, 5, 2), []
+    for f in range(frames):
+        img, t = new(size, size), f / frames
+        for y in range(size):
+            for x in range(size):
+                v = field(ws, x, y, t, size, flow)
+                img.putpixel((x, y), (244, 244, 244, 255) if 0.24 < v < 0.3 else grey((150, 160, 172, 190, 218), v))
+        out.append(img)
+    return out
+
 # ---- Bucket ----
 
 BUCKET = [
@@ -235,7 +270,7 @@ def drain():
     save(bottom, 'block/fluid_drain_bottom')
 
 def generate():
-    for name, make in (('slurry', slurry), ('molten', molten), ('aether', aether)):
+    for name, make in (('slurry', slurry), ('molten', molten), ('aether', aether), ('liquid', liquid), ('gas', gas), ('oil', oil)):
         save_animation(make(16, 16, 0), 'block/fluid/' + name, 4)
         save_animation(make(32, 16, 1), 'block/fluid/' + name + '_flow', 3)
     bucket(); pipes(); facade(); tank(); pump(); drain()

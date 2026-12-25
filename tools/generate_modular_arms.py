@@ -15,6 +15,8 @@ import shutil
 import zipfile
 from pathlib import Path
 
+import materials_java
+
 ROOT = Path(__file__).resolve().parent.parent
 JAVA = ROOT / "src/main/java/com/aetherworks"
 DATA = ROOT / "src/main/resources/data/aetherworks"
@@ -34,14 +36,16 @@ TIMES = {"NUGGET": 24, "WIRE": 30, "ROD": 40, "ORE": 100, "RAW": 100, "GEAR": 10
 # Modular Arms' own temperatures for the vanilla metals.
 VANILLA_TEMPERATURE = {"copper": 700, "gold": 600, "iron": 800}
 
-# Parts in, then parts out. Steel and voidsteel must never be listed: only the Aether Forge makes them.
+# Parts in, then parts out. Metals of the Aether Forge must never be listed: only the forge makes them.
 ALLOYS = {
     "bronze": ({"copper": 3, "tin": 1}, 4),
     "brass": ({"copper": 3, "zinc": 1}, 4),
     "invar": ({"iron": 2, "nickel": 1}, 3),
     "electrum": ({"gold": 1, "silver": 1}, 2),
 }
-FORGE_ONLY = {"steel", "voidsteel"}
+FORGE_ONLY = {"steel", "voidsteel", "hushsteel"}
+# How hot Liquid Aether burns. It must be able to melt everything.
+HOTTEST = 1800
 
 # For comparison, Modular Arms' iron is 250 / 3.0 / 1.3 / 50 / 6.0, diamond 900 / 4.0 / 1.1 / 200 / 8.0
 # and netherite 1500 / 5.0 / 1.2 / 300 / 9.0.
@@ -57,6 +61,12 @@ TOOLS = {
     "aetherium": (700, 3.5, 1.15, 180, 8.5, "diamond", 20, 105, "aetherworks:aetheric"),
     "steel":     (950, 4.0, 1.25, 200, 7.5, "diamond", 10, 108, "modulararms:dense"),
     "voidsteel": (1600, 5.0, 1.15, 280, 8.5, "netherite", 15, 125, "aetherworks:voidbound"),
+    "titanium":        (820, 3.5, 1.25, 160, 8.0, "diamond", 14, 110, "modulararms:aquadynamic"),
+    "tungsten":        (1100, 4.5, 0.8, 260, 5.5, "diamond", 6, 111, "modulararms:heavy"),
+    "stainless_steel": (1000, 4.0, 1.2, 200, 7.5, "diamond", 11, 112, "modulararms:aquadynamic"),
+    "hushsteel":       (1250, 4.3, 1.1, 240, 7.5, "diamond", 12, 114, "modulararms:dense"),
+    "starbrass":       (600, 3.3, 1.2, 140, 10.0, "diamond", 22, 107, "aetherworks:aetheric"),
+    "emberbronze":     (650, 3.8, 1.1, 130, 8.0, "diamond", 15, 106, "modulararms:superheat"),
 }
 # Module stats that should differ from the formula Modular Arms uses when they are missing.
 STATS = {
@@ -69,32 +79,35 @@ STATS = {
 TRAITS = {
     "armour": ("modulararms_armour", "armor", {
         "lead": "unyielding", "bronze": "reinforced", "nickel": "stalwart", "brass": "tidebound", "silver": "skeletal",
-        "invar": "flameproof", "electrum": "studious", "aetherium": "aetherworks:aetheric", "steel": "resilient", "voidsteel": "unyielding"}),
+        "invar": "flameproof", "electrum": "studious", "aetherium": "aetherworks:aetheric", "steel": "resilient", "voidsteel": "unyielding",
+        "titanium": "tidebound", "tungsten": "unyielding", "stainless_steel": "reinforced", "hushsteel": "resilient", "starbrass": "aetherworks:aetheric", "emberbronze": "flameproof"}),
     "power": ("modulararms_power", "energy", {
         "lead": "dense", "bronze": "stable", "nickel": "inductive", "brass": "sparking", "silver": "conductive",
-        "invar": "stable", "electrum": "efficient", "aetherium": "crystalline", "steel": "stable", "voidsteel": "superconductor"}),
+        "invar": "stable", "electrum": "efficient", "aetherium": "crystalline", "steel": "stable", "voidsteel": "superconductor",
+        "titanium": "stable", "tungsten": "dense", "stainless_steel": "stable", "hushsteel": "inductive", "starbrass": "crystalline", "emberbronze": "sparking"}),
     "arcana": ("modulararms_arcana", "arcane", {
         "lead": "grounded", "bronze": "steadfast", "nickel": "grounded", "brass": "crackling", "silver": "radiant",
-        "invar": "pyromantic", "electrum": "arcane_conductive", "aetherium": "arcane_brilliant", "steel": "steadfast", "voidsteel": "void_touched"}),
+        "invar": "pyromantic", "electrum": "arcane_conductive", "aetherium": "arcane_brilliant", "steel": "steadfast", "voidsteel": "void_touched",
+        "titanium": "grounded", "tungsten": "steadfast", "stainless_steel": "grounded", "hushsteel": "void_touched", "starbrass": "arcane_brilliant", "emberbronze": "pyromantic"}),
     "trinkets": ("modulararms_trinkets", "trinket", {
         "lead": "steadfast", "bronze": "sturdy", "nickel": "ironclad", "brass": "tidal", "silver": "natural",
-        "invar": "heatproof", "electrum": "conductive", "aetherium": "brilliant", "steel": "ironclad", "voidsteel": "infernal"}),
+        "invar": "heatproof", "electrum": "conductive", "aetherium": "brilliant", "steel": "ironclad", "voidsteel": "infernal",
+        "titanium": "tidal", "tungsten": "steadfast", "stainless_steel": "ironclad", "hushsteel": "sturdy", "starbrass": "brilliant", "emberbronze": "heatproof"}),
 }
 
 
 def read_materials():
-    """Parses each enum entry: id, colour, tier, melting point, forms this mod adds, and whether the metal is vanilla."""
-    text = (JAVA / "material/AetherMaterial.java").read_text(encoding="utf-8")
-    entry = re.compile(r'^    ([A-Z]+)\("[^"]+", 0x([0-9A-F]{6}), (\d), [\w.]+, (\d+), (ore|alloy|vanilla)\((?:\w+\(\))?\)((?:, [A-Z]+)*)\)[,;]', re.M)
-    base = {name: re.findall(r"[A-Z_]{3,}", re.search(r"Base %s\(\) \{\s*return new Base\(EnumSet\.of\(([^)]*)\)" % name, text).group(1))
-            for name in ("ore", "alloy")}
-    base["vanilla"] = []
+    """What this script needs of each material: colour, tier, melting point and forms. Different ore blocks share one tag, so they count once."""
+    ore_blocks = {name for name, form in materials_java.forms().items() if form["folder"] == "ores"}
     out = {}
-    for name, colour, tier, melting, kind, extra in entry.findall(text):
-        forms = [f for f in base[kind] + re.findall(r"[A-Z]+", extra) if f != "DEEPSLATE_ORE"]  # shares the ore tag
-        out[name.lower()] = dict(color="#" + colour, tier=int(tier), melting=int(melting), forms=forms, vanilla=kind == "vanilla")
-    expected = len(re.findall(r'^    [A-Z]+\("', text, re.M))
-    assert out and len(out) == expected, "parsed %d of %d materials" % (len(out), expected)
+    for m in materials_java.materials():
+        forms = []
+        for form in m["forms"]:
+            form = "ORE" if form in ore_blocks else form
+            # The hot metals need their chemistry, so their ore and dust must not melt.
+            if form not in forms and (m["furnace_smelts"] or form not in ("ORE", "RAW", "CRUSHED", "DUST")):
+                forms.append(form)
+        out[m["id"]] = dict(m, color="#%06X" % m["color"], forms=forms)
     return out
 
 
@@ -131,9 +144,9 @@ def write(path, data, module=None):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def item_of(name, form):
-    """Any mod's metal will do, except for the two that must come from our own Aether Forge."""
-    if name in FORGE_ONLY:
+def item_of(name, form, exact):
+    """Any mod's metal will do, except for those that must be made our way."""
+    if exact:
         return {"item": "aetherworks:%s_%s" % (name, form.lower())}
     return {"tag": "c:%s/%s" % (FOLDERS[form], name)}
 
@@ -142,7 +155,7 @@ def tool_material(name, material, part_builder):
     durability, attack, handle, extra, speed, harvest, enchantability, sort, trait = TOOLS[name]
     return {
         "color": material["color"], "durability": durability, "attack": attack, "handle_modifier": handle, "extra_durability": extra,
-        "mining_speed": speed, "harvest_tier": harvest, "ingredient": item_of(name, "INGOT"), "trait": trait,
+        "mining_speed": speed, "harvest_tier": harvest, "ingredient": item_of(name, "INGOT", material["exact"]), "trait": trait,
         "icon": "aetherworks:%s_ingot" % name, "sort": sort, "part_builder": part_builder,
         "stats": dict({"enchantability": enchantability}, **STATS.get(name, {})),
     }
@@ -185,10 +198,12 @@ def write_smeltery(materials):
         return (SMELTERY if materials[name]["vanilla"] else "aetherworks") + ":molten_" + name
 
     for name, m in materials.items():
-        temperature = VANILLA_TEMPERATURE[name] if m["vanilla"] else m["melting"]
+        if not m["vanilla"] and not m["molten"]:
+            continue
+        temperature = VANILLA_TEMPERATURE[name] if m["vanilla"] else min(m["melting"], HOTTEST)
         for form in m["forms"]:
             recipe("melting/%s_%s" % (name, form.lower()), "melting", {
-                "ingredient": item_of(name, form), "result": {"id": fluid(name), "amount": UNITS[form]},
+                "ingredient": item_of(name, form, m["exact"]), "result": {"id": fluid(name), "amount": UNITS[form]},
                 "temperature": temperature, "time": TIMES.get(form, 60)})
         # Modular Arms only has ingot and nugget casts, so other shapes still need the Press.
         for form, cooling in (("INGOT", 40), ("NUGGET", 15)):
@@ -209,7 +224,7 @@ def write_smeltery(materials):
             "inputs": [{"id": fluid(i), "amount": n} for i, n in inputs.items()], "result": {"id": fluid(name), "amount": output}})
 
     # Lava is 10 mB for 100 ticks at 1300 degrees.
-    recipe("fuel/liquid_aether", "fuel", {"fluid": {"fluid": "aetherworks:liquid_aether"}, "amount": 10, "duration": 200, "temperature": 1800})
+    recipe("fuel/liquid_aether", "fuel", {"fluid": {"fluid": "aetherworks:liquid_aether"}, "amount": 10, "duration": 200, "temperature": HOTTEST})
 
 
 def main():

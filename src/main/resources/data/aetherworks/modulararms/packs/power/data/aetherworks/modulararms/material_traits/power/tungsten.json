@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:tungsten",
+  "traits": {
+    "energy": "modulararms_power:dense"
+  }
+}

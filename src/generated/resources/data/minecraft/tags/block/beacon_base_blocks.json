@@ -11,6 +11,9 @@
     "aetherworks:invar_block",
     "aetherworks:electrum_block",
     "aetherworks:steel_block",
-    "aetherworks:voidsteel_block"
+    "aetherworks:voidsteel_block",
+    "aetherworks:aluminum_block",
+    "aetherworks:titanium_block",
+    "aetherworks:tungsten_block"
   ]
 }

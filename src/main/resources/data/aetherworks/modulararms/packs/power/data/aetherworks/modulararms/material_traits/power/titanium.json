@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:titanium",
+  "traits": {
+    "energy": "modulararms_power:stable"
+  }
+}

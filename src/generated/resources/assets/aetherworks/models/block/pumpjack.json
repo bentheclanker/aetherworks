@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/pumpjack_front",
+    "side": "aetherworks:block/plant_casing",
+    "top": "aetherworks:block/pumpjack_top"
+  }
+}

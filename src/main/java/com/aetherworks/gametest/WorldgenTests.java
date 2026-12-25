@@ -4,10 +4,12 @@ import com.aetherworks.Aetherworks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
+import com.aetherworks.material.MaterialKind;
 import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModItems;
 import com.aetherworks.worldgen.VeinFeature;
 import com.aetherworks.worldgen.VeinFrequency;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -39,7 +41,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 @GameTestHolder(Aetherworks.MODID)
 @PrefixGameTestTemplate(false)
@@ -98,7 +102,8 @@ public final class WorldgenTests {
 
     @GameTest(template = "arena")
     public static void biomesUseVeinsInsteadOfVanillaOres(GameTestHelper helper) {
-        for (AetherMaterial m : AetherMaterial.ores().filter(m -> m != AetherMaterial.IRON).toList())
+        // The later ores belong to certain biomes only.
+        for (AetherMaterial m : AetherMaterial.ores().filter(m -> m != AetherMaterial.IRON && m.isFirstVersion()).toList())
             helper.assertTrue(generates(helper, Biomes.PLAINS, vein(m.id + "_vein")), "plains have no " + m.id);
         for (String place : List.of("shallow", "deep", "mountain"))
             helper.assertTrue(generates(helper, Biomes.PLAINS, vein("iron_vein_" + place)), "plains have no " + place + " iron");
@@ -112,6 +117,76 @@ public final class WorldgenTests {
         helper.succeed();
     }
 
+    /** The biomes of each regional vein, and one where it must not be. Written out separately from the data generator. */
+    @GameTest(template = "arena")
+    public static void regionalVeins(GameTestHelper helper) {
+        Map<String, List<ResourceKey<Biome>>> places = Map.of(
+                "aluminum_vein", List.of(Biomes.JUNGLE, Biomes.SAVANNA, Biomes.BADLANDS, Biomes.SWAMP),
+                "titanium_vein", List.of(Biomes.OCEAN, Biomes.BEACH, Biomes.RIVER),
+                "tungsten_vein", List.of(Biomes.JAGGED_PEAKS, Biomes.WINDSWEPT_HILLS),
+                "sulfur_vein", List.of(Biomes.BADLANDS, Biomes.DESERT),
+                "sulfur_vein_nether", List.of(Biomes.NETHER_WASTES, Biomes.BASALT_DELTAS),
+                "salt_vein", List.of(Biomes.OCEAN, Biomes.BADLANDS, Biomes.DESERT),
+                "fluorite_vein", List.of(Biomes.FOREST, Biomes.TAIGA),
+                "pyrelith_vein", List.of(Biomes.NETHER_WASTES, Biomes.CRIMSON_FOREST),
+                "tideglass_vein", List.of(Biomes.WARM_OCEAN, Biomes.RIVER, Biomes.SWAMP),
+                "zephyrite_vein", List.of(Biomes.JAGGED_PEAKS, Biomes.MEADOW));
+        places.forEach((id, biomes) -> {
+            for (var biome : biomes) helper.assertTrue(generates(helper, biome, vein(id)), biome.location() + " has no " + id);
+            for (var biome : List.of(Biomes.PLAINS, Biomes.THE_END, Biomes.THE_VOID)) helper.assertFalse(generates(helper, biome, vein(id)), biome.location() + " has " + id);
+        });
+        helper.assertFalse(generates(helper, Biomes.DESERT, vein("sulfur_vein_nether")), "nether sulphur is in the desert");
+
+        // Every ore that came after 0.1 is somewhere, and no biome gets too much.
+        for (AetherMaterial m : AetherMaterial.values())
+            if (m.hasOreBlock() && !m.isFirstVersion()) helper.assertTrue(places.containsKey(m.id + "_vein"), "no vein is tested for " + m);
+        var registries = helper.getLevel().registryAccess();
+        var features = registries.registryOrThrow(Registries.PLACED_FEATURE);
+        registries.registryOrThrow(Registries.BIOME).holders().forEach(biome -> {
+            double sum = 0;
+            for (String id : places.keySet()) if (biome.value().getGenerationSettings().hasFeature(features.getOrThrow(vein(id)))) sum += perChunk(helper, id);
+            helper.assertTrue(sum <= 0.4 + 1e-4, biome.key().location() + " gains " + sum + " veins for each chunk");
+        });
+        helper.succeed();
+    }
+
+    /** The rate is private, so it is read the way a data pack would write it. */
+    private static double perChunk(GameTestHelper helper, String id) {
+        return helper.getLevel().registryAccess().registryOrThrow(Registries.PLACED_FEATURE).getOrThrow(vein(id)).placement().stream()
+                .filter(VeinFrequency.class::isInstance).map(m -> VeinFrequency.CODEC.codec().encodeStart(JsonOps.INSTANCE, (VeinFrequency) m).getOrThrow())
+                .mapToDouble(json -> json.getAsJsonObject().get("per_chunk").getAsDouble()).sum();
+    }
+
+    /** Each new vein in rock of every kind: it turns only its own rock into its own ore. */
+    @GameTest(template = "arena_large", timeoutTicks = 200)
+    public static void regionalVeinsKeepToTheirRock(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Block[] rocks = {Blocks.STONE, Blocks.DEEPSLATE, Blocks.NETHERRACK, Blocks.BASALT, Blocks.DIRT};
+        Map<String, List<Block>> hosts = Map.of("aluminum_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "titanium_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE),
+                "tungsten_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "sulfur_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "sulfur_vein_nether", List.of(Blocks.NETHERRACK),
+                "salt_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "fluorite_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "tideglass_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE),
+                "pyrelith_vein", List.of(Blocks.NETHERRACK, Blocks.BASALT), "zephyrite_vein", List.of(Blocks.STONE));
+        var veins = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
+        hosts.forEach((id, allowed) -> {
+            Set<Block> replaced = new HashSet<>();
+            for (int seed = 0; seed < 4; seed++) {
+                for (BlockPos pos : BlockPos.betweenClosed(1, 1, 1, 15, 11, 15)) helper.setBlock(pos, rocks[(pos.getX() + 2 * pos.getZ()) % rocks.length]);
+                veins.getOrThrow(ResourceKey.create(Registries.CONFIGURED_FEATURE, Aetherworks.id(id)))
+                        .place(level, level.getChunkSource().getGenerator(), RandomSource.create(seed), helper.absolutePos(new BlockPos(8, 6, 8)));
+                for (BlockPos pos : BlockPos.betweenClosed(1, 1, 1, 15, 11, 15)) {
+                    Block rock = rocks[(pos.getX() + 2 * pos.getZ()) % rocks.length], now = helper.getBlockState(pos).getBlock();
+                    if (now == rock) continue;
+                    replaced.add(rock);
+                    AetherMaterial material = Stream.of(AetherMaterial.values()).filter(m -> id.startsWith(m.id + "_vein")).findFirst().orElseThrow();
+                    Form form = rock == Blocks.STONE ? Form.ORE : rock == Blocks.DEEPSLATE ? Form.DEEPSLATE_ORE : Form.NETHER_ORE;
+                    helper.assertTrue(allowed.contains(rock) && now == MaterialItems.block(material, form), id + " turned " + rock + " into " + now);
+                }
+            }
+            helper.assertValueEqual(replaced, Set.copyOf(allowed), "rocks replaced by " + id);
+        });
+        helper.succeed();
+    }
+
     @GameTest(template = "arena")
     public static void oreDropsAndToolLevels(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -120,7 +195,7 @@ public final class WorldgenTests {
         MaterialItems.forEachItem((m, form) -> {
             if (!form.block) return;
             Block block = MaterialItems.block(m, form);
-            Item raw = form == Form.BLOCK ? block.asItem() : MaterialItems.item(m, Form.RAW);
+            Item raw = form == Form.BLOCK ? block.asItem() : MaterialItems.item(m, m.oreDrop());
             ItemStack pick = new ItemStack(Items.NETHERITE_PICKAXE);
             assertDrops(helper, Block.getDrops(block.defaultBlockState(), level, pos, null, null, pick), raw);
             pick.enchant(silkTouch, 1);
@@ -136,20 +211,32 @@ public final class WorldgenTests {
         helper.succeed();
     }
 
+    /** Nine of one make one of the other, and back, if both exist. */
+    private static void assertPacks(GameTestHelper helper, AetherMaterial m, Form small, Form big) {
+        if (!m.has(small) || !m.has(big)) return;
+        Item one = MaterialItems.item(m, small), nine = MaterialItems.item(m, big);
+        assertResult(helper, RecipeType.CRAFTING, filled(one, 9), nine, 1);
+        assertResult(helper, RecipeType.CRAFTING, filled(nine, 1), one, 9);
+    }
+
     @GameTest(template = "arena")
     public static void metalsSmeltAndPack(GameTestHelper helper) {
         for (AetherMaterial m : AetherMaterial.values()) {
+            if (m.kind == MaterialKind.CRYSTAL) assertPacks(helper, m, Form.CRYSTAL, Form.BLOCK);
+            if (m.kind == MaterialKind.MINERAL) assertPacks(helper, m, Form.DUST, Form.BLOCK);
+            if (!m.kind.isMetal()) continue;
             Item ingot = MaterialItems.item(m, Form.INGOT);
-            for (Form form : List.of(Form.ORE, Form.DEEPSLATE_ORE, Form.RAW, Form.CRUSHED, Form.DUST)) {
-                if (!m.has(form)) continue;
+            for (Form form : Form.values()) {
+                if (!m.has(form) || !form.isOreBlock() && !List.of(Form.RAW, Form.CRUSHED, Form.DUST).contains(form)) continue;
+                if (!m.furnaceSmelts()) continue; // MaterialTests.hotMetalsNeedMachines
                 var input = new SingleRecipeInput(new ItemStack(MaterialItems.item(m, form)));
                 assertResult(helper, RecipeType.SMELTING, input, ingot, 1);
                 assertResult(helper, RecipeType.BLASTING, input, ingot, 1);
             }
-            assertResult(helper, RecipeType.CRAFTING, filled(MaterialItems.item(m, Form.NUGGET), 9), ingot, 1);
-            assertResult(helper, RecipeType.CRAFTING, filled(ingot, 9), MaterialItems.item(m, Form.BLOCK), 1);
-            assertResult(helper, RecipeType.CRAFTING, filled(ingot, 1), MaterialItems.item(m, Form.NUGGET), 9);
-            assertResult(helper, RecipeType.CRAFTING, filled(MaterialItems.item(m, Form.BLOCK), 1), ingot, 9);
+            // Every metal of 0.1 has all these sizes. Later ones may lack a nugget or a block.
+            helper.assertTrue(!m.isFirstVersion() || m.has(Form.NUGGET) && m.has(Form.BLOCK), m + " lost a size");
+            assertPacks(helper, m, Form.NUGGET, Form.INGOT);
+            assertPacks(helper, m, Form.INGOT, Form.BLOCK);
         }
         ItemStack copper = new ItemStack(Items.RAW_COPPER), tin = new ItemStack(MaterialItems.item(AetherMaterial.TIN, Form.RAW));
         assertResult(helper, RecipeType.CRAFTING, CraftingInput.of(2, 2, List.of(copper, copper, copper, tin)), MaterialItems.item(AetherMaterial.BRONZE, Form.DUST), 2);

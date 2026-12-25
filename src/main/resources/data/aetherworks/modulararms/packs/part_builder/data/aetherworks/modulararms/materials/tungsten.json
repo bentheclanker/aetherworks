@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#3F4C45",
+  "durability": 1100,
+  "attack": 4.5,
+  "handle_modifier": 0.8,
+  "extra_durability": 260,
+  "mining_speed": 5.5,
+  "harvest_tier": "diamond",
+  "ingredient": {
+    "tag": "c:ingots/tungsten"
+  },
+  "trait": "modulararms:heavy",
+  "icon": "aetherworks:tungsten_ingot",
+  "sort": 111,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 6
+  }
+}

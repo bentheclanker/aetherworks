@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    }
+  },
+  "pattern": [
+    "SAS",
+    "AFA",
+    "SAS"
+  ],
+  "result": {
+    "count": 4,
+    "id": "aetherworks:plant_casing"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:storage_blocks/tungsten"
+  },
+  "result": {
+    "id": "aetherworks:molten_tungsten",
+    "amount": 1296
+  },
+  "temperature": 1800,
+  "time": 380
+}

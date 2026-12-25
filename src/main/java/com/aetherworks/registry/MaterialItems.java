@@ -26,7 +26,7 @@ public final class MaterialItems {
             var blocks = new EnumMap<Form, DeferredBlock<Block>>(Form.class);
             for (Form form : m.forms) {
                 if (form.block) {
-                    DeferredBlock<Block> block = ModBlocks.BLOCKS.registerSimpleBlock(form.id(m), properties(form));
+                    DeferredBlock<Block> block = ModBlocks.BLOCKS.registerSimpleBlock(form.id(m), properties(m, form));
                     blocks.put(form, block);
                     items.put(form, ModItems.ITEMS.registerItem(form.id(m), p -> new BlockItem(block.get(), p)));
                 } else {
@@ -38,12 +38,19 @@ public final class MaterialItems {
         }
     }
 
-    private static BlockBehaviour.Properties properties(Form form) {
+    private static BlockBehaviour.Properties properties(AetherMaterial m, Form form) {
         var p = BlockBehaviour.Properties.of().requiresCorrectToolForDrops();
         return switch (form) {
             case ORE -> p.mapColor(MapColor.STONE).strength(3f, 3f);
             case DEEPSLATE_ORE -> p.mapColor(MapColor.DEEPSLATE).strength(4.5f, 3f).sound(SoundType.DEEPSLATE);
-            default -> p.mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL);
+            case NETHER_ORE -> p.mapColor(MapColor.NETHER).strength(3f, 3f).sound(SoundType.NETHER_ORE);
+            case END_ORE -> p.mapColor(MapColor.SAND).strength(3f, 9f);
+            case TARN_ORE -> p.mapColor(MapColor.COLOR_PURPLE).strength(4f, 6f).sound(SoundType.DEEPSLATE);
+            default -> switch (m.kind) {
+                case CRYSTAL -> p.mapColor(MapColor.COLOR_PURPLE).strength(1.5f).sound(SoundType.AMETHYST);
+                case MINERAL -> p.mapColor(MapColor.SAND).strength(1.5f).sound(SoundType.SAND);
+                default -> p.mapColor(MapColor.METAL).strength(5f, 6f).sound(SoundType.METAL);
+            };
         };
     }
 

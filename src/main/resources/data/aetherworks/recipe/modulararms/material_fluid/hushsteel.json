@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:material_fluid",
+  "material": "aetherworks:hushsteel",
+  "fluid": {
+    "fluid": "aetherworks:molten_hushsteel"
+  },
+  "temperature": 1600
+}

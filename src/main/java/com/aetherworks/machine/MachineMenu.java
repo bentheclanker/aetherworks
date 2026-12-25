@@ -65,8 +65,8 @@ public class MachineMenu extends AbstractContainerMenu {
         for (int i = 0; i < type.itemsIn; i++) addSlot(new MachineSlot(machine.items, i, 60, slotY(type.itemsIn, i)));
         for (int i = 0; i < type.itemsOut; i++) addSlot(new MachineSlot(machine.items, type.itemsIn + i, 112, slotY(type.itemsOut, i)));
         for (int i = 0; i < MachineType.UPGRADES; i++) addSlot(new MachineSlot(machine.items, type.firstUpgrade() + i, 181, 17 + i * 18) {
-            @Override public int getMaxStackSize() { return 2; }
-            @Override public int getMaxStackSize(ItemStack stack) { return 2; }
+            @Override public int getMaxStackSize() { return Upgrades.PER_SLOT; }
+            @Override public int getMaxStackSize(ItemStack stack) { return Upgrades.PER_SLOT; }
         });
         addSlot(new MachineSlot(machine.items, type.essenceSlot(), 181, 59));
         for (int row = 0; row < 3; row++)

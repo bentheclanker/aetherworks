@@ -31,7 +31,8 @@ public final class ModularArmsHooks {
     /** Metals that make good tool parts. Tin and zinc are too soft and are only used in alloys. */
     public static final List<AetherMaterial> PART_MATERIALS = List.of(AetherMaterial.LEAD, AetherMaterial.BRONZE, AetherMaterial.NICKEL,
             AetherMaterial.BRASS, AetherMaterial.SILVER, AetherMaterial.INVAR, AetherMaterial.ELECTRUM, AetherMaterial.AETHERIUM,
-            AetherMaterial.STEEL, AetherMaterial.VOIDSTEEL);
+            AetherMaterial.STEEL, AetherMaterial.VOIDSTEEL, AetherMaterial.TITANIUM, AetherMaterial.TUNGSTEN, AetherMaterial.STAINLESS_STEEL,
+            AetherMaterial.HUSHSTEEL, AetherMaterial.STARBRASS, AetherMaterial.EMBERBRONZE);
 
     /**
      * Data packs with the traits of one module each. They are separate because Modular Arms ignores conditions in

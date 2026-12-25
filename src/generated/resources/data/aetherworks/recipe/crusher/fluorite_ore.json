@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ores/fluorite"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:fluorite_crystal"
+    }
+  ],
+  "time": 160
+}

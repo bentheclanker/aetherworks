@@ -10,6 +10,16 @@
     "aetherworks:deepslate_zinc_ore",
     "aetherworks:zinc_block",
     "aetherworks:bronze_block",
-    "aetherworks:brass_block"
+    "aetherworks:brass_block",
+    "aetherworks:aluminum_ore",
+    "aetherworks:deepslate_aluminum_ore",
+    "aetherworks:aluminum_block",
+    "aetherworks:sulfur_ore",
+    "aetherworks:deepslate_sulfur_ore",
+    "aetherworks:sulfur_block",
+    "aetherworks:nether_sulfur_ore",
+    "aetherworks:salt_ore",
+    "aetherworks:deepslate_salt_ore",
+    "aetherworks:salt_block"
   ]
 }

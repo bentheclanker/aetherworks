@@ -5,6 +5,15 @@
     "#c:ores/zinc",
     "#c:ores/silver",
     "#c:ores/nickel",
-    "#c:ores/aetherium"
+    "#c:ores/aetherium",
+    "#c:ores/aluminum",
+    "#c:ores/titanium",
+    "#c:ores/tungsten",
+    "#c:ores/sulfur",
+    "#c:ores/salt",
+    "#c:ores/fluorite",
+    "#c:ores/pyrelith",
+    "#c:ores/tideglass",
+    "#c:ores/zephyrite"
   ]
 }

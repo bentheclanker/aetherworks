@@ -9,6 +9,7 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import com.aetherworks.config.Knob;
 import com.aetherworks.machine.EssenceBonus.Effect;
 import com.aetherworks.corruption.Corruption;
+import com.aetherworks.fluid.Hazards;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.multiblock.ForgePattern;
 import com.aetherworks.node.Essence;
@@ -23,6 +24,7 @@ import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
+import com.aetherworks.material.PartItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -98,6 +100,10 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     private boolean recheck = true;
     /** Whether this is a tap with a Conduit Upgrade. Kept, so that the network hears when it changes. */
     private boolean conducting;
+    /** Aether for each tick of the unit that the Fuel Engine is burning. Its tank may hold another fuel by now. */
+    private int engineOutput;
+    /** Corruption the engine has caused but not yet released. Small amounts are not worth changing a chunk for. */
+    private float engineCorruption;
     /** The essence taken from the last shard, and how often it can still be used. */
     @Nullable private Essence essence;
     private int essenceUses;
@@ -144,6 +150,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             case BATTERY -> be.tickBattery((ServerLevel) level);
             case TAP -> be.tickTap((ServerLevel) level);
             case PURIFIER -> be.tickPurifier((ServerLevel) level);
+            case ENGINE -> be.tickEngine((ServerLevel) level);
         };
         // Short pauses, such as waiting one tick for power, should not make the front flicker.
         be.stalled = active ? 0 : Math.min(be.stalled + 1, 20);
@@ -226,6 +233,34 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             setChanged();
         }
         pushEnergy(400);
+        return burning;
+    }
+
+    /** Burns fluid fuel in units. A unit that has begun is saved, so nothing is lost to a full buffer or a reload. */
+    private boolean tickEngine(ServerLevel level) {
+        if (progress <= 0 && tanks[0].getFluidAmount() >= EngineFuel.UNIT) {
+            EngineFuel fuel = EngineFuel.of(tanks[0].getFluid());
+            if (fuel != null && energy.capacity - energy.stored() >= Knob.GENERATOR_OUTPUT.scale(fuel.output())) {
+                bonus = null;
+                if (nextEffect() != Effect.CLEAN || fuel.corruption() > 0 && Corruption.enabled()) useEssence();
+                tanks[0].drain(EngineFuel.UNIT, IFluidHandler.FluidAction.EXECUTE);
+                engineOutput = fuel.output();
+                // Half ticks are given in turns, so that short units gain their full half as well.
+                maxProgress = progress = bonus == Effect.LONG_BURN ? (3 * fuel.ticks() + (essenceUses & 1)) / 2 : fuel.ticks();
+                engineCorruption += cleaned(fuel.corruption() * EngineFuel.UNIT / 1000f);
+                if (engineCorruption >= 0.5f) {
+                    Corruption.add(level, worldPosition, engineCorruption);
+                    engineCorruption = 0;
+                }
+            }
+        }
+        int made = progress > 0 ? Knob.GENERATOR_OUTPUT.scale(engineOutput) : 0;
+        boolean burning = made > 0 && energy.capacity - energy.stored() >= made;
+        if (burning) {
+            progress--;
+            energy.add(made, false);
+        }
+        pushEnergy(2000);
         return burning;
     }
 
@@ -341,13 +376,17 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             // Not for ingots: ground up and smelted again and again, they would grow without end.
             case RICH_ORE -> recipe.outputs().stream().mapToInt(ItemStack::getCount).sum() > recipe.inputs().stream().mapToInt(SizedIngredient::count).sum();
             case THRIFTY -> recipe.energy() > 0;
+            case RICH_SPIN -> !recipe.outputs().isEmpty();
+            case MORE_SLURRY -> recipe.fluidOutputs().stream().anyMatch(f -> ModFluids.isSlurry(f.getFluid()));
+            case SPARING -> recipe.fluidInputs().stream().anyMatch(f -> f.ingredient().test(ModFluids.LIQUID_AETHER.stack(1)));
             case CLEAN -> recipe.corruption() > 0 && Corruption.enabled();
             default -> true;
         };
     }
 
+    /** What is left of that much corruption after essence and Ward Upgrades. */
     private float cleaned(float corruption) {
-        return bonus == Effect.CLEAN ? corruption / 4 : corruption;
+        return (bonus == Effect.CLEAN ? corruption / 4 : corruption) * Upgrades.corruptionFactor(upgrades(PartItems.WARD_UPGRADE.get()));
     }
 
     @Nullable
@@ -366,8 +405,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     private RecipeHolder<MachineRecipe> findRecipe(ServerLevel level) {
         RecipeHolder<MachineRecipe> best = null;
         int bestSize = -1;
-        for (var holder : MachineRecipes.of(level, type)) {
-            int size = holder.value().inputs().size() + holder.value().fluidInputs().size();
+        for (var holder : MachineRecipes.of(level, type).recipes) {
+            int size = holder.value().inputs().size() + holder.value().fluidInputs().size() + (holder.value().catalyst().isPresent() ? 1 : 0);
             if (size < bestSize || size == bestSize && !holder.id().equals(recipeId) || !inputsMatch(holder.value())) continue;
             best = holder;
             bestSize = size;
@@ -412,10 +451,10 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         for (FluidStack fluid : recipe.fluidOutputs()) {
             int amount = fluid.getAmount();
             boolean sludge = fluid.is(ModFluids.SLUDGE.source().get());
-            if (type == MachineType.SLURRY_WASHER)
-                amount = (sludge ? Knob.SLUDGE_AMOUNT : Knob.SLURRY_YIELD).scale(amount);
+            if (type == MachineType.SLURRY_WASHER && sludge) amount = Knob.SLUDGE_AMOUNT.scale(amount);
+            if ((type == MachineType.SLURRY_WASHER || type == MachineType.LEACHING_VAT) && ModFluids.isCleanSlurry(fluid.getFluid())) amount = Knob.SLURRY_YIELD.scale(amount);
             if (bonus == Effect.LESS_SLUDGE && sludge) amount /= 2;
-            if (bonus == Effect.MORE_SLURRY && !sludge) amount = amount * 23 / 20;
+            if (bonus == Effect.MORE_SLURRY && ModFluids.isSlurry(fluid.getFluid())) amount = amount * 23 / 20;
             out.add(fluid.copyWithAmount(amount));
         }
         return out;
@@ -432,7 +471,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     }
 
     private boolean mayGiveMore() {
-        return bonus == Effect.RICH_ORE || bonus == Effect.RICH_CRYSTAL;
+        return bonus == Effect.RICH_ORE || bonus == Effect.RICH_CRYSTAL || bonus == Effect.RICH_SPIN;
     }
 
     private ItemStack[] outputSlots() {
@@ -478,22 +517,15 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     }
 
     private int upgrades(Item item) {
-        int count = 0;
-        for (int i = 0; i < MachineType.UPGRADES; i++) {
-            ItemStack stack = items.getStackInSlot(type.firstUpgrade() + i);
-            if (stack.is(item)) count += stack.getCount();
-        }
-        return count;
+        return Upgrades.count(items, type.firstUpgrade(), item);
     }
 
     private int duration(MachineRecipe recipe) {
-        double speed = Knob.MACHINE_SPEED.get() * (1 + 0.5 * upgrades(ModItems.SPEED_UPGRADE.get())) * (bonus == Effect.FAST ? 1.5 : 1);
-        return Math.max(1, (int) Math.round(recipe.time() / speed));
+        return Math.max(1, (int) Math.round(recipe.time() / Upgrades.speedFactor(upgrades(ModItems.SPEED_UPGRADE.get()), bonus == Effect.FAST)));
     }
 
     private int energyCost(MachineRecipe recipe) {
-        double factor = Knob.ENERGY_USE.get() * (1 + 0.7 * upgrades(ModItems.SPEED_UPGRADE.get()))
-                * Math.pow(0.8, upgrades(ModItems.EFFICIENCY_UPGRADE.get())) * (bonus == Effect.THRIFTY ? 0.7 : 1);
+        double factor = Upgrades.energyFactor(upgrades(ModItems.SPEED_UPGRADE.get()), upgrades(ModItems.EFFICIENCY_UPGRADE.get()), bonus == Effect.THRIFTY);
         return recipe.energy() == 0 ? 0 : Math.max(1, (int) Math.round(recipe.energy() * factor));
     }
 
@@ -521,38 +553,22 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         if (slot >= type.firstUpgrade()) {
             if (stack.is(ModItems.CONDUIT_UPGRADE.get()) || stack.is(ModItems.PRESERVATION_UPGRADE.get())) return type.kind == MachineType.Kind.TAP;
             if (stack.is(ModItems.SIPHON_UPGRADE.get())) return !type.isSource();
-            return stack.is(ModItems.SPEED_UPGRADE.get()) || stack.is(ModItems.EFFICIENCY_UPGRADE.get());
+            if (stack.is(PartItems.WARD_UPGRADE.get())) return type.kind == MachineType.Kind.RECIPE || type.kind == MachineType.Kind.GENERATOR || type.kind == MachineType.Kind.ENGINE;
+            return type.kind != MachineType.Kind.ENGINE && (stack.is(ModItems.SPEED_UPGRADE.get()) || stack.is(ModItems.EFFICIENCY_UPGRADE.get()));
         }
         if (slot >= type.itemsIn) return false;
         return switch (type.kind) {
             case GENERATOR -> stack.getBurnTime(null) > 0;
             case BATTERY -> stack.getCapability(Capabilities.EnergyStorage.ITEM) != null;
-            case RECIPE -> level == null || isIngredient(slot, stack);
+            case RECIPE -> level == null || MachineRecipes.of(level, type).uses(stack, type.catalyst && slot == type.itemsIn - 1);
             default -> false;
         };
     }
 
-    private boolean isIngredient(int slot, ItemStack stack) {
-        boolean hasCatalystSlot = type == MachineType.PRESS;
-        boolean last = slot == type.itemsIn - 1;
-        for (var holder : MachineRecipes.of(level, type)) {
-            MachineRecipe recipe = holder.value();
-            if (hasCatalystSlot && last) {
-                if (recipe.catalyst().isPresent() && recipe.catalyst().get().test(stack)) return true;
-            } else {
-                for (SizedIngredient in : recipe.inputs()) if (in.ingredient().test(stack)) return true;
-            }
-        }
-        return false;
-    }
-
     private boolean acceptsFluid(int tank, FluidStack stack) {
         if (type.kind == MachineType.Kind.PURIFIER) return stack.is(ModFluids.SLUDGE.source().get());
-        for (var holder : MachineRecipes.of(level, type)) {
-            var wanted = holder.value().fluidInputs();
-            if (tank < wanted.size() && wanted.get(tank).ingredient().test(stack)) return true;
-        }
-        return false;
+        if (type.kind == MachineType.Kind.ENGINE) return EngineFuel.of(stack) != null;
+        return MachineRecipes.of(level, type).uses(stack, tank);
     }
 
     public SideMode side(Direction side) {
@@ -767,11 +783,10 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         for (int i = 0; i < tanks.length; i++) emptyTank(i);
     }
 
-    /** Throws away a tank's fluid. Sludge corrupts the land. */
+    /** Throws away a tank's fluid. Some fluids harm the land. */
     void emptyTank(int index) {
         FluidStack lost = tanks[index].drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
-        if (lost.is(ModFluids.SLUDGE.source().get()) && level instanceof ServerLevel server)
-            Corruption.add(server, worldPosition, Corruption.PER_SLUDGE_BUCKET * lost.getAmount() / 1000f);
+        if (level instanceof ServerLevel server) Hazards.spill(server, worldPosition, lost);
     }
 
     void open(Player player) {
@@ -831,6 +846,10 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         if (essence != null) tag.putString("Essence", essence.id);
         tag.putInt("EssenceUses", essenceUses);
         if (bonus != null) tag.putString("Bonus", bonus.name());
+        if (type.kind == MachineType.Kind.ENGINE) {
+            tag.putInt("EngineOutput", engineOutput);
+            tag.putFloat("EngineCorruption", engineCorruption);
+        }
         if (recipeId != null) tag.putString("Recipe", recipeId.toString());
         byte[] modes = new byte[6];
         for (int i = 0; i < 6; i++) modes[i] = (byte) sides[i].ordinal();
@@ -850,6 +869,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         ListTag list = tag.getList("Tanks", Tag.TAG_COMPOUND);
         for (int i = 0; i < Math.min(tanks.length, list.size()); i++) tanks[i].readFromNBT(registries, list.getCompound(i));
         energy.set(tag.getInt("Energy"));
+        engineOutput = tag.getInt("EngineOutput");
+        engineCorruption = tag.getFloat("EngineCorruption");
         progress = tag.getInt("Progress");
         maxProgress = tag.getInt("MaxProgress");
         recipeId = tag.contains("Recipe") ? ResourceLocation.tryParse(tag.getString("Recipe")) : null;

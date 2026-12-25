@@ -1,10 +1,7 @@
-"""Items and blocks for every metal. The material list is read from the Java source, so new metals need no change here."""
-import os, random, re
-from texlib import ROOT, bevel, draw, mix, new, noise, paste, ramp, ramp_palette, rgb, save, shade
-
-JAVA = os.path.join(ROOT, *'../../../../java/com/aetherworks/material'.split('/'))
-ENTRY = re.compile(r'^    ([A-Z]+)\("[^"]+", 0x([0-9A-F]{6}), \d+, [\w.]+, \d+, (ore|alloy|vanilla)\((?:\w+\(\))?\)((?:, \w+)*)\)[,;]', re.M)
-FORM = re.compile(r'^    ([A-Z_]+)\("([^"]+)", "\w+", "[^"]+", (?:true|false)\)', re.M)
+"""Items and blocks for every material. The list is read from the Java source, so new materials need no change here."""
+import random
+import materials_java
+from texlib import bevel, draw, mix, new, noise, paste, ramp, ramp_palette, rgb, save, shade
 
 # '0' is the outline, '4' the highlight.
 SHAPES = {
@@ -144,7 +141,76 @@ SHAPES = {
         '...0000000032100',
         '...........00210',
         '.............00.'],
+    # Two sheets, one behind the other, with a curled corner
+    'SHEET': [
+        '................',
+        '....00000000000.',
+        '...033333333330.',
+        '...032222222210.',
+        '.0000000000002..',
+        '.04444444444310.',
+        '.04333333333210.',
+        '.04333333443210.',
+        '.04333334433210.',
+        '.04333344333210.',
+        '.04333443333210.',
+        '.04333333332210.',
+        '.0433333322030..',
+        '.022222211030...',
+        '.00000000000....',
+        '................'],
 }
+# Each crystal takes one of these by position.
+GEMS = [
+    ['................',
+     '.........000....',
+     '.......004430...',
+     '......04444320..',
+     '.....0444433210.',
+     '....04443332210.',
+     '...044433322210.',
+     '..0444333222110.',
+     '..044333222110..',
+     '..04333222110...',
+     '..0333222110....',
+     '..033222110.....',
+     '..03222100......',
+     '...02100........',
+     '....00..........',
+     '................'],
+    ['................',
+     '.......00.......',
+     '......0430......',
+     '.....043320.....',
+     '.....0433200....',
+     '..00.04332030...',
+     '.04300433200430.',
+     '.043304332043320',
+     '.043320432043320',
+     '.043320432043210',
+     '..0332043204321.',
+     '..0332104304210.',
+     '...03210320210..',
+     '...0321021010...',
+     '....0000000.....',
+     '................'],
+    ['................',
+     '................',
+     '.....000000.....',
+     '....04444430....',
+     '...0444433320...',
+     '..044000000320..',
+     '.04403333320320.',
+     '.04033333322020.',
+     '.00333333322200.',
+     '..034333322210..',
+     '...0343322210...',
+     '....03432210....',
+     '.....034210.....',
+     '......0310......',
+     '.......00.......',
+     '................'],
+]
 
 # Ore deposits: each metal takes one of these by position, which helps tell the pale metals apart.
 DEPOSITS = [
@@ -197,6 +263,59 @@ DEPOSITS = [
      '..4321......21..',
      '...21...........'],
 ]
+# Thin beds of a mineral between the layers of the rock
+BEDS = [
+    '................',
+    '....4433........',
+    '..443333321.....',
+    '...22332111.....',
+    '...........433..',
+    '43.......433332.',
+    '3321......2211..',
+    '.21.............',
+    '.....443333.....',
+    '...4433333321...',
+    '....2233221.....',
+    '.............43.',
+    '.433.......43332',
+    '433332......2211',
+    '.2211...........',
+    '................']
+# Six-sided crystals in the rock, for the pure crystals. Aetherium keeps its needles below.
+FACETS = [
+    ['................',
+     '....4...........',
+     '...432.......4..',
+     '...432......432.',
+     '..44321.....432.',
+     '..44321..4.44321',
+     '..44321..3244321',
+     '...321..432.321.',
+     '....1...432..1..',
+     '........4321....',
+     '...4.....21.....',
+     '..432...........',
+     '.44321.....4....',
+     '.44321....432...',
+     '..321....44321..',
+     '...1......321...'],
+    ['................',
+     '..........4.....',
+     '..4......432....',
+     '.432....44321...',
+     '44321...44321...',
+     '44321...44321.4.',
+     '.321.....321.432',
+     '..1.......1.4321',
+     '.....4.......21.',
+     '....432.........',
+     '...44321....4...',
+     '...44321...432..',
+     '...44321..44321.',
+     '....321...44321.',
+     '.....1.....321..',
+     '............1...'],
+]
 CRYSTALS = [
      '................',
      '...4.......4....',
@@ -214,18 +333,6 @@ CRYSTALS = [
      '...1..4321......',
      '.......321......',
      '........1.......']
-
-
-def materials():
-    with open(os.path.join(JAVA, 'AetherMaterial.java'), encoding='utf-8') as f: source = f.read()
-    with open(os.path.join(JAVA, 'Form.java'), encoding='utf-8') as f: ids = dict(FORM.findall(f.read()))
-    base = {kind: re.findall(r'[A-Z_]{3,}', re.search(r'Base %s\(\) \{(.*?)Map' % kind, source, re.S).group(1)) for kind in ('ore', 'alloy')}
-    found = []
-    for name, color, kind, extra in ENTRY.findall(source):
-        forms = base.get(kind, []) + re.findall(r'[A-Z_]+', extra)
-        found.append((name.lower(), int(color, 16), kind, {f: ids[f] % name.lower() for f in forms}))
-    assert len(found) == source.split('public final String id')[0].count(', BlockTags.'), 'could not read every material'
-    return found
 
 
 def gear(color):
@@ -273,6 +380,17 @@ def deepslate():
     return img
 
 
+def netherrack():
+    """Soft red rock with crumbling, uneven pits."""
+    img = noise(0x6E3331, 'aetherworks netherrack', 0.07)
+    r = random.Random('aetherworks netherrack pits')
+    for _ in range(18):
+        x, y, f = r.randrange(16), r.randrange(16), r.choice((0.62, 0.72, 0.8, 1.12, 1.18))
+        for dx, dy in ((0, 0), (1, 0), (2, 0), (r.choice((0, 1)), 1))[:r.randint(2, 4)]:
+            p = ((x + dx) % 16, (y + dy) % 16); img.putpixel(p, shade(img.getpixel(p)[:3], f) + (255,))
+    return img
+
+
 def ore(background, rows, color):
     palette = {str(i): c for i, c in enumerate(ramp(color))}
     # Deposits sit in the rock: a dark rim below and to the right, taken from the rock itself.
@@ -308,15 +426,51 @@ def block(color, alloy, seed):
     return img
 
 
+def crystal_block(color, seed):
+    """Square-cut facets, four to a block, each a low pyramid lit from the top left and streaked in its own way."""
+    dark, low, mid, base, high = ramp(color)
+    r, img = random.Random(seed), noise(base, seed, 0.02)
+    for left in (0, 8):
+        for top in (0, 8):
+            slant = r.randint(-1, 1)
+            for y in range(8):
+                for x in range(8):
+                    a, b = x + y, x - y
+                    c = high if b >= 0 and a < 7 else base if b < 0 and a < 7 else mid if b > 0 else low
+                    if a == 7: c = mix(c, high, 0.35)
+                    if x == 7 or y == 7: c = shade(low, 0.75)
+                    elif 2 <= x <= 5 and 2 <= y <= 5: c = mix(base, high, 0.75) if a + slant in (6, 7) else base
+                    img.putpixel((left + x, top + y), tuple(c) + (255,))
+    return img
+
+
+def mineral_block(color, seed):
+    """Pressed grains in uneven beds."""
+    dark, low, mid, base, high = ramp(color)
+    img, r = noise(base, seed, 0.04), random.Random(seed)
+    for y in (3, 8, 13):
+        for x in range(16):
+            if r.random() < 0.75: img.putpixel((x, (y + (r.random() < 0.3)) % 16), mid + (255,))
+    for _ in range(26):
+        p = (r.randrange(16), r.randrange(16)); img.putpixel(p, r.choice((mid, high, high, mix(mid, low, 0.5))) + (255,))
+    return img
+
+
 def generate():
-    rock, deep, ore_index = stone(), deepslate(), 0
-    for name, color, kind, forms in materials():
-        if kind == 'ore':
-            rows = CRYSTALS if name == 'aetherium' else DEPOSITS[ore_index % len(DEPOSITS)]
-            ore_index += 1
-        for form, file in forms.items():
-            if form == 'ORE': save(ore(rock, rows, color), 'block/' + file)
-            elif form == 'DEEPSLATE_ORE': save(ore(deep, rows, color), 'block/' + file)
-            elif form == 'BLOCK': save(block(color, kind == 'alloy', file), 'block/' + file)
+    patterns, index = {form: v['pattern'] for form, v in materials_java.forms().items()}, {}
+    rocks = {'ORE': stone(), 'DEEPSLATE_ORE': deepslate(), 'NETHER_ORE': netherrack()}
+    for m in materials_java.materials():
+        name, color, kind, forms = m['id'], m['color'], m['kind'], m['forms']
+        # A look is chosen by position among those of the same group. A new row at the end therefore changes no older one.
+        group = 'ore' if m['factory'] == 'ore' else kind
+        n = index[group] = index.get(group, -1) + 1
+        rows = CRYSTALS if name == 'aetherium' else FACETS[n % 2] if kind == 'CRYSTAL' else BEDS if kind == 'MINERAL' else DEPOSITS[n % len(DEPOSITS)]
+        for form in forms:
+            file = patterns[form] % name
+            if form in rocks: save(ore(rocks[form], rows, color), 'block/' + file)
+            elif form == 'BLOCK' and kind == 'CRYSTAL': save(crystal_block(color, file), 'block/' + file)
+            elif form == 'BLOCK' and kind == 'MINERAL': save(mineral_block(color, file), 'block/' + file)
+            elif form == 'BLOCK': save(block(color, kind == 'ALLOY', file), 'block/' + file)
             elif form == 'GEAR': save(gear(color), 'item/' + file)
+            elif form == 'CRYSTAL': save(draw(GEMS[n % len(GEMS)], ramp_palette(color)), 'item/' + file)
             else: save(draw(SHAPES[form], ramp_palette(color)), 'item/' + file)

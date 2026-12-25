@@ -1,0 +1,9 @@
+{
+  "values": {
+    "aetherworks:petroleum_gas": {"unit_energy": 600, "output": 120, "corruption": 0.2},
+    "aetherworks:blight_oil": {"unit_energy": 800, "output": 100, "corruption": 8},
+    "aetherworks:naphtha": {"unit_energy": 1200, "output": 150, "corruption": 0.3},
+    "aetherworks:diesel": {"unit_energy": 2400, "output": 240, "corruption": 0.4},
+    "aetherworks:phlogiston": {"unit_energy": 1500, "output": 500, "corruption": 0}
+  }
+}

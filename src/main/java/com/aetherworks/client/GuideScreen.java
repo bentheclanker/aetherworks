@@ -248,16 +248,34 @@ public final class GuideScreen extends Screen {
     }
 
     private void addLayers(List<Block> out, GuideBook.Layers element) {
-        int step = 3 * SLOT + 10, perRow = Math.max(1, (bodyWidth + 10) / step);
         var layers = element.layers();
+        int columns = element.width(), rows = element.depth();
+        // Large slices are drawn smaller, so that one always fits the page.
+        float scale = Math.min(1, Math.min(bodyWidth / (float) (columns * SLOT), (bodyHeight - LINE - 1) / (float) (rows * SLOT)));
+        int across = Mth.ceil(columns * SLOT * scale), down = Mth.ceil(rows * SLOT * scale);
+        // A narrow slice still needs room for its name.
+        int step = Math.max(across, layers.stream().mapToInt(l -> font.width(l.name())).max().orElse(0)) + 10, perRow = Math.max(1, (bodyWidth + 10) / step);
         for (int i = 0; i < layers.size(); i += perRow) {
             var row = layers.subList(i, Math.min(layers.size(), i + perRow));
             int indent = (bodyWidth + 10 - row.size() * step) / 2;
-            out.add(new Block(3 * SLOT + LINE + 1, 6, false, (g, x, y, mx, my) -> {
+            out.add(new Block(down + LINE + 1, 6, false, (g, x, y, mx, my) -> {
                 for (int n = 0; n < row.size(); n++) {
                     int at = x + indent + n * step;
                     g.drawString(font, row.get(n).name(), at, y, FADED, false);
-                    for (int cell = 0; cell < 9; cell++) slot(g, at + cell % 3 * SLOT, y + LINE + 1 + cell / 3 * SLOT, row.get(n).cells().get(cell), mx, my);
+                    int cellsY = y + LINE + 1;
+                    g.pose().pushPose();
+                    g.pose().translate(at, cellsY, 0);
+                    g.pose().scale(scale, scale, 1);
+                    for (int cell = 0; cell < columns * rows; cell++) {
+                        int cellX = cell % columns * SLOT, cellY = cell / columns * SLOT;
+                        ItemStack stack = row.get(n).cells().get(cell);
+                        cell(g, cellX, cellY);
+                        if (stack.isEmpty()) continue;
+                        g.renderItem(stack, cellX + 1, cellY + 1);
+                        if (mx >= at + cellX * scale && mx < at + (cellX + SLOT) * scale && my >= cellsY + cellY * scale && my < cellsY + (cellY + SLOT) * scale)
+                            hovered = getTooltipFromItem(minecraft, stack);
+                    }
+                    g.pose().popPose();
                 }
             }));
         }

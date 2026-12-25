@@ -1,0 +1,273 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "cullface": "down",
+          "texture": "#side",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            10.0
+          ]
+        },
+        "east": {
+          "cullface": "east",
+          "texture": "#side"
+        },
+        "north": {
+          "cullface": "north",
+          "texture": "#end"
+        },
+        "south": {
+          "cullface": "south",
+          "texture": "#end"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "cullface": "west",
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        5,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "east": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "north": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "south": {
+          "texture": "#post"
+        },
+        "up": {
+          "texture": "#post"
+        },
+        "west": {
+          "texture": "#post"
+        }
+      },
+      "from": [
+        0,
+        5,
+        0
+      ],
+      "to": [
+        3,
+        10,
+        3
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "east": {
+          "texture": "#post"
+        },
+        "north": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "south": {
+          "texture": "#post"
+        },
+        "up": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        }
+      },
+      "from": [
+        0,
+        5,
+        13
+      ],
+      "to": [
+        3,
+        10,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "east": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "north": {
+          "texture": "#post"
+        },
+        "south": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "up": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#post"
+        }
+      },
+      "from": [
+        13,
+        5,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        3
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#side",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "east": {
+          "texture": "#post"
+        },
+        "north": {
+          "texture": "#post"
+        },
+        "south": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        },
+        "up": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            0.0,
+            3.0,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#post",
+          "uv": [
+            0.0,
+            6.0,
+            3.0,
+            11.0
+          ]
+        }
+      },
+      "from": [
+        13,
+        5,
+        13
+      ],
+      "to": [
+        16,
+        10,
+        16
+      ]
+    }
+  ],
+  "textures": {
+    "end": "aetherworks:block/belt_device_side",
+    "particle": "aetherworks:block/belt_device_side",
+    "post": "aetherworks:block/belt_sorter_post",
+    "side": "aetherworks:block/belt_device_side",
+    "top": "aetherworks:block/belt_sorter"
+  }
+}

@@ -2,6 +2,7 @@ package com.aetherworks.multiblock;
 
 import com.aetherworks.machine.MachineBlock;
 import com.aetherworks.machine.MachineBlockEntity;
+import com.aetherworks.network.SharedBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -13,7 +14,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /** Links a port or vent to the controller of its forge. The link is worked out again after loading, so it is not saved. */
-public class ForgePartBlockEntity extends BlockEntity {
+public class ForgePartBlockEntity extends BlockEntity implements SharedBlock {
     /** Catches changes nobody reports, such as something placed in the core or a chunk unloading. */
     private static final int CHECK_INTERVAL = 10;
 
@@ -54,6 +55,12 @@ public class ForgePartBlockEntity extends BlockEntity {
     /** The controller this part is linked to, or null. */
     @Nullable
     public BlockPos controller() {
+        return controller;
+    }
+
+    @Nullable
+    @Override
+    public BlockPos owner() {
         return controller;
     }
 

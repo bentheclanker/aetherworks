@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ores/zephyrite"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:zephyrite_crystal"
+    }
+  ],
+  "time": 160
+}

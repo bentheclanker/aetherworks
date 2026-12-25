@@ -44,6 +44,13 @@ public final class ModularArmsChecks {
         helper.assertValueEqual(steel.durability(), 950, "steel durability");
         helper.assertValueEqual(steel.attack(), 4f, "steel attack");
         helper.assertValueEqual(steel.harvestTier(), MiningTier.DIAMOND, "steel harvest tier");
+        // Each later metal is best at something: the lightest, the hardest, the toughest and the fastest.
+        WeaponMaterial tungsten = Materials.get("aetherworks:tungsten");
+        helper.assertTrue(tungsten.attack() > steel.attack() && tungsten.attack() < Materials.get("aetherworks:voidsteel").attack(), "tungsten should hit harder than steel, but not than voidsteel");
+        for (String tougher : List.of("tungsten", "stainless_steel", "hushsteel"))
+            helper.assertTrue(Materials.get("aetherworks:" + tougher).durability() > steel.durability(), tougher + " should last longer than steel");
+        for (String softer : List.of("titanium", "starbrass", "emberbronze"))
+            helper.assertTrue(Materials.get("aetherworks:" + softer).durability() < steel.durability(), softer + " should not last as long as steel");
         int aetherium = Materials.get("aetherworks:aetherium").durability();
         helper.assertTrue(aetherium > Materials.get("iron").durability() && aetherium < Materials.get("diamond").durability(),
                 "aetherium should last longer than iron but not as long as diamond");
@@ -53,6 +60,7 @@ public final class ModularArmsChecks {
     public static void traits(GameTestHelper helper) {
         helper.assertTrue(Materials.get("aetherworks:aetherium").trait().trait() == ModularArmsTraits.AETHERIC, "aetherium is not Aetheric");
         helper.assertTrue(Materials.get("aetherworks:voidsteel").trait().trait() == ModularArmsTraits.VOIDBOUND, "voidsteel is not Voidbound");
+        helper.assertTrue(Materials.get("aetherworks:starbrass").trait().trait() == ModularArmsTraits.AETHERIC, "starbrass is not Aetheric");
         Map.of("modulararms_armour", "armor", ModularArmsHooks.POWER, "energy", "modulararms_arcana", "arcane", "modulararms_trinkets", "trinket").forEach((module, group) -> {
             boolean loaded = ModList.get().isLoaded(module);
             for (AetherMaterial metal : ModularArmsHooks.PART_MATERIALS)

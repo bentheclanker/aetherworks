@@ -3,17 +3,23 @@ package com.aetherworks.datagen;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
+import com.aetherworks.material.MaterialKind;
+import com.aetherworks.material.PartItems;
 import com.aetherworks.registry.MaterialItems;
+import com.aetherworks.registry.ModItems;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
@@ -22,6 +28,8 @@ import net.neoforged.neoforge.common.Tags;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static com.aetherworks.material.Form.*;
 
@@ -34,6 +42,7 @@ final class MaterialData implements FeatureData {
             Block block = MaterialItems.block(m, form);
             p.simpleBlockWithItem(block, p.cubeAll(block));
         });
+        p.simpleBlockWithItem(PartItems.COKE_BLOCK.get(), p.cubeAll(PartItems.COKE_BLOCK.get()));
     }
 
     @Override
@@ -41,11 +50,21 @@ final class MaterialData implements FeatureData {
         MaterialItems.forEachItem((m, form) -> {
             if (!form.block) p.basicItem(MaterialItems.item(m, form));
         });
+        PartItems.parts().forEach(part -> p.basicItem(part.get()));
+        p.basicItem(PartItems.COKE.get());
+        p.basicItem(PartItems.WARD_UPGRADE.get());
     }
 
     @Override
     public void lang(BiConsumer<String, String> add) {
         MaterialItems.forEachItem((m, form) -> add.accept((form.block ? "block." : "item.") + Aetherworks.MODID + "." + form.id(m), form.displayName(m)));
+        // Parts are called what their id says: rubber_gasket is "Rubber Gasket".
+        PartItems.parts().forEach(part -> add.accept(part.get().getDescriptionId(), Stream.of(part.getId().getPath().split("_"))
+                .map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1)).collect(Collectors.joining(" "))));
+        add.accept("item.aetherworks.coke", "Coke");
+        add.accept("block.aetherworks.coke_block", "Block of Coke");
+        add.accept("item.aetherworks.ward_upgrade", "Ward Upgrade");
+        add.accept("item.aetherworks.ward_upgrade.tooltip", "Machine causes 40%% less corruption.");
     }
 
     @Override
@@ -63,22 +82,44 @@ final class MaterialData implements FeatureData {
             tags.block(BlockTags.MINEABLE_WITH_PICKAXE, block);
             tags.block(m.miningTag, block);
             if (form == BLOCK) {
-                tags.block(BlockTags.BEACON_BASE_BLOCKS, block);
+                if (m.kind.isMetal()) tags.block(BlockTags.BEACON_BASE_BLOCKS, block);
             } else {
-                boolean deep = form == DEEPSLATE_ORE;
-                tags.block(deep ? Tags.Blocks.ORES_IN_GROUND_DEEPSLATE : Tags.Blocks.ORES_IN_GROUND_STONE, block);
-                tags.item(deep ? Tags.Items.ORES_IN_GROUND_DEEPSLATE : Tags.Items.ORES_IN_GROUND_STONE, item);
+                switch (form) {
+                    case ORE -> ground(tags, Tags.Blocks.ORES_IN_GROUND_STONE, Tags.Items.ORES_IN_GROUND_STONE, block);
+                    case DEEPSLATE_ORE -> ground(tags, Tags.Blocks.ORES_IN_GROUND_DEEPSLATE, Tags.Items.ORES_IN_GROUND_DEEPSLATE, block);
+                    case NETHER_ORE -> ground(tags, Tags.Blocks.ORES_IN_GROUND_NETHERRACK, Tags.Items.ORES_IN_GROUND_NETHERRACK, block);
+                    default -> {} // no common tag for the End and the Tarnish
+                }
                 tags.block(Tags.Blocks.ORE_RATES_SINGULAR, block);
                 tags.item(Tags.Items.ORE_RATES_SINGULAR, item);
             }
         });
+
+        tags.item(PartItems.PART_TAG, PartItems.parts().toArray(ItemLike[]::new));
+        tags.item(PartItems.UPGRADE_TAG, ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE,
+                ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE, PartItems.WARD_UPGRADE);
+        // Not in minecraft:coals, or coke would match the ordinary steel recipe.
+        tags.item(common("coal_coke"), PartItems.COKE);
+        tags.item(common("storage_blocks/coal_coke"), PartItems.COKE_BLOCK);
+        tags.itemTag(Tags.Items.STORAGE_BLOCKS, common("storage_blocks/coal_coke"));
+        tags.block(BlockTags.MINEABLE_WITH_PICKAXE, PartItems.COKE_BLOCK.get());
+    }
+
+    private static TagKey<Item> common(String path) {
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
+    }
+
+    private static void ground(TagSink tags, TagKey<Block> blockTag, TagKey<Item> itemTag, Block block) {
+        tags.block(blockTag, block);
+        tags.item(itemTag, block);
     }
 
     @Override
     public void blockLoot(BlockLoot loot) {
+        loot.dropSelf(PartItems.COKE_BLOCK.get());
         MaterialItems.forEachItem((m, form) -> {
             if (form == BLOCK) loot.dropSelf(MaterialItems.block(m, form));
-            else if (form.block) loot.dropOre(MaterialItems.block(m, form), MaterialItems.item(m, RAW));
+            else if (form.block) loot.dropOre(MaterialItems.block(m, form), MaterialItems.item(m, m.oreDrop()));
         });
     }
 
@@ -89,14 +130,16 @@ final class MaterialData implements FeatureData {
     @Override
     public void recipes(RecipeOutput out, HolderLookup.Provider registries) {
         for (AetherMaterial m : AetherMaterial.values()) {
-            smelt(out, m, ORE, 0.7f);
-            smelt(out, m, DEEPSLATE_ORE, 0.7f);
+            for (Form form : Form.values()) if (form.isOreBlock()) smelt(out, m, form, 0.7f);
             smelt(out, m, RAW, 0.7f);
             smelt(out, m, CRUSHED, 0.35f);
             smelt(out, m, DUST, 0.1f);
             pack(out, m, NUGGET, INGOT);
             pack(out, m, INGOT, BLOCK);
+            if (m.kind == MaterialKind.CRYSTAL) pack(out, m, CRYSTAL, BLOCK);
+            if (m.kind == MaterialKind.MINERAL) pack(out, m, DUST, BLOCK);
         }
+        pack(out, PartItems.COKE, PartItems.COKE_BLOCK);
         // Deliberately wasteful: the Alloy Kiln gets far more from the same metal.
         Item tin = MaterialItems.item(AetherMaterial.TIN, RAW);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, MaterialItems.item(AetherMaterial.BRONZE, DUST), 2)
@@ -106,7 +149,7 @@ final class MaterialData implements FeatureData {
 
     /** Vanilla already smelts its own forms, so only ours are added. */
     private static void smelt(RecipeOutput out, AetherMaterial m, Form form, float experience) {
-        if (!m.forms.contains(form)) return;
+        if (!m.forms.contains(form) || !m.furnaceSmelts()) return;
         Item input = MaterialItems.item(m, form), ingot = MaterialItems.item(m, INGOT);
         String name = DataGen.name(ingot) + "_from_" + DataGen.name(input), criterion = "has_" + DataGen.name(input);
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(input), RecipeCategory.MISC, ingot, experience, 200)
@@ -117,8 +160,11 @@ final class MaterialData implements FeatureData {
 
     /** Nine small to one big and back, unless both are vanilla items that already convert. */
     private static void pack(RecipeOutput out, AetherMaterial m, Form small, Form big) {
-        if (!m.forms.contains(small) && !m.forms.contains(big)) return;
-        Item one = MaterialItems.item(m, small), nine = MaterialItems.item(m, big);
+        if (!m.has(small) || !m.has(big) || !m.forms.contains(small) && !m.forms.contains(big)) return;
+        pack(out, MaterialItems.item(m, small), MaterialItems.item(m, big));
+    }
+
+    private static void pack(RecipeOutput out, ItemLike one, ItemLike nine) {
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC, nine).pattern("###").pattern("###").pattern("###").define('#', one)
                 .unlockedBy("has_" + DataGen.name(one), DataGen.has(one)).save(out, Aetherworks.id("storage/" + DataGen.name(nine) + "_from_" + DataGen.name(one)));
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, one, 9).requires(nine)

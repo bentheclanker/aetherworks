@@ -12,8 +12,26 @@
     "aetherworks:invar_block",
     "aetherworks:electrum_block",
     "aetherworks:steel_block",
+    "aetherworks:titanium_ore",
+    "aetherworks:deepslate_titanium_ore",
+    "aetherworks:titanium_block",
+    "aetherworks:tungsten_ore",
+    "aetherworks:deepslate_tungsten_ore",
+    "aetherworks:tungsten_block",
+    "aetherworks:fluorite_ore",
+    "aetherworks:deepslate_fluorite_ore",
+    "aetherworks:fluorite_block",
+    "aetherworks:pyrelith_block",
+    "aetherworks:nether_pyrelith_ore",
+    "aetherworks:tideglass_ore",
+    "aetherworks:deepslate_tideglass_ore",
+    "aetherworks:tideglass_block",
+    "aetherworks:zephyrite_ore",
+    "aetherworks:zephyrite_block",
     "aetherworks:forge_casing",
     "aetherworks:forge_port",
-    "aetherworks:forge_vent"
+    "aetherworks:forge_vent",
+    "aetherworks:plant_casing",
+    "aetherworks:plant_port"
   ]
 }

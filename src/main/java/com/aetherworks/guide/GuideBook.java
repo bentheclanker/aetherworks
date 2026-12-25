@@ -22,6 +22,7 @@ import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
+import com.aetherworks.material.PartItems;
 import com.aetherworks.multiblock.ForgeContent;
 import com.aetherworks.multiblock.ForgePattern;
 import com.aetherworks.node.AetherLensItem;
@@ -41,6 +42,8 @@ import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
 import com.aetherworks.ritual.AltarBlockEntity;
 import com.aetherworks.ritual.RitualContent;
+import com.aetherworks.structure.FixedPattern;
+import com.aetherworks.structure.Plant;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -55,6 +58,7 @@ import net.minecraft.world.level.ItemLike;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.IntFunction;
 import java.util.stream.Stream;
 
 /**
@@ -79,8 +83,24 @@ public final class GuideBook {
 
     public record Job(MachineRecipe recipe) implements Element {}
 
-    /** Horizontal slices of a structure, each three by three, with the front at the bottom. */
-    public record Layers(List<Layer> layers) implements Element {}
+    /** Horizontal slices of a structure, row by row, with the front at the bottom. Width and depth are the same for all. */
+    public record Layers(List<Layer> layers, int width, int depth) implements Element {
+        public Layers {
+            for (Layer layer : layers) if (layer.cells.size() != width * depth) throw new IllegalArgumentException("Layer of " + layer.cells.size() + " cells, not " + width + " x " + depth);
+        }
+
+        public Layers(List<Layer> layers) {
+            this(layers, 3, 3);
+        }
+
+        /** Drawn from the pattern that the game checks, so the two cannot differ. Name is given the layer's number, from 1. */
+        public static Layers of(FixedPattern pattern, int repeats, ItemLike controller, IntFunction<Component> name) {
+            List<Layer> layers = new ArrayList<>();
+            for (var cells : pattern.drawing(repeats))
+                layers.add(new Layer(name.apply(layers.size() + 1), cells.stream().map(state -> state == null ? new ItemStack(controller) : new ItemStack(state.getBlock())).toList()));
+            return new Layers(layers, pattern.width(), pattern.depth());
+        }
+    }
 
     public record Layer(Component name, List<ItemStack> cells) {}
 
@@ -93,7 +113,7 @@ public final class GuideBook {
     }
 
     /** Collects the elements of one chapter. */
-    private static final class Writer {
+    static final class Writer {
         final String id;
         final RecipeManager recipes;
         final List<Element> elements = new ArrayList<>();
@@ -138,6 +158,11 @@ public final class GuideBook {
             return this;
         }
 
+        Writer layers(Layers layers) {
+            elements.add(layers);
+            return this;
+        }
+
         Writer jobs(MachineType machine) {
             for (var holder : machineRecipes(recipes, machine)) elements.add(new Job(holder.value()));
             return this;
@@ -177,21 +202,24 @@ public final class GuideBook {
 
     /** Built each time the guide opens, so it matches the loaded data, settings and installed mods. */
     public static List<Chapter> chapters(RecipeManager recipes) {
-        List<Chapter> book = new ArrayList<>(List.of(start(recipes), materials(recipes), machines(recipes), fluids(recipes), pipes(recipes),
-                nodes(recipes), corruption(recipes), forge(recipes), rituals(new Writer("rituals", recipes)), equipment(recipes), settings(recipes)));
+        List<Chapter> book = new ArrayList<>(List.of(start(recipes), materials(recipes), machines(recipes), fluids(recipes),
+                ChemistryChapter.build(recipes), OilChapter.build(recipes), PlantChapter.build(recipes), VaultChapter.build(recipes), BeltChapter.build(recipes),
+                pipes(recipes), nodes(recipes), corruption(recipes), forge(recipes), rituals(new Writer("rituals", recipes)), equipment(recipes), settings(recipes)));
+        // A chapter that nobody has written yet.
+        book.removeIf(chapter -> chapter.elements().isEmpty());
         if (ModularArmsCondition.module(ModularArmsHooks.CORE).test()) book.add(modularArms(recipes));
         return book;
     }
 
-    private static ItemLike machine(MachineType type) {
+    static ItemLike machine(MachineType type) {
         return ModBlocks.MACHINES.get(type);
     }
 
-    private static ItemLike metal(AetherMaterial m, Form form) {
+    static ItemLike metal(AetherMaterial m, Form form) {
         return MaterialItems.item(m, form);
     }
 
-    private static String number(int value) {
+    static String number(int value) {
         return "%,d".formatted(value);
     }
 
@@ -210,7 +238,7 @@ public final class GuideBook {
     private static Chapter materials(RecipeManager recipes) {
         Writer w = new Writer("materials", recipes);
         w.text("intro").text("yields", dustPerRaw(recipes, false), dustPerRaw(recipes, true)).heading("ores");
-        AetherMaterial.ores().forEach(m -> w.entry(metal(m, Form.RAW), m.id));
+        Stream.of(AetherMaterial.values()).filter(AetherMaterial::hasOreBlock).forEach(m -> w.entry(metal(m, m.oreDrop()), m.id));
         w.heading("alloys").text("kiln").jobs(MachineType.ALLOY_KILN).text("forged");
         w.heading("shapes").text("press").job(MachineType.PRESS, "bronze_plate").job(MachineType.PRESS, "bronze_gear")
                 .job(MachineType.PRESS, "iron_rod").job(MachineType.PRESS, "copper_wire");
@@ -231,7 +259,16 @@ public final class GuideBook {
         return MachineFigures.decimal(amount);
     }
 
-    private static MachineRecipe job(RecipeManager recipes, MachineType machine, String name) {
+    /** Dust from one raw iron through the Leaching Vat, at the current settings. */
+    static String dustPerRawLeached(RecipeManager recipes) {
+        MachineRecipe crush = job(recipes, MachineType.CRUSHER, "raw_iron"), leach = job(recipes, MachineType.LEACHING_VAT, "iron"), grow = job(recipes, MachineType.CRYSTALLISER, "iron");
+        if (crush == null || leach == null || grow == null) return "?";
+        return MachineFigures.decimal((double) crush.outputs().getFirst().getCount() / leach.inputs().getFirst().count()
+                * MachineFigures.fluidOutputs(leach).getFirst().getAmount() / grow.fluidInputs().getFirst().amount() * grow.outputs().getFirst().getCount());
+    }
+
+    /** Null if there is no such recipe. */
+    static MachineRecipe job(RecipeManager recipes, MachineType machine, String name) {
         return recipes.byKey(jobId(machine, name)).map(h -> h.value() instanceof MachineRecipe r ? r : null).orElse(null);
     }
 
@@ -254,11 +291,14 @@ public final class GuideBook {
                 .heading("infusing").jobs(MachineType.INFUSER)
                 .heading("upgrades").text("slots", MachineType.UPGRADES).entry(ModItems.SPEED_UPGRADE, "speed").entry(ModItems.EFFICIENCY_UPGRADE, "efficiency").entry(ModItems.CONDUIT_UPGRADE, "conduit_upgrade")
                 .entry(ModItems.PRESERVATION_UPGRADE, "preservation_upgrade").entry(ModItems.SIPHON_UPGRADE, "siphon_upgrade", MachineBlockEntity.TAP_RANGE)
+                .entry(PartItems.WARD_UPGRADE, "ward_upgrade")
                 .heading("essence").text("essence_text");
         for (MachineType type : MachineType.values()) {
             var bonuses = EssenceBonus.of(type);
             w.entry(machine(type), "essence_line", bonuses.get(0).name(), bonuses.get(0).text(), bonuses.get(1).name(), bonuses.get(1).text());
         }
+        for (Plant plant : Plant.values()) plant.block().ifPresent(block ->
+            w.entry(block, "essence_line", plant.bonuses.get(0).name(), plant.bonuses.get(0).text(), plant.bonuses.get(1).name(), plant.bonuses.get(1).text()));
         return w.bind(ModBlocks.MACHINE_FRAME);
     }
 
@@ -310,7 +350,7 @@ public final class GuideBook {
         return w.bind(NodeFeatureContent.LENS);
     }
 
-    private static String percent(float share) {
+    static String percent(float share) {
         return Math.round(share * 100) + "%";
     }
 

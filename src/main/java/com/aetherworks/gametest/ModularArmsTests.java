@@ -121,8 +121,9 @@ public final class ModularArmsTests {
         if (missing(helper, ModularArmsHooks.SMELTERY)) return;
         List<Melting> melting = melting(helper);
         var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
-        // 12 ingots, 12 nuggets and the copper nugget on the table; 12 blocks in the basin.
-        Map.of("casting_table", 25, "casting_basin", 12).forEach((type, expected) -> {
+        // Of 0.1, 12 ingots, 12 nuggets and the copper nugget on the table; 12 blocks in the basin.
+        // Then the ingots of the six metals of 0.2 that make parts, with nuggets and blocks of titanium and tungsten.
+        Map.of("casting_table", 25 + 8, "casting_basin", 12 + 2).forEach((type, expected) -> {
             var recipes = smelteryRecipes(helper, type);
             helper.assertValueEqual(recipes.size(), expected, "number of " + type + " recipes");
             recipes.forEach((id, recipe) -> {
@@ -140,11 +141,17 @@ public final class ModularArmsTests {
         if (missing(helper, ModularArmsHooks.SMELTERY)) return;
         List<Melting> melting = melting(helper);
         for (AetherMaterial metal : AetherMaterial.values()) {
-            for (Form form : Form.values())
-                if (metal.has(form)) helper.assertTrue(melt(melting, stack(metal, form)) > 0, form.id(metal) + " does not melt");
+            boolean melts = !metal.vanillaForms.isEmpty() || metal.hasOwnMoltenFluid();
+            for (Form form : Form.values()) {
+                if (!metal.has(form)) continue;
+                // Ore and dust of the hot metals must not skip their chemistry. Materials without a molten fluid never melt.
+                boolean skipsChemistry = !metal.furnaceSmelts() && (form.isOreBlock() || form == Form.RAW || form == Form.CRUSHED || form == Form.DUST);
+                helper.assertValueEqual(melt(melting, stack(metal, form)) > 0, melts && !skipsChemistry, "whether " + form.id(metal) + " melts");
+            }
+            if (!melts) continue;
             helper.assertValueEqual(melt(melting, stack(metal, Form.INGOT)), INGOT, metal + " ingot");
-            helper.assertValueEqual(melt(melting, stack(metal, Form.BLOCK)), INGOT * 9, metal + " block");
-            if (metal.isOre()) helper.assertValueEqual(melt(melting, stack(metal, Form.RAW)), INGOT * 2, "raw " + metal);
+            if (metal.has(Form.BLOCK)) helper.assertValueEqual(melt(melting, stack(metal, Form.BLOCK)), INGOT * 9, metal + " block");
+            if (metal.isOre() && metal.furnaceSmelts()) helper.assertValueEqual(melt(melting, stack(metal, Form.RAW)), INGOT * 2, "raw " + metal);
         }
         helper.succeed();
     }

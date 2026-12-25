@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#c:is_desert",
+    "#minecraft:is_badlands",
+    "#minecraft:is_ocean",
+    "#c:is_swamp",
+    { "id": "#c:is_sandy", "required": false }
+  ]
+}

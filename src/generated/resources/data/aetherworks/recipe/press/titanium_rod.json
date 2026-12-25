@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:rod_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/titanium"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:titanium_rod"
+    }
+  ],
+  "time": 80
+}

@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "item": "aetherworks:starbrass_ingot"
+  },
+  "result": {
+    "id": "aetherworks:molten_starbrass",
+    "amount": 144
+  },
+  "temperature": 980,
+  "time": 60
+}

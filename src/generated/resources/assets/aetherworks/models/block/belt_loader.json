@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "aetherworks:block/belt_device_side",
+    "east": "aetherworks:block/belt_loader_side",
+    "north": "aetherworks:block/belt_loader_front",
+    "particle": "aetherworks:block/belt_loader_side",
+    "south": "aetherworks:block/belt_loader_back",
+    "up": "aetherworks:block/belt_loader_top",
+    "west": "aetherworks:block/belt_loader_side"
+  }
+}

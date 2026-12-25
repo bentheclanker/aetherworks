@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:storage/tideglass_block_from_tideglass_crystal"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_tideglass_crystal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:tideglass_crystal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tideglass_crystal"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:storage/tideglass_block_from_tideglass_crystal"
+    ]
+  }
+}

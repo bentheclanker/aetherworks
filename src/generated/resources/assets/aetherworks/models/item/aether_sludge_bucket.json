@@ -1,5 +1,6 @@
 {
   "parent": "neoforge:item/default",
+  "flip_gas": false,
   "fluid": "aetherworks:aether_sludge",
   "loader": "neoforge:fluid_container",
   "textures": {

@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/aluminum"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:aluminum_dust"
+    }
+  ],
+  "time": 80
+}

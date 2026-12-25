@@ -11,6 +11,16 @@
     "#c:storage_blocks/invar",
     "#c:storage_blocks/electrum",
     "#c:storage_blocks/steel",
-    "#c:storage_blocks/voidsteel"
+    "#c:storage_blocks/voidsteel",
+    "#c:storage_blocks/aluminum",
+    "#c:storage_blocks/titanium",
+    "#c:storage_blocks/tungsten",
+    "#c:storage_blocks/sulfur",
+    "#c:storage_blocks/salt",
+    "#c:storage_blocks/fluorite",
+    "#c:storage_blocks/pyrelith",
+    "#c:storage_blocks/tideglass",
+    "#c:storage_blocks/zephyrite",
+    "#c:storage_blocks/coal_coke"
   ]
 }

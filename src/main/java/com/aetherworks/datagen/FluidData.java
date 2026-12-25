@@ -126,7 +126,7 @@ final class FluidData implements FeatureData {
         for (ModFluids.Entry fluid : ModFluids.all())
             p.getBuilder(fluid.bucket().getId().getPath()).parent(new ModelFile.UncheckedModelFile("neoforge:item/default"))
                     .texture("base", p.modLoc("item/fluid_bucket")).texture("fluid", p.modLoc("item/fluid_bucket_fluid"))
-                    .customLoader(DynamicFluidContainerModelBuilder::begin).fluid(fluid.source().get());
+                    .customLoader(DynamicFluidContainerModelBuilder::begin).fluid(fluid.source().get()).flipGas(fluid.isGas());
     }
 
     // ---- Text ----
@@ -135,7 +135,7 @@ final class FluidData implements FeatureData {
     public void lang(BiConsumer<String, String> add) {
         for (ModFluids.Entry fluid : ModFluids.all()) {
             add.accept("fluid_type.aetherworks." + fluid.id(), fluid.name());
-            add.accept("item.aetherworks." + fluid.id() + "_bucket", fluid.name() + " Bucket");
+            add.accept("item.aetherworks." + fluid.id() + "_bucket", fluid.isGas() ? "Canister of " + fluid.name() : fluid.name() + " Bucket");
         }
         conduitText(add);
         add.accept("block.aetherworks.portable_tank", "Portable Tank");
@@ -154,8 +154,8 @@ final class FluidData implements FeatureData {
         tooltip(add, "portable_tank_keeps", "Keeps its contents when broken");
         tooltip(add, "pump", "Uses aether to lift fluid from the pool below");
         tooltip(add, "fluid_drain", "Destroys any fluid piped into it");
-        tooltip(add, "fluid_drain_sludge", "Needs a redstone signal to accept Aether Sludge, which corrupts the land");
-        tooltip(add, "aether_sludge_bucket", "Pouring this out corrupts the land");
+        tooltip(add, "fluid_drain_hazard", "Needs a redstone signal to accept Aether Sludge and other fluids that corrupt the land");
+        tooltip(add, "hazardous_bucket", "Pouring this out corrupts the land");
     }
 
     private static void conduitText(BiConsumer<String, String> add) {
@@ -269,6 +269,7 @@ final class FluidData implements FeatureData {
     @Override
     public void tags(TagSink tags) {
         tags.block(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.allConduits().toArray(Block[]::new));
+        for (ModFluids.Entry fluid : ModFluids.all()) tags.item(Tags.Items.BUCKETS, fluid.bucket());
         tags.block(BlockTags.MINEABLE_WITH_PICKAXE, ModBlocks.TANK.get(), ModBlocks.PUMP.get(), ModBlocks.DRAIN.get());
     }
 
@@ -281,7 +282,7 @@ final class FluidData implements FeatureData {
                 .apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(ModContent.FLUID.get())))));
     }
 
-    /** Lets other mods find our molten metals as c:molten_(metal). FeatureData has no hook for fluid tags. */
+    /** Lets other mods find our molten metals as c:molten_(metal), and tell gases from liquids. FeatureData has no hook for fluid tags. */
     @EventBusSubscriber(modid = Aetherworks.MODID)
     static final class FluidTags {
         @SubscribeEvent
@@ -292,6 +293,7 @@ final class FluidData implements FeatureData {
                 protected void addTags(HolderLookup.Provider provider) {
                     ModFluids.MOLTEN.values().forEach(fluid -> tag(TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", fluid.id())))
                             .add(fluid.source().get(), fluid.flowing().get()));
+                    ModFluids.all().stream().filter(ModFluids.Entry::isGas).forEach(fluid -> tag(Tags.Fluids.GASEOUS).add(fluid.source().get(), fluid.flowing().get()));
                 }
             });
         }

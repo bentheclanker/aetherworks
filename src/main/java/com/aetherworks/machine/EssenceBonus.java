@@ -12,13 +12,14 @@ import java.util.Locale;
 
 import static com.aetherworks.node.Essence.*;
 
-/** What an essence does for a machine. Every machine can use two essences, and only those. */
+/** What an essence does for a machine or a plant. Each can use two essences, and only those. */
 public record EssenceBonus(Essence essence, Effect effect) {
     public enum Effect {
         FAST("Works 50% faster"),
         THRIFTY("Uses 30% less aether"),
         CLEAN("Causes 75% less corruption"),
         RICH_ORE("Has a 25% chance to give one more, except from ingots and stone"),
+        RICH_SPIN("Has a 25% chance to give one more of its first product"),
         RICH_CRYSTAL("Has a 25% chance to give one more dust"),
         MORE_SLURRY("Makes 15% more slurry"),
         LESS_SLUDGE("Leaves half as much sludge"),
@@ -29,7 +30,9 @@ public record EssenceBonus(Essence essence, Effect effect) {
         DEEP_DRAW("Draws twice as much from the node"),
         MORE_LIQUID("Makes 50% more Liquid Aether"),
         CLEANSING("Cleans the land twice as well"),
-        PANNING("Finds aetherium dust in sludge twice as often");
+        PANNING("Finds aetherium dust in sludge twice as often"),
+        SPARING_FIELD("Uses up the oil field 25% slower"),
+        RICH_LOAD("Gives 10% more dust");
 
         public final String text;
 
@@ -56,17 +59,28 @@ public record EssenceBonus(Essence essence, Effect effect) {
             case CRYSTALLISER -> two(TERRA, Effect.RICH_CRYSTAL, LUMEN, Effect.THRIFTY);
             case PURIFIER -> two(LUMEN, Effect.CLEANSING, UMBRA, Effect.PANNING);
             case AETHER_FORGE -> two(EMBER, Effect.FAST, UMBRA, Effect.CLEAN);
+            case LEACHING_VAT -> two(TIDE, Effect.MORE_SLURRY, EMBER, Effect.FAST);
+            case CENTRIFUGE -> two(GALE, Effect.FAST, TERRA, Effect.RICH_SPIN);
+            case CHEMICAL_REACTOR -> two(EMBER, Effect.FAST, LUMEN, Effect.THRIFTY);
+            case ELECTROLYSER -> two(LUMEN, Effect.THRIFTY, GALE, Effect.FAST);
+            case AIR_SEPARATOR -> two(GALE, Effect.FAST, TIDE, Effect.THRIFTY);
+            case FUEL_ENGINE -> two(EMBER, Effect.LONG_BURN, GALE, Effect.CLEAN);
         };
     }
 
-    private static List<EssenceBonus> two(Essence a, Effect first, Essence b, Effect second) {
+    public static List<EssenceBonus> two(Essence a, Effect first, Essence b, Effect second) {
         return List.of(new EssenceBonus(a, first), new EssenceBonus(b, second));
     }
 
     /** What that essence does for the machine, or null if it is of no use to it. */
     @Nullable
     public static Effect effect(MachineType type, @Nullable Essence essence) {
-        for (EssenceBonus bonus : of(type)) if (bonus.essence == essence) return bonus.effect;
+        return effect(of(type), essence);
+    }
+
+    @Nullable
+    public static Effect effect(List<EssenceBonus> bonuses, @Nullable Essence essence) {
+        for (EssenceBonus bonus : bonuses) if (bonus.essence == essence) return bonus.effect;
         return null;
     }
 
@@ -85,6 +99,7 @@ public record EssenceBonus(Essence essence, Effect effect) {
             case BATTERY -> 1200;
             case NODE_TAP -> 240;
             case PURIFIER -> 60;
+            case FUEL_ENGINE -> 100;
             default -> 16;
         });
     }
@@ -97,6 +112,7 @@ public record EssenceBonus(Essence essence, Effect effect) {
             case BATTERY -> Component.translatable("gui.aetherworks.essence.seconds", Math.ceilDiv(uses, 20));
             case TAP -> Component.translatable("gui.aetherworks.essence.seconds", Math.ceilDiv(uses, 4));
             case PURIFIER -> Component.translatable("gui.aetherworks.essence.seconds", uses);
+            case ENGINE -> Component.translatable("gui.aetherworks.essence.units", uses);
         };
     }
 

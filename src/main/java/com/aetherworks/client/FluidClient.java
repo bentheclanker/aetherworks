@@ -1,6 +1,8 @@
 package com.aetherworks.client;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.fluid.AetherBucketItem;
+import com.aetherworks.fluid.Hazards;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.fluid.TankBlockEntity;
 import com.aetherworks.registry.ModBlocks;
@@ -87,9 +89,9 @@ final class FluidClient {
             lines.add(grey("pump"));
         } else if (stack.is(ModBlocks.DRAIN.asItem())) {
             lines.add(grey("fluid_drain"));
-            lines.add(grey("fluid_drain_sludge"));
-        } else if (stack.is(ModFluids.SLUDGE.bucket().get())) {
-            lines.add(grey("aether_sludge_bucket"));
+            lines.add(grey("fluid_drain_hazard"));
+        } else if (stack.getItem() instanceof AetherBucketItem bucket && Hazards.corruptionPerBucket(bucket.content) > 0) {
+            lines.add(grey("hazardous_bucket"));
         }
     }
 

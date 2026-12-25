@@ -33,7 +33,13 @@ final class TankRenderer implements BlockEntityRenderer<TankBlockEntity> {
         // Even a few drops should be visible.
         float share = Math.min(1, (float) fluid.getAmount() / TankBlockEntity.CAPACITY);
         float level = BOTTOM + Math.max(0.03f, share * (TOP - BOTTOM));
-        var quads = new Quads(buffers.getBuffer(Sheets.translucentCullBlockSheet()), poses.last(), sprite, look.getTintColor(fluid), light, overlay);
+        int color = look.getTintColor(fluid);
+        if (fluid.getFluidType().isLighterThanAir()) {
+            // A gas fills all of the tank and only grows thicker.
+            level = TOP;
+            color = color & 0xFFFFFF | Math.round(255 * (0.15f + 0.6f * share)) << 24;
+        }
+        var quads = new Quads(buffers.getBuffer(Sheets.translucentCullBlockSheet()), poses.last(), sprite, color, light, overlay);
         for (Direction side : Direction.Plane.HORIZONTAL) quads.side(side, level);
         quads.surface(level);
     }

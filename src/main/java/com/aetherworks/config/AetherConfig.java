@@ -7,6 +7,7 @@ public final class AetherConfig {
 
     public static final ModConfigSpec COMMON_SPEC;
     public static final ModConfigSpec SERVER_SPEC;
+    public static final ModConfigSpec CLIENT_SPEC;
 
     // Common
     public static final ModConfigSpec.EnumValue<Preset> GLOBAL_PRESET;
@@ -22,6 +23,18 @@ public final class AetherConfig {
     public static final ModConfigSpec.BooleanValue RAVENOUS_NODES;
     public static final ModConfigSpec.BooleanValue DISCHARGE_BLOCK_DAMAGE;
     public static final ModConfigSpec.BooleanValue LENS_FINDS_PLACED;
+    public static final ModConfigSpec.BooleanValue OIL_DEPLETES;
+    public static final ModConfigSpec.BooleanValue GAS_HAZARDS;
+    public static final ModConfigSpec.BooleanValue BELTS_MOVE_CREATURES;
+    /** Longest side of a giant tank or battery, walls included. Never more than {@link #VAULT_LIMIT}. */
+    public static final ModConfigSpec.IntValue MAX_VAULT_SIZE;
+    /** 30 x 30 x 30 inner blocks of 64,000 mB still fit an int. */
+    public static final int VAULT_LIMIT = 32;
+
+    // Client. Only read these on a client, where the file is loaded.
+    public static final ModConfigSpec.IntValue BELT_ITEM_DISTANCE;
+    public static final ModConfigSpec.IntValue BELT_MODEL_DISTANCE;
+    public static final ModConfigSpec.IntValue BELT_ITEM_LIMIT;
 
     static {
         var c = new ModConfigSpec.Builder();
@@ -51,6 +64,10 @@ public final class AetherConfig {
         RAVENOUS_NODES = s.comment("Ravenous nodes pull in and hurt nearby creatures.").translation(key("ravenousNodes")).define("ravenousNodes", true);
         DISCHARGE_BLOCK_DAMAGE = s.comment("Volatile node discharges can break blocks.").translation(key("dischargeBlockDamage")).define("dischargeBlockDamage", false);
         LENS_FINDS_PLACED = s.comment("The Aether Lens also points to nodes that players have placed.").translation(key("lensFindsPlacedNodes")).define("lensFindsPlacedNodes", false);
+        OIL_DEPLETES = s.comment("Wells give less as their oil field runs dry.").translation(key("oilDepletes")).define("oilDepletes", true);
+        GAS_HAZARDS = s.comment("Chlorine that gets out poisons nearby creatures.").translation(key("gasHazards")).define("gasHazards", true);
+        BELTS_MOVE_CREATURES = s.comment("Conveyor belts carry players and creatures.").translation(key("beltsMoveCreatures")).define("beltsMoveCreatures", true);
+        MAX_VAULT_SIZE = s.comment("Longest side of a giant tank or battery, walls included.").translation(key("maxVaultSize")).defineInRange("maxVaultSize", 24, 5, VAULT_LIMIT);
         s.pop();
         for (String section : new String[]{"machines", "fluids", "nodes", "corruption", "combat"}) {
             s.translation(key("section." + section)).push(section + "Multipliers");
@@ -58,6 +75,15 @@ public final class AetherConfig {
             s.pop();
         }
         SERVER_SPEC = s.build();
+
+        var d = new ModConfigSpec.Builder();
+        BELT_ITEM_DISTANCE = d.comment("Items on belts are drawn up to this many blocks away. 0 hides them.")
+                .translation(key("beltItemDistance")).defineInRange("beltItemDistance", 48, 0, 96);
+        BELT_MODEL_DISTANCE = d.comment("Up to this many blocks away, items on belts are drawn as full models. Farther ones are flat pictures.")
+                .translation(key("beltModelDistance")).defineInRange("beltModelDistance", 12, 0, 48);
+        BELT_ITEM_LIMIT = d.comment("Most items on belts drawn at once, nearest first.")
+                .translation(key("beltItemLimit")).defineInRange("beltItemLimit", 4096, 256, 16384);
+        CLIENT_SPEC = d.build();
     }
 
     private static void defineKnobs(ModConfigSpec.Builder b, String section) {

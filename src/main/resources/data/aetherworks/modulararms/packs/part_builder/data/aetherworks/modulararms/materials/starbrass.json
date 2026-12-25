@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#F7D774",
+  "durability": 600,
+  "attack": 3.3,
+  "handle_modifier": 1.2,
+  "extra_durability": 140,
+  "mining_speed": 10.0,
+  "harvest_tier": "diamond",
+  "ingredient": {
+    "item": "aetherworks:starbrass_ingot"
+  },
+  "trait": "aetherworks:aetheric",
+  "icon": "aetherworks:starbrass_ingot",
+  "sort": 107,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 22
+  }
+}

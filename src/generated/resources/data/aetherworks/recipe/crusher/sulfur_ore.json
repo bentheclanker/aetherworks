@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ores/sulfur"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:sulfur_dust"
+    }
+  ],
+  "time": 160
+}

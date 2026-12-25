@@ -19,7 +19,15 @@ public enum Form {
     PLATE("%s_plate", "plates", "%s Plate", false),
     GEAR("%s_gear", "gears", "%s Gear", false),
     ROD("%s_rod", "rods", "%s Rod", false),
-    WIRE("%s_wire", "wires", "%s Wire", false);
+    WIRE("%s_wire", "wires", "%s Wire", false),
+    // Registration and the creative tab follow this order, so only add to the end.
+    NETHER_ORE("nether_%s_ore", "ores", "Nether %s Ore", true),
+    END_ORE("end_%s_ore", "ores", "End %s Ore", true),
+    TARN_ORE("tarnished_%s_ore", "ores", "Tarnished %s Ore", true),
+    CRYSTAL("%s_crystal", "gems", "%s Crystal", false),
+    SHEET("%s_sheet", "sheets", "%s Sheet", false),
+    FIBER("%s_fiber", "fibers", "%s Fibre", false),
+    MOTE("%s_mote", "motes", "%s Mote", false);
 
     private final String idPattern, tagFolder, namePattern;
     public final boolean block;
@@ -29,6 +37,10 @@ public enum Form {
         this.tagFolder = tagFolder;
         this.namePattern = namePattern;
         this.block = block;
+    }
+
+    public boolean isOreBlock() {
+        return block && this != BLOCK;
     }
 
     public String id(AetherMaterial m) {

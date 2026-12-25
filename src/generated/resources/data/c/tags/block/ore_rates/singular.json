@@ -11,6 +11,23 @@
     "aetherworks:nickel_ore",
     "aetherworks:deepslate_nickel_ore",
     "aetherworks:aetherium_ore",
-    "aetherworks:deepslate_aetherium_ore"
+    "aetherworks:deepslate_aetherium_ore",
+    "aetherworks:aluminum_ore",
+    "aetherworks:deepslate_aluminum_ore",
+    "aetherworks:titanium_ore",
+    "aetherworks:deepslate_titanium_ore",
+    "aetherworks:tungsten_ore",
+    "aetherworks:deepslate_tungsten_ore",
+    "aetherworks:sulfur_ore",
+    "aetherworks:deepslate_sulfur_ore",
+    "aetherworks:nether_sulfur_ore",
+    "aetherworks:salt_ore",
+    "aetherworks:deepslate_salt_ore",
+    "aetherworks:fluorite_ore",
+    "aetherworks:deepslate_fluorite_ore",
+    "aetherworks:nether_pyrelith_ore",
+    "aetherworks:tideglass_ore",
+    "aetherworks:deepslate_tideglass_ore",
+    "aetherworks:zephyrite_ore"
   ]
 }

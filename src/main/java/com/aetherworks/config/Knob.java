@@ -13,6 +13,8 @@ public enum Knob {
     SLUDGE_AMOUNT("fluids", 0.5, 1.0, 1.5, "How much Aether Sludge washing produces."),
     PIPE_RATE("fluids", 2.0, 1.0, 1.0, "How much items and fluid pipes move at a time."),
     PUMP_RATE("fluids", 2.0, 1.0, 0.75, "How fast pumps work."),
+    OIL_FLOW("fluids", 1.5, 1.0, 0.75, "How fast wells give oil."),
+    OIL_RESERVE("fluids", 2.0, 1.0, 0.7, "How much oil a field holds."),
     NODE_REGEN("nodes", 1.5, 1.0, 0.7, "How fast nodes regain aether."),
     NODE_DEGRADATION("nodes", 0.4, 1.0, 2.0, "How likely an over-drained node is to degrade."),
     CORRUPTION_GAIN("corruption", 0.5, 1.0, 1.6, "How much corruption is produced."),
@@ -26,7 +28,8 @@ public enum Knob {
     // Shared by all worlds (common config), because world generation loads before per-world settings
     ORE_FREQUENCY("worldgen", 1.4, 1.0, 0.75, "How often ore veins generate. New chunks only."),
     VEIN_SIZE("worldgen", 1.2, 1.0, 0.85, "Size of ore veins. New chunks only."),
-    NODE_FREQUENCY("worldgen", 1.5, 1.0, 0.7, "How often aether nodes generate. New chunks only.");
+    NODE_FREQUENCY("worldgen", 1.5, 1.0, 0.7, "How often aether nodes generate. New chunks only."),
+    OIL_FREQUENCY("worldgen", 1.4, 1.0, 0.75, "How often oil fields exist. Fields that were surveyed or drilled stay.");
 
     public final String section;
     private final double relaxed, challenging, hardcore;

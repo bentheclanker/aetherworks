@@ -1,5 +1,6 @@
 package com.aetherworks;
 
+import com.aetherworks.belt.BeltContent;
 import com.aetherworks.compat.modulararms.ModularArmsHooks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.corruption.CorruptionContent;
@@ -8,8 +9,12 @@ import com.aetherworks.equipment.EquipmentContent;
 import com.aetherworks.guide.GuideContent;
 import com.aetherworks.multiblock.ForgeContent;
 import com.aetherworks.node.NodeFeatureContent;
+import com.aetherworks.oil.OilContent;
+import com.aetherworks.plant.PlantContent;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.ritual.RitualContent;
+import com.aetherworks.structure.StructureContent;
+import com.aetherworks.vault.VaultContent;
 import com.aetherworks.worldgen.WorldgenContent;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.ResourceLocation;
@@ -27,6 +32,7 @@ public final class Aetherworks {
     public Aetherworks(IEventBus modBus, ModContainer container) {
         container.registerConfig(ModConfig.Type.COMMON, AetherConfig.COMMON_SPEC);
         container.registerConfig(ModConfig.Type.SERVER, AetherConfig.SERVER_SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, AetherConfig.CLIENT_SPEC);
 
         GuideContent.register(modBus);
         ModContent.init();
@@ -37,6 +43,11 @@ public final class Aetherworks {
         EquipmentContent.register(modBus);
         EntityContent.register(modBus);
         WorldgenContent.register(modBus);
+        StructureContent.register(modBus);
+        OilContent.register(modBus);
+        PlantContent.register(modBus);
+        VaultContent.register(modBus);
+        BeltContent.register(modBus);
         ModularArmsHooks.register(modBus);
         ModContent.register(modBus);
     }

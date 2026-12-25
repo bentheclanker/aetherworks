@@ -43,6 +43,8 @@ public final class Conduit implements NetworkNode {
     int plates;
     /** The redstone signal given out on each side. Saved, so that nothing flickers when a world loads. */
     final byte[] emitted = new byte[6];
+    /** For each side, the tank of that neighbour to try first. The turn moves on, so that one pipe empties all tanks of a machine. */
+    private final int[] tankTurn = new int[6];
 
     Conduit(PipeBlockEntity bundle, PipeKind kind, ConduitTier tier) {
         this.bundle = bundle;
@@ -236,7 +238,9 @@ public final class Conduit implements NetworkNode {
     /** Moves up to budget from one of the source's tanks. Returns whether anything moved. */
     private boolean moveFluid(Direction side, Place from, IFluidHandler source, int budget) {
         SideSettings settings = side(side);
-        for (int tank = 0; tank < source.getTanks(); tank++) {
+        int tanks = source.getTanks(), first = tankTurn[side.ordinal()];
+        for (int n = 0; n < tanks; n++) {
+            int tank = (first + n) % tanks;
             FluidStack held = source.getFluidInTank(tank);
             if (held.isEmpty() || !kind.carries(held) || !settings.allows(held)) continue;
             FluidStack offered = source.drain(held.copyWithAmount(budget), IFluidHandler.FluidAction.SIMULATE);
@@ -249,6 +253,7 @@ public final class Conduit implements NetworkNode {
             int moved = insertFluid(offered, from, settings.channel, IFluidHandler.FluidAction.EXECUTE);
             if (moved > 0) {
                 source.drain(offered.copyWithAmount(moved), IFluidHandler.FluidAction.EXECUTE);
+                tankTurn[side.ordinal()] = tank + 1;
                 return true;
             }
         }

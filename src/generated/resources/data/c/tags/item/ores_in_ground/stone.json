@@ -5,6 +5,14 @@
     "aetherworks:zinc_ore",
     "aetherworks:silver_ore",
     "aetherworks:nickel_ore",
-    "aetherworks:aetherium_ore"
+    "aetherworks:aetherium_ore",
+    "aetherworks:aluminum_ore",
+    "aetherworks:titanium_ore",
+    "aetherworks:tungsten_ore",
+    "aetherworks:sulfur_ore",
+    "aetherworks:salt_ore",
+    "aetherworks:fluorite_ore",
+    "aetherworks:tideglass_ore",
+    "aetherworks:zephyrite_ore"
   ]
 }

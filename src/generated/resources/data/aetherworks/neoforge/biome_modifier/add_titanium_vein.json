@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#minecraft:is_ocean",
+      "#minecraft:is_beach",
+      "#minecraft:is_river"
+    ]
+  },
+  "features": "aetherworks:titanium_vein",
+  "step": "underground_ores"
+}

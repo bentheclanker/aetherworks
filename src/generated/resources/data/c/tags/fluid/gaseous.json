@@ -1,0 +1,18 @@
+{
+  "values": [
+    "aetherworks:chlorine",
+    "aetherworks:flowing_chlorine",
+    "aetherworks:oxygen",
+    "aetherworks:flowing_oxygen",
+    "aetherworks:hydrogen",
+    "aetherworks:flowing_hydrogen",
+    "aetherworks:nitrogen",
+    "aetherworks:flowing_nitrogen",
+    "aetherworks:ethylene",
+    "aetherworks:flowing_ethylene",
+    "aetherworks:phlogiston",
+    "aetherworks:flowing_phlogiston",
+    "aetherworks:petroleum_gas",
+    "aetherworks:flowing_petroleum_gas"
+  ]
+}

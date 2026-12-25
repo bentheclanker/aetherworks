@@ -4,7 +4,6 @@ import com.aetherworks.Aetherworks;
 import com.aetherworks.api.ConduitLinks;
 import com.aetherworks.api.ConduitLinks.Link;
 import com.aetherworks.api.ConduitLinks.Place;
-import com.aetherworks.multiblock.ForgePartBlockEntity;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.core.BlockPos;
@@ -253,7 +252,7 @@ public final class PipeNetworks {
         return network.busy ? null : network;
     }
 
-    /** One block for all blocks that share an inventory: both halves of a chest, or a forge and its ports. */
+    /** One block for all blocks that share an inventory: both halves of a chest, or a structure and its ports. */
     @Nullable
     static Spot owner(@Nullable Place place) {
         if (place == null) return null;
@@ -266,8 +265,8 @@ public final class PipeNetworks {
             BlockPos other = pos.relative(ChestBlock.getConnectedDirection(state));
             return pos.compareTo(other) <= 0 ? pos : other;
         }
-        if (level.getBlockEntity(pos) instanceof ForgePartBlockEntity part && part.controller() != null) return part.controller();
-        return pos;
+        BlockPos owner = level.getBlockEntity(pos) instanceof SharedBlock shared ? shared.owner() : null;
+        return owner == null ? pos : owner;
     }
 
     /** What an endpoint delivers into, or null if it cannot be used now. The except owner is where the goods came from. */

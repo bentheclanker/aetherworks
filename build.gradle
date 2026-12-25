@@ -207,5 +207,5 @@ tasks.register('writeCheckClasspath') {
 
 // The in-game tests and their arenas are only for development.
 tasks.named('jar', Jar) {
-    exclude 'com/aetherworks/gametest/**', 'data/aetherworks/structure/arena*.nbt'
+    exclude 'com/aetherworks/gametest/**', 'data/aetherworks/structure/arena*.nbt', 'data/aetherworks/ids_*.txt'
 }

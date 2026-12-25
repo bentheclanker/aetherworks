@@ -3,10 +3,12 @@ package com.aetherworks.registry;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.fluid.DrainHandler;
 import com.aetherworks.fluid.ModFluids;
+import com.aetherworks.fluid.OilFluids;
 import com.aetherworks.fluid.PumpBlockEntity;
 import com.aetherworks.fluid.TankBlockEntity;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineMenu;
+import com.aetherworks.material.PartItems;
 import com.aetherworks.network.ConduitMenu;
 import com.aetherworks.network.PipeBlockEntity;
 import com.aetherworks.recipe.MachineRecipe;
@@ -82,6 +84,8 @@ public final class ModContent {
         ModItems.init();
         ModBlocks.init();
         MaterialItems.init();
+        PartItems.init();
+        OilFluids.init();
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {

@@ -14,6 +14,9 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.data.worldgen.placement.OrePlacements;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
@@ -22,12 +25,18 @@ import net.minecraft.world.level.levelgen.placement.BiomeFilter;
 import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
 import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
+import net.minecraft.world.level.levelgen.structure.templatesystem.RuleTest;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 import net.minecraft.tags.BlockTags;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.BiomeModifiers;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.neoforged.neoforge.registries.holdersets.OrHolderSet;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
@@ -66,8 +75,63 @@ final class WorldgenData implements FeatureData {
             new Spread(GOLD, "", 0.11f, -60, 20),
             new Spread(AETHERIUM, "", 0.08f, -60, -16));
 
+    /** The rock a vein lies in, which also decides which of its ore blocks are used. */
+    private enum Host { ROCK, NETHERRACK, NETHERRACK_AND_BASALT }
+
+    /** A vein that belongs to certain biomes. Each has a biome modifier of its own. */
+    private record Regional(AetherMaterial material, String suffix, float perChunk, float radius, float height, float density, int minY, int maxY, Host host, List<TagKey<Biome>> biomes) {
+        String id() {
+            return material.id + "_vein" + suffix;
+        }
+
+        ResourceKey<ConfiguredFeature<?, ?>> feature() {
+            return ResourceKey.create(Registries.CONFIGURED_FEATURE, Aetherworks.id(id()));
+        }
+
+        ResourceKey<PlacedFeature> placed() {
+            return ResourceKey.create(Registries.PLACED_FEATURE, Aetherworks.id(id()));
+        }
+
+        List<OreConfiguration.TargetBlockState> targets() {
+            List<OreConfiguration.TargetBlockState> targets = new ArrayList<>();
+            if (host == Host.ROCK) {
+                targets.add(target(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), Form.ORE));
+                if (material.has(Form.DEEPSLATE_ORE)) targets.add(target(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), Form.DEEPSLATE_ORE));
+            } else {
+                targets.add(target(new BlockMatchTest(Blocks.NETHERRACK), Form.NETHER_ORE));
+                if (host == Host.NETHERRACK_AND_BASALT) targets.add(target(new BlockMatchTest(Blocks.BASALT), Form.NETHER_ORE));
+            }
+            return targets;
+        }
+
+        private OreConfiguration.TargetBlockState target(RuleTest rock, Form ore) {
+            return OreConfiguration.target(rock, MaterialItems.block(material, ore).defaultBlockState());
+        }
+    }
+
+    // No biome may gain more than 0.40 of these for each chunk. A game test adds them up.
+    private static final List<Regional> REGIONAL = List.of(
+            new Regional(ALUMINUM, "", 0.14f, 7, 3, 0.5f, 32, 110, Host.ROCK, List.of(BiomeTags.IS_JUNGLE, BiomeTags.IS_SAVANNA, BiomeTags.IS_BADLANDS, Tags.Biomes.IS_SWAMP)),
+            new Regional(TITANIUM, "", 0.14f, 7, 3, 0.45f, 0, 60, Host.ROCK, List.of(BiomeTags.IS_OCEAN, BiomeTags.IS_BEACH, BiomeTags.IS_RIVER)),
+            new Regional(TUNGSTEN, "", 0.10f, 5, 3, 0.45f, -60, 32, Host.ROCK, List.of(BiomeTags.IS_MOUNTAIN, BiomeTags.IS_HILL)),
+            new Regional(SULFUR, "", 0.08f, 5, 3, 0.5f, -50, 40, Host.ROCK, List.of(BiomeTags.IS_BADLANDS, Tags.Biomes.IS_DESERT)),
+            new Regional(SULFUR, "_nether", 0.20f, 6, 3, 0.5f, 8, 116, Host.NETHERRACK, List.of(BiomeTags.IS_NETHER)),
+            new Regional(SALT, "", 0.14f, 8, 3, 0.6f, 10, 62, Host.ROCK, List.of(BiomeTags.IS_OCEAN, BiomeTags.IS_BADLANDS, Tags.Biomes.IS_DESERT)),
+            new Regional(FLUORITE, "", 0.08f, 4, 3, 0.4f, -40, 30, Host.ROCK, List.of(BiomeTags.IS_FOREST, BiomeTags.IS_TAIGA)),
+            new Regional(PYRELITH, "", 0.12f, 4, 4, 0.35f, 10, 100, Host.NETHERRACK_AND_BASALT, List.of(BiomeTags.IS_NETHER)),
+            new Regional(TIDEGLASS, "", 0.08f, 4, 3, 0.4f, -20, 50, Host.ROCK, List.of(BiomeTags.IS_OCEAN, BiomeTags.IS_RIVER, Tags.Biomes.IS_SWAMP)),
+            // Most of this range is open air, so far fewer are found.
+            new Regional(ZEPHYRITE, "", 0.20f, 4, 3, 0.4f, 90, 220, Host.ROCK, List.of(BiomeTags.IS_MOUNTAIN)));
+
+    private static List<PlacementModifier> placement(float perChunk, int minY, int maxY) {
+        return List.of(new VeinFrequency(perChunk), InSquarePlacement.spread(),
+                HeightRangePlacement.uniform(VerticalAnchor.absolute(minY), VerticalAnchor.absolute(maxY)), BiomeFilter.biome());
+    }
+
     @Override
     public void configuredFeatures(BootstrapContext<ConfiguredFeature<?, ?>> c) {
+        for (Regional r : REGIONAL)
+            c.register(r.feature(), new ConfiguredFeature<>(WorldgenContent.VEIN.get(), new VeinConfig(r.targets(), r.radius, r.height, r.density)));
         for (Vein v : VEINS) {
             var targets = List.of(
                     OreConfiguration.target(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), MaterialItems.block(v.metal, Form.ORE).defaultBlockState()),
@@ -81,10 +145,9 @@ final class WorldgenData implements FeatureData {
         var veins = c.lookup(Registries.CONFIGURED_FEATURE);
         for (Spread s : SPREADS) {
             Vein vein = VEINS.stream().filter(v -> v.metal == s.metal).findFirst().orElseThrow();
-            c.register(s.key(), new PlacedFeature(veins.getOrThrow(vein.key()), List.of(
-                    new VeinFrequency(s.perChunk), InSquarePlacement.spread(),
-                    HeightRangePlacement.uniform(VerticalAnchor.absolute(s.minY), VerticalAnchor.absolute(s.maxY)), BiomeFilter.biome())));
+            c.register(s.key(), new PlacedFeature(veins.getOrThrow(vein.key()), placement(s.perChunk, s.minY, s.maxY)));
         }
+        for (Regional r : REGIONAL) c.register(r.placed(), new PlacedFeature(veins.getOrThrow(r.feature()), placement(r.perChunk, r.minY, r.maxY)));
     }
 
     @Override
@@ -96,6 +159,12 @@ final class WorldgenData implements FeatureData {
                 OrePlacements.ORE_IRON_SMALL, OrePlacements.ORE_GOLD, OrePlacements.ORE_GOLD_LOWER))));
         c.register(modifier("add_ore_veins"), new BiomeModifiers.AddFeaturesBiomeModifier(overworld,
                 features(c, SPREADS.stream().map(Spread::key)), GenerationStep.Decoration.UNDERGROUND_ORES));
+        var biomes = c.lookup(Registries.BIOME);
+        for (Regional r : REGIONAL) {
+            List<HolderSet<Biome>> places = r.biomes.stream().<HolderSet<Biome>>map(biomes::getOrThrow).toList();
+            c.register(modifier("add_" + r.id()), new BiomeModifiers.AddFeaturesBiomeModifier(places.size() == 1 ? places.getFirst() : new OrHolderSet<>(places),
+                    features(c, Stream.of(r.placed())), GenerationStep.Decoration.UNDERGROUND_ORES));
+        }
     }
 
     @Override

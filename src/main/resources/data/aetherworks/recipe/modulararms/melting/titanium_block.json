@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:storage_blocks/titanium"
+  },
+  "result": {
+    "id": "aetherworks:molten_titanium",
+    "amount": 1296
+  },
+  "temperature": 1668,
+  "time": 380
+}

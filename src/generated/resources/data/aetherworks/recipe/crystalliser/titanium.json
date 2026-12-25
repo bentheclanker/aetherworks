@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 200,
+      "fluid": "aetherworks:clean_titanium_slurry"
+    }
+  ],
+  "machine": "crystalliser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:titanium_dust"
+    }
+  ],
+  "time": 120
+}

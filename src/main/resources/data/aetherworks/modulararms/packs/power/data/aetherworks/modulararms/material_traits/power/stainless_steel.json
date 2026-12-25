@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:stainless_steel",
+  "traits": {
+    "energy": "modulararms_power:stable"
+  }
+}

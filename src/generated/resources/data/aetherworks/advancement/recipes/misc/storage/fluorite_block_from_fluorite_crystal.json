@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fluorite_crystal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:fluorite_crystal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:storage/fluorite_block_from_fluorite_crystal"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fluorite_crystal"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:storage/fluorite_block_from_fluorite_crystal"
+    ]
+  }
+}

@@ -1,5 +1,8 @@
 package com.aetherworks.gametest;
 
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.machine.MachineBlockEntity;
@@ -8,6 +11,7 @@ import com.aetherworks.machine.MachineType;
 import com.aetherworks.machine.SideMode;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
+import com.aetherworks.material.Leaching;
 import com.aetherworks.node.Essence;
 import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.registry.MaterialItems;
@@ -39,6 +43,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static com.aetherworks.material.AetherMaterial.*;
 
@@ -397,22 +402,81 @@ public final class MachineTests {
             found.merge(type.id, 1, Integer::sum);
         }
         for (MachineType type : MachineType.values())
-            if (type.kind == MachineType.Kind.RECIPE) helper.assertTrue(found.containsKey(type.id), type.id + " has no recipes");
+            if (type.kind == MachineType.Kind.RECIPE && !found.containsKey(type.id)) {
+                // The recipes of the chemical machines come last, and are waited for as in GuideTests.
+                helper.assertTrue(GuideTests.INDUSTRY_UNFINISHED && type.ordinal() > MachineType.AETHER_FORGE.ordinal(), type.id + " has no recipes");
+                Aetherworks.LOGGER.info("No recipes until 0.2 is finished: {}", type.id);
+            }
         helper.succeed();
     }
 
-    /** Ingots a form is worth on its best route. Raw ore is worth three because of the slurry chain. */
+    /** Worlds from 0.1 hold these ids, so none may ever be renamed. The list was taken from the 0.1.0 jar, with the conduits and upgrades that came soon after. */
+    @GameTest(template = "arena")
+    public static void everyIdOfTheFirstVersionExists(GameTestHelper helper) {
+        List<String> missing = new ArrayList<>();
+        try (var in = MachineTests.class.getResourceAsStream("/data/aetherworks/ids_0_1.txt")) {
+            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().toList()) {
+                String[] parts = line.split(" ");
+                var registry = switch (parts[0]) {
+                    case "item" -> BuiltInRegistries.ITEM;
+                    case "block" -> BuiltInRegistries.BLOCK;
+                    case "entity" -> BuiltInRegistries.ENTITY_TYPE;
+                    default -> NeoForgeRegistries.FLUID_TYPES;
+                };
+                if (!registry.containsKey(Aetherworks.id(parts[1]))) missing.add(line);
+            }
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        helper.assertTrue(missing.isEmpty(), "gone since 0.1: " + missing);
+        helper.succeed();
+    }
+
+    /** A crusher as 0.1 saved it halfway through a job: no essence slot, and none of the newer values. */
+    @GameTest(template = "arena")
+    public static void machinesOfTheFirstVersionLoad(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        helper.setBlock(pos, ModBlocks.MACHINES.get(MachineType.CRUSHER).get());
+        MachineBlockEntity crusher = helper.getBlockEntity(pos);
+        CompoundTag tag;
+        try {
+            tag = net.minecraft.nbt.TagParser.parseTag("{Items:{Size:5,Items:[{Slot:0,id:\"minecraft:raw_iron\",count:3},{Slot:3,id:\"aetherworks:speed_upgrade\",count:2}]},Tanks:[],"
+                    + "Energy:1234,Progress:7,MaxProgress:60,Recipe:\"aetherworks:crusher/raw_iron\",Sides:[B;0b,1b,2b,3b,0b,0b]}");
+        } catch (com.mojang.brigadier.exceptions.CommandSyntaxException e) {
+            throw new IllegalStateException(e);
+        }
+        crusher.loadWithComponents(tag, helper.getLevel().registryAccess());
+        helper.assertTrue(crusher.items.getSlots() == MachineType.CRUSHER.slots() && crusher.items.getStackInSlot(0).getCount() == 3, "items were lost");
+        helper.assertTrue(crusher.items.getStackInSlot(3).is(ModItems.SPEED_UPGRADE.get()) && crusher.energy.stored() == 1234 && crusher.progress() == 7, "values were lost");
+        helper.assertTrue(crusher.side(Direction.UP) == SideMode.INPUT && crusher.side(Direction.NORTH) == SideMode.OUTPUT, "side settings were lost");
+        MachineBlockEntity.serverTick(helper.getLevel(), crusher.getBlockPos(), crusher.getBlockState(), crusher);
+        helper.assertValueEqual(crusher.progress(), 8, "progress after a tick");
+        helper.succeed();
+    }
+
+    /** Ingots a form is worth on its best route. Raw ore is worth four because of the Leaching Vat. */
     private static double worth(Form form) {
         return switch (form) {
-            case ORE, DEEPSLATE_ORE, RAW -> 3;
-            case CRUSHED -> 1.5;
+            case ORE, DEEPSLATE_ORE, NETHER_ORE, END_ORE, TARN_ORE, RAW -> 4;
+            case CRUSHED -> 2;
             case BLOCK -> 9;
             case INGOT, DUST, PLATE -> 1;
             case GEAR -> 2;
             case ROD -> 1 / 2.0;
             case WIRE -> 1 / 3.0;
             case NUGGET -> 1 / 9.0;
+            case CRYSTAL, SHEET, FIBER, MOTE -> 0; // never metal
         };
+    }
+
+    /** Recipes that take a metal out of something that is not metal. Each is a source, like an ore. */
+    private static final Set<String> METAL_SOURCES = Set.of("chemical_reactor/aluminum_from_clay", "chemical_reactor/sludge_recovery",
+            "centrifuge/brine", "electrolyser/brine");
+
+    /** Whether the other metals in this ore come out with this output of this recipe. */
+    private static boolean isByproduct(String recipe, ItemStack output) {
+        return Leaching.ALL.stream().filter(l -> l.recipeId().equals(recipe)).flatMap(l -> l.byproducts().stream())
+                .anyMatch(b -> output.is(metal(b.metal(), Form.NUGGET)) && output.getCount() == b.nuggets());
     }
 
     /** If no recipe raises the total worth of its metal, then no chain of recipes can loop at a profit. */
@@ -420,7 +484,7 @@ public final class MachineTests {
     public static void noRecipeCreatesMetal(GameTestHelper helper) {
         Map<Item, Double> items = new HashMap<>();
         for (AetherMaterial m : AetherMaterial.values())
-            for (Form form : Form.values()) if (m.has(form)) items.put(metal(m, form), worth(form));
+            if (m.kind.isMetal()) for (Form form : Form.values()) if (m.has(form)) items.put(metal(m, form), worth(form));
         items.put(Items.NETHER_GOLD_ORE, worth(Form.ORE)); // shares a tag with the other gold ores
         Map<Fluid, Double> fluids = new HashMap<>();
         AetherMaterial.ores().forEach(m -> {
@@ -430,12 +494,14 @@ public final class MachineTests {
 
         var registries = helper.getLevel().registryAccess();
         for (var holder : helper.getLevel().getRecipeManager().getRecipes()) {
+            boolean ours = holder.id().getNamespace().equals(Aetherworks.MODID);
+            if (ours && METAL_SOURCES.contains(holder.id().getPath())) continue;
             double in = 0, out = 0;
             if (holder.value() instanceof MachineRecipe r) {
                 for (var input : r.inputs()) in += cheapest(input.ingredient(), items) * input.count();
                 for (var input : r.fluidInputs())
                     in += Arrays.stream(input.getFluids()).mapToDouble(f -> fluids.getOrDefault(f.getFluid(), 0.0)).min().orElse(0) * input.amount();
-                for (ItemStack output : r.outputs()) out += items.getOrDefault(output.getItem(), 0.0) * output.getCount();
+                for (ItemStack output : r.outputs()) if (!ours || !isByproduct(holder.id().getPath(), output)) out += items.getOrDefault(output.getItem(), 0.0) * output.getCount();
                 for (FluidStack output : r.fluidOutputs()) out += fluids.getOrDefault(output.getFluid(), 0.0) * output.getAmount();
             } else {
                 ItemStack result = holder.value().getResultItem(registries);

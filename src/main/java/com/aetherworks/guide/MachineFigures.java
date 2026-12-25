@@ -21,9 +21,10 @@ public final class MachineFigures {
     }
 
     public static List<FluidStack> fluidOutputs(MachineRecipe recipe) {
-        if (!recipe.machine().equals(MachineType.SLURRY_WASHER.id)) return recipe.fluidOutputs();
-        return recipe.fluidOutputs().stream().map(fluid -> fluid.copyWithAmount(
-                (fluid.is(ModFluids.SLUDGE.source().get()) ? Knob.SLUDGE_AMOUNT : Knob.SLURRY_YIELD).scale(fluid.getAmount()))).toList();
+        boolean washer = recipe.machine().equals(MachineType.SLURRY_WASHER.id);
+        if (!washer && !recipe.machine().equals(MachineType.LEACHING_VAT.id)) return recipe.fluidOutputs();
+        return recipe.fluidOutputs().stream().map(fluid -> ModFluids.isCleanSlurry(fluid.getFluid()) ? fluid.copyWithAmount(Knob.SLURRY_YIELD.scale(fluid.getAmount()))
+                : washer && fluid.is(ModFluids.SLUDGE.source().get()) ? fluid.copyWithAmount(Knob.SLUDGE_AMOUNT.scale(fluid.getAmount())) : fluid).toList();
     }
 
     /** For example "6 s, 2,400 aether". */

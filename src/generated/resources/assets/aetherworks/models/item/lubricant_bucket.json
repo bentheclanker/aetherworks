@@ -1,0 +1,10 @@
+{
+  "parent": "neoforge:item/default",
+  "flip_gas": false,
+  "fluid": "aetherworks:lubricant",
+  "loader": "neoforge:fluid_container",
+  "textures": {
+    "base": "aetherworks:item/fluid_bucket",
+    "fluid": "aetherworks:item/fluid_bucket_fluid"
+  }
+}

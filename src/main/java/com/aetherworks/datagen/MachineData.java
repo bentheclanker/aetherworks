@@ -17,51 +17,33 @@ import com.aetherworks.machine.MachineType;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.node.Essence;
-import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModItems;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.crafting.CompoundIngredient;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.BiConsumer;
 
+import static com.aetherworks.datagen.Job.*;
 import static com.aetherworks.material.AetherMaterial.*;
 import static com.aetherworks.material.Form.*;
 
 /** Machines, their parts and everything they make. */
 final class MachineData implements FeatureData {
-    /** Ingredient for one form of a metal, from any mod where that is safe. */
-    private static Ingredient in(AetherMaterial m, Form form) {
-        // Steel and voidsteel may only be made in the Aether Forge, so another mod's version must not turn into ours.
-        return m == STEEL || m == VOIDSTEEL ? Ingredient.of(MaterialItems.item(m, form)) : Ingredient.of(form.itemTag(m));
-    }
-
-    private static Block machine(MachineType type) {
-        return ModBlocks.MACHINES.get(type).get();
-    }
-
     // ---- Models, names, tags and loot ----
 
     @Override
@@ -141,8 +123,8 @@ final class MachineData implements FeatureData {
         item(add, "preservation_upgrade", "Preservation Upgrade", "Fits a Node Tap. Its node never degrades, but below 10%% it is drawn at half speed.");
         item(add, "siphon_upgrade", "Siphon Upgrade", "Lets a machine power itself from a node within 4 blocks. Never takes the last 10%%.");
         essences(add);
-        add.accept("gui.aetherworks.upgrade_slot.hint", "Holds up to 2 speed, efficiency or siphon upgrades");
-        add.accept("gui.aetherworks.upgrade_slot.hint.burner", "Upgrades do not help a burner");
+        add.accept("gui.aetherworks.upgrade_slot.hint", "Holds up to 2 speed, efficiency, siphon or ward upgrades");
+        add.accept("gui.aetherworks.upgrade_slot.hint.burner", "Holds up to 2 ward upgrades. Others do not help here");
         add.accept("gui.aetherworks.incomplete", "Structure incomplete");
         add.accept("gui.aetherworks.incomplete.hint", "Finish the Aether Forge around this controller");
         add.accept("gui.aetherworks.running", "Running");
@@ -170,6 +152,9 @@ final class MachineData implements FeatureData {
         add.accept(AetherConfig.key("section.aetherworks.server.toml"), "World settings");
         add.accept(AetherConfig.key("section.aetherworks.server.toml.title"), "Aetherworks: world settings");
 
+        add.accept(AetherConfig.key("section.aetherworks.client.toml"), "Display settings");
+        add.accept(AetherConfig.key("section.aetherworks.client.toml.title"), "Aetherworks: display settings");
+
         option(add, "preset", "Difficulty preset", "Sets every multiplier for this world. CUSTOM uses the values you enter below.");
         option(add, "globalPreset", "World generation preset", "Used for ores, nodes and changed vanilla recipes. CUSTOM uses the world generation values below.");
         option(add, "recipeGating", "Harder vanilla recipes", "Diamond gear and some key vanilla recipes need Aetherworks materials. PRESET turns this off for RELAXED and on for the others.");
@@ -182,14 +167,21 @@ final class MachineData implements FeatureData {
         option(add, "lensFindsPlacedNodes", "Lens finds placed nodes", "The Aether Lens also points to nodes that players have placed.");
         option(add, "ravenousNodes", "Ravenous nodes", "Ravenous nodes pull in and hurt nearby creatures.");
         option(add, "dischargeBlockDamage", "Discharges break blocks", "Volatile node discharges can break blocks.");
+        option(add, "oilDepletes", "Oil runs dry", "Wells give less as their oil field runs dry.");
+        option(add, "gasHazards", "Gas hazards", "Chlorine that gets out poisons nearby creatures.");
+        option(add, "beltsMoveCreatures", "Belts move creatures", "Conveyor belts carry players and creatures.");
+        option(add, "maxVaultSize", "Largest tank or battery", "Longest side of a giant tank or battery in blocks, walls included.");
+        option(add, "beltItemDistance", "Belt item distance", "Items on belts are drawn up to this many blocks away. 0 hides them.");
+        option(add, "beltModelDistance", "Belt model distance", "Up to this many blocks away, items on belts are drawn as full models. Farther ones are flat pictures.");
+        option(add, "beltItemLimit", "Belt item limit", "Most items on belts drawn at once, nearest first.");
 
         section(add, "features", "Features", "Turn whole features on or off.");
         section(add, "machines", "Machines", "Machine speed, aether use and generator output.");
-        section(add, "fluids", "Fluids and pipes", "Slurry yields, pipes and pumps.");
+        section(add, "fluids", "Fluids and pipes", "Slurry yields, pipes, pumps and oil.");
         section(add, "nodes", "Nodes", "How nodes recover and wear out.");
         section(add, "corruption", "Corruption", "How corruption builds, spreads and fades.");
         section(add, "combat", "Combat", "Strength of mutated mobs and the boss.");
-        section(add, "worldgen", "World generation", "Ores and nodes. Only affects new chunks.");
+        section(add, "worldgen", "World generation", "Ores, nodes and oil. Mostly affects new chunks.");
         section(add, "modularArms", "Modular Arms", "Connection to the Modular Arms mod.");
 
         for (Knob knob : Knob.values()) {
@@ -230,18 +222,9 @@ final class MachineData implements FeatureData {
         add.accept("gui.aetherworks.essence.lasts", "A shard lasts for %s");
         add.accept("gui.aetherworks.essence.jobs", "%s jobs");
         add.accept("gui.aetherworks.essence.fuel", "%s pieces of fuel");
+        add.accept("gui.aetherworks.essence.units", "%s units of fuel");
         add.accept("gui.aetherworks.essence.seconds", "%s seconds of work");
         add.accept("tooltip.aetherworks.shard", "Goes in the essence slot of:");
-    }
-
-    private static ShapedRecipeBuilder shaped(ItemLike result, int count, String... rows) {
-        var builder = ShapedRecipeBuilder.shaped(RecipeCategory.MISC, result, count);
-        for (String row : rows) builder.pattern(row);
-        return builder;
-    }
-
-    private static void save(RecipeOutput out, ShapedRecipeBuilder builder, ItemLike unlock) {
-        builder.unlockedBy("has_" + DataGen.name(unlock), DataGen.has(unlock)).save(out, Aetherworks.id(DataGen.name(builder.getResult())));
     }
 
     private static void craftingParts(RecipeOutput out) {
@@ -260,10 +243,6 @@ final class MachineData implements FeatureData {
 
     private static void die(RecipeOutput out, ItemLike die, Ingredient sample) {
         save(out, shaped(die, 1, " I ", "ISI", " I ").define('I', in(IRON, INGOT)).define('S', sample), machine(MachineType.PRESS));
-    }
-
-    private static ShapedRecipeBuilder machineShape(MachineType type, String... rows) {
-        return shaped(machine(type), 1, rows).define('F', ModBlocks.MACHINE_FRAME);
     }
 
     private static void craftingMachines(RecipeOutput out) {
@@ -289,8 +268,10 @@ final class MachineData implements FeatureData {
             if (m.isOre()) {
                 job(MachineType.CRUSHER, 120, 20).input(in(m, RAW), 1).output(MaterialItems.item(m, CRUSHED), 2).save(out, "raw_" + m.id);
                 job(MachineType.CRUSHER, 160, 20).input(in(m, ORE), 1).output(MaterialItems.item(m, CRUSHED), 2).save(out, m.id + "_ore");
+            } else if (m.hasOreBlock()) {
+                job(MachineType.CRUSHER, 160, 20).input(in(m, ORE), 1).output(MaterialItems.item(m, m.oreDrop()), m.oreDrop() == CRYSTAL ? 2 : 3).save(out, m.id + "_ore");
             }
-            job(MachineType.CRUSHER, 80, 20).input(in(m, INGOT), 1).output(MaterialItems.item(m, DUST), 1).save(out, m.id + "_dust");
+            if (m.has(INGOT) && m.has(DUST)) job(MachineType.CRUSHER, 80, 20).input(in(m, INGOT), 1).output(MaterialItems.item(m, DUST), 1).save(out, m.id + "_dust");
         }
         job(MachineType.CRUSHER, 80, 10).input(Ingredient.of(Items.COBBLESTONE), 1).output(Items.GRAVEL, 1).save(out, "gravel");
         job(MachineType.CRUSHER, 80, 10).input(Ingredient.of(Items.GRAVEL), 1).output(Items.SAND, 1).save(out, "sand");
@@ -325,7 +306,7 @@ final class MachineData implements FeatureData {
 
     private static void press(RecipeOutput out, AetherMaterial m, Form form, ItemLike die, int ingots, int count) {
         if (!m.has(form)) return;
-        job(MachineType.PRESS, 80, 20).catalyst(die).input(in(m, INGOT), ingots).output(MaterialItems.item(m, form), count).save(out, form.id(m));
+        job(MachineType.PRESS, 80, 20).catalyst(die).input(in(m, m.mainForm()), ingots).output(MaterialItems.item(m, form), count).save(out, form.id(m));
     }
 
     /** One crushed ore becomes 300 mB, and 200 mB becomes a dust, so a raw ore gives three dusts instead of two. */
@@ -338,14 +319,6 @@ final class MachineData implements FeatureData {
                     .output(clean.stack(100)).output(ModFluids.SLUDGE.stack(25)).save(out, m.id);
             job(MachineType.CRYSTALLISER, 120, 40).fluid(clean.stack(200)).output(MaterialItems.item(m, DUST), 1).save(out, m.id);
         });
-    }
-
-    private static Ingredient shard(Essence e) {
-        return Ingredient.of(ModItems.essenceShard(e));
-    }
-
-    private static Job infusion(int liquidAether) {
-        return job(MachineType.INFUSER, 200, 50).corruption(0.5f).fluid(ModFluids.LIQUID_AETHER.stack(liquidAether));
     }
 
     private static void infusing(RecipeOutput out) {
@@ -371,62 +344,5 @@ final class MachineData implements FeatureData {
                 .output(MaterialItems.item(STEEL, INGOT), 2).save(out, "steel");
         job(MachineType.AETHER_FORGE, 2400, 240).corruption(6).fluid(ModFluids.LIQUID_AETHER.stack(500)).input(in(STEEL, INGOT), 2).input(in(AETHERIUM, INGOT), 1)
                 .input(shard(Essence.UMBRA), 1).output(MaterialItems.item(VOIDSTEEL, INGOT), 2).save(out, "voidsteel");
-    }
-
-    private static Job job(MachineType machine, int time, int energy) {
-        return new Job(machine, time, energy);
-    }
-
-    /** Builds one machine recipe. */
-    private static final class Job {
-        private final MachineType machine;
-        private final int time, energy;
-        private final List<SizedIngredient> inputs = new ArrayList<>();
-        private final List<SizedFluidIngredient> fluidInputs = new ArrayList<>();
-        private final List<ItemStack> outputs = new ArrayList<>();
-        private final List<FluidStack> fluidOutputs = new ArrayList<>();
-        private Optional<Ingredient> catalyst = Optional.empty();
-        private float corruption;
-
-        Job(MachineType machine, int time, int energy) {
-            this.machine = machine;
-            this.time = time;
-            this.energy = energy;
-        }
-
-        Job input(Ingredient ingredient, int count) {
-            inputs.add(new SizedIngredient(ingredient, count));
-            return this;
-        }
-
-        Job catalyst(ItemLike item) {
-            catalyst = Optional.of(Ingredient.of(item));
-            return this;
-        }
-
-        Job fluid(FluidStack fluid) {
-            fluidInputs.add(SizedFluidIngredient.of(fluid));
-            return this;
-        }
-
-        Job output(ItemLike item, int count) {
-            outputs.add(new ItemStack(item, count));
-            return this;
-        }
-
-        Job output(FluidStack fluid) {
-            fluidOutputs.add(fluid);
-            return this;
-        }
-
-        Job corruption(float amount) {
-            corruption = amount;
-            return this;
-        }
-
-        void save(RecipeOutput out, String name) {
-            out.accept(Aetherworks.id(machine.id + "/" + name),
-                    new MachineRecipe(machine.id, inputs, catalyst, fluidInputs, outputs, fluidOutputs, time, energy, corruption), null);
-        }
     }
 }

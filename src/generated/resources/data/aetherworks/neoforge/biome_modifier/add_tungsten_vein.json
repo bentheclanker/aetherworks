@@ -1,0 +1,12 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#minecraft:is_mountain",
+      "#minecraft:is_hill"
+    ]
+  },
+  "features": "aetherworks:tungsten_vein",
+  "step": "underground_ores"
+}

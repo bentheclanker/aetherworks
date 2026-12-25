@@ -23,7 +23,7 @@ final class ModularArmsManual {
     private static List<ManualPages.Page> pages() {
         var pages = new ArrayList<ManualPages.Page>();
         if (!ModularArmsCondition.module(ModularArmsHooks.CORE).test()) return pages;
-        pages.add(page("metals", MaterialItems.item(AetherMaterial.BRONZE, Form.INGOT), 3));
+        pages.add(page("metals", MaterialItems.item(AetherMaterial.BRONZE, Form.INGOT), 4));
         pages.add(page("traits", MaterialItems.item(AetherMaterial.AETHERIUM, Form.INGOT), 2));
         if (ModularArmsCondition.module(ModularArmsHooks.SMELTERY).test()) {
             var smeltery = page("smeltery", MaterialItems.item(AetherMaterial.STEEL, Form.INGOT), 4);

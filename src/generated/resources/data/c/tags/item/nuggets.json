@@ -12,6 +12,12 @@
     "#c:nuggets/invar",
     "#c:nuggets/electrum",
     "#c:nuggets/steel",
-    "#c:nuggets/voidsteel"
+    "#c:nuggets/voidsteel",
+    "#c:nuggets/aluminum",
+    "#c:nuggets/titanium",
+    "#c:nuggets/tungsten",
+    "#c:nuggets/chromium",
+    "#c:nuggets/manganese",
+    "#c:nuggets/magnesium"
   ]
 }

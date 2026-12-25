@@ -21,16 +21,11 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.AdvancementType;
-import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.KilledTrigger;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
@@ -39,6 +34,8 @@ import net.neoforged.neoforge.common.Tags;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
+
+import static com.aetherworks.datagen.Steps.*;
 
 /** The guide book, its text, and the advancement tree. */
 final class GuideData implements FeatureData {
@@ -114,51 +111,12 @@ final class GuideData implements FeatureData {
         item(save, boss, "catalyst", NodeFeatureContent.CATALYST, AdvancementType.GOAL);
     }
 
-    private static Criterion<?> killed(EntityType<?> type) {
-        return KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(type));
-    }
-
     private static ItemLike metal(AetherMaterial m) {
         return MaterialItems.item(m, Form.INGOT);
     }
 
     private static ItemLike machine(MachineType type) {
         return ModBlocks.MACHINES.get(type);
-    }
-
-    private static AdvancementHolder item(Consumer<AdvancementHolder> save, AdvancementHolder parent, String name, ItemLike item, AdvancementType type) {
-        return all(save, parent, name, item, type, 0, item);
-    }
-
-    private static AdvancementHolder all(Consumer<AdvancementHolder> save, AdvancementHolder parent, String name, ItemLike icon, AdvancementType type, int experience, ItemLike... items) {
-        var builder = display(parent, name, icon, type);
-        if (experience > 0) builder.rewards(AdvancementRewards.Builder.experience(experience));
-        return criteria(builder, items).save(save, id(name));
-    }
-
-    private static AdvancementHolder any(Consumer<AdvancementHolder> save, AdvancementHolder parent, String name, ItemLike icon, AdvancementType type, ItemLike... items) {
-        return criteria(display(parent, name, icon, type).requirements(AdvancementRequirements.Strategy.OR), items).save(save, id(name));
-    }
-
-    private static Advancement.Builder criteria(Advancement.Builder builder, ItemLike... items) {
-        for (ItemLike item : items) builder.addCriterion(DataGen.name(item), DataGen.has(item));
-        return builder;
-    }
-
-    private static Advancement.Builder display(AdvancementHolder parent, String name, ItemLike icon, AdvancementType type) {
-        return Advancement.Builder.advancement().parent(parent).display(icon, title(name), description(name), null, type, true, true, false);
-    }
-
-    private static String id(String name) {
-        return Aetherworks.id("progress/" + name).toString();
-    }
-
-    private static Component title(String name) {
-        return Component.translatable("advancement.aetherworks." + name);
-    }
-
-    private static Component description(String name) {
-        return Component.translatable("advancement.aetherworks." + name + ".description");
     }
 
     // ---- Text ----
@@ -189,11 +147,6 @@ final class GuideData implements FeatureData {
             add.accept("guide.aetherworks." + chapter + "." + key, text);
             return this;
         }
-    }
-
-    private static void advancement(BiConsumer<String, String> add, String name, String title, String description) {
-        add.accept("advancement.aetherworks." + name, title);
-        add.accept("advancement.aetherworks." + name + ".description", description);
     }
 
     private static void advancementLang(BiConsumer<String, String> add) {
@@ -280,6 +233,15 @@ final class GuideData implements FeatureData {
                 .put("silver", "Between heights -48 and 24. Needs an iron pickaxe. Used for electrum and cleansing.")
                 .put("nickel", "Below height 16. Needs an iron pickaxe. Used for invar.")
                 .put("aetherium", "Between heights -60 and -16, and rare. Needs an iron pickaxe. The key to Tier 2.")
+                .put("aluminum", "In jungles, savannas, badlands and swamps, between heights 32 and 110. Used for light casings and duralumin.")
+                .put("titanium", "Under oceans, beaches and rivers, between heights 0 and 60. Needs an iron pickaxe. No furnace is hot enough for it.")
+                .put("tungsten", "Under mountains and hills, below height 32. Needs an iron pickaxe. No furnace is hot enough for it.")
+                .put("sulfur", "In the Nether, and under deserts and badlands below height 40. Used for acid and rubber.")
+                .put("salt", "Under oceans, deserts and badlands, between heights 10 and 62. Used for brine and aether salt.")
+                .put("fluorite", "Under forests and taiga, between heights -40 and 30. Needs an iron pickaxe. Used for dawnglass.")
+                .put("pyrelith", "In the Nether, between heights 10 and 100. Needs an iron pickaxe. Its crystals also burn as fuel.")
+                .put("tideglass", "Under oceans, rivers and swamps, between heights -20 and 50. Needs an iron pickaxe.")
+                .put("zephyrite", "High in mountains, between heights 90 and 220. Needs an iron pickaxe.")
                 .put("alloys", "Alloys")
                 .put("kiln", "The Alloy Kiln takes ingots or dusts:")
                 .put("forged", "Steel and voidsteel can only be made in the Aether Forge.")
@@ -308,14 +270,21 @@ final class GuideData implements FeatureData {
                 .put("slurry_washer", "Washes dirty slurry clean. Leaves Aether Sludge.")
                 .put("crystalliser", "Grows metal dust from clean slurry.")
                 .put("purifier", "Uses aether to clean sludge and the land around it.")
+                .put("leaching_vat", "Dissolves crushed ore in acid. Gives more than washing, leaves no sludge, and finds other metals in the ore.")
+                .put("centrifuge", "Spins things until they separate.")
+                .put("chemical_reactor", "Lets items and fluids react. The lowest input slot holds what chooses the reaction and is not used up.")
+                .put("electrolyser", "Splits fluids with aether. The electrode goes in the lowest input slot and never wears out.")
+                .put("air_separator", "Takes gases out of plain air. The sieve in its slot decides which, and never wears out.")
+                .put("fuel_engine", "Burns liquid and gas fuels to make far more aether than a burner. Stops burning while it is full.")
                 .put("infusing", "Infuser recipes")
                 .put("upgrades", "Upgrades")
                 .put("slots", "The tab beside a machine has %s upgrade slots. Each holds two upgrades. Speed and efficiency only help machines that run recipes.")
                 .put("conduit_upgrade", "Only fits a Node Tap, and one is enough. The tap becomes part of the conduits it touches, so aether from other machines and taps can pass through it.")
                 .put("preservation_upgrade", "Only fits a Node Tap. A redstone signal still makes the tap use the last tenth of a node, at half speed, but the node never degrades. The land is still corrupted.")
-                .put("siphon_upgrade", "Fits every machine except burners and taps. The machine fills itself from a node within %s blocks, as fast as a Node Tap for each upgrade. It never takes the last tenth.")
+                .put("siphon_upgrade", "Fits every machine except burners, engines and taps. The machine fills itself from a node within %s blocks, as fast as a Node Tap for each upgrade. It never takes the last tenth.")
+                .put("ward_upgrade", "Fits every machine that runs recipes or burns fuel. It causes 40%% less corruption, and two cause 64%% less.")
                 .put("essence", "Essences")
-                .put("essence_text", "The lowest slot in the tab takes essence shards. Each shard gives a bonus for a number of jobs, or for some time. Every machine can use two of the six essences, and item pipes can bring them.")
+                .put("essence_text", "The lowest slot in the tab takes essence shards. Each shard gives a bonus for a number of jobs, or for some time. Every machine and plant can use two of the six essences, and item pipes can bring them.")
                 .put("essence_line", "%s: %s. %s: %s.")
                 .put("speed", "Works faster, but uses more aether in all.")
                 .put("efficiency", "Uses less aether at the same speed.");
@@ -323,7 +292,7 @@ final class GuideData implements FeatureData {
 
     private static void fluids(Text t) {
         t.put("title", "Fluids and slurry")
-                .put("intro", "Turning ore into slurry gives %s dust from each raw ore, against %s from the Crusher alone. All nine ores work the same way. This is iron:")
+                .put("intro", "Turning ore into slurry gives %s dust from each raw ore, against %s from the Crusher alone. All ores of metal work the same way. This is iron:")
                 .put("mix", "Crush raw ore, then mix the crushed ore with water.")
                 .put("wash", "Wash the dirty slurry with more water. Pipe the sludge away, because a full tank stops the machine.")
                 .put("crystallise", "Grow dust from the clean slurry, then smelt it.")
@@ -333,7 +302,7 @@ final class GuideData implements FeatureData {
                 .put("handling", "Moving and storing")
                 .put("pump", "Place it on top of a pool. It uses %s aether for each bucket and pushes the fluid into tanks and pipes beside or above it.")
                 .put("tank", "Holds %s mB and keeps it when broken. A comparator reads how full it is.")
-                .put("drain", "Destroys any fluid piped into it. It only accepts sludge while it has a redstone signal, and that corrupts the land.")
+                .put("drain", "Destroys any fluid piped into it. Sludge, oil and acids corrupt the land, so it only takes those while it has a redstone signal.")
                 .put("buckets", "Buckets work on tanks and machines. Shift-click a tank in a machine's screen to empty it.")
                 .put("liquid", "Liquid Aether")
                 .put("liquid_text", "Made by the Node Tap. Used by the Infuser and to forge voidsteel.");

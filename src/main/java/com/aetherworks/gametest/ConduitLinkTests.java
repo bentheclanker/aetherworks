@@ -601,7 +601,8 @@ public final class ConduitLinkTests {
         BlockPos near = site.pos(3, 2, 3), far = nether.pos(3, 0, 3);
         helper.startSequence().thenWaitUntil(() -> ticking(helper, nether)).thenExecute(() -> {
             nether.conduit(far, PipeKind.POWER);
-            nether.battery(far.east(), Direction.EAST);
+            // To the south, because east of it may be another chunk, which nothing here loads.
+            nether.battery(far.south(), Direction.SOUTH);
         }).thenIdle(3).thenExecute(() -> portals.force(nether, false))
                 .thenWaitUntil(() -> helper.assertFalse(nether.ready(far), "the far chunk is still loaded")).thenExecute(() -> {
             PipeBlockEntity start = site.conduit(near, PipeKind.POWER);

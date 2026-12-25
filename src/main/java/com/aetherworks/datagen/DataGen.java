@@ -46,7 +46,8 @@ import java.util.concurrent.CompletableFuture;
 public final class DataGen {
     static final List<FeatureData> FEATURES = List.of(new MaterialData(), new MachineData(), new FluidData(), new NodeData(),
             new CorruptionData(), new ForgeData(), new RitualData(), new EquipmentData(), new EntityData(), new WorldgenData(),
-            new ModularArmsData(), new GuideData());
+            new ModularArmsData(), new ChemistryData(), new AlloyData(), new PartData(), new StructureData(), new OilData(), new PlantData(),
+            new VaultData(), new BeltData(), new GuideData());
 
     @SubscribeEvent
     static void gather(GatherDataEvent event) {

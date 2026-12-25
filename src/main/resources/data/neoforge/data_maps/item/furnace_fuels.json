@@ -1,0 +1,7 @@
+{
+  "values": {
+    "aetherworks:coke": {"burn_time": 3200},
+    "aetherworks:coke_block": {"burn_time": 28800},
+    "aetherworks:pyrelith_crystal": {"burn_time": 2400}
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "values": [
+    "aetherworks:rubber_gasket",
+    "aetherworks:membrane",
+    "aetherworks:aether_motor",
+    "aetherworks:heating_coil",
+    "aetherworks:circuit_board",
+    "aetherworks:etched_circuit",
+    "aetherworks:resonant_circuit",
+    "aetherworks:storage_cell",
+    "aetherworks:drill_head",
+    "aetherworks:catalyst_bed"
+  ]
+}

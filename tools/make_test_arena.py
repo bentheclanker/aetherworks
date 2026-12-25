@@ -17,6 +17,6 @@ def arena(w, h, d):
 
 out = os.path.join(os.path.dirname(__file__), '..', 'src', 'main', 'resources', 'data', 'aetherworks', 'structure')
 os.makedirs(out, exist_ok=True)
-for n, size in {'arena': (9, 6, 9), 'arena_large': (17, 12, 17)}.items():
+for n, size in {'arena': (9, 6, 9), 'arena_large': (17, 12, 17), 'arena_tall': (17, 20, 17)}.items():
     with open(os.path.join(out, n + '.nbt'), 'wb') as f:
         f.write(gzip.compress(arena(*size), mtime=0))

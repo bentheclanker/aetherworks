@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "item": "aetherworks:hushsteel_plate"
+  },
+  "result": {
+    "id": "aetherworks:molten_hushsteel",
+    "amount": 144
+  },
+  "temperature": 1600,
+  "time": 60
+}

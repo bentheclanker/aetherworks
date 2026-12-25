@@ -1,0 +1,227 @@
+package com.aetherworks.datagen;
+
+import com.aetherworks.Aetherworks;
+import com.aetherworks.fluid.ModFluids;
+import com.aetherworks.fluid.OilFluids;
+import com.aetherworks.machine.MachineType;
+import com.aetherworks.material.AetherMaterial;
+import com.aetherworks.material.Form;
+import com.aetherworks.material.Leaching;
+import com.aetherworks.material.PartItems;
+import com.aetherworks.node.Essence;
+import com.aetherworks.registry.MaterialItems;
+import com.aetherworks.registry.ModItems;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementType;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+import static com.aetherworks.datagen.Job.*;
+import static com.aetherworks.datagen.Steps.*;
+import static com.aetherworks.material.AetherMaterial.*;
+import static com.aetherworks.material.Form.*;
+
+/**
+ * Everything the chemical machines make. A fluid must always enter a machine by the same tank, which is its place among
+ * the fluids of the recipe, or pipes would block the machine. MaterialTests checks that.
+ */
+final class ChemistryData implements FeatureData {
+    // ---- Recipes ----
+
+    @Override
+    public void recipes(RecipeOutput out, HolderLookup.Provider registries) {
+        leaching(out);
+        splitting(out);
+        reactions(out);
+        plastics(out);
+        kiln(out);
+        infusing(out);
+    }
+
+    private static FluidStack fluid(AetherMaterial m, int amount) {
+        return ModFluids.of(m).stack(amount);
+    }
+
+    private static FluidStack water(int amount) {
+        return new FluidStack(Fluids.WATER, amount);
+    }
+
+    private static Item stuff(AetherMaterial m, Form form) {
+        return MaterialItems.item(m, form);
+    }
+
+    /** Four dust from each raw ore instead of three, with other metals and without sludge. */
+    private static void leaching(RecipeOutput out) {
+        for (Leaching l : Leaching.ALL) {
+            Job job = job(MachineType.LEACHING_VAT, 320, 40).corruption(0.2f).input(in(l.ore(), CRUSHED), Leaching.CRUSHED).fluid(fluid(l.acid(), Leaching.ACID))
+                    .output(ModFluids.CLEAN.get(l.ore()).stack(Leaching.SLURRY));
+            for (var byproduct : l.byproducts()) job.output(stuff(byproduct.metal(), NUGGET), byproduct.nuggets());
+            job.save(out, l.ore().id);
+        }
+    }
+
+    private static void splitting(RecipeOutput out) {
+        job(MachineType.AIR_SEPARATOR, 100, 30).output(fluid(NITROGEN, 400)).output(fluid(OXYGEN, 100)).save(out, "air");
+
+        // Hydrogen is never a fuel: with every upgrade, splitting water would cost less than burning it gives.
+        job(MachineType.ELECTROLYSER, 200, 40).catalyst(stuff(IRON, ROD)).fluid(water(1000)).output(fluid(HYDROGEN, 1000)).output(fluid(OXYGEN, 500)).save(out, "water");
+        job(MachineType.ELECTROLYSER, 200, 40).corruption(0.1f).catalyst(stuff(COPPER, PLATE)).input(in(SALT, DUST), 4).fluid(water(1000))
+                .output(stuff(CAUSTIC_SODA, DUST), 2).output(stuff(MAGNESIUM, NUGGET), 2).output(fluid(HYDROGEN, 500)).output(fluid(CHLORINE, 500)).save(out, "brine");
+
+        job(MachineType.CENTRIFUGE, 100, 30).fluid(OilFluids.BRINE.stack(2000)).output(stuff(SALT, DUST), 3).output(stuff(MAGNESIUM, NUGGET), 1).save(out, "brine");
+        job(MachineType.CENTRIFUGE, 200, 20).fluid(water(1000)).output(stuff(SALT, DUST), 1).save(out, "sea_salt");
+        job(MachineType.CENTRIFUGE, 200, 40).corruption(1).fluid(OilFluids.BLIGHT_OIL.stack(1000)).output(ModItems.essenceShard(Essence.UMBRA), 1)
+                .output(OilFluids.CRUDE_OIL.stack(800)).save(out, "blight_oil");
+        // Looked up by name, because tar sand belongs to the oil package.
+        BuiltInRegistries.ITEM.getOptional(Aetherworks.id("tar_sand")).ifPresent(tar -> job(MachineType.CENTRIFUGE, 120, 20).input(Ingredient.of(tar), 4)
+                .output(Items.SAND, 3).output(OilFluids.CRUDE_OIL.stack(250)).save(out, "tar_sand"));
+    }
+
+    private static void reactions(RecipeOutput out) {
+        reactor(100, 40, 0.1f).input(in(SULFUR, DUST), 1).fluid(water(500)).fluid(fluid(OXYGEN, 500)).output(fluid(SULFURIC_ACID, 500)).save(out, "sulfuric_acid");
+        reactor(100, 40, 0).input(in(SULFUR, DUST), 1).fluid(fluid(HYDROGEN, 300)).fluid(fluid(NITROGEN, 100)).output(Items.BONE_MEAL, 8).save(out, "bone_meal");
+        reactor(200, 40, 0).input(Ingredient.of(Items.CLAY_BALL), 8).input(in(CAUSTIC_SODA, DUST), 1).fluid(water(500)).output(stuff(ALUMINUM, DUST), 1).save(out, "aluminum_from_clay");
+        reactor(100, 20, 0).input(Ingredient.of(ItemTags.LOGS), 2).input(in(CAUSTIC_SODA, DUST), 1).fluid(water(500)).output(Items.PAPER, 12).save(out, "paper");
+
+        reactor(200, 60, 0).input(in(TUNGSTEN, DUST), 2).fluid(fluid(HYDROGEN, 500)).output(stuff(TUNGSTEN, INGOT), 2).save(out, "tungsten");
+        reactor(200, 40, 0.1f).input(in(TITANIUM, CRUSHED), 2).fluid(fluid(HYDROGEN, 100)).fluid(fluid(CHLORINE, 500)).output(stuff(TITANIUM, DUST), 3).save(out, "titanium_dust");
+
+        reactor(100, 40, 0.1f).input(in(PYRELITH, CRYSTAL), 1).fluid(fluid(HYDROGEN, 500)).output(fluid(PHLOGISTON, 500)).save(out, "phlogiston");
+        reactor(160, 60, 0.3f).input(in(TIDEGLASS, CRYSTAL), 1).fluid(ModFluids.LIQUID_AETHER.stack(250)).fluid(fluid(SULFURIC_ACID, 250))
+                .output(fluid(AQUA_AETHERIS, 500)).save(out, "aqua_aetheris");
+        reactor(300, 60, 0.3f).input(in(SILICON, CRYSTAL), 2).input(in(AETHERIUM, DUST), 1).fluid(ModFluids.LIQUID_AETHER.stack(100)).fluid(fluid(NITROGEN, 200))
+                .output(stuff(RESONANT_SILICON, CRYSTAL), 2).save(out, "resonant_silicon");
+        reactor(200, 60, 0).fluid(fluid(AQUA_AETHERIS, 100)).fluid(ModFluids.SLUDGE.stack(1000)).output(stuff(AETHERIUM, DUST), 2).output(water(900)).save(out, "sludge_recovery");
+    }
+
+    private static void plastics(RecipeOutput out) {
+        reactor(60, 40, 0.1f).catalyst(PartItems.CATALYST_BED).fluid(OilFluids.NAPHTHA.stack(200)).output(fluid(ETHYLENE, 160)).save(out, "ethylene");
+        reactor(60, 40, 0.1f).catalyst(PartItems.CATALYST_BED).fluid(OilFluids.PETROLEUM_GAS.stack(400)).output(fluid(ETHYLENE, 160)).save(out, "ethylene_from_gas");
+        reactor(100, 40, 0.1f).catalyst(PartItems.CATALYST_BED).fluid(fluid(HYDROGEN, 100)).fluid(OilFluids.RESIDUE.stack(200)).output(OilFluids.DIESEL.stack(160)).save(out, "diesel");
+        reactor(100, 40, 0.1f).input(in(ALUMINUM, NUGGET), 1).fluid(fluid(ETHYLENE, 500)).fluid(fluid(OXYGEN, 50)).output(stuff(POLYETHYLENE, SHEET), 2).save(out, "polyethylene");
+        reactor(100, 40, 0.1f).input(in(SULFUR, DUST), 1).fluid(fluid(ETHYLENE, 500)).fluid(fluid(OXYGEN, 50)).output(stuff(RUBBER, SHEET), 2).save(out, "rubber");
+        reactor(100, 40, 0.2f).fluid(fluid(ETHYLENE, 250)).fluid(ModFluids.SLUDGE.stack(250)).output(stuff(GLOAM_RESIN, SHEET), 2).save(out, "gloam_resin");
+        reactor(100, 40, 0).input(in(POLYETHYLENE, SHEET), 2).input(in(COPPER, PLATE), 1).fluid(water(100)).fluid(fluid(CHLORINE, 100))
+                .output(PartItems.CIRCUIT_BOARD, 2).save(out, "circuit_board");
+    }
+
+    private static Job reactor(int time, int energy, float corruption) {
+        return job(MachineType.CHEMICAL_REACTOR, time, energy).corruption(corruption);
+    }
+
+    private static void kiln(RecipeOutput out) {
+        // The first rubber, before there is any oil.
+        job(MachineType.ALLOY_KILN, 160, 20).input(in(SULFUR, DUST), 1).input(Ingredient.of(Items.SLIME_BALL), 4).output(stuff(RUBBER, SHEET), 2).save(out, "rubber_from_slime");
+        job(MachineType.ALLOY_KILN, 200, 30).input(Ingredient.of(Tags.Items.GEMS_QUARTZ), 2).input(Ingredient.of(ItemTags.COALS), 1).output(stuff(SILICON, CRYSTAL), 2).save(out, "silicon");
+        job(MachineType.ALLOY_KILN, 100, 20).input(Ingredient.of(ItemTags.COALS), 2).output(PartItems.COKE, 1).save(out, "coke");
+    }
+
+    private static void infusing(RecipeOutput out) {
+        job(MachineType.INFUSER, 100, 50).corruption(0.1f).input(in(SALT, DUST), 2).fluid(ModFluids.LIQUID_AETHER.stack(100)).output(stuff(AETHER_SALT, DUST), 2).save(out, "aether_salt");
+        infusion(100).corruption(0.2f).input(in(FLUORITE, CRYSTAL), 1).input(shard(Essence.LUMEN), 1).input(Ingredient.of(Tags.Items.GLASS_BLOCKS_CHEAP), 1)
+                .output(stuff(DAWNGLASS, CRYSTAL), 2).save(out, "dawnglass");
+        grow(out, PYRELITH, Essence.EMBER);
+        grow(out, TIDEGLASS, Essence.TIDE);
+        grow(out, ZEPHYRITE, Essence.GALE);
+        infusion(500).input(in(BRASS, GEAR), 1).input(in(ZEPHYRITE, CRYSTAL), 2).input(Ingredient.of(Tags.Items.DUSTS_REDSTONE), 4)
+                .output(ModItems.SPEED_UPGRADE, 2).save(out, "speed_upgrade_zephyrite");
+        infusion(500).input(in(HUSHSTEEL, PLATE), 1).input(Ingredient.of(Tags.Items.GEMS_LAPIS), 4).input(shard(Essence.UMBRA), 1)
+                .output(PartItems.WARD_UPGRADE, 1).save(out, "ward_upgrade");
+    }
+
+    /** For worlds whose explored land has none of this crystal. */
+    private static void grow(RecipeOutput out, AetherMaterial crystal, Essence essence) {
+        infusion(100).corruption(0.2f).input(Ingredient.of(Items.AMETHYST_SHARD), 4).input(shard(essence), 1).output(stuff(crystal, CRYSTAL), 2).save(out, crystal.id);
+    }
+
+    // ---- Advancements ----
+
+    @Override
+    public void advancements(Consumer<AdvancementHolder> save, HolderLookup.Provider registries) {
+        var reactor = item(save, step("infuser"), "reactor_chem", machine(MachineType.CHEMICAL_REACTOR), AdvancementType.TASK);
+        var acid = item(save, reactor, "acid", ModFluids.of(SULFURIC_ACID).bucket(), AdvancementType.TASK);
+        var byproduct = item(save, acid, "byproduct", stuff(CHROMIUM, NUGGET), AdvancementType.TASK);
+        var stainless = item(save, byproduct, "stainless", stuff(STAINLESS_STEEL, INGOT), AdvancementType.TASK);
+        item(save, stainless, "titanium", stuff(TITANIUM, INGOT), AdvancementType.GOAL);
+        // The refinery and what leads to it belong to other packages.
+        item(save, step("refinery"), "plastic", stuff(POLYETHYLENE, SHEET), AdvancementType.TASK);
+        var engine = item(save, step("refinery"), "engine", machine(MachineType.FUEL_ENGINE), AdvancementType.TASK);
+        item(save, engine, "phlogiston", ModFluids.of(PHLOGISTON).bucket(), AdvancementType.GOAL);
+    }
+
+    // ---- Text ----
+
+    @Override
+    public void lang(BiConsumer<String, String> add) {
+        advancement(add, "reactor_chem", "Mixed Results", "Build a Chemical Reactor");
+        advancement(add, "acid", "Acid Test", "Fill a bucket with sulphuric acid");
+        advancement(add, "byproduct", "Nothing Wasted", "Find chromium in iron ore with a Leaching Vat");
+        advancement(add, "stainless", "Spotless", "Make stainless steel");
+        advancement(add, "titanium", "Light and Strong", "Make titanium, which no furnace can");
+        advancement(add, "plastic", "Noble Plastic", "Make polyethylene from oil");
+        advancement(add, "engine", "Internal Combustion", "Build a Fuel Engine");
+        advancement(add, "phlogiston", "Fire Without Smoke", "Fill a canister with phlogiston, the cleanest fuel");
+
+        add.accept("jei.aetherworks.engine.bucket", "%s aether from a bucket");
+        add.accept("jei.aetherworks.engine.speed", "%s aether each tick, for %s s");
+        add.accept("jei.aetherworks.engine.corruption", "Causes %s corruption");
+
+        guide((key, text) -> add.accept("guide.aetherworks.chemistry." + key, text));
+    }
+
+    private static void guide(BiConsumer<String, String> t) {
+        t.accept("title", "Chemistry");
+        t.accept("intro", "Chemistry gets more metal out of your ore, finds metals that have no ore of their own, and makes acids, plastics and fuels.");
+        t.accept("gases", "Gases are fluids. Pipes, tanks, filters and buckets work on them as usual, but a gas cannot be poured out.");
+        t.accept("land", "The new ores are only in land that nobody has visited before. You need sulphur from the Nether, titanium from the sea, tungsten from mountains and fluorite from forests, so travel if you are in an older world.");
+
+        t.accept("first", "The first machines");
+        t.accept("gasket", "Tight machines need rubber. Until you have oil, make it from slime and sulphur in the Alloy Kiln.");
+        t.accept("reactor", "Its lowest slot is for a Catalyst Bed, which some reactions need and none use up.");
+        t.accept("electrolyser", "Splits water with an iron rod in its lowest slot, and salt water with a copper plate. Neither wears out.");
+        t.accept("separator", "Needs nothing but aether. It takes nitrogen and oxygen from the air.");
+        t.accept("one_job", "Give each machine one job. If it holds the ingredients of two recipes, it picks the one that uses more, and starts the other as soon as something runs out. Filters on its pipes prevent that.");
+        t.accept("full", "A full tank stops a machine, even if you do not want what is in it. Send spare oxygen, nitrogen or hydrogen into a Fluid Drain, where it does no harm.");
+
+        t.accept("acid", "Acid and ore");
+        t.accept("acid_text", "Sulphuric acid needs sulphur, water and oxygen.");
+        t.accept("leach", "Acid dissolves crushed ore into clean slurry, which goes straight to the Crystalliser. One raw ore gives %s dust, against %s through washing, and leaves no sludge. This is iron:");
+        t.accept("aqua", "Aetherium needs a stronger acid, Aqua Aetheris.");
+        t.accept("byproducts", "Some ores hold other metals. The vat always gives the same amount:");
+        t.accept("byproduct", "%s nuggets from every %s crushed %s ore.");
+        t.accept("spill", "Spilt acid corrupts the land, and chlorine that gets out poisons whoever is near. Empty the tanks before you break a machine.");
+
+        t.accept("salt", "Salt water");
+        t.accept("salt_text", "Rock salt and water give chlorine, caustic soda and a little magnesium. The Centrifuge gets salt from plain water, and more of it from the brine of an oil well.");
+
+        t.accept("hot", "Stubborn metals");
+        t.accept("hot_text", "No furnace can melt titanium or tungsten. Titanium dust comes from chlorine or from acid, and becomes metal with a little magnesium. Tungsten dust needs hydrogen.");
+        t.accept("stainless", "Chromium, nickel and steel make stainless steel in the Alloy Kiln. It is needed for the Centrifuge and for everything that handles oil.");
+
+        t.accept("magic", "Aether in the flask");
+        t.accept("magic_text", "Pyrelith, tideglass and zephyrite can also be grown from amethyst in the Infuser. Aqua Aetheris even gets aetherium back out of Aether Sludge.");
+
+        t.accept("plastic", "Plastics and circuits");
+        t.accept("plastic_text", "With a Catalyst Bed in its slot, the Reactor turns naphtha or petroleum gas into ethylene. Everything here starts from that.");
+
+        t.accept("useful", "Also useful");
+        t.accept("useful_text", "Fertiliser, paper, and aluminium for those who live far from any ore.");
+
+        t.accept("engine", "Fuel Engine");
+        t.accept("engine_text", "The Fuel Engine burns liquid and gas fuels, listed here from the richest. It stops while it is full, so no fuel is lost.");
+        t.accept("fuel", "%s aether from a bucket, at %s each tick.");
+        t.accept("no_water_power", "Hydrogen does not burn here. Splitting water always costs aether.");
+        t.accept("steel", "Phlogiston, or oxygen with coke, makes twice as much steel in one run of the Aether Forge.");
+    }
+}

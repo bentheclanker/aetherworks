@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:wire_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/nichrome"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:nichrome_wire"
+    }
+  ],
+  "time": 80
+}

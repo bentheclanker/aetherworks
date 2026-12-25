@@ -40,6 +40,7 @@ import java.util.Map;
 /** Shows machine recipes and rituals in JEI. JEI finds this class by its annotation; nothing else may refer to this package. */
 @JeiPlugin
 public final class AetherJeiPlugin implements IModPlugin {
+    static final List<JeiFeature> FEATURES = List.of(new EngineJei(), new OilJei(), new PlantJei(), new BeltJei());
     /** Every machine that runs recipes. */
     static final Map<MachineType, RecipeType<RecipeHolder<MachineRecipe>>> MACHINES = new EnumMap<>(MachineType.class);
     static final RecipeType<RecipeHolder<RitualRecipe>> RITUAL = RecipeType.createRecipeHolderType(Aetherworks.id("ritual"));
@@ -59,6 +60,7 @@ public final class AetherJeiPlugin implements IModPlugin {
         var helper = registration.getJeiHelpers().getGuiHelper();
         for (MachineType type : MACHINES.keySet()) registration.addRecipeCategories(new MachineCategory(type, helper));
         registration.addRecipeCategories(new RitualCategory(helper));
+        FEATURES.forEach(f -> f.categories(registration));
     }
 
     @Override
@@ -73,6 +75,7 @@ public final class AetherJeiPlugin implements IModPlugin {
         registration.addIngredientInfo(MaterialItems.item(AetherMaterial.AETHERIUM, Form.DUST), Component.translatable("jei.aetherworks.aetherium_dust"));
         registration.addIngredientInfo(ModItems.HOLLOW_CORE, Component.translatable("jei.aetherworks.hollow_core"));
         registration.addIngredientInfo(RitualContent.ALTAR, Component.translatable("jei.aetherworks.altar"));
+        FEATURES.forEach(f -> f.recipes(registration, recipes));
     }
 
     @Override
@@ -80,6 +83,7 @@ public final class AetherJeiPlugin implements IModPlugin {
         MACHINES.forEach((type, jeiType) -> registration.addRecipeCatalyst(ModBlocks.MACHINES.get(type), jeiType));
         registration.addRecipeCatalyst(RitualContent.ALTAR, RITUAL);
         registration.addRecipeCatalyst(RitualContent.PEDESTAL, RITUAL);
+        FEATURES.forEach(f -> f.catalysts(registration));
     }
 
     /** Opens the machine's recipes. The screen has its own tooltip there, so JEI must not draw a second one over it. */
@@ -103,6 +107,7 @@ public final class AetherJeiPlugin implements IModPlugin {
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         MachineScreen.arrowShowsRecipes = true;
+        FEATURES.forEach(f -> f.gui(registration));
         registration.addGuiContainerHandler(ConduitScreen.class, new IGuiContainerHandler<ConduitScreen>() {
             /** Keeps JEI's bookmarks off the tabs. */
             @Override

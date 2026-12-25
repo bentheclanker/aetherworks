@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#3B4258",
+  "durability": 1250,
+  "attack": 4.3,
+  "handle_modifier": 1.1,
+  "extra_durability": 240,
+  "mining_speed": 7.5,
+  "harvest_tier": "diamond",
+  "ingredient": {
+    "item": "aetherworks:hushsteel_ingot"
+  },
+  "trait": "modulararms:dense",
+  "icon": "aetherworks:hushsteel_ingot",
+  "sort": 114,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 12
+  }
+}

@@ -1,5 +1,7 @@
 package com.aetherworks.gametest;
 
+import com.aetherworks.material.PartItems;
+import com.aetherworks.corruption.Corruption;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.machine.EssenceBonus;
@@ -332,6 +334,36 @@ public final class EssenceTests {
             helper.assertValueEqual(plain.energy.stored(), 0, "aether in the machine without the upgrade");
             finish(helper);
         });
+    }
+
+    /** One infusion causes 0.5 corruption. All in one tick and cleaned up, because other tests share the chunk. */
+    @GameTest(template = "arena")
+    public static void wardUpgradesHoldCorruptionBack(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos at = helper.absolutePos(POS);
+        float before = Corruption.get(level, at);
+        float[] caused = new float[3];
+        for (int wards = 0; wards < 3; wards++) {
+            MachineBlockEntity infuser = place(helper, POS, MachineType.INFUSER, MachineType.INFUSER.energy);
+            put(infuser, 0, Items.QUARTZ, 1);
+            infuser.tanks[0].fill(ModFluids.LIQUID_AETHER.stack(100), IFluidHandler.FluidAction.EXECUTE);
+            if (wards > 0) put(infuser, infuser.type.firstUpgrade(), PartItems.WARD_UPGRADE, wards);
+            Corruption.set(level, at, 100);
+            for (int i = 0; i < 205; i++) MachineBlockEntity.serverTick(level, at, infuser.getBlockState(), infuser);
+            caused[wards] = Corruption.get(level, at) - 100;
+            helper.assertTrue(infuser.items.getStackInSlot(infuser.type.itemsIn).is(Items.AMETHYST_SHARD), "nothing was infused");
+            infuser.items.setStackInSlot(infuser.type.itemsIn, ItemStack.EMPTY);
+            infuser.items.setStackInSlot(infuser.type.firstUpgrade(), ItemStack.EMPTY);
+            helper.setBlock(POS, Blocks.AIR);
+        }
+        Corruption.set(level, at, before);
+        helper.assertTrue(Math.abs(caused[0] - 0.5f) < 0.001f && Math.abs(caused[1] - 0.3f) < 0.001f && Math.abs(caused[2] - 0.18f) < 0.001f,
+                "corruption with 0, 1 and 2 wards: " + java.util.Arrays.toString(caused));
+        for (MachineType type : MachineType.values()) {
+            boolean fits = type.kind == MachineType.Kind.RECIPE || type.kind == MachineType.Kind.GENERATOR || type.kind == MachineType.Kind.ENGINE;
+            helper.assertValueEqual(place(helper, POS, type, 0).acceptsItem(type.firstUpgrade(), new ItemStack(PartItems.WARD_UPGRADE.get())), fits, "ward in " + type.id);
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "arena")

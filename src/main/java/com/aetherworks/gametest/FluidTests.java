@@ -1,5 +1,10 @@
 package com.aetherworks.gametest;
 
+import net.minecraft.world.effect.MobEffects;
+import java.util.Map;
+import com.aetherworks.fluid.OilFluids;
+import com.aetherworks.fluid.Hazards;
+import com.aetherworks.corruption.Corruption;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.config.Knob;
 import com.aetherworks.fluid.ModFluids;
@@ -129,6 +134,17 @@ public final class FluidTests {
         helper.succeed();
     }
 
+    /** A canister of gas does nothing in the world and stays full. */
+    @GameTest(template = "arena")
+    public static void gasesCannotBePoured(GameTestHelper helper) {
+        ItemStack canister = new ItemStack(ModFluids.of(AetherMaterial.CHLORINE).bucket().get());
+        helper.assertFalse(((BucketItem) canister.getItem()).emptyContents(null, helper.getLevel(), helper.absolutePos(TANK), null, canister), "chlorine was poured out");
+        helper.assertTrue(helper.getBlockState(TANK).isAir(), "chlorine left a block");
+        FluidStack held = canister.getCapability(Capabilities.FluidHandler.ITEM).getFluidInTank(0);
+        helper.assertTrue(FluidStack.matches(held, ModFluids.of(AetherMaterial.CHLORINE).stack(1000)), "the canister holds " + held);
+        helper.succeed();
+    }
+
     // ---- Pump ----
 
     private static final BlockPos PUMP = new BlockPos(3, 3, 3);
@@ -225,6 +241,59 @@ public final class FluidTests {
         helper.setBlock(pos.east(), Blocks.REDSTONE_BLOCK);
         // Only simulated, because venting it for real would corrupt the chunk other tests share.
         helper.assertValueEqual(drain.fill(ModFluids.SLUDGE.stack(1000), FluidAction.SIMULATE), 1000, "sludge accepted with a signal");
+        helper.succeed();
+    }
+
+    /** Every fluid that harms the land, with its corruption for a bucket. Whatever is not here is harmless and drains freely. */
+    @GameTest(template = "arena")
+    public static void hazardsMatchTheirTable(GameTestHelper helper) {
+        Map<ModFluids.Entry, Float> table = Map.of(ModFluids.SLUDGE, 40f, OilFluids.BLIGHT_OIL, 40f, ModFluids.of(AetherMaterial.SULFURIC_ACID), 10f,
+                ModFluids.of(AetherMaterial.AQUA_AETHERIS), 10f, OilFluids.RESIDUE, 10f, OilFluids.CRUDE_OIL, 5f);
+        BlockPos pos = new BlockPos(4, 2, 4);
+        helper.setBlock(pos, ModBlocks.DRAIN.get());
+        IFluidHandler drain = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.UP);
+        for (var fluid : ModFluids.all()) {
+            String name = fluid.stack(1).getHoverName().getString();
+            float harm = table.getOrDefault(fluid, 0f);
+            helper.assertValueEqual(Hazards.corruptionPerBucket(fluid.source().get()), harm, "corruption from " + name);
+            helper.assertValueEqual(drain.fill(fluid.stack(1000), FluidAction.SIMULATE), harm > 0 ? 0 : 1000, name + " accepted without a signal");
+        }
+        helper.setBlock(pos.east(), Blocks.REDSTONE_BLOCK);
+        for (var fluid : table.keySet()) helper.assertValueEqual(drain.fill(fluid.stack(1000), FluidAction.SIMULATE), 1000, "accepted with a signal");
+        helper.succeed();
+    }
+
+    /** A bucket of crude and the same amount in small sips do the same harm. All in one tick and cleaned up, because other tests share the chunk. */
+    @GameTest(template = "arena")
+    public static void spilledOilCorruptsTheLand(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = new BlockPos(4, 2, 4), at = helper.absolutePos(pos);
+        float before = Corruption.get(level, at);
+        Corruption.set(level, at, 100);
+        BucketItem bucket = (BucketItem) OilFluids.CRUDE_OIL.bucket().get();
+        helper.assertTrue(bucket.emptyContents(null, level, at, null, new ItemStack(bucket)), "crude oil cannot be poured out");
+        float poured = Corruption.get(level, at) - 100;
+        helper.assertTrue(helper.getBlockState(pos).isAir(), "it left a block");
+        helper.setBlock(pos, ModBlocks.DRAIN.get());
+        helper.setBlock(pos.east(), Blocks.REDSTONE_BLOCK);
+        IFluidHandler drain = level.getCapability(Capabilities.FluidHandler.BLOCK, at, Direction.UP);
+        Corruption.set(level, at, 100);
+        for (int i = 0; i < 100; i++) drain.fill(OilFluids.CRUDE_OIL.stack(10), FluidAction.EXECUTE);
+        float drained = Corruption.get(level, at) - 100;
+        Corruption.set(level, at, before);
+        helper.assertTrue(Math.abs(poured - 5) < 0.01f && Math.abs(drained - 5) < 0.01f, "corruption from a bucket " + poured + ", from a drain " + drained);
+        helper.succeed();
+    }
+
+    @GameTest(template = "arena")
+    public static void spilledChlorinePoisons(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        var pig = helper.spawnWithNoFreeWill(EntityType.PIG, pos.east(2));
+        Hazards.spill(helper.getLevel(), helper.absolutePos(pos), ModFluids.of(AetherMaterial.HYDROGEN).stack(1000));
+        helper.assertFalse(pig.hasEffect(MobEffects.POISON), "hydrogen is poisonous");
+        Hazards.spill(helper.getLevel(), helper.absolutePos(pos), ModFluids.of(AetherMaterial.CHLORINE).stack(1000));
+        helper.assertTrue(pig.hasEffect(MobEffects.POISON), "chlorine is harmless");
+        helper.killAllEntities();
         helper.succeed();
     }
 

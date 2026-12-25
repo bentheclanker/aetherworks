@@ -8,6 +8,9 @@
     "#c:crushed_ores/zinc",
     "#c:crushed_ores/silver",
     "#c:crushed_ores/nickel",
-    "#c:crushed_ores/aetherium"
+    "#c:crushed_ores/aetherium",
+    "#c:crushed_ores/aluminum",
+    "#c:crushed_ores/titanium",
+    "#c:crushed_ores/tungsten"
   ]
 }

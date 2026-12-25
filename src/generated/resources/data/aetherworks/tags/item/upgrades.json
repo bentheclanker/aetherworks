@@ -1,0 +1,10 @@
+{
+  "values": [
+    "aetherworks:speed_upgrade",
+    "aetherworks:efficiency_upgrade",
+    "aetherworks:conduit_upgrade",
+    "aetherworks:preservation_upgrade",
+    "aetherworks:siphon_upgrade",
+    "aetherworks:ward_upgrade"
+  ]
+}

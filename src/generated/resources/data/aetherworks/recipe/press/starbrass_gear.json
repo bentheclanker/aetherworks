@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:gear_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 2,
+      "item": "aetherworks:starbrass_ingot"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:starbrass_gear"
+    }
+  ],
+  "time": 80
+}

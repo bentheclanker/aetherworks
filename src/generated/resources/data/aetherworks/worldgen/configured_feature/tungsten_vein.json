@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:ore_vein",
+  "config": {
+    "density": 0.45,
+    "height": 3.0,
+    "radius": 5.0,
+    "targets": [
+      {
+        "state": {
+          "Name": "aetherworks:tungsten_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:stone_ore_replaceables"
+        }
+      },
+      {
+        "state": {
+          "Name": "aetherworks:deepslate_tungsten_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:deepslate_ore_replaceables"
+        }
+      }
+    ]
+  }
+}

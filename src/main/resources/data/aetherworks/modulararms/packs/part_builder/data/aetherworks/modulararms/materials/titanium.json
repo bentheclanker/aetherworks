@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#8F86A8",
+  "durability": 820,
+  "attack": 3.5,
+  "handle_modifier": 1.25,
+  "extra_durability": 160,
+  "mining_speed": 8.0,
+  "harvest_tier": "diamond",
+  "ingredient": {
+    "tag": "c:ingots/titanium"
+  },
+  "trait": "modulararms:aquadynamic",
+  "icon": "aetherworks:titanium_ingot",
+  "sort": 110,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 14
+  }
+}

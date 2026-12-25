@@ -5,6 +5,7 @@
     "#c:gears/bronze",
     "#c:gears/brass",
     "#c:gears/invar",
-    "#c:gears/steel"
+    "#c:gears/steel",
+    "#c:gears/starbrass"
   ]
 }

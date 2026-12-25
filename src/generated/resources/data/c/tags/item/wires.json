@@ -4,6 +4,8 @@
     "#c:wires/gold",
     "#c:wires/silver",
     "#c:wires/aetherium",
-    "#c:wires/electrum"
+    "#c:wires/electrum",
+    "#c:wires/nichrome",
+    "#c:wires/leygold"
   ]
 }

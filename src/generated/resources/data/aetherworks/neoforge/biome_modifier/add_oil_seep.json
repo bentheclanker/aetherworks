@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aetherworks:has_oil",
+  "features": "aetherworks:oil_seep",
+  "step": "local_modifications"
+}

@@ -11,6 +11,12 @@
     "#c:plates/invar",
     "#c:plates/electrum",
     "#c:plates/steel",
-    "#c:plates/voidsteel"
+    "#c:plates/voidsteel",
+    "#c:plates/aluminum",
+    "#c:plates/titanium",
+    "#c:plates/silicon",
+    "#c:plates/stainless_steel",
+    "#c:plates/duralumin",
+    "#c:plates/hushsteel"
   ]
 }

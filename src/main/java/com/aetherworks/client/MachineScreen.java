@@ -48,7 +48,12 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 
     /** Taps and purifiers have no job length, so their arrow only shows whether they are running. */
     private boolean hasJobs() {
-        return type.kind == MachineType.Kind.RECIPE || type.kind == MachineType.Kind.GENERATOR;
+        return type.kind == MachineType.Kind.RECIPE || burnsFuel();
+    }
+
+    /** Their progress runs down instead of up. */
+    private boolean burnsFuel() {
+        return type.kind == MachineType.Kind.GENERATOR || type.kind == MachineType.Kind.ENGINE;
     }
 
     private boolean running() {
@@ -71,7 +76,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 
         int x = leftPos + ARROW_X, y = topPos + ARROW_Y;
         switch (type.kind) {
-            case GENERATOR -> GuiParts.flame(g, x, y + 1, menu.progress());
+            case GENERATOR, ENGINE -> GuiParts.flame(g, x, y + 1, menu.progress());
             case RECIPE -> GuiParts.arrow(g, x, y, menu.progress());
             case TAP, PURIFIER -> GuiParts.arrow(g, x, y, running() ? 1 : 0);
             case BATTERY -> {}
@@ -148,7 +153,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             essenceTooltip(lines);
         } else if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index >= type.firstUpgrade() && hoveredSlot.index < type.essenceSlot()) {
             lines.add(Component.translatable("gui.aetherworks.upgrade_slot"));
-            lines.add(Component.translatable("gui.aetherworks.upgrade_slot.hint" + (type.kind == MachineType.Kind.TAP ? ".tap" : type.kind == MachineType.Kind.GENERATOR ? ".burner" : "")).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("gui.aetherworks.upgrade_slot.hint" + (type.kind == MachineType.Kind.TAP ? ".tap" : burnsFuel() ? ".burner" : "")).withStyle(ChatFormatting.GRAY));
         }
         return lines;
     }
@@ -164,7 +169,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             lines.add(Component.translatable(running() ? "gui.aetherworks.running" : "gui.aetherworks.idle"));
             return;
         }
-        boolean burning = type.kind == MachineType.Kind.GENERATOR;
+        boolean burning = burnsFuel();
         String seconds = "%.1f".formatted(menu.duration() * (burning ? progress : 1 - progress) / 20f);
         lines.add(burning ? Component.translatable("gui.aetherworks.fuel_left", seconds)
                 : Component.translatable("gui.aetherworks.progress", Math.round(progress * 100), seconds));

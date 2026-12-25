@@ -3,10 +3,12 @@ package com.aetherworks.client;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.machine.EssenceBonus;
 import com.aetherworks.machine.MachineType;
+import com.aetherworks.material.PartItems;
 import com.aetherworks.node.Essence;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
+import com.aetherworks.structure.Plant;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
@@ -36,13 +38,13 @@ final class MachineClient {
 
     @SubscribeEvent
     static void tooltips(ItemTooltipEvent event) {
-        for (var item : new DeferredItem<?>[]{ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE, ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE,
+        for (var item : new DeferredItem<?>[]{ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE, ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE, PartItems.WARD_UPGRADE,
                 ModItems.PLATE_DIE, ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE, ModItems.WRENCH, ModItems.PIPE_FILTER, ModItems.HOLLOW_CORE})
             if (event.getItemStack().is(item.get()))
                 event.getToolTip().add(Component.translatable(item.get().getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
     }
 
-    /** Tells which machines a shard is good for. */
+    /** Tells which machines and plants a shard is good for. */
     @SubscribeEvent
     static void shardTooltips(ItemTooltipEvent event) {
         Essence essence = EssenceBonus.shard(event.getItemStack());
@@ -50,6 +52,10 @@ final class MachineClient {
         event.getToolTip().add(Component.translatable("tooltip.aetherworks.shard").withStyle(ChatFormatting.GRAY));
         for (MachineType type : MachineType.values()) for (EssenceBonus bonus : EssenceBonus.of(type)) if (bonus.essence() == essence)
             event.getToolTip().add(Component.literal(" ").append(ModBlocks.MACHINES.get(type).get().getName()).append(": ").append(bonus.text()).withStyle(ChatFormatting.DARK_GRAY));
+        for (Plant plant : Plant.values()) plant.block().ifPresent(block -> {
+            for (EssenceBonus bonus : plant.bonuses) if (bonus.essence() == essence)
+                event.getToolTip().add(Component.literal(" ").append(block.getName()).append(": ").append(bonus.text()).withStyle(ChatFormatting.DARK_GRAY));
+        });
     }
 
     private MachineClient() {}

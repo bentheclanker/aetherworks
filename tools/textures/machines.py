@@ -10,9 +10,9 @@ def palette(lit):
     p.update(zip('abcde', BRASS))
     p.update({'k': rgb(0x14171D), 'x': rgb(0x232A33), 'r': rgb(0x8E4B32), 'R': rgb(0xB5674A), 'u': rgb(0xC97048), 'U': rgb(0xEFA27C)})
     on = {'f': 0xD9481C, 'y': 0xFF9A2E, 'Y': 0xFFE58A, 'g': 0x1FA79B, 'G': 0x4FE3D0, 'H': 0xD2FFF6,
-          'w': 0x2B6FC4, 'W': 0x6FB4F2, 'm': 0x8A6038, 'M': 0xB98A55, 'v': 0x6E3FB0, 'V': 0xB48AF0}
+          'w': 0x2B6FC4, 'W': 0x6FB4F2, 'm': 0x8A6038, 'M': 0xB98A55, 'v': 0x6E3FB0, 'V': 0xB48AF0, 'n': 0x6E9A22, 'N': 0xA8D13C, 'L': 0xE4F79A}
     off = {'f': 0x2B2023, 'y': 0x3B2B29, 'Y': 0x4C3932, 'g': 0x1D3A3F, 'G': 0x2A555A, 'H': 0x47797B,
-           'w': 0x22364F, 'W': 0x31506E, 'm': 0x3B3129, 'M': 0x4E4034, 'v': 0x2F2545, 'V': 0x493A66}
+           'w': 0x22364F, 'W': 0x31506E, 'm': 0x3B3129, 'M': 0x4E4034, 'v': 0x2F2545, 'V': 0x493A66, 'n': 0x2F3A20, 'N': 0x43522B, 'L': 0x5C6B40}
     p.update({k: rgb(c) for k, c in (on if lit else off).items()})
     return p
 
@@ -200,6 +200,84 @@ FRONTS = {
         'dbbbbbbbbbbb',
         '32G2gGGg2G21',
         '222111111111'],
+    'leaching_vat': [
+        '.d........b.',
+        '3dc......cb1',
+        '4kkkkkkkkkk1',
+        '4knkkkkNkkk1',
+        '4kkkNkkkknk1',
+        '4nNnnNNnnNn1',
+        '4nLNnnnNLnn1',
+        '4nn43n34nnn1',
+        '4n4332n432n1',
+        '4343223432k1',
+        '411111111111',
+        '.n.N.LL.N.n.'],
+    'centrifuge': [
+        '....4444....',
+        '..44333322..',
+        '.43kkkkkk31.',
+        '.4kk4kkkGk1.',
+        '43k433kGGk31',
+        '43kk433Gkk31',
+        '43kkG334kk31',
+        '43kGGk334k31',
+        '.4kGkkk3kk1.',
+        '.43kkkkkk31.',
+        '..22111111..',
+        'c.g.dddd.g.c'],
+    'chemical_reactor': [
+        '..ddddddddb.',
+        '.4433333321.',
+        '43kkkk4kkk31',
+        '43kkk343kk31',
+        '43kNkk3kwk31',
+        '43nLNk3kWw31',
+        '43nnNN3WWw31',
+        '43nnN434Ww31',
+        '43nVNVWVww31',
+        '.43vVVVVv31.',
+        '..32222211..',
+        '.fyf.33.fyf.'],
+    'electrolyser': [
+        '.ab......cd.',
+        '.ab......cd.',
+        '433222222331',
+        '4kk3kkkk3kk1',
+        '4Wk4WkkW4kW1',
+        '4wW4wGGw4Ww1',
+        '4ww4GHHG4ww1',
+        '4wW4wGGw4ww1',
+        '4ww4wwww4Ww1',
+        '4wwwwWwwwww1',
+        '411111111111',
+        '.G.g.GG.g.G.'],
+    'air_separator': [
+        '444444444444',
+        '400000000001',
+        '422222222221',
+        '400000000001',
+        '422222222221',
+        '411111111111',
+        '.43..33..21.',
+        'dkGbdkWbdkGb',
+        'dGGbdWWbdGGb',
+        'dGgbdWwbdGgb',
+        'dggbdwwbdggb',
+        '.bb..bb..bb.'],
+    'fuel_engine': [
+        '.33.33.33.3.',
+        '432432432431',
+        '432432432431',
+        '411411411411',
+        '444333333221',
+        '4dcckkkkddb1',
+        '4ckfyYyfkkb1',
+        '4ckyYYYyk3b1',
+        '4ckfyYyfk3b1',
+        '4bbbkkkkbbb1',
+        '333222222111',
+        '.0.G0GG0G.0.'],
 }
 
 # What each machine shows on its sides (left) and on top (right)
@@ -228,10 +306,19 @@ RAM = ['3..........1', '.3333333331.', '.3222222221.', '.3244444321.', '.3243333
 LENS = ['.....dd.....', '...ddccbb...', '..dckkkkcb..', '.dckggggkcb.', '.dkgGGGGgkb.', 'dckgGHHGgkcb', 'dckgGHHGgkcb',
         '.dkgGGGGgkb.', '.dckggggkcb.', '..dckkkkcb..', '...bbccbb...', '.....bb.....']
 
+SPIN = ['....4444....', '..44222233..', '.42kkkkkk21.', '.2k4kkkk3k1.', '42kk4kk3kk21', '42kkkddkkk21', '42kkkbbkkk21',
+        '42kk3kk2kk21', '.2k3kkkk2k1.', '.32kkkkkk21.', '..33222211..', '....1111....']
+POLES = ['3..........1', '............', '.dd......44.', 'dccb....4331', 'dcab....4321', '.bb......11.', '..rR.gG.rR..',
+         '..uUgGHguU..', '..rRrGgrRr..', '...rRrRrR...', '............', '3..........1']
+FAN = ['3..........1', '...444444...', '..4kk33kk1..', '.4kk433kkk1.', '.4k3k33k4k1.', '.4333cc4431.', '.4322bb3331.',
+       '.4k4k22k3k1.', '.4kkk223kk1.', '..4kk22kk1..', '...111111...', '3..........1']
+
 BODY = {
     'aether_burner': (VENT, CHIMNEY), 'crusher': (PIPE, FUNNEL), 'alloy_kiln': (BRICK, CHIMNEY), 'press': (VENT, RAM),
     'battery': (COIL, TERMINAL), 'node_tap': (COIL, LENS), 'infuser': (GLOW, LENS), 'slurry_mixer': (PIPE, FUNNEL),
     'slurry_washer': (PIPE, PORT), 'crystalliser': (GAUGE, PORT), 'purifier': (VENT, PORT), 'aether_forge': (GLOW, CHIMNEY),
+    'leaching_vat': (GAUGE, PORT), 'centrifuge': (VENT, SPIN), 'chemical_reactor': (PIPE, PORT), 'electrolyser': (COIL, POLES),
+    'air_separator': (VENT, FAN), 'fuel_engine': (PIPE, CHIMNEY),
 }
 TIER_1 = ('aether_burner', 'crusher', 'alloy_kiln', 'press', 'battery')
 

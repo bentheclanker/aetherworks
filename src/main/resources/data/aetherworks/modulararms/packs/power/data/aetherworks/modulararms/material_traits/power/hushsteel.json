@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:hushsteel",
+  "traits": {
+    "energy": "modulararms_power:inductive"
+  }
+}

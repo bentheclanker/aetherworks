@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:storage/zephyrite_crystal_from_zephyrite_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_zephyrite_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:zephyrite_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_zephyrite_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:storage/zephyrite_crystal_from_zephyrite_block"
+    ]
+  }
+}

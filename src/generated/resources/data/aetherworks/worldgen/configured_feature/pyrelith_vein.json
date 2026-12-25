@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:ore_vein",
+  "config": {
+    "density": 0.35,
+    "height": 4.0,
+    "radius": 4.0,
+    "targets": [
+      {
+        "state": {
+          "Name": "aetherworks:nether_pyrelith_ore"
+        },
+        "target": {
+          "block": "minecraft:netherrack",
+          "predicate_type": "minecraft:block_match"
+        }
+      },
+      {
+        "state": {
+          "Name": "aetherworks:nether_pyrelith_ore"
+        },
+        "target": {
+          "block": "minecraft:basalt",
+          "predicate_type": "minecraft:block_match"
+        }
+      }
+    ]
+  }
+}

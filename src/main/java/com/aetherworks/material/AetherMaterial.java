@@ -5,6 +5,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -16,8 +17,9 @@ import java.util.stream.Stream;
 import static com.aetherworks.material.Form.*;
 
 /**
- * Every metal in the mod. Adding an entry here registers its items, blocks, fluids, tags, models, names,
+ * Every material in the mod. Adding an entry here registers its items, blocks, fluids, tags, models, names,
  * loot and processing recipes. Alloy recipes, ore veins and machine recipes that use it are added separately.
+ * Only add to the end. The scripts in tools read these rows, so each one stays on one line.
  */
 public enum AetherMaterial {
     COPPER("Copper", 0xE07A4C, 1, BlockTags.NEEDS_STONE_TOOL, 700, vanilla(COPPER_ITEMS()), CRUSHED, NUGGET, DUST, PLATE, GEAR, WIRE),
@@ -34,12 +36,51 @@ public enum AetherMaterial {
     INVAR("Invar", 0x9FA88F, 1, BlockTags.NEEDS_IRON_TOOL, 1050, alloy(), PLATE, GEAR),
     ELECTRUM("Electrum", 0xF2E28A, 1, BlockTags.NEEDS_IRON_TOOL, 850, alloy(), PLATE, WIRE),
     STEEL("Steel", 0x77808C, 2, BlockTags.NEEDS_IRON_TOOL, 1250, alloy(), PLATE, GEAR, ROD),
-    VOIDSTEEL("Voidsteel", 0x5B3A8C, 3, BlockTags.NEEDS_DIAMOND_TOOL, 1290, alloy(), PLATE, ROD);
+    VOIDSTEEL("Voidsteel", 0x5B3A8C, 3, BlockTags.NEEDS_DIAMOND_TOOL, 1290, alloy(), PLATE, ROD),
+    // ---- 0.2, real ----
+    ALUMINUM("Aluminium", 0xB4C2EE, 2, BlockTags.NEEDS_STONE_TOOL, 660, ore(), PLATE),
+    TITANIUM("Titanium", 0x8F86A8, 2, BlockTags.NEEDS_IRON_TOOL, 1668, ore(), PLATE, ROD),
+    TUNGSTEN("Tungsten", 0x3F4C45, 2, BlockTags.NEEDS_IRON_TOOL, 3422, ore()),
+    CHROMIUM("Chromium", 0xB9E3E6, 2, null, 1907, metal()),
+    MANGANESE("Manganese", 0xA88693, 2, null, 1246, metal()),
+    MAGNESIUM("Magnesium", 0xE3DAC4, 2, null, 650, metal()),
+    SILICON("Silicon", 0x4C5670, 2, null, 1414, crystal(), PLATE),
+    SULFUR("Sulphur", 0xF0E04A, 1, BlockTags.NEEDS_STONE_TOOL, 115, mineral(), ORE, DEEPSLATE_ORE, NETHER_ORE, BLOCK),
+    SALT("Rock Salt", 0xF3D9D2, 1, BlockTags.NEEDS_STONE_TOOL, 801, mineral(), ORE, DEEPSLATE_ORE, BLOCK),
+    FLUORITE("Fluorite", 0x8FD0A0, 2, BlockTags.NEEDS_IRON_TOOL, 1418, crystal(), ORE, DEEPSLATE_ORE, BLOCK),
+    STAINLESS_STEEL("Stainless Steel", 0x93A5B0, 2, null, 1510, blend(), PLATE),
+    NICHROME("Nichrome", 0xB59E7C, 2, null, 1400, blend(), WIRE),
+    DURALUMIN("Duralumin", 0x7FA6CC, 2, null, 640, blend(), PLATE),
+    SULFURIC_ACID("Sulphuric Acid", 0xD9D36A, 2, null, 10, liquid()),
+    CAUSTIC_SODA("Caustic Soda", 0xEDF2EC, 2, null, 318, mineral()),
+    CHLORINE("Chlorine", 0xC5E05A, 2, null, -101, gas()),
+    OXYGEN("Oxygen", 0x9CCBFF, 2, null, -218, gas()),
+    HYDROGEN("Hydrogen", 0xFFD9E3, 2, null, -259, gas()),
+    NITROGEN("Nitrogen", 0x7F95D6, 2, null, -210, gas()),
+    ETHYLENE("Ethylene", 0xBFA98A, 2, null, -169, gas()),
+    POLYETHYLENE("Polyethylene", 0xEAF0F2, 2, null, 120, polymer(), SHEET),
+    RUBBER("Rubber", 0x35302E, 2, null, 180, polymer(), SHEET),
+    // ---- 0.2, magical ----
+    PYRELITH("Pyrelith", 0xFF6A1F, 2, BlockTags.NEEDS_IRON_TOOL, 1900, crystal(), NETHER_ORE, BLOCK),
+    TIDEGLASS("Tideglass", 0x2F9BE0, 2, BlockTags.NEEDS_IRON_TOOL, 900, crystal(), ORE, DEEPSLATE_ORE, BLOCK),
+    ZEPHYRITE("Zephyrite", 0xD6F3B8, 2, BlockTags.NEEDS_IRON_TOOL, 700, crystal(), ORE, BLOCK),
+    HUSHSTEEL("Hushsteel", 0x3B4258, 3, null, 1600, blend(), PLATE),
+    DAWNGLASS("Dawnglass", 0xFFC9A0, 2, null, 1450, crystal()),
+    RESONANT_SILICON("Resonant Silicon", 0x3FA7B8, 2, null, 1450, crystal()),
+    STARBRASS("Starbrass", 0xF7D774, 2, null, 980, blend(), GEAR),
+    EMBERBRONZE("Emberbronze", 0xD2502A, 2, null, 1020, blend(), ROD),
+    AETHER_SALT("Aether Salt", 0xA8F0E0, 2, null, 850, mineral()),
+    PHLOGISTON("Phlogiston", 0xFF9540, 2, null, -40, gas()),
+    AQUA_AETHERIS("Aqua Aetheris", 0x38E08C, 3, null, -60, liquid()),
+    GLOAM_RESIN("Gloam Resin", 0x6B3F7E, 2, null, 210, polymer(), SHEET),
+    LEYGOLD("Leygold", 0xFFE36B, 3, null, 1090, blend(), WIRE);
 
     public final String id;
     public final String displayName;
+    public final MaterialKind kind;
     public final int color;
     public final int tier;
+    /** Null for a material without blocks. */
     public final TagKey<Block> miningTag;
     public final int meltingPoint;
     /** Forms this mod registers. */
@@ -50,6 +91,7 @@ public enum AetherMaterial {
     AetherMaterial(String displayName, int color, int tier, TagKey<Block> miningTag, int meltingPoint, Base base, Form... extra) {
         this.id = name().toLowerCase(java.util.Locale.ROOT);
         this.displayName = displayName;
+        this.kind = base.kind;
         this.color = color;
         this.tier = tier;
         this.miningTag = miningTag;
@@ -58,6 +100,7 @@ public enum AetherMaterial {
         this.forms = EnumSet.noneOf(Form.class);
         this.forms.addAll(base.forms);
         this.forms.addAll(List.of(extra));
+        if (miningTag == null && forms.stream().anyMatch(f -> f.block)) throw new IllegalArgumentException(id + " has blocks but no mining tag");
     }
 
     public boolean has(Form form) {
@@ -69,27 +112,101 @@ public enum AetherMaterial {
         return has(CRUSHED);
     }
 
-    /** Modular Arms already provides molten copper, iron and gold. */
+    /** Whether it is mined, as a metal, a crystal or a mineral. */
+    public boolean hasOreBlock() {
+        return Stream.of(Form.values()).anyMatch(f -> f.isOreBlock() && has(f));
+    }
+
+    /** What its ore gives without Silk Touch. */
+    public Form oreDrop() {
+        return has(RAW) ? RAW : has(CRYSTAL) ? CRYSTAL : DUST;
+    }
+
+    /** The form that is pressed into other shapes. Null for fluids, polymers and motes. */
+    @Nullable
+    public Form mainForm() {
+        return has(INGOT) ? INGOT : has(CRYSTAL) ? CRYSTAL : has(DUST) ? DUST : null;
+    }
+
+    /** Dust and ore of hotter metals only become ingots in a machine, so nothing can skip their chemistry. */
+    public boolean furnaceSmelts() {
+        return has(INGOT) && (isFirstVersion() || meltingPoint <= 1300);
+    }
+
+    /** Modular Arms already provides molten copper, iron and gold. Of the later metals, only those that make its parts have one. */
     public boolean hasOwnMoltenFluid() {
-        return vanillaForms.isEmpty();
+        return has(INGOT) && vanillaForms.isEmpty() && (isFirstVersion() || Groups.CAST.contains(this));
+    }
+
+    /** Recipes must ask for our own item and not for the tag, or another mod's version could skip how it is made. */
+    public boolean exactOnly() {
+        return Groups.EXACT.contains(this);
+    }
+
+    /** One of the 15 metals of 0.1. */
+    public boolean isFirstVersion() {
+        return ordinal() <= VOIDSTEEL.ordinal();
     }
 
     public static Stream<AetherMaterial> ores() {
         return Stream.of(values()).filter(AetherMaterial::isOre);
     }
 
-    private record Base(Set<Form> forms, Map<Form, Item> vanilla) {}
+    /** Kept apart because an enum cannot use a static set of its own values while they are being made. */
+    private static final class Groups {
+        /** Metals added after 0.1 that make Modular Arms parts. */
+        static final Set<AetherMaterial> CAST = EnumSet.of(TITANIUM, TUNGSTEN, STAINLESS_STEEL, HUSHSTEEL, STARBRASS, EMBERBRONZE);
+        /** The metals of the Aether Forge and every magical material added after 0.1. */
+        static final Set<AetherMaterial> EXACT = EnumSet.of(STEEL, VOIDSTEEL);
+
+        static {
+            EXACT.addAll(EnumSet.range(PYRELITH, LEYGOLD));
+        }
+    }
+
+    private record Base(MaterialKind kind, Set<Form> forms, Map<Form, Item> vanilla) {}
 
     private static Base ore() {
-        return new Base(EnumSet.of(ORE, DEEPSLATE_ORE, BLOCK, RAW, CRUSHED, INGOT, NUGGET, DUST), Map.of());
+        return new Base(MaterialKind.METAL, EnumSet.of(ORE, DEEPSLATE_ORE, BLOCK, RAW, CRUSHED, INGOT, NUGGET, DUST), Map.of());
     }
 
     private static Base alloy() {
-        return new Base(EnumSet.of(BLOCK, INGOT, NUGGET, DUST), Map.of());
+        return new Base(MaterialKind.ALLOY, EnumSet.of(BLOCK, INGOT, NUGGET, DUST), Map.of());
+    }
+
+    /** A metal that is only a byproduct. */
+    private static Base metal() {
+        return new Base(MaterialKind.METAL, EnumSet.of(INGOT, NUGGET), Map.of());
+    }
+
+    /** An alloy without the forms that nothing would use. */
+    private static Base blend() {
+        return new Base(MaterialKind.ALLOY, EnumSet.of(INGOT), Map.of());
+    }
+
+    private static Base crystal() {
+        return new Base(MaterialKind.CRYSTAL, EnumSet.of(CRYSTAL), Map.of());
+    }
+
+    private static Base mineral() {
+        return new Base(MaterialKind.MINERAL, EnumSet.of(DUST), Map.of());
+    }
+
+    /** The row says whether it is a sheet or a fibre. */
+    private static Base polymer() {
+        return new Base(MaterialKind.POLYMER, EnumSet.noneOf(Form.class), Map.of());
+    }
+
+    private static Base liquid() {
+        return new Base(MaterialKind.LIQUID, EnumSet.noneOf(Form.class), Map.of());
+    }
+
+    private static Base gas() {
+        return new Base(MaterialKind.GAS, EnumSet.noneOf(Form.class), Map.of());
     }
 
     private static Base vanilla(Map<Form, Item> items) {
-        return new Base(EnumSet.noneOf(Form.class), items);
+        return new Base(MaterialKind.METAL, EnumSet.noneOf(Form.class), items);
     }
 
     private static Map<Form, Item> COPPER_ITEMS() {
