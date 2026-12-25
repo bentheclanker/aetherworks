@@ -5,10 +5,12 @@ import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.registry.ModItems;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -64,7 +66,9 @@ public final class ModFluids {
     private static Entry register(String id, String name, int color, Look look, int temperature, int light) {
         var type = TYPES.register(id, () -> new FluidType(FluidType.Properties.create()
                 .descriptionId("fluid_type.aetherworks." + id).temperature(temperature).lightLevel(light)
-                .density(look == Look.MOLTEN ? 3000 : 1200).viscosity(look == Look.MOLTEN ? 6000 : 1500)));
+                .density(look == Look.MOLTEN ? 3000 : 1200).viscosity(look == Look.MOLTEN ? 6000 : 1500)
+                .sound(SoundActions.BUCKET_FILL, look == Look.MOLTEN ? SoundEvents.BUCKET_FILL_LAVA : SoundEvents.BUCKET_FILL)
+                .sound(SoundActions.BUCKET_EMPTY, look == Look.MOLTEN ? SoundEvents.BUCKET_EMPTY_LAVA : SoundEvents.BUCKET_EMPTY)));
         // Suppliers below run after registration, so the holder array is filled by then.
         BaseFlowingFluid.Properties[] props = new BaseFlowingFluid.Properties[1];
         DeferredHolder<Fluid, BaseFlowingFluid.Source> source = FLUIDS.register(id, () -> new BaseFlowingFluid.Source(props[0]));

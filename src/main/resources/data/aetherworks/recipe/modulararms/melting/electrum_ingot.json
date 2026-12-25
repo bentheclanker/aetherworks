@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:ingots/electrum"
+  },
+  "result": {
+    "id": "aetherworks:molten_electrum",
+    "amount": 144
+  },
+  "temperature": 850,
+  "time": 60
+}

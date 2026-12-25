@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "item": "aetherworks:steel_nugget"
+  },
+  "result": {
+    "id": "aetherworks:molten_steel",
+    "amount": 16
+  },
+  "temperature": 1250,
+  "time": 24
+}

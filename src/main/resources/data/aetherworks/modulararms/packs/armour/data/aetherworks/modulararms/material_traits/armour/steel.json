@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:steel",
+  "traits": {
+    "armor": "modulararms_armour:resilient"
+  }
+}

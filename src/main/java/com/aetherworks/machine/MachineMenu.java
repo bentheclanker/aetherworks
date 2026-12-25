@@ -13,9 +13,12 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 public class MachineMenu extends AbstractContainerMenu {
+    /** Progress is sent in this many steps. */
+    private static final int STEPS = 1000;
     // Menu data is sent as 16-bit values, so energy is split in two.
     private static final int ENERGY_LOW = 0, ENERGY_HIGH = 1, PROGRESS = 2, MAX_PROGRESS = 3, FORMED = 4, TANKS = 5;
 
@@ -40,7 +43,7 @@ public class MachineMenu extends AbstractContainerMenu {
                 return switch (i) {
                     case ENERGY_LOW -> machine.energy.stored() & 0xFFFF;
                     case ENERGY_HIGH -> machine.energy.stored() >>> 16;
-                    case PROGRESS -> Math.min(machine.progress, Short.MAX_VALUE);
+                    case PROGRESS -> machine.maxProgress <= 0 ? 0 : (int) ((long) STEPS * machine.progress / machine.maxProgress);
                     case MAX_PROGRESS -> Math.min(machine.maxProgress, Short.MAX_VALUE);
                     case FORMED -> machine.formed ? 1 : 0;
                     default -> {
@@ -54,9 +57,9 @@ public class MachineMenu extends AbstractContainerMenu {
             @Override public int getCount() { return size; }
         };
 
-        for (int i = 0; i < type.itemsIn; i++) addSlot(new SlotItemHandler(machine.items, i, inputX(), slotY(type.itemsIn, i)));
-        for (int i = 0; i < type.itemsOut; i++) addSlot(new SlotItemHandler(machine.items, type.itemsIn + i, 112, slotY(type.itemsOut, i)));
-        for (int i = 0; i < MachineType.UPGRADES; i++) addSlot(new SlotItemHandler(machine.items, type.firstUpgrade() + i, 181, 17 + i * 18) {
+        for (int i = 0; i < type.itemsIn; i++) addSlot(new MachineSlot(machine.items, i, 60, slotY(type.itemsIn, i)));
+        for (int i = 0; i < type.itemsOut; i++) addSlot(new MachineSlot(machine.items, type.itemsIn + i, 112, slotY(type.itemsOut, i)));
+        for (int i = 0; i < MachineType.UPGRADES; i++) addSlot(new MachineSlot(machine.items, type.firstUpgrade() + i, 181, 17 + i * 18) {
             @Override public int getMaxStackSize() { return 2; }
             @Override public int getMaxStackSize(ItemStack stack) { return 2; }
         });
@@ -66,8 +69,16 @@ public class MachineMenu extends AbstractContainerMenu {
         addDataSlots(data);
     }
 
-    public int inputX() {
-        return 60;
+    /** Shift-click edits stacks in place, which the item handler cannot see, so the slot reports it. */
+    private class MachineSlot extends SlotItemHandler {
+        MachineSlot(IItemHandler items, int index, int x, int y) {
+            super(items, index, x, y);
+        }
+
+        @Override
+        public void setChanged() {
+            machine.contentsChanged();
+        }
     }
 
     private static int slotY(int count, int index) {
@@ -79,9 +90,12 @@ public class MachineMenu extends AbstractContainerMenu {
     }
 
     public float progress() {
-        int max = data.get(MAX_PROGRESS);
-        if (max <= 0) return 0;
-        return Math.min(1f, data.get(PROGRESS) / (float) max);
+        return Math.min(1f, data.get(PROGRESS) / (float) STEPS);
+    }
+
+    /** Length of the current job in ticks, or 0 when there is none. */
+    public int duration() {
+        return data.get(MAX_PROGRESS);
     }
 
     public boolean formed() {
@@ -91,6 +105,14 @@ public class MachineMenu extends AbstractContainerMenu {
     public FluidStack fluid(int tank) {
         int amount = data.get(TANKS + tank * 2 + 1);
         return amount <= 0 ? FluidStack.EMPTY : new FluidStack(BuiltInRegistries.FLUID.byId(data.get(TANKS + tank * 2) & 0xFFFF), amount);
+    }
+
+    /** The screen's button N empties tank N. */
+    @Override
+    public boolean clickMenuButton(Player player, int id) {
+        if (id < 0 || id >= machine.tanks.length) return false;
+        machine.emptyTank(id);
+        return true;
     }
 
     @Override
@@ -114,6 +136,6 @@ public class MachineMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()), player, machine.getBlockState().getBlock());
+        return !machine.isRemoved() && stillValid(ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()), player, machine.getBlockState().getBlock());
     }
 }

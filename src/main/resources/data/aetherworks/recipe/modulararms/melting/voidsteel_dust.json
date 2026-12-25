@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "item": "aetherworks:voidsteel_dust"
+  },
+  "result": {
+    "id": "aetherworks:molten_voidsteel",
+    "amount": 144
+  },
+  "temperature": 1290,
+  "time": 60
+}

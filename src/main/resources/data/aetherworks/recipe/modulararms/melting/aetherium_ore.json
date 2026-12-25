@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:ores/aetherium"
+  },
+  "result": {
+    "id": "aetherworks:molten_aetherium",
+    "amount": 288
+  },
+  "temperature": 1200,
+  "time": 100
+}

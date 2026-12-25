@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:wires/silver"
+  },
+  "result": {
+    "id": "aetherworks:molten_silver",
+    "amount": 48
+  },
+  "temperature": 800,
+  "time": 30
+}

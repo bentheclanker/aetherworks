@@ -27,7 +27,11 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Add here additional repositories if required by some of the dependencies below.
+    maven {
+        name = 'JEI'
+        url = 'https://maven.blamejared.com'
+        content { includeGroup 'mezz.jei' }
+    }
 }
 
 base {
@@ -118,6 +122,10 @@ configurations {
 }
 
 dependencies {
+    // Optional recipe viewer: only its API is needed to compile.
+    compileOnly "mezz.jei:jei-1.21.1-common-api:19.76.1.484"
+    compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.76.1.484"
+
     // Modular Arms has no published artifacts, so its jars are copied into libs/ (not committed).
     // Aetherworks only touches these classes from compat/modulararms.
     compileOnly fileTree(dir: 'libs', include: ['modulararms-*.jar'])

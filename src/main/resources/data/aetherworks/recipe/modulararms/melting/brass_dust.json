@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:dusts/brass"
+  },
+  "result": {
+    "id": "aetherworks:molten_brass",
+    "amount": 144
+  },
+  "temperature": 750,
+  "time": 60
+}

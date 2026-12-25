@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:alloy",
+  "inputs": [
+    {
+      "id": "modulararms_smeltery:molten_gold",
+      "amount": 1
+    },
+    {
+      "id": "aetherworks:molten_silver",
+      "amount": 1
+    }
+  ],
+  "result": {
+    "id": "aetherworks:molten_electrum",
+    "amount": 2
+  }
+}

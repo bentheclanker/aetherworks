@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:lead",
+  "traits": {
+    "energy": "modulararms_power:dense"
+  }
+}

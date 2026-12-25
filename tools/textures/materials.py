@@ -1,0 +1,322 @@
+"""Items and blocks for every metal. The material list is read from the Java source, so new metals need no change here."""
+import os, random, re
+from texlib import ROOT, bevel, draw, mix, new, noise, paste, ramp, ramp_palette, rgb, save, shade
+
+JAVA = os.path.join(ROOT, *'../../../../java/com/aetherworks/material'.split('/'))
+ENTRY = re.compile(r'^    ([A-Z]+)\("[^"]+", 0x([0-9A-F]{6}), \d+, [\w.]+, \d+, (ore|alloy|vanilla)\((?:\w+\(\))?\)((?:, \w+)*)\)[,;]', re.M)
+FORM = re.compile(r'^    ([A-Z_]+)\("([^"]+)", "\w+", "[^"]+", (?:true|false)\)', re.M)
+
+# '0' is the outline, '4' the highlight.
+SHAPES = {
+    'INGOT': [
+        '................',
+        '................',
+        '................',
+        '................',
+        '....0000000000..',
+        '...044444444430.',
+        '..04433333333310',
+        '.044333333332210',
+        '0444444444432110',
+        '0333333333302110',
+        '0332222222210110',
+        '0322222222210100',
+        '032111111111000.',
+        '00000000000000..',
+        '................',
+        '................'],
+    'NUGGET': [
+        '................',
+        '................',
+        '................',
+        '................',
+        '................',
+        '......000.......',
+        '.....04430......',
+        '....0433320.....',
+        '....0332210.....',
+        '....03221100....',
+        '.....0110430....',
+        '......0003210...',
+        '........02110...',
+        '.........000....',
+        '................',
+        '................'],
+    'RAW': [
+        '................',
+        '................',
+        '.....0000.......',
+        '....044330000...',
+        '...04433204430..',
+        '...043322043320.',
+        '..0033221033210.',
+        '.04302211022110.',
+        '.0433201100110..',
+        '.0333220443000..',
+        '.03222104333220.',
+        '..0211003322210.',
+        '...000.0222110..',
+        '........01100...',
+        '.........00.....',
+        '................'],
+    'CRUSHED': [
+        '................',
+        '................',
+        '.......00.......',
+        '......0430......',
+        '......03210.....',
+        '...00..0110.....',
+        '..0430..00.000..',
+        '..03210...04320.',
+        '...0110...03210.',
+        '....00.00..000..',
+        '..00..0430......',
+        '.0430.032200.00.',
+        '.032200211043000',
+        '..02104300033210',
+        '...000322102110.',
+        '.....00000.000..'],
+    'DUST': [
+        '................',
+        '................',
+        '................',
+        '................',
+        '.........4......',
+        '.......0........',
+        '......0400..3...',
+        '.....044330.....',
+        '...0043332300...',
+        '..043332332320..',
+        '.04332333232210.',
+        '0433233232322110',
+        '0323322322121110',
+        '.00221221211100.',
+        '...0000000000...',
+        '................'],
+    'PLATE': [
+        '................',
+        '................',
+        '.00000000000000.',
+        '.04444444444430.',
+        '.04333333333320.',
+        '.04303333330320.',
+        '.04333334433320.',
+        '.04333344333320.',
+        '.04333443333320.',
+        '.04334433333320.',
+        '.04303333330320.',
+        '.04333333333320.',
+        '.03222222222210.',
+        '.01111111111110.',
+        '.00000000000000.',
+        '................'],
+    'ROD': [
+        '................',
+        '............000.',
+        '...........04430',
+        '..........044320',
+        '.........0443210',
+        '........0443210.',
+        '.......0443210..',
+        '......0443210...',
+        '.....0443210....',
+        '....0443210.....',
+        '...0443210......',
+        '..0443210.......',
+        '.0443210........',
+        '.033210.........',
+        '.02110..........',
+        '..000...........'],
+    'WIRE': [
+        '................',
+        '....00000000....',
+        '..004444444300..',
+        '.04433000033220.',
+        '.0430......0320.',
+        '.03300....00210.',
+        '.04433000033220.',
+        '.0430.0000.0320.',
+        '.03300....00210.',
+        '.04433000033220.',
+        '.0430.0000.0320.',
+        '.03300....00210.',
+        '..033222222110..',
+        '...0000000032100',
+        '...........00210',
+        '.............00.'],
+}
+
+# Ore deposits: each metal takes one of these by position, which helps tell the pale metals apart.
+DEPOSITS = [
+    ['................',
+     '..433.....43....',
+     '.43321...4332...',
+     '.3321.....321...',
+     '..21............',
+     '.......43.......',
+     '......4332...43.',
+     '.....433321.4321',
+     '......3321...21.',
+     '..43...21.......',
+     '.4332...........',
+     '..321.....433...',
+     '.........43321..',
+     '....43....3321..',
+     '....321....21...',
+     '................'],
+    ['................',
+     '.....4332.......',
+     '....433321...43.',
+     '.....2211...432.',
+     '.43..........21.',
+     '43321...........',
+     '.3221....433....',
+     '........433321..',
+     '.........33211..',
+     '..433.....21....',
+     '.43332.......43.',
+     '..3221......4321',
+     '...21........21.',
+     '.......433......',
+     '......433321....',
+     '.......2211.....'],
+    ['................',
+     '...43.......43..',
+     '..432......432..',
+     '.4321.43..4321..',
+     '.321.432..321...',
+     '..1.4321........',
+     '....321......43.',
+     '.....1......432.',
+     '..43.......4321.',
+     '.4321...43.321..',
+     '.321...432..1...',
+     '..1...4321......',
+     '......321...43..',
+     '...43..1...4321.',
+     '..4321......21..',
+     '...21...........'],
+]
+CRYSTALS = [
+     '................',
+     '...4.......4....',
+     '..432.....432...',
+     '..4321...43321..',
+     '..4321...43321..',
+     '...321.4..321...',
+     '....1.432..1....',
+     '......4321......',
+     '..4...4321...4..',
+     '.432..4321..432.',
+     '.4321..21...4321',
+     '.4321.......4321',
+     '..321..43....21.',
+     '...1..4321......',
+     '.......321......',
+     '........1.......']
+
+
+def materials():
+    with open(os.path.join(JAVA, 'AetherMaterial.java'), encoding='utf-8') as f: source = f.read()
+    with open(os.path.join(JAVA, 'Form.java'), encoding='utf-8') as f: ids = dict(FORM.findall(f.read()))
+    base = {kind: re.findall(r'[A-Z_]{3,}', re.search(r'Base %s\(\) \{(.*?)Map' % kind, source, re.S).group(1)) for kind in ('ore', 'alloy')}
+    found = []
+    for name, color, kind, extra in ENTRY.findall(source):
+        forms = base.get(kind, []) + re.findall(r'[A-Z_]+', extra)
+        found.append((name.lower(), int(color, 16), kind, {f: ids[f] % name.lower() for f in forms}))
+    assert len(found) == source.split('public final String id')[0].count(', BlockTags.'), 'could not read every material'
+    return found
+
+
+def gear(color):
+    """Eight teeth around a ring with a square hub hole."""
+    dark, low, mid, base, high = ramp(color)
+    img = new()
+    def solid(x, y):
+        dx, dy = x - 7.5, y - 7.5
+        d = (dx * dx + dy * dy) ** 0.5
+        tooth = (min(abs(dx), abs(dy)) < 1.6 or abs(abs(dx) - abs(dy)) < 1.6) and max(abs(dx), abs(dy)) < 7.6 and d < 8.2
+        return (d < 5.7 or tooth) and max(abs(dx), abs(dy)) > 1.6
+    for y in range(16):
+        for x in range(16):
+            if not solid(x, y): continue
+            edge = any(not (0 <= a < 16 and 0 <= b < 16 and solid(a, b)) for a, b in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)))
+            lit = (7.5 - x) + (7.5 - y)
+            c = dark if edge else high if lit > 4 else base if lit > 0 else mid if lit > -4 else low
+            img.putpixel((x, y), c + (255,))
+    return img
+
+
+def stone():
+    """Rounded pebbly patches on mid grey."""
+    img = noise(0x7E7E7E, 'aetherworks stone', 0.035)
+    r = random.Random('aetherworks stone patches')
+    for _ in range(11):
+        x, y, w, f = r.randrange(16), r.randrange(16), r.randint(2, 5), r.choice((0.84, 0.9, 1.07, 1.1))
+        for i in range(w):
+            for j in range(r.randint(1, 2)):
+                p = ((x + i) % 16, (y + j) % 16); img.putpixel(p, shade(img.getpixel(p)[:3], f) + (255,))
+    return img
+
+
+def deepslate():
+    """Dark rock with broken horizontal layers."""
+    img = noise(0x505057, 'aetherworks deepslate', 0.05)
+    r = random.Random('aetherworks deepslate layers')
+    for y in range(0, 16, 2):
+        x = r.randrange(16)
+        for _ in range(3):
+            length, f = r.randint(3, 5), r.choice((0.66, 0.74, 1.1, 1.15))
+            for i in range(length):
+                p = ((x + i) % 16, (y + (i > length // 2)) % 16); img.putpixel(p, shade(img.getpixel(p)[:3], f) + (255,))
+            x += length + 1
+    return img
+
+
+def ore(background, rows, color):
+    palette = {str(i): c for i, c in enumerate(ramp(color))}
+    # Deposits sit in the rock: a dark rim below and to the right, taken from the rock itself.
+    out = background.copy()
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch == '.': continue
+            for a, b in ((x + 1, y), (x, y + 1), (x - 1, y), (x, y - 1)):
+                if 0 <= a < 16 and 0 <= b < 16 and rows[b][a] == '.':
+                    f = 0.55 if a > x or b > y else 0.8
+                    out.putpixel((a, b), shade(background.getpixel((a, b))[:3], f) + (255,))
+    return paste(out, draw(rows, palette))
+
+
+def block(color, alloy, seed):
+    """Pure metals are cast slabs; alloys are riveted, cross-braced panels."""
+    dark, low, mid, base, high = ramp(color)
+    img = bevel(noise(base, seed, 0.03), 1.35, 0.6)
+    put = lambda x, y, c: img.putpixel((x, y), tuple(c) + (255,))
+    for i in range(2, 14):
+        put(i, 2, low); put(2, i, low); put(i, 13, high); put(13, i, high)
+    if alloy:
+        for y in range(3, 13):
+            for x in range(3, 13):
+                if x == y or x + y == 15: put(x, y, low)
+                elif x == y + 1 or x + y == 14: put(x, y, mix(base, high, 0.6))
+        for x, y in ((4, 4), (11, 4), (4, 11), (11, 11)): put(x, y, dark)
+        for x in range(6, 10):
+            for y in range(6, 10): put(x, y, high if x == 6 or y == 6 else low if x == 9 or y == 9 else base)
+    else:
+        for y, start, end in ((5, 4, 11), (8, 5, 12), (11, 4, 10)):
+            for x in range(start, end): put(x, y, mid); put(x, y - 1, mix(base, high, 0.45))
+    return img
+
+
+def generate():
+    rock, deep, ore_index = stone(), deepslate(), 0
+    for name, color, kind, forms in materials():
+        if kind == 'ore':
+            rows = CRYSTALS if name == 'aetherium' else DEPOSITS[ore_index % len(DEPOSITS)]
+            ore_index += 1
+        for form, file in forms.items():
+            if form == 'ORE': save(ore(rock, rows, color), 'block/' + file)
+            elif form == 'DEEPSLATE_ORE': save(ore(deep, rows, color), 'block/' + file)
+            elif form == 'BLOCK': save(block(color, kind == 'alloy', file), 'block/' + file)
+            elif form == 'GEAR': save(gear(color), 'item/' + file)
+            else: save(draw(SHAPES[form], ramp_palette(color)), 'item/' + file)

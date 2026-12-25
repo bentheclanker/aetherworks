@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:nickel",
+  "traits": {
+    "energy": "modulararms_power:inductive"
+  }
+}

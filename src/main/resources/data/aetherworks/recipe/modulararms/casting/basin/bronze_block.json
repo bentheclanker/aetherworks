@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:casting_basin",
+  "fluid": {
+    "fluid": "aetherworks:molten_bronze"
+  },
+  "amount": 1296,
+  "result": {
+    "id": "aetherworks:bronze_block"
+  },
+  "cooling": 120
+}

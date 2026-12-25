@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:silver",
+  "traits": {
+    "energy": "modulararms_power:conductive"
+  }
+}

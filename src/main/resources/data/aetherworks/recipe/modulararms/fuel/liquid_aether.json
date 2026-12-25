@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:fuel",
+  "fluid": {
+    "fluid": "aetherworks:liquid_aether"
+  },
+  "amount": 10,
+  "duration": 200,
+  "temperature": 1800
+}

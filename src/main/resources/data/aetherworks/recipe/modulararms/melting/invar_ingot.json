@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:ingots/invar"
+  },
+  "result": {
+    "id": "aetherworks:molten_invar",
+    "amount": 144
+  },
+  "temperature": 1050,
+  "time": 60
+}

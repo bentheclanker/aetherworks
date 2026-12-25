@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:invar",
+  "traits": {
+    "armor": "modulararms_armour:flameproof"
+  }
+}

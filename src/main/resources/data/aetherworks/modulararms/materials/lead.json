@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#5F6484",
+  "durability": 280,
+  "attack": 2.5,
+  "handle_modifier": 0.7,
+  "extra_durability": 120,
+  "mining_speed": 4.0,
+  "harvest_tier": "stone",
+  "ingredient": {
+    "tag": "c:ingots/lead"
+  },
+  "trait": "modulararms:heavy",
+  "icon": "aetherworks:lead_ingot",
+  "sort": 52,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 6,
+    "armor": 14,
+    "energy_capacity": 90000
+  }
+}

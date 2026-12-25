@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:brass",
+  "traits": {
+    "energy": "modulararms_power:sparking"
+  }
+}

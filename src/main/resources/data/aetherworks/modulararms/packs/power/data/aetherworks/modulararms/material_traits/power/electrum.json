@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:electrum",
+  "traits": {
+    "energy": "modulararms_power:efficient"
+  }
+}

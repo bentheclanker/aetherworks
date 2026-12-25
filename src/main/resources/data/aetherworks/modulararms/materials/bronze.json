@@ -1,0 +1,29 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#C98A3B",
+  "durability": 320,
+  "attack": 3.0,
+  "handle_modifier": 1.15,
+  "extra_durability": 90,
+  "mining_speed": 6.0,
+  "harvest_tier": "iron",
+  "ingredient": {
+    "tag": "c:ingots/bronze"
+  },
+  "trait": {
+    "id": "modulararms:dense",
+    "params": {
+      "chance": 0.15
+    }
+  },
+  "icon": "aetherworks:bronze_ingot",
+  "sort": 55,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 12
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:material_fluid",
+  "material": "aetherworks:invar",
+  "fluid": {
+    "fluid": "aetherworks:molten_invar"
+  },
+  "temperature": 1050
+}

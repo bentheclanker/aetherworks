@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:plates/aetherium"
+    },
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "ANA",
+    "OCO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:beacon"
+  }
+}

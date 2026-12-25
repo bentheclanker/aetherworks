@@ -1,6 +1,7 @@
 package com.aetherworks.registry;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.fluid.DrainBlock;
 import com.aetherworks.fluid.DrainHandler;
 import com.aetherworks.fluid.PumpBlock;
 import com.aetherworks.fluid.TankBlock;
@@ -38,7 +39,7 @@ public final class ModBlocks {
     public static final DeferredBlock<TankBlock> TANK = withItem("portable_tank", TankBlock::new, metal().noOcclusion());
     public static final DeferredBlock<PumpBlock> PUMP = withItem("pump", PumpBlock::new, metal());
     /** Its fluid handling is {@link DrainHandler}. */
-    public static final DeferredBlock<Block> DRAIN = withItem("fluid_drain", Block::new, metal());
+    public static final DeferredBlock<DrainBlock> DRAIN = withItem("fluid_drain", DrainBlock::new, metal());
 
     public static BlockBehaviour.Properties metal() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops();

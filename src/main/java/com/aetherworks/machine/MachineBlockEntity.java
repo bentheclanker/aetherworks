@@ -19,6 +19,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Containers;
@@ -26,6 +27,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
@@ -42,11 +44,13 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.wrapper.RangedWrapper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /** The one block entity behind every machine. {@link MachineType} decides what it does. */
 public class MachineBlockEntity extends BlockEntity implements MenuProvider {
@@ -54,6 +58,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     /** A tap leaves this share of a node alone unless it has a redstone signal. */
     public static final float SAFE_LEVEL = 0.10f;
     private static final int BURNER_OUTPUT = 40;
+    /** Most a tap draws from its node at once. */
     private static final int TAP_AETHER = 2;
     private static final int TAP_ENERGY_PER_AETHER = 60;
 
@@ -61,13 +66,19 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     public final MachineEnergy energy;
     public final ItemStackHandler items;
     public final FluidTank[] tanks;
+    /** The input and output slots, without the upgrades. */
+    private final IItemHandler contents;
     private final SideMode[] sides = new SideMode[6];
 
     int progress;
     int maxProgress;
     boolean formed;
+    private int formedCheck;
     private int stalled;
+    private int lastSignal = -1;
     @Nullable private RecipeHolder<MachineRecipe> current;
+    /** The recipe that progress belongs to. Saved, so reloading a world does not restart it. */
+    @Nullable private ResourceLocation recipeId;
     private boolean recheck = true;
 
     public MachineBlockEntity(BlockPos pos, BlockState state) {
@@ -78,6 +89,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             @Override protected void onContentsChanged(int slot) { contentsChanged(); }
             @Override public boolean isItemValid(int slot, ItemStack stack) { return acceptsItem(slot, stack); }
         };
+        this.contents = new RangedWrapper(items, 0, type.firstUpgrade());
         this.tanks = new FluidTank[type.tanks()];
         for (int i = 0; i < tanks.length; i++)
             tanks[i] = new FluidTank(MachineType.TANK_CAPACITY) {
@@ -86,9 +98,15 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         Arrays.fill(sides, SideMode.BOTH);
     }
 
-    private void contentsChanged() {
+    void contentsChanged() {
         recheck = true;
         setChanged();
+    }
+
+    /** Working machines change every tick, so comparators are told separately and only when their signal changes. */
+    @Override
+    public void setChanged() {
+        if (level != null) level.blockEntityChanged(worldPosition);
     }
 
     // ---- Ticking ----
@@ -105,32 +123,28 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         be.stalled = active ? 0 : Math.min(be.stalled + 1, 20);
         boolean lit = active || (state.getValue(MachineBlock.LIT) && be.stalled < 20);
         if (state.getValue(MachineBlock.LIT) != lit) level.setBlock(pos, state.setValue(MachineBlock.LIT, lit), Block.UPDATE_CLIENTS);
-        if (level.getGameTime() % 20 == 0) level.updateNeighbourForOutputSignal(pos, state.getBlock());
+        int signal = be.comparatorLevel();
+        if (signal != be.lastSignal) {
+            be.lastSignal = signal;
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
+        }
     }
 
     private boolean tickRecipe(ServerLevel level) {
-        if (type.isMultiblock() && (level.getGameTime() + worldPosition.asLong()) % 20 == 0 || (type.isMultiblock() && !formed && recheck)) {
-            boolean now = ForgePattern.matches(level, worldPosition, getBlockState().getValue(MachineBlock.FACING));
-            if (now != formed) {
-                formed = now;
-                recheck = true;
-                setChanged();
-            }
-        }
-        if (type.isMultiblock() && !formed) return false;
+        if (type.isMultiblock() && !checkFormed(level)) return false;
 
         if (recheck || level.getGameTime() % 100 == 0) {
             recheck = false;
-            RecipeHolder<MachineRecipe> found = findRecipe(level);
-            if (found == null || current == null || !found.id().equals(current.id())) progress = 0;
-            current = found;
-            maxProgress = found == null ? 0 : duration(found.value());
+            current = findRecipe(level);
+            ResourceLocation id = current == null ? null : current.id();
+            if (!Objects.equals(id, recipeId)) progress = 0;
+            recipeId = id;
+            maxProgress = current == null ? 0 : duration(current.value());
         }
         if (current == null) return false;
         MachineRecipe recipe = current.value();
-        if (!fitsOutputs(recipe)) return false;
         int cost = energyCost(recipe);
-        if (energy.stored() < cost) return false;
+        if (energy.stored() < cost || !fitsOutputs(recipe)) return false;
         energy.take(cost, false);
         if (++progress >= maxProgress) {
             progress = 0;
@@ -141,8 +155,19 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         return true;
     }
 
+    /** The structure is large, so it is only looked at once a second. */
+    private boolean checkFormed(ServerLevel level) {
+        if (--formedCheck <= 0) {
+            formedCheck = 20;
+            formed = ForgePattern.matches(level, worldPosition, getBlockState().getValue(MachineBlock.FACING));
+        }
+        return formed;
+    }
+
     private boolean tickBurner(ServerLevel level) {
-        if (progress <= 0 && energy.stored() < energy.capacity) {
+        // A full burner holds its fire, so no fuel is wasted.
+        boolean room = energy.stored() < energy.capacity;
+        if (progress <= 0 && room) {
             ItemStack fuel = items.getStackInSlot(0);
             int burn = fuel.getBurnTime(null);
             if (burn > 0) {
@@ -150,10 +175,11 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
                 ItemStack remainder = fuel.getCraftingRemainingItem();
                 fuel.shrink(1);
                 if (fuel.isEmpty()) items.setStackInSlot(0, remainder);
+                else if (!remainder.isEmpty()) Block.popResource(level, worldPosition, remainder);
                 contentsChanged();
             }
         }
-        boolean burning = progress > 0;
+        boolean burning = progress > 0 && room;
         if (burning) {
             progress--;
             energy.add(Knob.GENERATOR_OUTPUT.scale(BURNER_OUTPUT), false);
@@ -178,19 +204,18 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         NodeBlockEntity node = NodeIndex.nearest(level, worldPosition, TAP_RANGE);
         if (node == null) return false;
         boolean overdraw = level.hasNeighborSignal(worldPosition);
-        int produced = Knob.GENERATOR_OUTPUT.scale(TAP_ENERGY_PER_AETHER);
-        boolean energyRoom = energy.capacity - energy.stored() >= produced;
-        boolean fluidRoom = tanks[0].fill(ModFluids.LIQUID_AETHER.stack(10), IFluidHandler.FluidAction.SIMULATE) == 10;
+        int perAether = Knob.GENERATOR_OUTPUT.scale(TAP_ENERGY_PER_AETHER);
+        boolean energyRoom = energy.capacity - energy.stored() >= perAether * TAP_AETHER;
+        boolean fluidRoom = tanks[0].getSpace() >= 5 * TAP_AETHER;
         if (!energyRoom && !fluidRoom) return false;
         int floor = overdraw ? 0 : Math.round(node.capacity() * SAFE_LEVEL);
         int want = Math.min(TAP_AETHER, node.aether() - floor);
         if (want <= 0) return false;
         int drawn = node.drain(want);
-        if (energyRoom) energy.add(produced * drawn / TAP_AETHER, false);
+        if (energyRoom) energy.add(perAether * drawn, false);
         if (fluidRoom) tanks[0].fill(ModFluids.LIQUID_AETHER.stack(5 * drawn), IFluidHandler.FluidAction.EXECUTE);
         if (level.random.nextInt(60) == 0) {
-            ItemStack shard = new ItemStack(ModItems.essenceShard(node.pickEssence(level.random)));
-            insertOutput(shard, false);
+            insertOutput(new ItemStack(ModItems.essenceShard(node.pickEssence(level.random))));
         }
         return drawn > 0;
     }
@@ -203,7 +228,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         if (tanks[0].getFluidAmount() >= 100 && tanks[1].fill(new FluidStack(Fluids.WATER, 90), IFluidHandler.FluidAction.SIMULATE) == 90) {
             tanks[0].drain(100, IFluidHandler.FluidAction.EXECUTE);
             tanks[1].fill(new FluidStack(Fluids.WATER, 90), IFluidHandler.FluidAction.EXECUTE);
-            if (level.random.nextInt(10) == 0) insertOutput(new ItemStack(MaterialItems.item(AetherMaterial.AETHERIUM, Form.DUST)), false);
+            if (level.random.nextInt(10) == 0) insertOutput(new ItemStack(MaterialItems.item(AetherMaterial.AETHERIUM, Form.DUST)));
             worked = true;
         }
         if (Corruption.get(level, worldPosition) > 0) {
@@ -216,11 +241,18 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
 
     // ---- Recipes ----
 
+    /** The matching recipe that uses the most inputs, so a simple one never eats part of a bigger one. Ties go to the one in progress. */
     @Nullable
     private RecipeHolder<MachineRecipe> findRecipe(ServerLevel level) {
-        for (var holder : level.getRecipeManager().getAllRecipesFor(ModContent.MACHINE_RECIPE.get()))
-            if (holder.value().machine().equals(type.id) && inputsMatch(holder.value())) return holder;
-        return null;
+        RecipeHolder<MachineRecipe> best = null;
+        int bestSize = -1;
+        for (var holder : MachineRecipes.of(level, type)) {
+            int size = holder.value().inputs().size() + holder.value().fluidInputs().size();
+            if (size < bestSize || size == bestSize && !holder.id().equals(recipeId) || !inputsMatch(holder.value())) continue;
+            best = holder;
+            bestSize = size;
+        }
+        return best;
     }
 
     /** Finds which slot feeds each ingredient, or null if something is missing. */
@@ -232,24 +264,24 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             if (!recipe.catalyst().get().test(items.getStackInSlot(free))) return null;
         }
         int[] chosen = new int[recipe.inputs().size()];
-        boolean[] used = new boolean[free];
-        for (int i = 0; i < chosen.length; i++) {
-            SizedIngredient wanted = recipe.inputs().get(i);
-            chosen[i] = -1;
-            for (int slot = 0; slot < free; slot++) {
-                if (!used[slot] && wanted.test(items.getStackInSlot(slot))) {
-                    used[slot] = true;
-                    chosen[i] = slot;
-                    break;
-                }
-            }
-            if (chosen[i] < 0) return null;
+        return chosen.length <= free && assign(recipe.inputs(), 0, chosen, new boolean[free]) ? chosen : null;
+    }
+
+    /** Tries every slot for ingredient i, because one stack may suit several ingredients. */
+    private boolean assign(List<SizedIngredient> wanted, int i, int[] chosen, boolean[] used) {
+        if (i == chosen.length) return true;
+        for (int slot = 0; slot < used.length; slot++) {
+            if (used[slot] || !wanted.get(i).test(items.getStackInSlot(slot))) continue;
+            used[slot] = true;
+            chosen[i] = slot;
+            if (assign(wanted, i + 1, chosen, used)) return true;
+            used[slot] = false;
         }
-        return chosen;
+        return false;
     }
 
     private boolean inputsMatch(MachineRecipe recipe) {
-        if (matchItems(recipe) == null || recipe.fluidInputs().size() > type.tanksIn) return false;
+        if (recipe.fluidInputs().size() > type.tanksIn || recipe.fluidOutputs().size() > type.tanksOut || matchItems(recipe) == null) return false;
         for (int i = 0; i < recipe.fluidInputs().size(); i++)
             if (!recipe.fluidInputs().get(i).test(tanks[i].getFluid())) return false;
         return true;
@@ -267,8 +299,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     private boolean fitsOutputs(MachineRecipe recipe) {
-        ItemStack[] slots = new ItemStack[type.itemsOut];
-        for (int i = 0; i < slots.length; i++) slots[i] = items.getStackInSlot(type.itemsIn + i).copy();
+        ItemStack[] slots = outputSlots();
         for (ItemStack output : recipe.outputs()) if (!mergeInto(slots, output.copy())) return false;
         List<FluidStack> fluids = scaledFluids(recipe);
         for (int i = 0; i < fluids.size(); i++)
@@ -276,17 +307,23 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         return true;
     }
 
+    private ItemStack[] outputSlots() {
+        ItemStack[] slots = new ItemStack[type.itemsOut];
+        for (int i = 0; i < slots.length; i++) slots[i] = items.getStackInSlot(type.itemsIn + i).copy();
+        return slots;
+    }
+
+    /** Tops up matching stacks first, then uses an empty slot. */
     private static boolean mergeInto(ItemStack[] slots, ItemStack stack) {
+        for (ItemStack slot : slots) {
+            if (slot.isEmpty() || !ItemStack.isSameItemSameComponents(slot, stack)) continue;
+            int moved = Math.min(stack.getCount(), slot.getMaxStackSize() - slot.getCount());
+            slot.grow(moved);
+            stack.shrink(moved);
+        }
         for (int i = 0; i < slots.length && !stack.isEmpty(); i++) {
-            if (slots[i].isEmpty()) {
-                slots[i] = stack.copy();
-                return true;
-            }
-            if (ItemStack.isSameItemSameComponents(slots[i], stack)) {
-                int moved = Math.min(stack.getCount(), slots[i].getMaxStackSize() - slots[i].getCount());
-                slots[i].grow(moved);
-                stack.shrink(moved);
-            }
+            if (!slots[i].isEmpty()) continue;
+            slots[i] = stack.copyAndClear();
         }
         return stack.isEmpty();
     }
@@ -297,21 +334,20 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         for (int i = 0; i < chosen.length; i++) items.extractItem(chosen[i], recipe.inputs().get(i).count(), false);
         for (int i = 0; i < recipe.fluidInputs().size(); i++)
             tanks[i].drain(recipe.fluidInputs().get(i).amount(), IFluidHandler.FluidAction.EXECUTE);
-        for (ItemStack output : recipe.outputs()) insertOutput(output.copy(), false);
+        for (ItemStack output : recipe.outputs()) insertOutput(output);
         List<FluidStack> fluids = scaledFluids(recipe);
         for (int i = 0; i < fluids.size(); i++) tanks[type.tanksIn + i].fill(fluids.get(i), IFluidHandler.FluidAction.EXECUTE);
         recheck = true;
     }
 
-    private boolean insertOutput(ItemStack stack, boolean simulate) {
-        ItemStack[] slots = new ItemStack[type.itemsOut];
-        for (int i = 0; i < slots.length; i++) slots[i] = items.getStackInSlot(type.itemsIn + i).copy();
-        if (!mergeInto(slots, stack.copy())) return false;
-        if (!simulate) for (int i = 0; i < slots.length; i++) items.setStackInSlot(type.itemsIn + i, slots[i]);
-        return true;
+    /** Adds a copy of the stack to the output slots, or does nothing if it does not fit. */
+    private void insertOutput(ItemStack stack) {
+        ItemStack[] slots = outputSlots();
+        if (mergeInto(slots, stack.copy()))
+            for (int i = 0; i < slots.length; i++) items.setStackInSlot(type.itemsIn + i, slots[i]);
     }
 
-    private int upgrades(net.minecraft.world.item.Item item) {
+    private int upgrades(Item item) {
         int count = 0;
         for (int i = 0; i < MachineType.UPGRADES; i++) {
             ItemStack stack = items.getStackInSlot(type.firstUpgrade() + i);
@@ -359,9 +395,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     private boolean isIngredient(int slot, ItemStack stack) {
         boolean hasCatalystSlot = type == MachineType.PRESS;
         boolean last = slot == type.itemsIn - 1;
-        for (var holder : level.getRecipeManager().getAllRecipesFor(ModContent.MACHINE_RECIPE.get())) {
+        for (var holder : MachineRecipes.of(level, type)) {
             MachineRecipe recipe = holder.value();
-            if (!recipe.machine().equals(type.id)) continue;
             if (hasCatalystSlot && last) {
                 if (recipe.catalyst().isPresent() && recipe.catalyst().get().test(stack)) return true;
             } else {
@@ -373,10 +408,9 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
 
     private boolean acceptsFluid(int tank, FluidStack stack) {
         if (type.kind == MachineType.Kind.PURIFIER) return stack.is(ModFluids.SLUDGE.source().get());
-        for (var holder : level.getRecipeManager().getAllRecipesFor(ModContent.MACHINE_RECIPE.get())) {
-            MachineRecipe recipe = holder.value();
-            if (recipe.machine().equals(type.id) && tank < recipe.fluidInputs().size()
-                    && recipe.fluidInputs().get(tank).ingredient().test(stack)) return true;
+        for (var holder : MachineRecipes.of(level, type)) {
+            var wanted = holder.value().fluidInputs();
+            if (tank < wanted.size() && wanted.get(tank).ingredient().test(stack)) return true;
         }
         return false;
     }
@@ -389,6 +423,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         sides[side.ordinal()] = sides[side.ordinal()].next();
         setChanged();
         level.invalidateCapabilities(worldPosition);
+        // Lets pipes redraw their connection to this side.
+        level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
         return sides[side.ordinal()];
     }
 
@@ -427,9 +463,17 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
 
             @Override
             public ItemStack extractItem(int slot, int amount, boolean simulate) {
-                boolean spent = type.kind == MachineType.Kind.BATTERY && isFull(items.getStackInSlot(slot));
-                return mode.output && (slot >= type.itemsIn || spent) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+                return mode.output && (slot >= type.itemsIn || isSpent(items.getStackInSlot(slot))) ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
             }
+        };
+    }
+
+    /** Whether an input slot is done with its item: a charged item, or the empty bucket left by burnt lava. */
+    private boolean isSpent(ItemStack stack) {
+        return switch (type.kind) {
+            case BATTERY -> isFull(stack);
+            case GENERATOR -> stack.getBurnTime(null) <= 0;
+            default -> false;
         };
     }
 
@@ -451,7 +495,10 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             @Override
             public int fill(FluidStack resource, FluidAction action) {
                 if (resource.isEmpty()) return 0;
-                for (int i = 0; i < type.tanksIn; i++) if (isFluidValid(i, resource)) return tanks[i].fill(resource, action);
+                // Two input tanks must never hold the same fluid, or the machine could never get its other one.
+                for (int i = 0; i < type.tanksIn; i++)
+                    if (FluidStack.isSameFluidSameComponents(tanks[i].getFluid(), resource)) return mode.input ? tanks[i].fill(resource, action) : 0;
+                for (int i = 0; i < type.tanksIn; i++) if (tanks[i].isEmpty() && isFluidValid(i, resource)) return tanks[i].fill(resource, action);
                 return 0;
             }
 
@@ -483,7 +530,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
             FluidTank tank = tanks[type.tanksOut > 0 ? type.tanksIn : 0];
             return tank.isEmpty() ? 0 : 1 + 14 * tank.getFluidAmount() / tank.getCapacity();
         }
-        return ItemHandlerHelper.calcRedstoneFromInventory(items);
+        return ItemHandlerHelper.calcRedstoneFromInventory(contents);
     }
 
     public boolean isFormed() {
@@ -497,11 +544,14 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
     void dropContents() {
         for (int i = 0; i < items.getSlots(); i++)
             Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), items.getStackInSlot(i));
-        // Breaking a machine full of sludge spills it.
-        if (level instanceof ServerLevel server)
-            for (FluidTank tank : tanks)
-                if (tank.getFluid().is(ModFluids.SLUDGE.source().get()))
-                    Corruption.add(server, worldPosition, Corruption.PER_SLUDGE_BUCKET * tank.getFluidAmount() / 1000f);
+        for (int i = 0; i < tanks.length; i++) emptyTank(i);
+    }
+
+    /** Throws away a tank's fluid. Sludge corrupts the land. */
+    void emptyTank(int index) {
+        FluidStack lost = tanks[index].drain(Integer.MAX_VALUE, IFluidHandler.FluidAction.EXECUTE);
+        if (lost.is(ModFluids.SLUDGE.source().get()) && level instanceof ServerLevel server)
+            Corruption.add(server, worldPosition, Corruption.PER_SLUDGE_BUCKET * lost.getAmount() / 1000f);
     }
 
     void open(Player player) {
@@ -528,14 +578,13 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         tag.putInt("Energy", energy.stored());
         tag.putInt("Progress", progress);
         tag.putInt("MaxProgress", maxProgress);
-        if (current != null) tag.putString("Recipe", current.id().toString());
+        if (recipeId != null) tag.putString("Recipe", recipeId.toString());
         byte[] modes = new byte[6];
         for (int i = 0; i < 6; i++) modes[i] = (byte) sides[i].ordinal();
         tag.putByteArray("Sides", modes);
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         items.deserializeNBT(registries, tag.getCompound("Items"));
@@ -544,25 +593,9 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider {
         energy.set(tag.getInt("Energy"));
         progress = tag.getInt("Progress");
         maxProgress = tag.getInt("MaxProgress");
-        savedRecipe = tag.getString("Recipe");
+        recipeId = tag.contains("Recipe") ? ResourceLocation.tryParse(tag.getString("Recipe")) : null;
         byte[] modes = tag.getByteArray("Sides");
         for (int i = 0; i < Math.min(6, modes.length); i++) sides[i] = SideMode.values()[Math.floorMod(modes[i], SideMode.values().length)];
         recheck = true;
-    }
-
-    private String savedRecipe = "";
-
-    /** Restores the recipe in progress, so reloading a world does not restart it. */
-    @Override
-    @SuppressWarnings("unchecked")
-    public void onLoad() {
-        super.onLoad();
-        if (level instanceof ServerLevel server && !savedRecipe.isEmpty()) {
-            var id = net.minecraft.resources.ResourceLocation.tryParse(savedRecipe);
-            if (id != null) server.getRecipeManager().byKey(id)
-                    .filter(h -> h.value() instanceof MachineRecipe)
-                    .ifPresent(h -> current = (RecipeHolder<MachineRecipe>) h);
-            savedRecipe = "";
-        }
     }
 }

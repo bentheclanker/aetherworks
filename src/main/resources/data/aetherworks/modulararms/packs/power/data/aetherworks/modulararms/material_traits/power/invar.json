@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:invar",
+  "traits": {
+    "energy": "modulararms_power:stable"
+  }
+}

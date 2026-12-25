@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#DCE9F5",
+  "durability": 170,
+  "attack": 2.5,
+  "handle_modifier": 0.95,
+  "extra_durability": 40,
+  "mining_speed": 7.0,
+  "harvest_tier": "iron",
+  "ingredient": {
+    "tag": "c:ingots/silver"
+  },
+  "trait": "modulararms:holy",
+  "icon": "aetherworks:silver_ingot",
+  "sort": 65,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 20,
+    "energy_output": 180,
+    "energy_input": 180
+  }
+}

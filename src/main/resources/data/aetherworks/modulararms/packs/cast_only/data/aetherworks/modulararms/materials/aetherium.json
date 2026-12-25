@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#4FE3D0",
+  "durability": 700,
+  "attack": 3.5,
+  "handle_modifier": 1.15,
+  "extra_durability": 180,
+  "mining_speed": 8.5,
+  "harvest_tier": "diamond",
+  "ingredient": {
+    "tag": "c:ingots/aetherium"
+  },
+  "trait": "aetherworks:aetheric",
+  "icon": "aetherworks:aetherium_ingot",
+  "sort": 105,
+  "part_builder": false,
+  "stats": {
+    "enchantability": 20,
+    "energy_capacity": 200000,
+    "energy_output": 240,
+    "energy_input": 240
+  }
+}

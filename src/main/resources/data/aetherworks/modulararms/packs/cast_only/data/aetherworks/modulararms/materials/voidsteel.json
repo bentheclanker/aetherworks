@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#5B3A8C",
+  "durability": 1600,
+  "attack": 5.0,
+  "handle_modifier": 1.15,
+  "extra_durability": 280,
+  "mining_speed": 8.5,
+  "harvest_tier": "netherite",
+  "ingredient": {
+    "item": "aetherworks:voidsteel_ingot"
+  },
+  "trait": "aetherworks:voidbound",
+  "icon": "aetherworks:voidsteel_ingot",
+  "sort": 125,
+  "part_builder": false,
+  "stats": {
+    "enchantability": 15
+  }
+}

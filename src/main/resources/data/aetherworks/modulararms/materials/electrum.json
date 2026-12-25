@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#F2E28A",
+  "durability": 150,
+  "attack": 2.5,
+  "handle_modifier": 0.9,
+  "extra_durability": 40,
+  "mining_speed": 11.0,
+  "harvest_tier": "iron",
+  "ingredient": {
+    "tag": "c:ingots/electrum"
+  },
+  "trait": "modulararms:insightful",
+  "icon": "aetherworks:electrum_ingot",
+  "sort": 72,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 24,
+    "energy_output": 220,
+    "energy_input": 220
+  }
+}

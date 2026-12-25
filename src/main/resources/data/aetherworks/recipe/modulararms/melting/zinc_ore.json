@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:ores/zinc"
+  },
+  "result": {
+    "id": "aetherworks:molten_zinc",
+    "amount": 288
+  },
+  "temperature": 500,
+  "time": 100
+}

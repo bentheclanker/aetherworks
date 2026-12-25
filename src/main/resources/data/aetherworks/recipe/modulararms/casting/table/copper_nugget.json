@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:casting_table",
+  "cast": "nugget",
+  "fluid": {
+    "fluid": "modulararms_smeltery:molten_copper"
+  },
+  "amount": 16,
+  "result": {
+    "id": "aetherworks:copper_nugget"
+  },
+  "cooling": 15
+}

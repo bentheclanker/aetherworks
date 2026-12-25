@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:bronze",
+  "traits": {
+    "energy": "modulararms_power:stable"
+  }
+}

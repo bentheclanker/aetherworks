@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#77808C",
+  "durability": 950,
+  "attack": 4.0,
+  "handle_modifier": 1.25,
+  "extra_durability": 200,
+  "mining_speed": 7.5,
+  "harvest_tier": "diamond",
+  "ingredient": {
+    "item": "aetherworks:steel_ingot"
+  },
+  "trait": "modulararms:dense",
+  "icon": "aetherworks:steel_ingot",
+  "sort": 108,
+  "part_builder": false,
+  "stats": {
+    "enchantability": 10
+  }
+}

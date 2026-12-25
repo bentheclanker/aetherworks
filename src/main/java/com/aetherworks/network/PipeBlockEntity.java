@@ -11,11 +11,15 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.BlockCapability;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidUtil;
@@ -25,6 +29,11 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class PipeBlockEntity extends BlockEntity {
     public enum Mode { INSERT, EXTRACT, OFF }
@@ -38,6 +47,8 @@ public class PipeBlockEntity extends BlockEntity {
     private final Mode[] modes = new Mode[6];
     private final int[] priorities = new int[6];
     private final ItemStack[] filters = new ItemStack[6];
+    /** Hears about neighbours that start or stop accepting things. Kept in a field because the level only holds it weakly. */
+    private final ICapabilityInvalidationListener neighbourListener = this::neighbourChanged;
 
     public PipeBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.PIPE_BE.get(), pos, state);
@@ -86,7 +97,7 @@ public class PipeBlockEntity extends BlockEntity {
         if (level == null) return;
         PipeNetworks.invalidate(level, worldPosition);
         level.invalidateCapabilities(worldPosition);
-        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     private boolean allows(Direction side, ItemStack stack) {
@@ -112,12 +123,17 @@ public class PipeBlockEntity extends BlockEntity {
 
     private void extractItems(Direction side) {
         BlockPos from = worldPosition.relative(side);
-        IItemHandler source = level.getCapability(Capabilities.ItemHandler.BLOCK, from, side.getOpposite());
+        IItemHandler source = PipeNetworks.isReady(level, from) ? level.getCapability(Capabilities.ItemHandler.BLOCK, from, side.getOpposite()) : null;
         if (source == null) return;
         int budget = Knob.PIPE_RATE.scale(ITEMS_PER_MOVE);
         for (int slot = 0; slot < source.getSlots() && budget > 0; slot++) {
             ItemStack offered = source.extractItem(slot, budget, true);
             if (offered.isEmpty() || !allows(side, offered)) continue;
+            int room = offered.getCount() - insertItem(offered.copy(), from, true).getCount();
+            if (room <= 0) continue;
+            // Ask again for exactly that much, because some inventories only give all or nothing.
+            offered = source.extractItem(slot, room, true);
+            if (offered.isEmpty()) continue;
             // Insert first, then remove exactly what was accepted, so nothing is lost or copied.
             int moved = offered.getCount() - insertItem(offered.copy(), from, false).getCount();
             if (moved > 0) {
@@ -129,13 +145,18 @@ public class PipeBlockEntity extends BlockEntity {
 
     private void extractFluid(Direction side) {
         BlockPos from = worldPosition.relative(side);
-        IFluidHandler source = level.getCapability(Capabilities.FluidHandler.BLOCK, from, side.getOpposite());
+        IFluidHandler source = PipeNetworks.isReady(level, from) ? level.getCapability(Capabilities.FluidHandler.BLOCK, from, side.getOpposite()) : null;
         if (source == null) return;
         int budget = Knob.PIPE_RATE.scale(FLUID_PER_MOVE);
         for (int tank = 0; tank < source.getTanks(); tank++) {
             FluidStack held = source.getFluidInTank(tank);
             if (held.isEmpty() || !allows(side, held)) continue;
             FluidStack offered = source.drain(held.copyWithAmount(budget), IFluidHandler.FluidAction.SIMULATE);
+            if (offered.isEmpty()) continue;
+            int room = insertFluid(offered, from, IFluidHandler.FluidAction.SIMULATE);
+            if (room <= 0) continue;
+            // As with items: a cauldron, for example, refuses to give part of its contents.
+            offered = source.drain(offered.copyWithAmount(room), IFluidHandler.FluidAction.SIMULATE);
             if (offered.isEmpty()) continue;
             int moved = insertFluid(offered, from, IFluidHandler.FluidAction.EXECUTE);
             if (moved > 0) {
@@ -147,16 +168,37 @@ public class PipeBlockEntity extends BlockEntity {
 
     // ---- Delivering to the network ----
 
-    private ItemStack insertItem(ItemStack stack, @Nullable BlockPos except, boolean simulate) {
+    /** The network to deliver to, or null if this pipe is gone or the network is already delivering something. */
+    @Nullable
+    private PipeNetworks.Network idleNetwork() {
+        if (isRemoved() || !(level instanceof ServerLevel)) return null;
         var network = PipeNetworks.get(this);
-        if (network.busy) return stack;
+        return network.busy ? null : network;
+    }
+
+    /** What an endpoint delivers into, or null if it cannot be used now. The except position is where the goods came from. */
+    @Nullable
+    private <H> H handler(PipeNetworks.Endpoint end, BlockCapability<H, Direction> capability, @Nullable BlockPos except) {
+        if (end.pipe().isRemoved() || end.pipe().mode(end.side()) != Mode.INSERT || end.target().equals(except)
+                || !PipeNetworks.isReady(level, end.target())) return null;
+        return level.getCapability(capability, end.target(), end.side().getOpposite());
+    }
+
+    private ItemStack insertItem(ItemStack stack, @Nullable BlockPos except, boolean simulate) {
+        var network = idleNetwork();
+        if (network == null) return stack;
         network.busy = true;
+        // A block touched by two pipes must not have its space counted twice in a simulation.
+        Set<BlockPos> counted = new HashSet<>();
         try {
             for (var end : network.endpoints) {
                 if (stack.isEmpty()) break;
-                if (end.pipe().isRemoved() || end.pipe().mode(end.side()) != Mode.INSERT || end.target().equals(except) || !end.pipe().allows(end.side(), stack)) continue;
-                IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, end.target(), end.side().getOpposite());
-                if (target != null) stack = ItemHandlerHelper.insertItemStacked(target, stack, simulate);
+                if (!end.pipe().allows(end.side(), stack) || counted.contains(end.target())) continue;
+                IItemHandler target = handler(end, Capabilities.ItemHandler.BLOCK, except);
+                if (target == null) continue;
+                int before = stack.getCount();
+                stack = ItemHandlerHelper.insertItemStacked(target, stack, simulate);
+                if (simulate && stack.getCount() < before) counted.add(end.target());
             }
             return stack;
         } finally {
@@ -165,16 +207,20 @@ public class PipeBlockEntity extends BlockEntity {
     }
 
     private int insertFluid(FluidStack stack, @Nullable BlockPos except, IFluidHandler.FluidAction action) {
-        var network = PipeNetworks.get(this);
-        if (network.busy) return 0;
+        var network = idleNetwork();
+        if (network == null) return 0;
         network.busy = true;
+        Set<BlockPos> counted = new HashSet<>();
         int left = stack.getAmount();
         try {
             for (var end : network.endpoints) {
                 if (left <= 0) break;
-                if (end.pipe().isRemoved() || end.pipe().mode(end.side()) != Mode.INSERT || end.target().equals(except) || !end.pipe().allows(end.side(), stack)) continue;
-                IFluidHandler target = level.getCapability(Capabilities.FluidHandler.BLOCK, end.target(), end.side().getOpposite());
-                if (target != null) left -= target.fill(stack.copyWithAmount(left), action);
+                if (!end.pipe().allows(end.side(), stack) || counted.contains(end.target())) continue;
+                IFluidHandler target = handler(end, Capabilities.FluidHandler.BLOCK, except);
+                if (target == null) continue;
+                int filled = target.fill(stack.copyWithAmount(left), action);
+                left -= filled;
+                if (action.simulate() && filled > 0) counted.add(end.target());
             }
             return stack.getAmount() - left;
         } finally {
@@ -184,24 +230,27 @@ public class PipeBlockEntity extends BlockEntity {
 
     /** Shares aether between everything that wants it, starting with a different machine each time. */
     private int insertEnergy(int amount, @Nullable BlockPos except, boolean simulate) {
-        var network = PipeNetworks.get(this);
-        int count = network.endpoints.size();
-        if (network.busy || count == 0) return 0;
+        var network = idleNetwork();
+        if (network == null || amount <= 0) return 0;
         network.busy = true;
-        int left = Math.min(amount, CONDUIT_LIMIT);
-        int offered = left;
+        int offered = Math.min(amount, CONDUIT_LIMIT), left = offered;
         try {
-            int start = network.next % count;
+            // One entry for each block, so touching a machine twice does not give it two shares.
+            Map<BlockPos, IEnergyStorage> found = new LinkedHashMap<>();
+            for (var end : network.endpoints) {
+                if (found.containsKey(end.target())) continue;
+                IEnergyStorage target = handler(end, Capabilities.EnergyStorage.BLOCK, except);
+                if (target != null && target.canReceive()) found.put(end.target(), target);
+            }
+            if (found.isEmpty()) return 0;
+            List<IEnergyStorage> targets = List.copyOf(found.values());
+            int count = targets.size(), start = network.next % count;
             // First pass gives everyone an equal share; second pass hands out what is left.
-            for (int pass = 0; pass < 2 && left > 0; pass++) {
+            // A simulation only needs the second, and running both would count the same space twice.
+            for (int pass = simulate ? 1 : 0; pass < 2; pass++) {
                 int share = pass == 0 ? Math.max(1, left / count) : left;
-                for (int i = 0; i < count && left > 0; i++) {
-                    var end = network.endpoints.get((start + i) % count);
-                    if (end.pipe().isRemoved() || end.pipe().mode(end.side()) != Mode.INSERT || end.target().equals(except)) continue;
-                    IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, end.target(), end.side().getOpposite());
-                    if (target != null && target.canReceive()) left -= target.receiveEnergy(Math.min(share, left), simulate);
-                }
-                if (simulate) break; // a second simulated pass would count the same space twice
+                for (int i = 0; i < count && left > 0; i++)
+                    left -= targets.get((start + i) % count).receiveEnergy(Math.min(share, left), simulate);
             }
             if (!simulate) network.next = start + 1;
             return offered - left;
@@ -253,7 +302,8 @@ public class PipeBlockEntity extends BlockEntity {
         return new IFluidHandler() {
             @Override public int getTanks() { return 1; }
             @Override public FluidStack getFluidInTank(int tank) { return FluidStack.EMPTY; }
-            @Override public int getTankCapacity(int tank) { return FLUID_PER_MOVE; }
+            // Pipes hold nothing: the only limit is what the far ends accept.
+            @Override public int getTankCapacity(int tank) { return Integer.MAX_VALUE; }
             @Override public boolean isFluidValid(int tank, FluidStack stack) { return true; }
             @Override public int fill(FluidStack resource, FluidAction action) { return resource.isEmpty() ? 0 : insertFluid(resource, origin(side), action); }
             @Override public FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
@@ -266,7 +316,17 @@ public class PipeBlockEntity extends BlockEntity {
     @Override
     public void onLoad() {
         super.onLoad();
+        if (!(level instanceof ServerLevel server)) return;
         PipeNetworks.invalidate(level, worldPosition);
+        for (Direction side : Direction.values()) server.registerCapabilityListener(worldPosition.relative(side), neighbourListener);
+        // Neighbours in other chunks may have changed while this one was unloaded.
+        server.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+    }
+
+    private boolean neighbourChanged() {
+        if (isRemoved()) return false;
+        if (PipeNetworks.isReady(level, worldPosition)) level.scheduleTick(worldPosition, getBlockState().getBlock(), 1);
+        return true;
     }
 
     @Override

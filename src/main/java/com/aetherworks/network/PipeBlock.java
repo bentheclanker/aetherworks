@@ -6,6 +6,8 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -89,16 +92,18 @@ public class PipeBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
-    private boolean connects(LevelAccessor accessor, BlockPos pos, Direction dir) {
+    private boolean connects(LevelAccessor accessor, BlockPos pos, BlockState state, Direction dir) {
         if (accessor.getBlockEntity(pos) instanceof PipeBlockEntity self && self.mode(dir) == PipeBlockEntity.Mode.OFF) return false;
         BlockPos other = pos.relative(dir);
+        // Keep the arm as it was until the chunk it points into has loaded.
+        if (accessor instanceof Level level && !PipeNetworks.isReady(level, other)) return state.getValue(SIDES.get(dir));
         if (accessor.getBlockState(other).getBlock() instanceof PipeBlock pipe)
             return pipe.kind == kind && !(accessor.getBlockEntity(other) instanceof PipeBlockEntity be && be.mode(dir.getOpposite()) == PipeBlockEntity.Mode.OFF);
         return accessor instanceof Level level && kind.canServe(level, other, dir.getOpposite());
     }
 
     BlockState withConnections(LevelAccessor level, BlockPos pos, BlockState state) {
-        for (Direction d : Direction.values()) state = state.setValue(SIDES.get(d), connects(level, pos, d));
+        for (Direction d : Direction.values()) state = state.setValue(SIDES.get(d), connects(level, pos, state, d));
         return state;
     }
 
@@ -109,13 +114,22 @@ public class PipeBlock extends BaseEntityBlock {
 
     @Override
     protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbor, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        return state.setValue(SIDES.get(dir), connects(level, pos, dir));
+        return state.setValue(SIDES.get(dir), connects(level, pos, state, dir));
     }
 
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
         super.neighborChanged(state, level, pos, block, from, moved);
-        if (level.isClientSide) return;
+        if (!level.isClientSide) refresh(state, level, pos);
+    }
+
+    /** Scheduled by the block entity when a neighbour changes what it offers without changing its block. */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        refresh(state, level, pos);
+    }
+
+    private void refresh(BlockState state, Level level, BlockPos pos) {
         PipeNetworks.invalidate(level, pos);
         BlockState updated = withConnections(level, pos, state);
         if (updated != state) level.setBlock(pos, updated, Block.UPDATE_CLIENTS);
@@ -152,6 +166,10 @@ public class PipeBlock extends BaseEntityBlock {
         Component where = Component.translatable("message.aetherworks.direction." + side.getName());
         if (filter) {
             ItemStack sample = player.getOffhandItem();
+            if (kind == PipeKind.FLUID && !sample.isEmpty() && FluidUtil.getFluidContained(sample).isEmpty()) {
+                player.displayClientMessage(Component.translatable("message.aetherworks.filter_no_fluid", sample.getHoverName()), true);
+                return ItemInteractionResult.CONSUME;
+            }
             pipe.setFilter(side, sample.copyWithCount(sample.isEmpty() ? 0 : 1));
             player.displayClientMessage(sample.isEmpty() ? Component.translatable("message.aetherworks.filter_cleared", where)
                     : Component.translatable("message.aetherworks.filter_set", where, sample.getHoverName()), true);
@@ -164,7 +182,6 @@ public class PipeBlock extends BaseEntityBlock {
             player.displayClientMessage(Component.translatable("message.aetherworks.side", where,
                     Component.translatable("message.aetherworks.pipe_mode." + mode.name().toLowerCase(java.util.Locale.ROOT))), true);
         }
-        PipeNetworks.invalidate(level, pos);
         return ItemInteractionResult.CONSUME;
     }
 
