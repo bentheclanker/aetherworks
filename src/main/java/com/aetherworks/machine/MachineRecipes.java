@@ -8,8 +8,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.ArrayList;
@@ -18,6 +20,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -26,6 +29,8 @@ import java.util.stream.Collectors;
  * server keeps them until a data reload.
  */
 final class MachineRecipes {
+    /** The Aether Furnace takes half as long as a vanilla one, and uses this much aether a tick. */
+    static final int SMELTING_ENERGY = 20;
     private static final MachineRecipes NONE = new MachineRecipes(List.of());
 
     // Only touched by the server thread. A data reload always makes a new RecipeManager.
@@ -67,14 +72,29 @@ final class MachineRecipes {
     static MachineRecipes of(Level level, MachineType type) {
         RecipeManager manager = level.getRecipeManager();
         // A client keeps one RecipeManager for as long as it is connected, so there is no telling when it changed.
-        if (level.isClientSide) return new MachineRecipes(sorted(manager).stream().filter(h -> h.value().machine().equals(type.id)).toList());
+        if (level.isClientSide) return type.smelts() ? new MachineRecipes(smelting(level)) : new MachineRecipes(sorted(manager).stream().filter(h -> h.value().machine().equals(type.id)).toList());
         if (manager != cachedFrom) {
             Map<String, MachineRecipes> found = new HashMap<>();
             sorted(manager).stream().collect(Collectors.groupingBy(h -> h.value().machine())).forEach((machine, recipes) -> found.put(machine, new MachineRecipes(recipes)));
+            found.put(MachineType.AETHER_FURNACE.id, new MachineRecipes(smelting(level)));
             cached = found;
             cachedFrom = manager;
         }
         return cached.getOrDefault(type.id, NONE);
+    }
+
+    /** Everything a furnace smelts, from any mod or data pack, as jobs for the Aether Furnace. */
+    private static List<RecipeHolder<MachineRecipe>> smelting(Level level) {
+        List<RecipeHolder<MachineRecipe>> jobs = new ArrayList<>();
+        for (var holder : level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING)) {
+            var recipe = holder.value();
+            ItemStack result = recipe.getResultItem(level.registryAccess());
+            if (result.isEmpty() || recipe.getIngredients().isEmpty() || recipe.getIngredients().getFirst().isEmpty()) continue;
+            jobs.add(new RecipeHolder<>(holder.id(), new MachineRecipe(MachineType.AETHER_FURNACE.id, List.of(new SizedIngredient(recipe.getIngredients().getFirst(), 1)),
+                    Optional.empty(), List.of(), List.of(result.copy()), List.of(), Math.max(1, recipe.getCookingTime() / 2), SMELTING_ENERGY, 0)));
+        }
+        jobs.sort(Comparator.comparing(RecipeHolder::id));
+        return jobs;
     }
 
     private static List<RecipeHolder<MachineRecipe>> sorted(RecipeManager manager) {

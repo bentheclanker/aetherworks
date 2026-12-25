@@ -251,6 +251,7 @@ final class MachineData implements FeatureData {
         save(out, machineShape(MachineType.AETHER_BURNER, "CCC", "CFC", "IUI").define('C', in(COPPER, INGOT)).define('I', in(IRON, INGOT)).define('U', Items.FURNACE), frame);
         save(out, machineShape(MachineType.CRUSHER, "LLL", "BFB", "IPI").define('L', Items.FLINT).define('B', in(BRONZE, INGOT)).define('I', in(IRON, INGOT)).define('P', Items.PISTON), frame);
         save(out, machineShape(MachineType.ALLOY_KILN, "KBK", "KFK", "KUK").define('K', Items.BRICKS).define('B', in(BRONZE, INGOT)).define('U', Items.FURNACE), frame);
+        save(out, machineShape(MachineType.AETHER_FURNACE, "CBC", "BFB", "CUC").define('C', in(COPPER, INGOT)).define('B', in(BRONZE, INGOT)).define('U', Items.FURNACE), frame);
         save(out, machineShape(MachineType.PRESS, "IPI", "BFB", "III").define('B', in(BRONZE, INGOT)).define('I', in(IRON, INGOT)).define('P', Items.PISTON), frame);
         save(out, machineShape(MachineType.BATTERY, "PWP", "RFR", "PWP").define('P', in(LEAD, PLATE)).define('W', in(ELECTRUM, WIRE)).define('R', Tags.Items.DUSTS_REDSTONE), frame);
 

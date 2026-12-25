@@ -21,7 +21,8 @@ public enum MachineType implements StringRepresentable {
     CHEMICAL_REACTOR("Chemical Reactor", Kind.RECIPE, 2, 3, 1, 2, 1, 60_000, true),
     ELECTROLYSER("Electrolyser", Kind.RECIPE, 2, 3, 2, 1, 2, 100_000, true),
     AIR_SEPARATOR("Air Separator", Kind.RECIPE, 2, 1, 0, 0, 2, 60_000, true),
-    FUEL_ENGINE("Fuel Engine", Kind.ENGINE, 2, 0, 0, 1, 0, 200_000);
+    FUEL_ENGINE("Fuel Engine", Kind.ENGINE, 2, 0, 0, 1, 0, 200_000),
+    AETHER_FURNACE("Aether Furnace", Kind.RECIPE, 1, 1, 1, 0, 0, 20_000);
 
     public enum Kind { RECIPE, GENERATOR, BATTERY, TAP, PURIFIER, ENGINE }
 
@@ -71,6 +72,11 @@ public enum MachineType implements StringRepresentable {
     /** Sources push their aether out and never accept it back through the network. */
     public boolean isSource() {
         return kind == Kind.GENERATOR || kind == Kind.TAP || kind == Kind.ENGINE;
+    }
+
+    /** Runs the smelting recipes of the vanilla furnace instead of recipes of its own. */
+    public boolean smelts() {
+        return this == AETHER_FURNACE;
     }
 
     public boolean isMultiblock() {

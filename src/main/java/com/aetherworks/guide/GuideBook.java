@@ -276,9 +276,9 @@ public final class GuideBook {
         Writer w = new Writer("machines", recipes);
         w.text("intro").text("sides").text("breaking").craft(ModItems.WRENCH).heading("tier1");
         for (MachineType type : MachineType.values()) {
-            if (type == MachineType.NODE_TAP) w.heading("tier2").text("core").craft(ModItems.AETHER_CORE);
+            if (type == MachineType.NODE_TAP) w.entry(machine(MachineType.AETHER_FURNACE), "aether_furnace").craft(machine(MachineType.AETHER_FURNACE)).heading("tier2").text("core").craft(ModItems.AETHER_CORE);
             // The forge has a chapter of its own.
-            if (type.isMultiblock()) continue;
+            if (type.isMultiblock() || type.smelts()) continue;
             Object[] args = switch (type) {
                 case BATTERY -> new Object[]{number(type.energy)};
                 case NODE_TAP -> new Object[]{MachineBlockEntity.TAP_RANGE};

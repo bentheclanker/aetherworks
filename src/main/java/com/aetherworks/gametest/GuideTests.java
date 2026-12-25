@@ -260,7 +260,7 @@ public final class GuideTests {
      * True while the feature packages of 0.2 are being built, because their recipes make the new materials and parts.
      * The last step of 0.2 sets this to false. Until then those items, and new machines without recipes, are only written to the log.
      */
-    static final boolean INDUSTRY_UNFINISHED = true;
+    static final boolean INDUSTRY_UNFINISHED = false;
 
     /** Items of the new materials, parts, machines and structures. Everything of 0.1 must always be obtainable. */
     private static Set<Item> waitingForRecipes() {

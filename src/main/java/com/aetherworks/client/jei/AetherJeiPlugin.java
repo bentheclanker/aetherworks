@@ -21,6 +21,7 @@ import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.recipe.IFocusFactory;
 import mezz.jei.api.recipe.RecipeType;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -47,7 +48,7 @@ public final class AetherJeiPlugin implements IModPlugin {
 
     static {
         for (MachineType type : MachineType.values())
-            if (type.kind == MachineType.Kind.RECIPE) MACHINES.put(type, RecipeType.createRecipeHolderType(Aetherworks.id(type.id)));
+            if (type.kind == MachineType.Kind.RECIPE && !type.smelts()) MACHINES.put(type, RecipeType.createRecipeHolderType(Aetherworks.id(type.id)));
     }
 
     @Override
@@ -81,6 +82,7 @@ public final class AetherJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         MACHINES.forEach((type, jeiType) -> registration.addRecipeCatalyst(ModBlocks.MACHINES.get(type), jeiType));
+        registration.addRecipeCatalyst(ModBlocks.MACHINES.get(MachineType.AETHER_FURNACE), RecipeTypes.SMELTING);
         registration.addRecipeCatalyst(RitualContent.ALTAR, RITUAL);
         registration.addRecipeCatalyst(RitualContent.PEDESTAL, RITUAL);
         FEATURES.forEach(f -> f.catalysts(registration));
@@ -125,7 +127,7 @@ public final class AetherJeiPlugin implements IModPlugin {
             /** The progress arrow, as in vanilla's furnace. */
             @Override
             public Collection<IGuiClickableArea> getGuiClickableAreas(MachineScreen screen, double mouseX, double mouseY) {
-                RecipeType<?> type = MACHINES.get(screen.getMenu().type);
+                RecipeType<?> type = screen.getMenu().type.smelts() ? RecipeTypes.SMELTING : MACHINES.get(screen.getMenu().type);
                 return type == null ? List.of() : List.of(new ArrowArea(type));
             }
         });

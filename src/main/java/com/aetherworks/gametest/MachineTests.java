@@ -92,6 +92,32 @@ public final class MachineTests {
         });
     }
 
+    /** It runs vanilla's recipes and ours, in half a furnace's time, and refuses what does not smelt. */
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void aetherFurnaceSmeltsWhatAFurnaceDoes(GameTestHelper helper) {
+        MachineBlockEntity food = place(helper, MachineType.AETHER_FURNACE), dust = place(helper, new BlockPos(1, 2, 1), MachineType.AETHER_FURNACE);
+        put(food, 0, Items.BEEF, 1);
+        put(dust, 0, metal(TIN, Form.DUST), 1);
+        int before = food.energy.stored();
+        for (var item : List.of(Items.DIAMOND, Items.IRON_INGOT)) helper.assertFalse(food.items.isItemValid(0, new ItemStack(item)), item + " went in");
+        int accepted = 0;
+        for (var holder : helper.getLevel().getRecipeManager().getAllRecipesFor(net.minecraft.world.item.crafting.RecipeType.SMELTING))
+            for (ItemStack stack : holder.value().getIngredients().getFirst().getItems()) {
+                if (stack.is(Items.BARRIER)) continue;
+                helper.assertTrue(food.items.isItemValid(0, stack), "refused " + stack + " of " + holder.id());
+                accepted++;
+            }
+        helper.assertTrue(accepted > 100, "only " + accepted + " things to smelt");
+        helper.runAfterDelay(90, () -> expect(helper, food, 1, Items.AIR, 0));
+        helper.runAfterDelay(112, () -> {
+            expect(helper, food, 0, Items.AIR, 0);
+            expect(helper, food, 1, Items.COOKED_BEEF, 1);
+            expect(helper, dust, 1, metal(TIN, Form.INGOT), 1);
+            helper.assertValueEqual(before - food.energy.stored(), 2000, "aether for one item");
+            helper.succeed();
+        });
+    }
+
     /** Ingots and dusts may be mixed, and the order of the slots does not matter. */
     @GameTest(template = "arena", timeoutTicks = 250)
     public static void kilnAlloysIngotsAndDusts(GameTestHelper helper) {
@@ -402,7 +428,7 @@ public final class MachineTests {
             found.merge(type.id, 1, Integer::sum);
         }
         for (MachineType type : MachineType.values())
-            if (type.kind == MachineType.Kind.RECIPE && !found.containsKey(type.id)) {
+            if (type.kind == MachineType.Kind.RECIPE && !type.smelts() && !found.containsKey(type.id)) {
                 // The recipes of the chemical machines come last, and are waited for as in GuideTests.
                 helper.assertTrue(GuideTests.INDUSTRY_UNFINISHED && type.ordinal() > MachineType.AETHER_FORGE.ordinal(), type.id + " has no recipes");
                 Aetherworks.LOGGER.info("No recipes until 0.2 is finished: {}", type.id);

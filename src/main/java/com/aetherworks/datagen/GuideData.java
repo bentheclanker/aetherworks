@@ -262,6 +262,7 @@ final class GuideData implements FeatureData {
                 .put("alloy_kiln", "Melts metals together into alloys.")
                 .put("press", "Presses ingots into plates, gears, rods and wires. The die goes in the lowest slot.")
                 .put("battery", "Holds %s aether. It gives aether out through its front and takes it in on every other side. It can also charge an Aether Staff.")
+                .put("aether_furnace", "Smelts everything that a furnace can, with aether instead of fuel and in half the time. It gives no experience.")
                 .put("tier2", "Tier 2")
                 .put("core", "Every Tier 2 machine except the Fuel Engine needs an Aether Core.")
                 .put("node_tap", "Draws aether from a node within %s blocks. It also makes Liquid Aether, and now and then an essence shard.")

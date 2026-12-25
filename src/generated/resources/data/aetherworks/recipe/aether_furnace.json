@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:ingots/bronze"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "U": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "pattern": [
+    "CBC",
+    "BFB",
+    "CUC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:aether_furnace"
+  }
+}

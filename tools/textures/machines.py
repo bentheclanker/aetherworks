@@ -278,6 +278,19 @@ FRONTS = {
         '4bbbkkkkbbb1',
         '333222222111',
         '.0.G0GG0G.0.'],
+    'aether_furnace': [
+        '444444444443',
+        '422222222221',
+        '42kkkkkkkk21',
+        '42k3k33k3k21',
+        '42kkkkkkkk21',
+        '422222222221',
+        'dcccccccccca',
+        'dckkkfyfkkca',
+        'dckfyyYyfkca',
+        'dcfyYYYYyfca',
+        'dc3GgGHGg3ca',
+        'baaaaaaaaaaa']
 }
 
 # What each machine shows on its sides (left) and on top (right)
@@ -318,9 +331,9 @@ BODY = {
     'battery': (COIL, TERMINAL), 'node_tap': (COIL, LENS), 'infuser': (GLOW, LENS), 'slurry_mixer': (PIPE, FUNNEL),
     'slurry_washer': (PIPE, PORT), 'crystalliser': (GAUGE, PORT), 'purifier': (VENT, PORT), 'aether_forge': (GLOW, CHIMNEY),
     'leaching_vat': (GAUGE, PORT), 'centrifuge': (VENT, SPIN), 'chemical_reactor': (PIPE, PORT), 'electrolyser': (COIL, POLES),
-    'air_separator': (VENT, FAN), 'fuel_engine': (PIPE, CHIMNEY),
+    'air_separator': (VENT, FAN), 'fuel_engine': (PIPE, CHIMNEY), 'aether_furnace': (VENT, CHIMNEY),
 }
-TIER_1 = ('aether_burner', 'crusher', 'alloy_kiln', 'press', 'battery')
+TIER_1 = ('aether_burner', 'crusher', 'alloy_kiln', 'press', 'battery', 'aether_furnace')
 
 FRAME = [
     'dcbkkkkkkdcb', 'c43kkkkkk34b', 'b343kkkk342b', 'kk343kk342kk', 'kkk34dc42kkk', 'kkkkdccbkkkk', 'kkkkccbakkkk',

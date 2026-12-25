@@ -65,6 +65,7 @@ public record EssenceBonus(Essence essence, Effect effect) {
             case ELECTROLYSER -> two(LUMEN, Effect.THRIFTY, GALE, Effect.FAST);
             case AIR_SEPARATOR -> two(GALE, Effect.FAST, TIDE, Effect.THRIFTY);
             case FUEL_ENGINE -> two(EMBER, Effect.LONG_BURN, GALE, Effect.CLEAN);
+            case AETHER_FURNACE -> two(EMBER, Effect.FAST, LUMEN, Effect.THRIFTY);
         };
     }
 
