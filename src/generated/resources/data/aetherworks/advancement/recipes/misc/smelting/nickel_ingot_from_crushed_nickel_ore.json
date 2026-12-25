@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_crushed_nickel_ore": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:crushed_nickel_ore"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:smelting/nickel_ingot_from_crushed_nickel_ore"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_crushed_nickel_ore"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:smelting/nickel_ingot_from_crushed_nickel_ore"
+    ]
+  }
+}

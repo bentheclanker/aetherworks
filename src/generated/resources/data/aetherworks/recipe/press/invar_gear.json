@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:gear_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "c:ingots/invar"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:invar_gear"
+    }
+  ],
+  "time": 80
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "F": {
+      "item": "aetherworks:fluid_pipe"
+    },
+    "G": {
+      "tag": "c:gears/bronze"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "FBF",
+    "IGI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:pump"
+  }
+}

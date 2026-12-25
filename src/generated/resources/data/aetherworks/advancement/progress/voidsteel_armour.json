@@ -1,0 +1,76 @@
+{
+  "parent": "aetherworks:progress/voidsteel",
+  "criteria": {
+    "voidsteel_boots": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:voidsteel_boots"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "voidsteel_chestplate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:voidsteel_chestplate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "voidsteel_helmet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:voidsteel_helmet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "voidsteel_leggings": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:voidsteel_leggings"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.voidsteel_armour.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:voidsteel_chestplate"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.voidsteel_armour"
+    }
+  },
+  "requirements": [
+    [
+      "voidsteel_helmet"
+    ],
+    [
+      "voidsteel_chestplate"
+    ],
+    [
+      "voidsteel_leggings"
+    ],
+    [
+      "voidsteel_boots"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}

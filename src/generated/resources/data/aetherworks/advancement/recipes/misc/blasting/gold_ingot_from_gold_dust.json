@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_gold_dust": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:gold_dust"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:blasting/gold_ingot_from_gold_dust"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gold_dust"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:blasting/gold_ingot_from_gold_dust"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:gems/quartz"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "minecraft:amethyst_shard"
+    }
+  ],
+  "time": 200
+}

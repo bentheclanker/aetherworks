@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/bronze",
+  "criteria": {
+    "machine_frame": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:machine_frame"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.machine_frame.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:machine_frame"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.machine_frame"
+    }
+  },
+  "requirements": [
+    [
+      "machine_frame"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

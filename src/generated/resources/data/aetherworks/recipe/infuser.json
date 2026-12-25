@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "E": {
+      "tag": "c:plates/electrum"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    }
+  },
+  "pattern": [
+    "GCG",
+    "EFE",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:infuser"
+  }
+}

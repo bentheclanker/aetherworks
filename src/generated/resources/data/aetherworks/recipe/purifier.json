@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "G": {
+      "tag": "c:gears/brass"
+    },
+    "H": {
+      "item": "minecraft:charcoal"
+    },
+    "L": {
+      "tag": "c:plates/lead"
+    }
+  },
+  "pattern": [
+    "LCL",
+    "HFH",
+    "LGL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:purifier"
+  }
+}

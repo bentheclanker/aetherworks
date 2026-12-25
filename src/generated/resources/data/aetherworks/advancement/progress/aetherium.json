@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/lens",
+  "criteria": {
+    "raw_aetherium": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:raw_aetherium"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.aetherium.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:raw_aetherium"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.aetherium"
+    }
+  },
+  "requirements": [
+    [
+      "raw_aetherium"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

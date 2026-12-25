@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aetherworks:item/node_jar",
+    "layer1": "aetherworks:item/node_jar_glow"
+  }
+}

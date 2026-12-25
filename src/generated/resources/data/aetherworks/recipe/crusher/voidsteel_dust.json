@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:voidsteel_ingot"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:voidsteel_dust"
+    }
+  ],
+  "time": 80
+}

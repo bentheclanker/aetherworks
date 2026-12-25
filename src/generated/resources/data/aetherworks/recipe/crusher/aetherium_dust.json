@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/aetherium"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:aetherium_dust"
+    }
+  ],
+  "time": 80
+}

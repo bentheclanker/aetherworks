@@ -1,0 +1,38 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/iron"
+        },
+        {
+          "tag": "c:dusts/iron"
+        }
+      ],
+      "count": 2
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/nickel"
+        },
+        {
+          "tag": "c:dusts/nickel"
+        }
+      ],
+      "count": 1
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:invar_ingot"
+    }
+  ],
+  "time": 120
+}

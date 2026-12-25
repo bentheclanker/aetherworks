@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "aetherworks:block/fluid_drain_bottom",
+    "side": "aetherworks:block/fluid_drain_side",
+    "top": "aetherworks:block/fluid_drain_top"
+  }
+}

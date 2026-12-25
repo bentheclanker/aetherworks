@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:ore_vein",
+  "config": {
+    "density": 0.5,
+    "height": 3.0,
+    "radius": 6.0,
+    "targets": [
+      {
+        "state": {
+          "Name": "minecraft:gold_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:stone_ore_replaceables"
+        }
+      },
+      {
+        "state": {
+          "Name": "minecraft:deepslate_gold_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:deepslate_ore_replaceables"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "neoforge:item/default",
+  "fluid": "aetherworks:clean_silver_slurry",
+  "loader": "neoforge:fluid_container",
+  "textures": {
+    "base": "aetherworks:item/fluid_bucket",
+    "fluid": "aetherworks:item/fluid_bucket_fluid"
+  }
+}

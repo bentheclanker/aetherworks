@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/voidsteel"
+    },
+    "P": {
+      "tag": "c:plates/voidsteel"
+    }
+  },
+  "pattern": [
+    "P P",
+    "I I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:voidsteel_boots"
+  }
+}

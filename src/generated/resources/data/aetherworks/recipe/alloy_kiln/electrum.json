@@ -1,0 +1,38 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/gold"
+        },
+        {
+          "tag": "c:dusts/gold"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/silver"
+        },
+        {
+          "tag": "c:dusts/silver"
+        }
+      ],
+      "count": 1
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:electrum_ingot"
+    }
+  ],
+  "time": 80
+}

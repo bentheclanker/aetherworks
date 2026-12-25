@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 6.0,
+  "energy": 240,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "item": "aetherworks:steel_ingot"
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/aetherium"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:umbra_shard"
+    }
+  ],
+  "machine": "aether_forge",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:voidsteel_ingot"
+    }
+  ],
+  "time": 2400
+}

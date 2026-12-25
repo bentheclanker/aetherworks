@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/machine_frame",
+  "criteria": {
+    "alloy_kiln": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:alloy_kiln"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.kiln.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:alloy_kiln"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.kiln"
+    }
+  },
+  "requirements": [
+    [
+      "alloy_kiln"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

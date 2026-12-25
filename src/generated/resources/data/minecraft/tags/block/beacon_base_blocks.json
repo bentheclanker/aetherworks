@@ -1,0 +1,16 @@
+{
+  "values": [
+    "aetherworks:tin_block",
+    "aetherworks:lead_block",
+    "aetherworks:zinc_block",
+    "aetherworks:silver_block",
+    "aetherworks:nickel_block",
+    "aetherworks:aetherium_block",
+    "aetherworks:bronze_block",
+    "aetherworks:brass_block",
+    "aetherworks:invar_block",
+    "aetherworks:electrum_block",
+    "aetherworks:steel_block",
+    "aetherworks:voidsteel_block"
+  ]
+}

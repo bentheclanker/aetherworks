@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/burner",
+  "criteria": {
+    "aether_conduit": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:aether_conduit"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.conduit.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:aether_conduit"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.conduit"
+    }
+  },
+  "requirements": [
+    [
+      "aether_conduit"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

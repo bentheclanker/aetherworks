@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/burner",
+  "criteria": {
+    "battery": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:battery"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.battery.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:battery"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.battery"
+    }
+  },
+  "requirements": [
+    [
+      "battery"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

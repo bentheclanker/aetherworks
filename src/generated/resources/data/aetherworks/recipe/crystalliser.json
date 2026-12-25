@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "P": {
+      "tag": "c:plates/invar"
+    },
+    "Q": {
+      "tag": "c:gems/amethyst"
+    }
+  },
+  "pattern": [
+    "QQQ",
+    "GFG",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:crystalliser"
+  }
+}

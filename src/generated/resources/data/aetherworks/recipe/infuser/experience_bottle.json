@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 3,
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "count": 1,
+      "tag": "c:gems/lapis"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:lumen_shard"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "minecraft:experience_bottle"
+    }
+  ],
+  "time": 200
+}

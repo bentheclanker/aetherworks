@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "aetherworks:voidsteel_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "aetherworks:voidsteel_ingot"
+  }
+}

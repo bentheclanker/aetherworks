@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/slurry",
+  "criteria": {
+    "purifier": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:purifier"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.purifier.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:purifier"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.purifier"
+    }
+  },
+  "requirements": [
+    [
+      "purifier"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

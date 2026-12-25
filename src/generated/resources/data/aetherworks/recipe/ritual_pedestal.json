@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:amethyst_shard"
+    },
+    "D": {
+      "item": "minecraft:polished_deepslate"
+    },
+    "P": {
+      "tag": "c:plates/brass"
+    }
+  },
+  "pattern": [
+    "PAP",
+    " D ",
+    "DDD"
+  ],
+  "result": {
+    "count": 2,
+    "id": "aetherworks:ritual_pedestal"
+  }
+}

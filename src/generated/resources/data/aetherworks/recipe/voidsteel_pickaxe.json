@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/voidsteel"
+    },
+    "P": {
+      "tag": "c:plates/voidsteel"
+    },
+    "R": {
+      "tag": "c:rods/voidsteel"
+    }
+  },
+  "pattern": [
+    "PIP",
+    " R ",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:voidsteel_pickaxe"
+  }
+}

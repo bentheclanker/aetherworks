@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "E": {
+      "tag": "c:wires/electrum"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "R": {
+      "tag": "c:rods/iron"
+    }
+  },
+  "pattern": [
+    "EBE",
+    "BGB",
+    " R "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:aether_lens"
+  }
+}

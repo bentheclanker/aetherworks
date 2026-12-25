@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/press_front",
+    "side": "aetherworks:block/press_side",
+    "top": "aetherworks:block/press_top"
+  }
+}

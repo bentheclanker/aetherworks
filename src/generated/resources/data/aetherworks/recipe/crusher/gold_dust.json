@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/gold"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:gold_dust"
+    }
+  ],
+  "time": 80
+}

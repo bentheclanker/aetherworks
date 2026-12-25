@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/machine_frame",
+  "criteria": {
+    "crusher": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:crusher"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.crusher.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:crusher"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.crusher"
+    }
+  },
+  "requirements": [
+    [
+      "crusher"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

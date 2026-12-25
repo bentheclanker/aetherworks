@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": {
+      "tag": "c:glass_blocks/cheap"
+    },
+    "P": [
+      {
+        "tag": "c:plates/bronze"
+      },
+      {
+        "tag": "c:plates/copper"
+      }
+    ]
+  },
+  "pattern": [
+    "PGP"
+  ],
+  "result": {
+    "count": 6,
+    "id": "aetherworks:fluid_pipe"
+  }
+}

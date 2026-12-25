@@ -1,0 +1,35 @@
+{
+  "criteria": {
+    "guide": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:aether_guide"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "aetherworks:textures/gui/advancements.png",
+    "description": {
+      "translate": "advancement.aetherworks.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:aether_guide"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancement.aetherworks.root"
+    }
+  },
+  "requirements": [
+    [
+      "guide"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

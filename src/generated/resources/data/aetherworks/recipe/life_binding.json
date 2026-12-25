@@ -1,0 +1,32 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 500,
+  "center": {
+    "tag": "c:storage_blocks/gold"
+  },
+  "effect": "craft",
+  "pedestals": [
+    {
+      "tag": "c:gems/emerald"
+    },
+    {
+      "tag": "c:gems/emerald"
+    },
+    {
+      "item": "aetherworks:lumen_shard"
+    },
+    {
+      "item": "aetherworks:terra_shard"
+    },
+    {
+      "item": "aetherworks:tide_shard"
+    },
+    {
+      "item": "aetherworks:aether_core"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:totem_of_undying"
+  }
+}

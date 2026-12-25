@@ -1,0 +1,59 @@
+{
+  "parent": "aetherworks:progress/core",
+  "criteria": {
+    "aether_forge": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:aether_forge"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "forge_casing": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:forge_casing"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "forge_vent": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:forge_vent"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.forge.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:aether_forge"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.forge"
+    }
+  },
+  "requirements": [
+    [
+      "aether_forge"
+    ],
+    [
+      "forge_casing"
+    ],
+    [
+      "forge_vent"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

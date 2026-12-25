@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:ingots/aetherium"
+    },
+    "Q": {
+      "tag": "c:gems/amethyst"
+    },
+    "W": {
+      "tag": "c:wires/electrum"
+    }
+  },
+  "pattern": [
+    "WQW",
+    "QAQ",
+    "WQW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:aether_core"
+  }
+}

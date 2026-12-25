@@ -1,0 +1,27 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.05,
+  "energy": 30,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:dirty_gold_slurry"
+    },
+    {
+      "amount": 100,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 100,
+      "id": "aetherworks:clean_gold_slurry"
+    },
+    {
+      "amount": 25,
+      "id": "aetherworks:aether_sludge"
+    }
+  ],
+  "machine": "slurry_washer",
+  "time": 40
+}

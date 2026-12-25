@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:plates/brass"
+    },
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "L": {
+      "tag": "c:plates/lead"
+    },
+    "W": {
+      "tag": "c:wires/silver"
+    }
+  },
+  "pattern": [
+    "WCW",
+    "BFB",
+    "LBL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:node_tap"
+  }
+}

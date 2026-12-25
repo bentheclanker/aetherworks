@@ -1,0 +1,63 @@
+{
+  "parent": "aetherworks:progress/core",
+  "criteria": {
+    "crystalliser": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:crystalliser"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "slurry_mixer": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:slurry_mixer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "slurry_washer": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:slurry_washer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.slurry.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:slurry_washer"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.slurry"
+    }
+  },
+  "requirements": [
+    [
+      "slurry_mixer"
+    ],
+    [
+      "slurry_washer"
+    ],
+    [
+      "crystalliser"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

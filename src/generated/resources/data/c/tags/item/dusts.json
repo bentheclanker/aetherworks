@@ -1,0 +1,19 @@
+{
+  "values": [
+    "#c:dusts/copper",
+    "#c:dusts/iron",
+    "#c:dusts/gold",
+    "#c:dusts/tin",
+    "#c:dusts/lead",
+    "#c:dusts/zinc",
+    "#c:dusts/silver",
+    "#c:dusts/nickel",
+    "#c:dusts/aetherium",
+    "#c:dusts/bronze",
+    "#c:dusts/brass",
+    "#c:dusts/invar",
+    "#c:dusts/electrum",
+    "#c:dusts/steel",
+    "#c:dusts/voidsteel"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/machine_frame",
+  "criteria": {
+    "press": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:press"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.press.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:press"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.press"
+    }
+  },
+  "requirements": [
+    [
+      "press"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

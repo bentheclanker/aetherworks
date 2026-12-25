@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:plate_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/gold"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:gold_plate"
+    }
+  ],
+  "time": 80
+}

@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ores/zinc"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:crushed_zinc_ore"
+    }
+  ],
+  "time": 160
+}

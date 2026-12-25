@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/alloys",
+  "criteria": {
+    "aether_lens": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:aether_lens"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.lens.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:aether_lens"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.lens"
+    }
+  },
+  "requirements": [
+    [
+      "aether_lens"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

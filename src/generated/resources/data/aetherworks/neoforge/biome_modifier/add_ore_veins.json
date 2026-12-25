@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "aetherworks:copper_vein",
+    "aetherworks:iron_vein_shallow",
+    "aetherworks:iron_vein_deep",
+    "aetherworks:iron_vein_mountain",
+    "aetherworks:tin_vein",
+    "aetherworks:zinc_vein",
+    "aetherworks:lead_vein",
+    "aetherworks:silver_vein",
+    "aetherworks:nickel_vein",
+    "aetherworks:gold_vein",
+    "aetherworks:aetherium_vein"
+  ],
+  "step": "underground_ores"
+}

@@ -1,0 +1,46 @@
+{
+  "parent": "aetherworks:progress/voidsteel",
+  "criteria": {
+    "ritual_altar": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:ritual_altar"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "ritual_pedestal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:ritual_pedestal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.altar.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:ritual_altar"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.altar"
+    }
+  },
+  "requirements": [
+    [
+      "ritual_altar"
+    ],
+    [
+      "ritual_pedestal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

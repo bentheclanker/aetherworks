@@ -1,0 +1,19 @@
+{
+  "values": [
+    "aetherworks:silver_ore",
+    "aetherworks:deepslate_silver_ore",
+    "aetherworks:silver_block",
+    "aetherworks:nickel_ore",
+    "aetherworks:deepslate_nickel_ore",
+    "aetherworks:nickel_block",
+    "aetherworks:aetherium_ore",
+    "aetherworks:deepslate_aetherium_ore",
+    "aetherworks:aetherium_block",
+    "aetherworks:invar_block",
+    "aetherworks:electrum_block",
+    "aetherworks:steel_block",
+    "aetherworks:forge_casing",
+    "aetherworks:forge_port",
+    "aetherworks:forge_vent"
+  ]
+}

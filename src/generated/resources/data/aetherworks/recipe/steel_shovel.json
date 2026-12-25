@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "R": {
+      "tag": "c:rods/steel"
+    }
+  },
+  "pattern": [
+    "P",
+    "R",
+    "R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:steel_shovel"
+  }
+}

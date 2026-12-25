@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/tap",
+  "criteria": {
+    "node_jar": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:node_jar"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.jar.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:node_jar"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.jar"
+    }
+  },
+  "requirements": [
+    [
+      "node_jar"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

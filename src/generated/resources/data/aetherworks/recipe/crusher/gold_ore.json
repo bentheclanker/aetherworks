@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ores/gold"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:crushed_gold_ore"
+    }
+  ],
+  "time": 160
+}

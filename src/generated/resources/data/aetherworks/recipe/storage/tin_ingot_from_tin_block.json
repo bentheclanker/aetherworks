@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "aetherworks:tin_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "aetherworks:tin_ingot"
+  }
+}

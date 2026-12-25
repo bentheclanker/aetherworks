@@ -1,0 +1,34 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 700,
+  "center": {
+    "item": "aetherworks:aether_core"
+  },
+  "effect": "summon",
+  "pedestals": [
+    {
+      "item": "aetherworks:ember_shard"
+    },
+    {
+      "item": "aetherworks:tide_shard"
+    },
+    {
+      "item": "aetherworks:terra_shard"
+    },
+    {
+      "item": "aetherworks:gale_shard"
+    },
+    {
+      "item": "aetherworks:lumen_shard"
+    },
+    {
+      "item": "aetherworks:umbra_shard"
+    },
+    {
+      "item": "aetherworks:voidsteel_ingot"
+    },
+    {
+      "item": "aetherworks:voidsteel_ingot"
+    }
+  ]
+}

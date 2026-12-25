@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/steel"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "PIP",
+    "P P",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:steel_leggings"
+  }
+}

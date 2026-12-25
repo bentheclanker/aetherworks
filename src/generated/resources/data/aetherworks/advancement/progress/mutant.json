@@ -1,0 +1,52 @@
+{
+  "parent": "aetherworks:progress/gauge",
+  "criteria": {
+    "aether_thrall": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "aetherworks:aether_thrall"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    },
+    "shardling": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "aetherworks:shardling"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.mutant.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:cleansing_salt"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.mutant"
+    }
+  },
+  "requirements": [
+    [
+      "aether_thrall",
+      "shardling"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

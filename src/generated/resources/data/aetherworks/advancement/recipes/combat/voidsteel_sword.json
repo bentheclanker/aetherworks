@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:voidsteel_sword"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_voidsteel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/voidsteel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_voidsteel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:voidsteel_sword"
+    ]
+  }
+}

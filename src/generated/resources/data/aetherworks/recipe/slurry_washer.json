@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "P": {
+      "tag": "c:plates/invar"
+    },
+    "U": {
+      "item": "minecraft:cauldron"
+    }
+  },
+  "pattern": [
+    "PUP",
+    "BFB",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:slurry_washer"
+  }
+}

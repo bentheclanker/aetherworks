@@ -1,0 +1,24 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 30,
+  "fluid_inputs": [
+    {
+      "amount": 300,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 300,
+      "id": "aetherworks:dirty_silver_slurry"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:crushed_ores/silver"
+    }
+  ],
+  "machine": "slurry_mixer",
+  "time": 80
+}

@@ -1,0 +1,12 @@
+{
+  "feature": "aetherworks:aether_node",
+  "placement": [
+    {
+      "type": "aetherworks:node_frequency",
+      "chunks": 70
+    },
+    {
+      "type": "minecraft:in_square"
+    }
+  ]
+}

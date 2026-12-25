@@ -1,0 +1,88 @@
+{
+  "parent": "aetherworks:progress/tap",
+  "criteria": {
+    "ember_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:ember_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "gale_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:gale_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "lumen_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:lumen_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "terra_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:terra_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "tide_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:tide_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "umbra_shard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:umbra_shard"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.shard.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:lumen_shard"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.shard"
+    }
+  },
+  "requirements": [
+    [
+      "ember_shard",
+      "tide_shard",
+      "terra_shard",
+      "gale_shard",
+      "lumen_shard",
+      "umbra_shard"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

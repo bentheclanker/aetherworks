@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "P": {
+      "tag": "c:plates/aetherium"
+    },
+    "U": {
+      "item": "minecraft:blast_furnace"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "CFC",
+    "PUP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:aether_forge"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/steel"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "P P",
+    "PIP",
+    "PIP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:steel_chestplate"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 650,
+  "center": {
+    "item": "minecraft:golden_apple"
+  },
+  "effect": "craft",
+  "pedestals": [
+    {
+      "tag": "c:storage_blocks/gold"
+    },
+    {
+      "tag": "c:storage_blocks/gold"
+    },
+    {
+      "tag": "c:storage_blocks/gold"
+    },
+    {
+      "tag": "c:storage_blocks/gold"
+    },
+    {
+      "item": "aetherworks:lumen_shard"
+    },
+    {
+      "item": "aetherworks:ember_shard"
+    },
+    {
+      "tag": "c:ingots/aetherium"
+    },
+    {
+      "tag": "c:ingots/aetherium"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "minecraft:enchanted_golden_apple"
+  }
+}

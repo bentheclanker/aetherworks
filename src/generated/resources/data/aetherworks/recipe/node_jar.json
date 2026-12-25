@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "P": {
+      "tag": "c:plates/aetherium"
+    },
+    "W": {
+      "tag": "c:wires/aetherium"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "G G",
+    "WGW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:node_jar"
+  }
+}

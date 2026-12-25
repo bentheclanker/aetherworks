@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "tag": "c:plates/voidsteel"
+    },
+    "R": {
+      "tag": "c:rods/voidsteel"
+    }
+  },
+  "pattern": [
+    "P",
+    "R",
+    "R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:voidsteel_shovel"
+  }
+}

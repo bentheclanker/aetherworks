@@ -1,0 +1,44 @@
+{
+  "parent": "aetherworks:progress/infuser",
+  "criteria": {
+    "efficiency_upgrade": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:efficiency_upgrade"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "speed_upgrade": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:speed_upgrade"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.upgrade.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:speed_upgrade"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.upgrade"
+    }
+  },
+  "requirements": [
+    [
+      "speed_upgrade",
+      "efficiency_upgrade"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

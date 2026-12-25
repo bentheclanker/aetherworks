@@ -1,0 +1,41 @@
+{
+  "parent": "aetherworks:progress/altar",
+  "criteria": {
+    "hollow_engineer": {
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "aetherworks:hollow_engineer"
+            }
+          }
+        ]
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.hollow_engineer.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:hollow_core"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.hollow_engineer"
+    }
+  },
+  "requirements": [
+    [
+      "hollow_engineer"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  },
+  "sends_telemetry_event": true
+}

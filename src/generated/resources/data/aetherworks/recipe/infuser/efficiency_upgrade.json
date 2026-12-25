@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:gears/invar"
+    },
+    {
+      "count": 4,
+      "tag": "c:gems/lapis"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:terra_shard"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:efficiency_upgrade"
+    }
+  ],
+  "time": 200
+}

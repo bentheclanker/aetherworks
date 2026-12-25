@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/crusher_front_on",
+    "side": "aetherworks:block/crusher_side",
+    "top": "aetherworks:block/crusher_top"
+  }
+}

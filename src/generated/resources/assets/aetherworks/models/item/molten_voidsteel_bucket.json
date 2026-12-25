@@ -1,0 +1,9 @@
+{
+  "parent": "neoforge:item/default",
+  "fluid": "aetherworks:molten_voidsteel",
+  "loader": "neoforge:fluid_container",
+  "textures": {
+    "base": "aetherworks:item/fluid_bucket",
+    "fluid": "aetherworks:item/fluid_bucket_fluid"
+  }
+}

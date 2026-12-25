@@ -1,0 +1,66 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 250,
+  "center": {
+    "item": "minecraft:amethyst_block"
+  },
+  "effect": "craft",
+  "pedestals": [
+    {
+      "tag": "c:ingots/aetherium"
+    },
+    {
+      "tag": "c:ingots/aetherium"
+    },
+    {
+      "tag": "c:plates/electrum"
+    },
+    {
+      "tag": "c:plates/electrum"
+    },
+    [
+      {
+        "item": "aetherworks:ember_shard"
+      },
+      {
+        "item": "aetherworks:tide_shard"
+      },
+      {
+        "item": "aetherworks:terra_shard"
+      },
+      {
+        "item": "aetherworks:gale_shard"
+      },
+      {
+        "item": "aetherworks:lumen_shard"
+      },
+      {
+        "item": "aetherworks:umbra_shard"
+      }
+    ],
+    [
+      {
+        "item": "aetherworks:ember_shard"
+      },
+      {
+        "item": "aetherworks:tide_shard"
+      },
+      {
+        "item": "aetherworks:terra_shard"
+      },
+      {
+        "item": "aetherworks:gale_shard"
+      },
+      {
+        "item": "aetherworks:lumen_shard"
+      },
+      {
+        "item": "aetherworks:umbra_shard"
+      }
+    ]
+  ],
+  "result": {
+    "count": 6,
+    "id": "aetherworks:aether_core"
+  }
+}

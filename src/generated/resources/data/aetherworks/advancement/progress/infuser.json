@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/tap",
+  "criteria": {
+    "infuser": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:infuser"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.infuser.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:infuser"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.infuser"
+    }
+  },
+  "requirements": [
+    [
+      "infuser"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

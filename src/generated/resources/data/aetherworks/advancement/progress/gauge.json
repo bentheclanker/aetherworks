@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/machine_frame",
+  "criteria": {
+    "corruption_gauge": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:corruption_gauge"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.gauge.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:corruption_gauge"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.gauge"
+    }
+  },
+  "requirements": [
+    [
+      "corruption_gauge"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

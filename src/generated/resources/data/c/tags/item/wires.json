@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#c:wires/copper",
+    "#c:wires/gold",
+    "#c:wires/silver",
+    "#c:wires/aetherium",
+    "#c:wires/electrum"
+  ]
+}

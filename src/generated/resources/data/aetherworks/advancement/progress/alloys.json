@@ -1,0 +1,60 @@
+{
+  "parent": "aetherworks:progress/kiln",
+  "criteria": {
+    "brass_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:brass_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "electrum_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:electrum_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "invar_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:invar_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.alloys.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:electrum_ingot"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.alloys"
+    }
+  },
+  "requirements": [
+    [
+      "brass_ingot"
+    ],
+    [
+      "invar_ingot"
+    ],
+    [
+      "electrum_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "tag": "c:ingots/bronze"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "L": {
+      "item": "minecraft:flint"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    }
+  },
+  "pattern": [
+    "LLL",
+    "BFB",
+    "IPI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:crusher"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 10,
+  "inputs": [
+    {
+      "count": 1,
+      "item": "minecraft:cobblestone"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "minecraft:gravel"
+    }
+  ],
+  "time": 80
+}

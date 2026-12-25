@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 350,
+  "center": {
+    "item": "minecraft:amethyst_block"
+  },
+  "effect": "cleanse",
+  "pedestals": [
+    {
+      "item": "aetherworks:tide_shard"
+    },
+    {
+      "item": "aetherworks:gale_shard"
+    },
+    {
+      "tag": "c:dusts/silver"
+    },
+    {
+      "tag": "c:dusts/silver"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    }
+  ]
+}

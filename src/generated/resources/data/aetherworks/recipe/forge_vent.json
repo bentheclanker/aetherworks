@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "A": {
+      "tag": "c:ingots/aetherium"
+    },
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "P": {
+      "tag": "c:plates/invar"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "BAB",
+    "PBP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:forge_vent"
+  }
+}

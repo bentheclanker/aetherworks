@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.1,
+  "ingredient": {
+    "item": "aetherworks:voidsteel_dust"
+  },
+  "result": {
+    "count": 1,
+    "id": "aetherworks:voidsteel_ingot"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/copper"
+        },
+        {
+          "tag": "c:dusts/copper"
+        }
+      ],
+      "count": 3
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/zinc"
+        },
+        {
+          "tag": "c:dusts/zinc"
+        }
+      ],
+      "count": 1
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:brass_ingot"
+    }
+  ],
+  "time": 160
+}

@@ -1,0 +1,26 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 200,
+  "center": {
+    "item": "minecraft:obsidian"
+  },
+  "effect": "craft",
+  "pedestals": [
+    {
+      "item": "aetherworks:umbra_shard"
+    },
+    {
+      "item": "aetherworks:gale_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:ender_pearl"
+  }
+}

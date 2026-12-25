@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/infuser_front_on",
+    "side": "aetherworks:block/infuser_side",
+    "top": "aetherworks:block/infuser_top"
+  }
+}

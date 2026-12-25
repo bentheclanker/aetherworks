@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 10,
+  "inputs": [
+    {
+      "count": 1,
+      "item": "minecraft:bone"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 5,
+      "id": "minecraft:bone_meal"
+    }
+  ],
+  "time": 60
+}

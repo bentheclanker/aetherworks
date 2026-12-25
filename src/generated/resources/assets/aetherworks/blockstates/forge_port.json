@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "aetherworks:block/forge_port"
+    },
+    "lit=true": {
+      "model": "aetherworks:block/forge_port_on"
+    }
+  }
+}

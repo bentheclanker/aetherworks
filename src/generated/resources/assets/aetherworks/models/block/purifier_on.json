@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/purifier_front_on",
+    "side": "aetherworks:block/purifier_side",
+    "top": "aetherworks:block/purifier_top"
+  }
+}

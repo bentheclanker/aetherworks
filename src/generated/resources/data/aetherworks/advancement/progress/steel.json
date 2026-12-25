@@ -1,0 +1,34 @@
+{
+  "parent": "aetherworks:progress/forge",
+  "criteria": {
+    "steel_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:steel_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.steel.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:steel_ingot"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.steel"
+    }
+  },
+  "requirements": [
+    [
+      "steel_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

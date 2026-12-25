@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "P": {
+      "tag": "c:plates/lead"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "W": {
+      "tag": "c:wires/electrum"
+    }
+  },
+  "pattern": [
+    "PWP",
+    "RFR",
+    "PWP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:battery"
+  }
+}

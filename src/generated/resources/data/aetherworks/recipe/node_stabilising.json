@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 300,
+  "center": {
+    "item": "aetherworks:aether_core"
+  },
+  "effect": "stabilise",
+  "pedestals": [
+    {
+      "item": "aetherworks:lumen_shard"
+    },
+    {
+      "item": "aetherworks:terra_shard"
+    },
+    {
+      "tag": "c:ingots/electrum"
+    },
+    {
+      "tag": "c:ingots/electrum"
+    },
+    {
+      "tag": "c:ingots/silver"
+    },
+    {
+      "tag": "c:ingots/silver"
+    }
+  ]
+}

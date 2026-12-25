@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_press": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:press"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:plate_die"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_press"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:plate_die"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/steel",
+  "criteria": {
+    "aether_staff": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:aether_staff"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.staff.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:aether_staff"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.staff"
+    }
+  },
+  "requirements": [
+    [
+      "aether_staff"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

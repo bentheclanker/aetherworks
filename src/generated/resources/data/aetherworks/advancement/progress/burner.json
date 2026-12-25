@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/machine_frame",
+  "criteria": {
+    "aether_burner": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:aether_burner"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.burner.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:aether_burner"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.burner"
+    }
+  },
+  "requirements": [
+    [
+      "aether_burner"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

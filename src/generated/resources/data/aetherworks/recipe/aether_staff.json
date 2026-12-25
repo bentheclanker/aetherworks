@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": {
+      "tag": "c:plates/aetherium"
+    },
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "R": {
+      "tag": "c:rods/steel"
+    }
+  },
+  "pattern": [
+    " AC",
+    " RA",
+    "R  "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:aether_staff"
+  }
+}

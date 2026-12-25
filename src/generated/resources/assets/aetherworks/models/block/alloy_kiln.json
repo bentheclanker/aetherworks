@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/alloy_kiln_front",
+    "side": "aetherworks:block/alloy_kiln_side",
+    "top": "aetherworks:block/alloy_kiln_top"
+  }
+}

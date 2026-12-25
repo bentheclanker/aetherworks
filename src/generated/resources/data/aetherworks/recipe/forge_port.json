@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "aetherworks:forge_casing"
+    },
+    {
+      "item": "aetherworks:aether_conduit"
+    },
+    {
+      "item": "aetherworks:item_pipe"
+    },
+    {
+      "item": "aetherworks:fluid_pipe"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:forge_port"
+  }
+}

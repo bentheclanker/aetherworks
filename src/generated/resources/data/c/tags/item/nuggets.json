@@ -1,0 +1,17 @@
+{
+  "values": [
+    "#c:nuggets/copper",
+    "#c:nuggets/tin",
+    "#c:nuggets/lead",
+    "#c:nuggets/zinc",
+    "#c:nuggets/silver",
+    "#c:nuggets/nickel",
+    "#c:nuggets/aetherium",
+    "#c:nuggets/bronze",
+    "#c:nuggets/brass",
+    "#c:nuggets/invar",
+    "#c:nuggets/electrum",
+    "#c:nuggets/steel",
+    "#c:nuggets/voidsteel"
+  ]
+}

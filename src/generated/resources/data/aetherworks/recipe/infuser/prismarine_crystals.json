@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "c:gems/quartz"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:tide_shard"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "minecraft:prismarine_crystals"
+    }
+  ],
+  "time": 200
+}

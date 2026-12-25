@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/root",
+  "criteria": {
+    "bronze_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:bronze_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.bronze.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:bronze_ingot"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.bronze"
+    }
+  },
+  "requirements": [
+    [
+      "bronze_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

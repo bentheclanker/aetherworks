@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "D": {
+      "item": "minecraft:deepslate_bricks"
+    },
+    "I": {
+      "tag": "c:ingots/invar"
+    },
+    "P": {
+      "tag": "c:plates/bronze"
+    }
+  },
+  "pattern": [
+    "DPD",
+    "IBI",
+    "DPD"
+  ],
+  "result": {
+    "count": 4,
+    "id": "aetherworks:forge_casing"
+  }
+}

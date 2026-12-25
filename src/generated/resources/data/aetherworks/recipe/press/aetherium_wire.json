@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:wire_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/aetherium"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:aetherium_wire"
+    }
+  ],
+  "time": 80
+}
