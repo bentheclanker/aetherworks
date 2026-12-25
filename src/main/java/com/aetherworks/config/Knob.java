@@ -8,6 +8,7 @@ public enum Knob {
     MACHINE_SPEED("machines", 1.5, 1.0, 0.75, "How fast machines work."),
     ENERGY_USE("machines", 0.6, 1.0, 1.4, "How much aether machines use."),
     GENERATOR_OUTPUT("machines", 1.5, 1.0, 0.8, "How much aether generators and node taps produce."),
+    ESSENCE_DURATION("machines", 1.5, 1.0, 0.75, "How long an essence shard lasts in a machine."),
     SLURRY_YIELD("fluids", 1.25, 1.0, 0.85, "How much clean slurry washing produces."),
     SLUDGE_AMOUNT("fluids", 0.5, 1.0, 1.5, "How much Aether Sludge washing produces."),
     PIPE_RATE("fluids", 2.0, 1.0, 1.0, "How much items and fluid pipes move at a time."),

@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:plates/brass"
+    },
+    {
+      "count": 4,
+      "tag": "c:wires/silver"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:terra_shard"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:preservation_upgrade"
+    }
+  ],
+  "time": 200
+}

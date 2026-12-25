@@ -42,22 +42,29 @@ import java.util.Map;
 
 /** All conduits in one block, at most one of each kind, and the facade that hides them. */
 public class PipeBlockEntity extends BlockEntity {
-    private final Map<PipeKind, Conduit> conduits = new EnumMap<>(PipeKind.class);
-    @Nullable private BlockState facade;
+    /** Replaced as a whole and never changed, because chunks are drawn on other threads. */
+    private volatile Map<PipeKind, Conduit> conduits;
+    @Nullable private volatile BlockState facade;
     /** One bit for each side where a block that is not air is next to this one. */
     private int solid = -1;
     /** Whether any conduit takes things from a neighbour. */
     private boolean working;
     /** Set while the block changes into that of another conduit, which must not lose its contents. */
     boolean swapping;
-    @Nullable private VoxelShape shape;
+    @Nullable private volatile Outline shape;
+
+    /** A shape, and the conduits it was made for. */
+    private record Outline(Map<PipeKind, Conduit> conduits, VoxelShape shape) {}
+
     /** Hears about neighbours that start or stop accepting things. Kept in a field because the level only holds it weakly. */
     private final ICapabilityInvalidationListener neighbourListener = this::neighbourChanged;
 
     public PipeBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.PIPE_BE.get(), pos, state);
         PipeBlock block = (PipeBlock) state.getBlock();
-        conduits.put(block.kind, new Conduit(this, block.kind, block.tier));
+        Map<PipeKind, Conduit> only = new EnumMap<>(PipeKind.class);
+        only.put(block.kind, new Conduit(this, block.kind, block.tier));
+        conduits = only;
     }
 
     // ---- Contents ----
@@ -82,13 +89,21 @@ public class PipeBlockEntity extends BlockEntity {
     }
 
     public void setFacade(@Nullable BlockState look) {
+        boolean different = (facade == null) != (look == null);
         facade = look;
         changed();
+        if (!different || !(level instanceof ServerLevel)) return;
+        // It is a full block now, or no longer one, so torches fall off and fences let go.
+        level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+        getBlockState().updateNeighbourShapes(level, worldPosition, Block.UPDATE_ALL);
     }
 
     /** Adds a conduit. One of the same kind is replaced, but its settings stay. */
     public void add(PipeKind kind, ConduitTier tier) {
-        Conduit added = new Conduit(this, kind, tier), old = conduits.put(kind, added);
+        Conduit added = new Conduit(this, kind, tier);
+        Map<PipeKind, Conduit> next = new EnumMap<>(conduits);
+        Conduit old = next.put(kind, added);
+        conduits = next;
         if (old != null) {
             added.copySettings(old, level.registryAccess());
             System.arraycopy(old.emitted, 0, added.emitted, 0, 6);
@@ -100,8 +115,10 @@ public class PipeBlockEntity extends BlockEntity {
     /** Takes out one conduit of several. The last one leaves with the block. */
     public void remove(PipeKind kind) {
         if (conduits.size() < 2) return;
-        Conduit old = conduits.remove(kind);
+        Map<PipeKind, Conduit> next = new EnumMap<>(conduits);
+        Conduit old = next.remove(kind);
         if (old == null) return;
+        conduits = next;
         matchBlock();
         changed();
         releaseSignals(old);
@@ -175,7 +192,7 @@ public class PipeBlockEntity extends BlockEntity {
             int bit = 1 << side.ordinal();
             // Keep everything as it was until the chunk on that side has loaded.
             if (!PipeNetworks.isReady(level, next)) {
-                now |= solid & bit;
+                if (solid != -1) now |= solid & bit;
                 continue;
             }
             boolean air = level.getBlockState(next).isAir();
@@ -195,8 +212,9 @@ public class PipeBlockEntity extends BlockEntity {
             }
         }
         if (now != solid) {
+            // The first look after loading finds nothing new. Resetting the network each time would build it once for every conduit in it.
+            if (solid != -1) PipeNetworks.invalidate(level, worldPosition);
             solid = now;
-            PipeNetworks.invalidate(level, worldPosition);
         }
         if (changed) {
             shape = null;
@@ -228,7 +246,7 @@ public class PipeBlockEntity extends BlockEntity {
     /** Whether sides that depend on redstone are switched on: by that colour of a redstone conduit in this block, or without one, by any signal. */
     boolean hasSignal(int channel) {
         Conduit redstone = conduit(PipeKind.REDSTONE);
-        return redstone != null ? PipeNetworks.signal(redstone, channel) > 0 : level.hasNeighborSignal(worldPosition);
+        return redstone != null ? PipeNetworks.signal(redstone, channel) > 0 : level.hasChunksAt(worldPosition.offset(-2, 0, -2), worldPosition.offset(2, 0, 2)) && level.hasNeighborSignal(worldPosition);
     }
 
     int emitted(Direction side) {
@@ -251,7 +269,9 @@ public class PipeBlockEntity extends BlockEntity {
 
     VoxelShape shape() {
         if (facade != null) return Shapes.block();
-        VoxelShape result = shape;
+        Map<PipeKind, Conduit> conduits = this.conduits;
+        Outline known = shape;
+        VoxelShape result = known == null || known.conduits != conduits ? null : known.shape;
         if (result == null) {
             result = Shapes.empty();
             boolean alone = conduits.size() == 1;
@@ -262,7 +282,7 @@ public class PipeBlockEntity extends BlockEntity {
                     if (BundleLook.has(conduit.plates, side)) result = Shapes.or(result, box(ConduitShape.plate(conduit.kind, side)));
                 }
             }
-            shape = result;
+            shape = new Outline(conduits, result);
         }
         return result;
     }
@@ -388,14 +408,11 @@ public class PipeBlockEntity extends BlockEntity {
                 Conduit conduit = Conduit.load(this, (CompoundTag) entry, registries);
                 if (conduit != null) loaded.put(conduit.kind, conduit);
             }
-            if (!loaded.isEmpty()) {
-                conduits.clear();
-                conduits.putAll(loaded);
-            }
+            if (!loaded.isEmpty()) conduits = loaded;
         }
-        facade = tag.contains("Facade", Tag.TAG_COMPOUND) ? NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), tag.getCompound("Facade")) : null;
+        BlockState look = tag.contains("Facade", Tag.TAG_COMPOUND) ? NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), tag.getCompound("Facade")) : null;
         // The block it copied may belong to a mod that was removed.
-        if (facade != null && facade.isAir()) facade = net.minecraft.world.level.block.Blocks.STONE.defaultBlockState();
+        facade = look != null && look.isAir() ? net.minecraft.world.level.block.Blocks.STONE.defaultBlockState() : look;
         shape = null;
         if (level instanceof ServerLevel) changed();
     }
@@ -403,6 +420,13 @@ public class PipeBlockEntity extends BlockEntity {
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return saveWithoutMetadata(registries);
+    }
+
+    /** Comes with the chunk, which may be drawn before the next tick. */
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+        super.handleUpdateTag(tag, registries);
+        requestModelDataUpdate();
     }
 
     @Override

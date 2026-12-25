@@ -1,8 +1,10 @@
 package com.aetherworks.client;
 
+import com.aetherworks.machine.EssenceBonus;
 import com.aetherworks.machine.MachineBlock;
 import com.aetherworks.machine.MachineMenu;
 import com.aetherworks.machine.MachineType;
+import com.aetherworks.node.Essence;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -23,7 +25,8 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     public static final int ARROW_X = 83, ARROW_Y = 35;
     /** Set when a recipe viewer opens a machine's recipes from its progress arrow. */
     public static boolean arrowShowsRecipes;
-    private static final int TAB_X = 173, TAB_Y = 10, TAB_WIDTH = 31, TAB_HEIGHT = 48;
+    private static final int TAB_X = 173, TAB_Y = 10, TAB_WIDTH = 31, TAB_HEIGHT = 72;
+    private static final int ESSENCE_X = 181, ESSENCE_Y = 59;
     /** Free space right of the input slots, for text. */
     private static final int TEXT_CENTRE = 124, TEXT_WIDTH = 88;
 
@@ -61,6 +64,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         GuiParts.panel(g, leftPos + TAB_X, topPos + TAB_Y, TAB_WIDTH, TAB_HEIGHT);
         GuiParts.panel(g, leftPos, topPos, imageWidth, imageHeight);
         for (Slot slot : menu.slots) GuiParts.slot(g, leftPos + slot.x, topPos + slot.y);
+        essence(g);
         GuiParts.energyBar(g, leftPos + ENERGY_X, topPos + GAUGE_Y, ENERGY_WIDTH, GAUGE_HEIGHT, menu.energy() / (float) type.energy);
         for (int i = 0; i < type.tanks(); i++)
             GuiParts.tank(g, leftPos + tankX(i), topPos + GAUGE_Y, TANK_WIDTH, GAUGE_HEIGHT, menu.fluid(i), MachineType.TANK_CAPACITY);
@@ -73,6 +77,30 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             case BATTERY -> {}
         }
         if (incomplete()) GuiParts.cross(g, x + 6, y + 3);
+    }
+
+    /** An empty slot shows the colours of the two essences that fit. The line under it shows how much of a shard is left. */
+    private void essence(GuiGraphics g) {
+        int x = leftPos + ESSENCE_X, y = topPos + ESSENCE_Y;
+        if (menu.slots.get(type.essenceSlot()).getItem().isEmpty()) {
+            List<EssenceBonus> bonuses = EssenceBonus.of(type);
+            for (int i = 0; i < bonuses.size(); i++) GuiParts.gem(g, x + 1 + i * 8, y + 5, 0x90000000 | bonuses.get(i).essence().color);
+        }
+        Essence active = menu.essence();
+        int left = active == null ? 0 : Math.min(16, Math.ceilDiv(16 * menu.essenceUses(), Math.max(1, menu.usesPerShard())));
+        g.fill(x, y + 18, x + 16, y + 20, 0xFF373737);
+        if (left > 0) g.fill(x, y + 18, x + left, y + 20, 0xFF000000 | active.color);
+    }
+
+    private void essenceTooltip(List<Component> lines) {
+        lines.add(Component.translatable("gui.aetherworks.essence"));
+        Essence active = menu.essence();
+        for (EssenceBonus bonus : EssenceBonus.of(type)) {
+            lines.add(bonus.name().copy().withColor(bonus.essence().color).append(Component.literal(": ").append(bonus.text()).withStyle(ChatFormatting.GRAY)));
+            if (bonus.essence() == active)
+                lines.add(Component.translatable("gui.aetherworks.essence.active", EssenceBonus.describe(type, menu.essenceUses())).withStyle(ChatFormatting.GREEN));
+        }
+        lines.add(Component.translatable("gui.aetherworks.essence.lasts", EssenceBonus.describe(type, menu.usesPerShard())).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @Override
@@ -113,9 +141,11 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
             progressTooltip(lines);
             if (arrowShowsRecipes && type.kind == MachineType.Kind.RECIPE)
                 lines.add(Component.translatable("gui.aetherworks.show_recipes").withStyle(ChatFormatting.DARK_GRAY));
-        } else if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index >= type.firstUpgrade() && hoveredSlot.index < type.slots()) {
+        } else if (isHovering(ESSENCE_X, ESSENCE_Y, 16, 20, mouseX, mouseY) && (hoveredSlot == null || !hoveredSlot.hasItem())) {
+            essenceTooltip(lines);
+        } else if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index >= type.firstUpgrade() && hoveredSlot.index < type.essenceSlot()) {
             lines.add(Component.translatable("gui.aetherworks.upgrade_slot"));
-            lines.add(Component.translatable("gui.aetherworks.upgrade_slot.hint" + (type.kind == MachineType.Kind.TAP ? ".tap" : "")).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("gui.aetherworks.upgrade_slot.hint" + (type.kind == MachineType.Kind.TAP ? ".tap" : type.kind == MachineType.Kind.GENERATOR ? ".burner" : "")).withStyle(ChatFormatting.GRAY));
         }
         return lines;
     }

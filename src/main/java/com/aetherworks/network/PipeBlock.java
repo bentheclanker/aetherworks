@@ -186,7 +186,7 @@ public class PipeBlock extends BaseEntityBlock {
                                               InteractionHand hand, BlockHitResult hit) {
         boolean wrench = stack.is(ModItems.WRENCH.get()), filter = stack.is(ModItems.PIPE_FILTER.get()), facade = stack.is(ModItems.FACADE.get());
         PipeBlockEntity bundle = bundle(level, pos);
-        if (!wrench && !filter && !facade || bundle == null) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!wrench && !filter && !facade || bundle == null || !player.mayBuild()) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         Target target = bundle.target(hit.getLocation(), hit.getDirection());
         if (facade) useFacade(stack, bundle, player);

@@ -312,6 +312,11 @@ final class GuideData implements FeatureData {
                 .put("upgrades", "Upgrades")
                 .put("slots", "The tab beside a machine has %s upgrade slots. Each holds two upgrades. Speed and efficiency only help machines that run recipes.")
                 .put("conduit_upgrade", "Only fits a Node Tap, and one is enough. The tap becomes part of the conduits it touches, so aether from other machines and taps can pass through it.")
+                .put("preservation_upgrade", "Only fits a Node Tap. A redstone signal still makes the tap use the last tenth of a node, at half speed, but the node never degrades. The land is still corrupted.")
+                .put("siphon_upgrade", "Fits every machine except burners and taps. The machine fills itself from a node within %s blocks, as fast as a Node Tap for each upgrade. It never takes the last tenth.")
+                .put("essence", "Essences")
+                .put("essence_text", "The lowest slot in the tab takes essence shards. Each shard gives a bonus for a number of jobs, or for some time. Every machine can use two of the six essences, and item pipes can bring them.")
+                .put("essence_line", "%s: %s. %s: %s.")
                 .put("speed", "Works faster, but uses more aether in all.")
                 .put("efficiency", "Uses less aether at the same speed.");
     }
@@ -337,7 +342,7 @@ final class GuideData implements FeatureData {
     private static void pipes(Text t) {
         t.put("title", "Pipes and conduits")
                 .put("intro", "Each kind connects to its own kind and to anything that can use it, including other mods' machines. Different kinds can share one block.")
-                .put("conduit", "Carries up to %s aether each tick and shares it evenly. Aether is the same as FE.")
+                .put("conduit", "Carries up to %s aether each tick and shares it evenly between sides of the same priority. Aether is the same as FE.")
                 .put("item", "Moves items between machines and chests.")
                 .put("fluid", "Moves fluids between machines and tanks.")
                 .put("liquid_aether", "Moves only Liquid Aether, so it never mixes with other fluids.")

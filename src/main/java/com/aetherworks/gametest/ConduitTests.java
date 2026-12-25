@@ -483,5 +483,132 @@ public final class ConduitTests {
         helper.succeed();
     }
 
+    // ---- Found in review ----
+
+    @GameTest(template = "arena", timeoutTicks = 100)
+    public static void waterDoesNotWashConduitsAway(GameTestHelper helper) {
+        place(helper, at(3), ConduitTier.BASIC, PipeKind.values());
+        place(helper, at(3).north(), ConduitTier.BASIC, PipeKind.ITEM);
+        helper.setBlock(at(4), Blocks.WATER);
+        helper.runAfterDelay(40, () -> {
+            helper.assertValueEqual(bundle(helper, at(3)).conduits().size(), PipeKind.values().length, "conduits left");
+            helper.assertBlockPresent(ModBlocks.ITEM_PIPE.get(), at(3).north());
+            helper.setBlock(at(4), Blocks.AIR);
+            helper.succeed();
+        });
+    }
+
+    /** One conduit reads the dust and another of the same network lights it. */
+    @GameTest(template = "arena", timeoutTicks = 150)
+    public static void networksLetGoOfDust(GameTestHelper helper) {
+        BlockPos dust = at(3), lamp = at(5);
+        lever(helper, at(1), false);
+        for (int x = 2; x <= 3; x++) helper.setBlock(at(x), Blocks.REDSTONE_WIRE);
+        place(helper, at(4), ConduitTier.BASIC, PipeKind.REDSTONE).first().setMode(Direction.WEST, Mode.EXTRACT);
+        place(helper, at(4).north(), ConduitTier.BASIC, PipeKind.REDSTONE);
+        place(helper, dust.north(), ConduitTier.BASIC, PipeKind.REDSTONE);
+        helper.setBlock(lamp, Blocks.REDSTONE_LAMP);
+        BlockPos below = helper.absolutePos(at(1));
+        helper.runAfterDelay(5, () -> {
+            lever(helper, at(1), true);
+            helper.getLevel().updateNeighborsAt(below, Blocks.LEVER);
+        });
+        helper.runAfterDelay(20, () -> {
+            helper.assertBlockProperty(lamp, RedstoneLampBlock.LIT, true);
+            lever(helper, at(1), false);
+        });
+        helper.runAfterDelay(80, () -> {
+            helper.assertBlockProperty(lamp, RedstoneLampBlock.LIT, false);
+            helper.assertBlockProperty(dust, net.minecraft.world.level.block.RedStoneWireBlock.POWER, 0);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "arena", timeoutTicks = 60)
+    public static void takingOffAFacadeDropsWhatStoodOnIt(GameTestHelper helper) {
+        PipeBlockEntity bundle = place(helper, at(3), ConduitTier.BASIC, PipeKind.ITEM);
+        bundle.setFacade(Blocks.STONE.defaultBlockState());
+        helper.setBlock(at(3).above(), Blocks.TORCH);
+        helper.assertBlockPresent(Blocks.TORCH, at(3).above());
+        bundle.setFacade(null);
+        helper.runAfterDelay(3, () -> {
+            helper.assertBlockPresent(Blocks.AIR, at(3).above());
+            helper.killAllEntities();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "arena")
+    public static void adventurersCannotAddFacades(GameTestHelper helper) {
+        PipeBlockEntity bundle = place(helper, at(3), ConduitTier.BASIC, PipeKind.ITEM);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos pos = helper.absolutePos(at(3));
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.STONE));
+        ItemStack facade = new ItemStack(ModItems.FACADE.get());
+        player.getAbilities().mayBuild = false;
+        helper.getBlockState(at(3)).useItemOn(facade, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(bundle.facade() == null, "an adventurer built a facade");
+        player.getAbilities().mayBuild = true;
+        helper.getBlockState(at(3)).useItemOn(facade, helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(bundle.facade() != null, "the facade did not work at all");
+        helper.succeed();
+    }
+
+    @GameTest(template = "arena")
+    public static void powerFollowsPriority(GameTestHelper helper) {
+        MachineBlockEntity plain = battery(helper, at(3).north(), Direction.NORTH), important = battery(helper, at(3).south(), Direction.SOUTH);
+        Conduit conduit = place(helper, at(3), ConduitTier.BASIC, PipeKind.POWER).first();
+        conduit.change(Direction.SOUTH, s -> s.priority = 5);
+        important.energy.set(important.energy.capacity - 600);
+        for (int i = 0; i < 2; i++) helper.assertValueEqual(conduit.energyView(null).receiveEnergy(500, false), 500, "moved");
+        helper.assertValueEqual(important.energy.stored(), important.energy.capacity, "aether in the battery with priority");
+        helper.assertValueEqual(plain.energy.stored(), 400, "aether in the other battery");
+        helper.succeed();
+    }
+
+    /** A tap with a one-way side splits the line in two, and the slow half still slows it down. */
+    @GameTest(template = "arena")
+    public static void everyNetworkOnTheWayLimitsPower(GameTestHelper helper) {
+        place(helper, at(2), ConduitTier.ADVANCED, PipeKind.POWER);
+        helper.setBlock(at(3), ModBlocks.MACHINES.get(MachineType.NODE_TAP).get());
+        MachineBlockEntity tap = helper.getBlockEntity(at(3));
+        tap.items.setStackInSlot(tap.type.firstUpgrade(), new ItemStack(ModItems.CONDUIT_UPGRADE.get()));
+        while (tap.side(Direction.WEST) != com.aetherworks.machine.SideMode.INPUT) tap.cycleSide(Direction.WEST);
+        place(helper, at(4), ConduitTier.BASIC, PipeKind.POWER);
+        battery(helper, at(5), Direction.EAST);
+        var fast = bundle(helper, at(2)).energyView(null);
+        helper.assertValueEqual(fast.receiveEnergy(100_000, true), PipeNetworks.CONDUIT_LIMIT, "promised");
+        helper.assertValueEqual(fast.receiveEnergy(100_000, false), PipeNetworks.CONDUIT_LIMIT, "moved");
+        helper.assertValueEqual(bundle(helper, at(4)).energyView(null).receiveEnergy(1000, false), 0, "moved by the slow half after that");
+        helper.succeed();
+    }
+
+    @GameTest(template = "arena")
+    public static void samplesStaySmall(GameTestHelper helper) {
+        Conduit pipe = place(helper, at(3), ConduitTier.BASIC, PipeKind.ITEM).first();
+        ItemStack book = new ItemStack(Items.WRITABLE_BOOK), sword = new ItemStack(Items.DIAMOND_SWORD);
+        var pages = java.util.stream.IntStream.range(0, 50).mapToObj(i -> net.minecraft.server.network.Filterable.passThrough("x".repeat(1000))).toList();
+        book.set(net.minecraft.core.component.DataComponents.WRITABLE_BOOK_CONTENT, new net.minecraft.world.item.component.WritableBookContent(pages));
+        sword.setDamageValue(7);
+        pipe.setFilter(Direction.UP, book);
+        pipe.setFilter(Direction.DOWN, sword);
+        helper.assertTrue(ItemStack.matches(pipe.side(Direction.UP).filter[0], new ItemStack(Items.WRITABLE_BOOK)), "a sample kept 50 pages");
+        helper.assertTrue(ItemStack.matches(pipe.side(Direction.DOWN).filter[0], sword), "a sample lost its damage");
+        helper.succeed();
+    }
+
+    /** Loading a long redstone line must not take longer for each conduit the longer the line is. */
+    @GameTest(template = "arena")
+    public static void redstoneUpdatesOncePerTick(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) place(helper, new BlockPos(x, 2, z), ConduitTier.BASIC, PipeKind.REDSTONE);
+        helper.runAfterDelay(3, () -> {
+            var network = PipeNetworks.get(bundle(helper, at(3)).first());
+            for (int x = 0; x < 8; x++) for (int z = 0; z < 8; z++) helper.getBlockState(new BlockPos(x, 2, z)).tick(helper.getLevel(), helper.absolutePos(new BlockPos(x, 2, z)), helper.getLevel().random);
+            helper.assertTrue(PipeNetworks.get(bundle(helper, at(3)).first()) == network, "the network was built again");
+            helper.succeed();
+        });
+    }
+
     private ConduitTests() {}
 }

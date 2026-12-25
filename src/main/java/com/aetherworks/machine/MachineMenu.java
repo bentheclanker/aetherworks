@@ -1,5 +1,6 @@
 package com.aetherworks.machine;
 
+import com.aetherworks.node.Essence;
 import com.aetherworks.registry.ModContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,12 +16,13 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 public class MachineMenu extends AbstractContainerMenu {
     /** Progress is sent in this many steps. */
     private static final int STEPS = 1000;
     // Menu data is sent as 16-bit values, so energy is split in two.
-    private static final int ENERGY_LOW = 0, ENERGY_HIGH = 1, PROGRESS = 2, MAX_PROGRESS = 3, FORMED = 4, TANKS = 5;
+    private static final int ENERGY_LOW = 0, ENERGY_HIGH = 1, PROGRESS = 2, MAX_PROGRESS = 3, FORMED = 4, ESSENCE = 5, USES = 6, ALL_USES = 7, TANKS = 8;
 
     public final MachineBlockEntity machine;
     public final MachineType type;
@@ -46,6 +48,9 @@ public class MachineMenu extends AbstractContainerMenu {
                     case PROGRESS -> machine.maxProgress <= 0 ? 0 : (int) ((long) STEPS * machine.progress / machine.maxProgress);
                     case MAX_PROGRESS -> Math.min(machine.maxProgress, Short.MAX_VALUE);
                     case FORMED -> machine.formed ? 1 : 0;
+                    case ESSENCE -> machine.essence() == null ? 0 : machine.essence().ordinal() + 1;
+                    case USES -> Math.min(machine.essenceUses(), Short.MAX_VALUE);
+                    case ALL_USES -> Math.min(EssenceBonus.uses(type), Short.MAX_VALUE);
                     default -> {
                         FluidStack fluid = machine.tanks[(i - TANKS) / 2].getFluid();
                         yield (i - TANKS) % 2 == 0 ? (fluid.isEmpty() ? 0 : BuiltInRegistries.FLUID.getId(fluid.getFluid())) : fluid.getAmount();
@@ -63,6 +68,7 @@ public class MachineMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize() { return 2; }
             @Override public int getMaxStackSize(ItemStack stack) { return 2; }
         });
+        addSlot(new MachineSlot(machine.items, type.essenceSlot(), 181, 59));
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142));
@@ -98,6 +104,22 @@ public class MachineMenu extends AbstractContainerMenu {
         return data.get(MAX_PROGRESS);
     }
 
+    /** The essence in use, or null. */
+    @Nullable
+    public Essence essence() {
+        int id = data.get(ESSENCE);
+        return id <= 0 || id > Essence.values().length ? null : Essence.values()[id - 1];
+    }
+
+    public int essenceUses() {
+        return data.get(USES);
+    }
+
+    /** How often a new shard can be used. */
+    public int usesPerShard() {
+        return data.get(ALL_USES);
+    }
+
     public boolean formed() {
         return data.get(FORMED) != 0;
     }
@@ -124,7 +146,8 @@ public class MachineMenu extends AbstractContainerMenu {
         int own = type.slots();
         if (index < own) {
             if (!moveItemStackTo(stack, own, slots.size(), true)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(stack, type.firstUpgrade(), own, false) && !moveItemStackTo(stack, 0, type.itemsIn, false)) {
+        } else if (!moveItemStackTo(stack, type.firstUpgrade(), type.essenceSlot(), false) && !moveItemStackTo(stack, 0, type.itemsIn, false)
+                && !moveItemStackTo(stack, type.essenceSlot(), own, false)) {
             int hotbar = slots.size() - 9;
             if (index < hotbar ? !moveItemStackTo(stack, hotbar, slots.size(), false) : !moveItemStackTo(stack, own, hotbar, false))
                 return ItemStack.EMPTY;

@@ -103,6 +103,14 @@ public final class GuiParts {
         }
     }
 
+    /** Small diamond, 6 by 6. */
+    public static void gem(GuiGraphics g, int x, int y, int color) {
+        for (int row = 0; row < 6; row++) {
+            int half = row < 3 ? row + 1 : 6 - row;
+            g.fill(x + 3 - half, y + row, x + 3 + half, y + row + 1, color);
+        }
+    }
+
     /** Red cross drawn over an arrow whose machine cannot run. */
     public static void cross(GuiGraphics g, int x, int y) {
         for (int i = 0; i < 10; i++) {

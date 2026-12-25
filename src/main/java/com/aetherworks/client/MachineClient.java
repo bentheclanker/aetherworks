@@ -1,6 +1,10 @@
 package com.aetherworks.client;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.machine.EssenceBonus;
+import com.aetherworks.machine.MachineType;
+import com.aetherworks.node.Essence;
+import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
 import net.minecraft.ChatFormatting;
@@ -32,10 +36,20 @@ final class MachineClient {
 
     @SubscribeEvent
     static void tooltips(ItemTooltipEvent event) {
-        for (var item : new DeferredItem<?>[]{ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE,
+        for (var item : new DeferredItem<?>[]{ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE, ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE,
                 ModItems.PLATE_DIE, ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE, ModItems.WRENCH, ModItems.PIPE_FILTER, ModItems.HOLLOW_CORE})
             if (event.getItemStack().is(item.get()))
                 event.getToolTip().add(Component.translatable(item.get().getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
+    }
+
+    /** Tells which machines a shard is good for. */
+    @SubscribeEvent
+    static void shardTooltips(ItemTooltipEvent event) {
+        Essence essence = EssenceBonus.shard(event.getItemStack());
+        if (essence == null) return;
+        event.getToolTip().add(Component.translatable("tooltip.aetherworks.shard").withStyle(ChatFormatting.GRAY));
+        for (MachineType type : MachineType.values()) for (EssenceBonus bonus : EssenceBonus.of(type)) if (bonus.essence() == essence)
+            event.getToolTip().add(Component.literal(" ").append(ModBlocks.MACHINES.get(type).get().getName()).append(": ").append(bonus.text()).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private MachineClient() {}

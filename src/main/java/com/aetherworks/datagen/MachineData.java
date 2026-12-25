@@ -12,6 +12,7 @@ import com.aetherworks.config.Knob;
 import com.aetherworks.config.Preset;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.machine.MachineBlock;
+import com.aetherworks.machine.EssenceBonus;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
@@ -79,7 +80,8 @@ final class MachineData implements FeatureData {
     @Override
     public void itemModels(ItemModelProvider p) {
         p.handheldItem(ModItems.WRENCH.get());
-        for (var item : List.of(ModItems.PIPE_FILTER, ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE, ModItems.PLATE_DIE,
+        for (var item : List.of(ModItems.PIPE_FILTER, ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE,
+                ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE, ModItems.PLATE_DIE,
                 ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE, ModItems.AETHER_CORE, ModItems.HOLLOW_CORE)) p.basicItem(item.get());
         for (Essence e : Essence.values()) p.basicItem(ModItems.essenceShard(e));
     }
@@ -135,8 +137,12 @@ final class MachineData implements FeatureData {
         add.accept("gui.aetherworks.empty_tank", "Shift-click to throw away");
         add.accept("gui.aetherworks.upgrade_slot", "Upgrade slot");
         item(add, "conduit_upgrade", "Conduit Upgrade", "Fits a Node Tap. Aether can then pass through it, as through a conduit.");
-        add.accept("gui.aetherworks.upgrade_slot.hint.tap", "A Conduit Upgrade lets aether pass through the tap");
-        add.accept("gui.aetherworks.upgrade_slot.hint", "Holds up to 2 speed or efficiency upgrades");
+        add.accept("gui.aetherworks.upgrade_slot.hint.tap", "Conduit: lets aether pass through. Preservation: never harms the node");
+        item(add, "preservation_upgrade", "Preservation Upgrade", "Fits a Node Tap. Its node never degrades, but below 10%% it is drawn at half speed.");
+        item(add, "siphon_upgrade", "Siphon Upgrade", "Lets a machine power itself from a node within 4 blocks. Never takes the last 10%%.");
+        essences(add);
+        add.accept("gui.aetherworks.upgrade_slot.hint", "Holds up to 2 speed, efficiency or siphon upgrades");
+        add.accept("gui.aetherworks.upgrade_slot.hint.burner", "Upgrades do not help a burner");
         add.accept("gui.aetherworks.incomplete", "Structure incomplete");
         add.accept("gui.aetherworks.incomplete.hint", "Finish the Aether Forge around this controller");
         add.accept("gui.aetherworks.running", "Running");
@@ -215,6 +221,17 @@ final class MachineData implements FeatureData {
         slurries(out);
         infusing(out);
         forging(out);
+    }
+
+    private static void essences(BiConsumer<String, String> add) {
+        for (EssenceBonus.Effect effect : EssenceBonus.Effect.values()) add.accept(effect.translationKey(), effect.text.replace("%", "%%"));
+        add.accept("gui.aetherworks.essence", "Essence slot");
+        add.accept("gui.aetherworks.essence.active", "Active, %s left");
+        add.accept("gui.aetherworks.essence.lasts", "A shard lasts for %s");
+        add.accept("gui.aetherworks.essence.jobs", "%s jobs");
+        add.accept("gui.aetherworks.essence.fuel", "%s pieces of fuel");
+        add.accept("gui.aetherworks.essence.seconds", "%s seconds of work");
+        add.accept("tooltip.aetherworks.shard", "Goes in the essence slot of:");
     }
 
     private static ShapedRecipeBuilder shaped(ItemLike result, int count, String... rows) {
@@ -335,6 +352,8 @@ final class MachineData implements FeatureData {
         infusion(500).input(in(BRASS, GEAR), 1).input(Ingredient.of(Tags.Items.DUSTS_REDSTONE), 4).input(shard(Essence.GALE), 1).output(ModItems.SPEED_UPGRADE, 1).save(out, "speed_upgrade");
         infusion(500).input(in(INVAR, GEAR), 1).input(Ingredient.of(Tags.Items.GEMS_LAPIS), 4).input(shard(Essence.TERRA), 1).output(ModItems.EFFICIENCY_UPGRADE, 1).save(out, "efficiency_upgrade");
         infusion(500).input(in(ELECTRUM, PLATE), 1).input(Ingredient.of(ModBlocks.CONDUIT), 4).input(shard(Essence.LUMEN), 1).output(ModItems.CONDUIT_UPGRADE, 1).save(out, "conduit_upgrade");
+        infusion(500).input(in(BRASS, PLATE), 1).input(in(SILVER, WIRE), 4).input(shard(Essence.TERRA), 1).output(ModItems.PRESERVATION_UPGRADE, 1).save(out, "preservation_upgrade");
+        infusion(1000).input(Ingredient.of(ModItems.AETHER_CORE), 1).input(in(ELECTRUM, WIRE), 4).input(shard(Essence.LUMEN), 1).output(ModItems.SIPHON_UPGRADE, 1).save(out, "siphon_upgrade");
         // Half the aetherium, amethyst and wire of the crafted core.
         infusion(250).input(in(AETHERIUM, INGOT), 1).input(Ingredient.of(Tags.Items.GEMS_AMETHYST), 4).input(in(ELECTRUM, WIRE), 4).output(ModItems.AETHER_CORE, 2).save(out, "aether_core");
         infusion(100).input(Ingredient.of(Tags.Items.GEMS_QUARTZ), 1).output(Items.AMETHYST_SHARD, 1).save(out, "amethyst_shard");

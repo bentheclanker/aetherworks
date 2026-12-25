@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:aether_core"
+    },
+    {
+      "count": 4,
+      "tag": "c:wires/electrum"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:lumen_shard"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:siphon_upgrade"
+    }
+  ],
+  "time": 200
+}

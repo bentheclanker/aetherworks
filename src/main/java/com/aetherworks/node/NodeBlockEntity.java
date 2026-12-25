@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.Arrays;
@@ -128,8 +129,13 @@ public class NodeBlockEntity extends BlockEntity {
         return drain(amount, level == null ? RandomSource.create() : level.random);
     }
 
-    /** As {@link #drain(int)}, with a chosen source of luck. */
-    public int drain(int amount, RandomSource random) {
+    /** As {@link #drain(int)}, but the node is never weakened. Overdrawing still causes corruption. */
+    public int drainGently(int amount) {
+        return drain(amount, null);
+    }
+
+    /** As {@link #drain(int)}, with a chosen source of luck. Without one, nothing can go wrong. */
+    public int drain(int amount, @Nullable RandomSource random) {
         int taken = Math.min(Math.max(0, amount), aether());
         if (taken == 0) return 0;
         int left = aether() - taken;
@@ -137,7 +143,7 @@ public class NodeBlockEntity extends BlockEntity {
         setContents(contents.withAether(left));
         if (overdrawn > 0) {
             if (level instanceof ServerLevel server) Corruption.add(server, worldPosition, overdrawn * CORRUPTION_PER_OVERDRAWN);
-            if (AetherConfig.NODE_DEGRADES.get() && random.nextDouble() < degradationChance(overdrawn)) degrade(random);
+            if (random != null && AetherConfig.NODE_DEGRADES.get() && random.nextDouble() < degradationChance(overdrawn)) degrade(random);
         }
         return taken;
     }

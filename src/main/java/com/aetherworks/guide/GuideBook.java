@@ -17,6 +17,7 @@ import com.aetherworks.equipment.GearSet;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.fluid.PumpBlockEntity;
 import com.aetherworks.fluid.TankBlockEntity;
+import com.aetherworks.machine.EssenceBonus;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.material.AetherMaterial;
@@ -248,11 +249,17 @@ public final class GuideBook {
             };
             w.entry(machine(type), type.id, args);
         }
-        return w.craft(machine(MachineType.BATTERY), machine(MachineType.NODE_TAP), machine(MachineType.INFUSER), machine(MachineType.SLURRY_MIXER),
+        w.craft(machine(MachineType.BATTERY), machine(MachineType.NODE_TAP), machine(MachineType.INFUSER), machine(MachineType.SLURRY_MIXER),
                         machine(MachineType.SLURRY_WASHER), machine(MachineType.CRYSTALLISER), machine(MachineType.PURIFIER))
                 .heading("infusing").jobs(MachineType.INFUSER)
                 .heading("upgrades").text("slots", MachineType.UPGRADES).entry(ModItems.SPEED_UPGRADE, "speed").entry(ModItems.EFFICIENCY_UPGRADE, "efficiency").entry(ModItems.CONDUIT_UPGRADE, "conduit_upgrade")
-                .bind(ModBlocks.MACHINE_FRAME);
+                .entry(ModItems.PRESERVATION_UPGRADE, "preservation_upgrade").entry(ModItems.SIPHON_UPGRADE, "siphon_upgrade", MachineBlockEntity.TAP_RANGE)
+                .heading("essence").text("essence_text");
+        for (MachineType type : MachineType.values()) {
+            var bonuses = EssenceBonus.of(type);
+            w.entry(machine(type), "essence_line", bonuses.get(0).name(), bonuses.get(0).text(), bonuses.get(1).name(), bonuses.get(1).text());
+        }
+        return w.bind(ModBlocks.MACHINE_FRAME);
     }
 
     private static Chapter fluids(RecipeManager recipes) {

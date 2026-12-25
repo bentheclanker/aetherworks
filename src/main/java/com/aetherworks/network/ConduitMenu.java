@@ -96,7 +96,7 @@ public class ConduitMenu extends AbstractContainerMenu {
     private void setSample(int slot, ItemStack stack) {
         if (opened.getLevel().isClientSide || !conduit().kind.hasFilter()) return;
         if (conduit().kind == PipeKind.FLUID && !stack.isEmpty() && FluidUtil.getFluidContained(stack).isEmpty()) return;
-        conduit().change(side, s -> s.filter[slot] = stack.copyWithCount(stack.isEmpty() ? 0 : 1));
+        conduit().change(side, s -> s.filter[slot] = conduit().sample(stack));
     }
 
     @Override

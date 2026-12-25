@@ -39,11 +39,16 @@ public enum MachineType implements StringRepresentable {
     }
 
     public int slots() {
-        return itemsIn + itemsOut + UPGRADES;
+        return itemsIn + itemsOut + UPGRADES + 1;
     }
 
     public int firstUpgrade() {
         return itemsIn + itemsOut;
+    }
+
+    /** The last slot, for the essence shards that give the machine a bonus. */
+    public int essenceSlot() {
+        return firstUpgrade() + UPGRADES;
     }
 
     public int tanks() {

@@ -20,6 +20,10 @@ public final class ModItems {
     public static final DeferredItem<Item> SPEED_UPGRADE = ITEMS.registerSimpleItem("speed_upgrade");
     public static final DeferredItem<Item> EFFICIENCY_UPGRADE = ITEMS.registerSimpleItem("efficiency_upgrade");
     public static final DeferredItem<Item> CONDUIT_UPGRADE = ITEMS.registerSimpleItem("conduit_upgrade");
+    /** Keeps a Node Tap from ever degrading its node. */
+    public static final DeferredItem<Item> PRESERVATION_UPGRADE = ITEMS.registerSimpleItem("preservation_upgrade");
+    /** Lets a machine power itself from a node, as a Node Tap does. */
+    public static final DeferredItem<Item> SIPHON_UPGRADE = ITEMS.registerSimpleItem("siphon_upgrade");
     public static final DeferredItem<Item> PLATE_DIE = ITEMS.registerSimpleItem("plate_die", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> GEAR_DIE = ITEMS.registerSimpleItem("gear_die", new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> ROD_DIE = ITEMS.registerSimpleItem("rod_die", new Item.Properties().stacksTo(1));

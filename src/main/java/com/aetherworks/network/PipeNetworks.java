@@ -8,7 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
@@ -22,11 +24,15 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 /** Finds and caches connected conduits, shares out power and passes on redstone signals. A network is rebuilt only after something next to it changes. Server thread only. */
 @EventBusSubscriber(modid = Aetherworks.MODID)
@@ -67,6 +73,8 @@ public final class PipeNetworks {
         private long usedAt = -1;
         /** Strongest redstone signal of each colour, or null until it is first needed. */
         @Nullable private int[] signals;
+        /** The tick in which the signals were last passed on. */
+        private long signalledAt = -1;
 
         private int powerLeft(long time) {
             if (usedAt != time) {
@@ -163,11 +171,28 @@ public final class PipeNetworks {
         return network == null ? 0 : network.powerLeft(node.getLevel().getGameTime());
     }
 
-    /** A network and the colour in which power entered it. */
-    private record Reached(Network network, int channel) {}
+    /** A network, the colour in which power entered it, and the one it came from. */
+    private record Reached(Network network, int channel, @Nullable Reached before) {
+        boolean same(Reached other) {
+            return network == other.network && channel == other.channel;
+        }
+    }
+
+    private record Found(IEnergyStorage storage, int priority, Reached route) {
+        /** Gives it that much, or what every network on the way still allows. */
+        int give(int amount, Map<Network, Integer> left, boolean simulate) {
+            for (Reached r = route; r != null; r = r.before) amount = Math.min(amount, left.get(r.network));
+            if (amount <= 0) return 0;
+            int moved = storage.receiveEnergy(amount, simulate);
+            Set<Network> passed = new HashSet<>();
+            for (Reached r = route; r != null; r = r.before) if (passed.add(r.network)) left.merge(r.network, -moved, Integer::sum);
+            return moved;
+        }
+    }
 
     /**
      * Shares power between everything that wants it, starting with a different machine each time.
+     * Machines at sides with a higher priority are filled first.
      * A tap side that only works one way leads from one network into another. All of them are searched before anything
      * moves, so a machine that can be reached in several ways is still asked, and counted, once.
      */
@@ -176,13 +201,14 @@ public final class PipeNetworks {
         if (first == null || amount <= 0) return 0;
         Level level = start.getLevel();
         BlockPos from = owner(level, except);
-        int offered = Math.min(amount, first.powerLeft(level.getGameTime())), left = offered;
+        long time = level.getGameTime();
+        int offered = Math.min(amount, first.powerLeft(time)), left = offered;
         if (offered <= 0) return 0;
-        List<Reached> reached = new ArrayList<>(List.of(new Reached(first, channel)));
+        List<Reached> reached = new ArrayList<>(List.of(new Reached(first, channel, null)));
         first.busy = true;
         try {
             // One entry for each block, so touching a machine twice does not give it two shares.
-            Map<BlockPos, IEnergyStorage> found = new LinkedHashMap<>();
+            Map<BlockPos, Found> found = new LinkedHashMap<>();
             for (int n = 0; n < reached.size(); n++) {
                 Reached now = reached.get(n);
                 for (var end : now.network.endpoints) {
@@ -193,31 +219,36 @@ public final class PipeNetworks {
                     if (target == null || !target.canReceive()) continue;
                     NetworkNode next = nodeAt(level, end.target(), PipeKind.POWER);
                     if (next == null) {
-                        found.put(owner, target);
+                        found.put(owner, new Found(target, end.node().priority(end.side()), now));
                         continue;
                     }
                     Direction side = end.side().getOpposite();
                     if (next.isRemoved() || !next.accepts(side) || !next.active(side)) continue;
-                    Reached further = new Reached(get(next), next.channel(side));
+                    Reached further = new Reached(get(next), next.channel(side), now);
                     // Already searched in this colour, or in use by something else that is still running.
-                    if (reached.contains(further) || further.network.busy && reached.stream().noneMatch(r -> r.network == further.network)) continue;
+                    if (reached.stream().anyMatch(further::same) || further.network.busy && reached.stream().noneMatch(r -> r.network == further.network)) continue;
                     further.network.busy = true;
                     reached.add(further);
                 }
             }
             if (found.isEmpty()) return 0;
-            List<IEnergyStorage> targets = List.copyOf(found.values());
-            int count = targets.size(), turn = first.next % count;
-            // First pass gives everyone an equal share; second pass hands out what is left.
-            // A simulation only needs the second, and running both would count the same space twice.
-            for (int pass = simulate ? 1 : 0; pass < 2; pass++) {
-                int share = pass == 0 ? Math.max(1, left / count) : left;
-                for (int i = 0; i < count && left > 0; i++)
-                    left -= targets.get((turn + i) % count).receiveEnergy(Math.min(share, left), simulate);
+            Map<Network, Integer> allowed = new HashMap<>();
+            for (Reached r : reached) allowed.computeIfAbsent(r.network, n -> n.powerLeft(time));
+            var byPriority = new TreeMap<Integer, List<Found>>(Comparator.reverseOrder());
+            for (Found f : found.values()) byPriority.computeIfAbsent(f.priority, p -> new ArrayList<>()).add(f);
+            for (List<Found> targets : byPriority.values()) {
+                int count = targets.size(), turn = first.next % count;
+                // First pass gives everyone an equal share; second pass hands out what is left.
+                // A simulation only needs the second, and running both would count the same space twice.
+                for (int pass = simulate ? 1 : 0; pass < 2; pass++) {
+                    int share = pass == 0 ? Math.max(1, left / count) : left;
+                    for (int i = 0; i < count && left > 0; i++)
+                        left -= targets.get((turn + i) % count).give(Math.min(share, left), allowed, simulate);
+                }
             }
             if (!simulate) {
-                first.next = turn + 1;
-                first.used += offered - left;
+                first.next = first.next == Integer.MAX_VALUE ? 0 : first.next + 1;
+                allowed.forEach((network, rest) -> network.used += network.powerLeft(time) - rest);
             }
             return offered - left;
         } finally {
@@ -247,14 +278,58 @@ public final class PipeNetworks {
                 for (Direction side : Direction.values()) {
                     if (!((Conduit) node).mode(side).extracts()) continue;
                     BlockPos from = node.getBlockPos().relative(side);
-                    if (level.hasChunksAt(from.offset(-1, -1, -1), from.offset(1, 1, 1)) && !joined(node, side))
-                        signals[node.channel(side)] = Math.max(signals[node.channel(side)], level.getSignal(from, side));
+                    if (level.hasChunksAt(from.offset(-3, -1, -3), from.offset(3, 1, 3)) && !joined(node, side))
+                        signals[node.channel(side)] = Math.max(signals[node.channel(side)], strength(level, from, side));
                 }
             }
         } finally {
             muted = before;
         }
         network.signals = signals;
+    }
+
+    /**
+     * As Level.getSignal, but dust counts only for what it would have if this network were silent.
+     * Dust remembers its strength, so a network that lights the same dust it reads would otherwise stay on forever.
+     */
+    private static int strength(Level level, BlockPos pos, Direction side) {
+        BlockState state = level.getBlockState(pos);
+        int signal = state.getSignal(level, pos, side);
+        if (signal > 0 && state.is(Blocks.REDSTONE_WIRE)) return Math.min(signal, wireStrength(level, pos));
+        if (state.shouldCheckWeakPower(level, pos, side)) for (Direction d : Direction.values()) {
+            BlockPos next = pos.relative(d);
+            BlockState source = level.getBlockState(next);
+            int direct = source.getDirectSignal(level, next, d);
+            if (direct > signal) signal = Math.max(signal, source.is(Blocks.REDSTONE_WIRE) ? Math.min(direct, wireStrength(level, next)) : direct);
+        }
+        return signal;
+    }
+
+    /** What the dust there gets from everything around it right now, found in the same way as the game does. */
+    private static int wireStrength(Level level, BlockPos pos) {
+        int powered = 0, dust = 0;
+        boolean covered = level.getBlockState(pos.above()).isRedstoneConductor(level, pos.above());
+        for (Direction d : Direction.values()) {
+            BlockPos next = pos.relative(d);
+            BlockState state = level.getBlockState(next);
+            boolean solid = state.isRedstoneConductor(level, next);
+            if (!state.is(Blocks.REDSTONE_WIRE)) powered = Math.max(powered, state.getSignal(level, next, d));
+            // Dust powers blocks only weakly, which other dust does not notice.
+            if (state.shouldCheckWeakPower(level, next, d)) for (Direction e : Direction.values()) {
+                BlockPos far = next.relative(e);
+                BlockState source = level.getBlockState(far);
+                if (!source.is(Blocks.REDSTONE_WIRE)) powered = Math.max(powered, source.getDirectSignal(level, far, e));
+            }
+            if (d.getAxis() == Direction.Axis.Y) continue;
+            dust = Math.max(dust, wirePower(state));
+            if (solid && !covered) dust = Math.max(dust, wirePower(level.getBlockState(next.above())));
+            else if (!solid) dust = Math.max(dust, wirePower(level.getBlockState(next.below())));
+        }
+        return Math.max(powered, dust - 1);
+    }
+
+    private static int wirePower(BlockState state) {
+        return state.is(Blocks.REDSTONE_WIRE) ? state.getValue(RedStoneWireBlock.POWER) : 0;
     }
 
     /** Whether a neighbour may see the signals of this conduit now. */
@@ -273,6 +348,9 @@ public final class PipeNetworks {
     static void updateRedstone(Conduit start) {
         if (start.isRemoved() || !(start.getLevel() instanceof ServerLevel level)) return;
         Network network = get(start);
+        // Every conduit asks for this after a change nearby. Whatever changes from here on asks again in the next tick.
+        if (network.signalledAt == level.getGameTime()) return;
+        network.signalledAt = level.getGameTime();
         readSignals(network);
         int[] signals = network.signals;
         record Change(BlockPos pos, Direction side) {}
@@ -282,6 +360,8 @@ public final class PipeNetworks {
             for (Direction side : Direction.values()) {
                 byte signal = conduit.delivers(side) && !joined(conduit, side) ? (byte) signals[conduit.channel(side)] : 0;
                 if (conduit.emitted[side.ordinal()] == signal) continue;
+                // Try again when that chunk loads, or the block there would never hear of it.
+                if (!isReady(level, conduit.getBlockPos().relative(side))) continue;
                 conduit.emitted[side.ordinal()] = signal;
                 conduit.bundle.setChanged();
                 changes.add(new Change(conduit.getBlockPos(), side));
@@ -290,10 +370,9 @@ public final class PipeNetworks {
         // Only after everything is up to date, because each of these may look at the signals again.
         for (Change change : changes) {
             BlockPos target = change.pos.relative(change.side);
-            if (!isReady(level, target)) continue;
             var block = level.getBlockState(change.pos).getBlock();
             level.neighborChanged(target, block, change.pos);
-            level.updateNeighborsAtExceptFromFacing(target, block, change.side.getOpposite());
+            if (level.hasChunksAt(target.offset(-2, 0, -2), target.offset(2, 0, 2))) level.updateNeighborsAtExceptFromFacing(target, block, change.side.getOpposite());
         }
     }
 

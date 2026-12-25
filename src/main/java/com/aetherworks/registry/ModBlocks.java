@@ -55,6 +55,8 @@ public final class ModBlocks {
     private static BlockBehaviour.Properties pipe() {
         // The shape depends on the block entity. A facade makes it a full block, which must still not carry redstone or smother anyone.
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1f, 3f).sound(SoundType.COPPER).noOcclusion().dynamicShape()
+                // Otherwise water would wash it away.
+                .forceSolidOn()
                 .isRedstoneConductor((s, l, p) -> false).isSuffocating((s, l, p) -> false).isViewBlocking((s, l, p) -> false);
     }
 

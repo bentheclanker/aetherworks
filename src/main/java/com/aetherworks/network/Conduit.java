@@ -28,6 +28,8 @@ import java.util.Set;
 public final class Conduit implements NetworkNode {
     /** Ticks between moves of items and fluids. */
     public static final int INTERVAL = 10;
+    /** Largest sample that keeps its details, in bytes of memory. */
+    private static final int MAX_SAMPLE_SIZE = 8192;
     public static final int ITEMS_PER_MOVE = 8, FLUID_PER_MOVE = 500;
 
     public final PipeBlockEntity bundle;
@@ -83,9 +85,19 @@ public final class Conduit implements NetworkNode {
     public void setFilter(Direction side, ItemStack sample) {
         change(side, s -> {
             java.util.Arrays.fill(s.filter, ItemStack.EMPTY);
-            s.filter[0] = sample;
+            s.filter[0] = sample(sample);
             s.deny = false;
         });
+    }
+
+    /**
+     * One of that item to keep in a filter. Samples are free and are sent to everyone nearby, so a box full of books is
+     * remembered only as a box.
+     */
+    ItemStack sample(ItemStack stack) {
+        if (stack.isEmpty()) return ItemStack.EMPTY;
+        ItemStack one = stack.copyWithCount(1);
+        return one.isComponentsPatchEmpty() || one.save(getLevel().registryAccess()).sizeInBytes() <= MAX_SAMPLE_SIZE ? one : new ItemStack(one.getItem());
     }
 
     /** Whether it shows a connection on that side. */

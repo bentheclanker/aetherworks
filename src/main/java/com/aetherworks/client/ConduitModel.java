@@ -111,16 +111,22 @@ final class ConduitModel implements IDynamicBakedModel {
             if (!part.arm(side)) continue;
             AABB arm = ConduitShape.arm(part.kind(), alone, side);
             tube(quads, arm, side, sprite, 6, 4, false);
-            quad(quads, arm, side, sprite, 10, 0, 14, 4, Direction.UP, WHITE, false);
+            boolean covered = BundleLook.has(part.ends() | part.plates(), side);
+            if (!covered) quad(quads, arm, side, sprite, 10, 0, 14, 4, Direction.UP, WHITE, false);
             if (lit) tube(quads, arm.inflate(side.getStepX() == 0 ? -inset : 0, side.getStepY() == 0 ? -inset : 0, side.getStepZ() == 0 ? -inset : 0), side, glow, 0, 4, true);
             if (BundleLook.has(part.ends(), side)) {
                 double wide = alone ? 0.5 : 0.3;
-                AABB ring = end(arm, side).inflate(side.getStepX() == 0 ? wide : 0, side.getStepY() == 0 ? wide : 0, side.getStepZ() == 0 ? wide : 0);
+                AABB ring = widen(end(arm, side), side, wide);
                 Mode mode = part.modes().get(side.ordinal());
                 box(quads, ring, connector, 5, mode == Mode.BOTH ? BOTH : mode == Mode.EXTRACT ? EXTRACT : INSERT);
             }
-            if (BundleLook.has(part.plates(), side)) box(quads, ConduitShape.plate(part.kind(), side), connector, 5, INSERT);
+            if (BundleLook.has(part.plates(), side)) box(quads, widen(ConduitShape.plate(part.kind(), side), side, 0.3), connector, 5, INSERT);
         }
+    }
+
+    /** Thicker, but not longer, so its sides do not flicker against those of the arm inside it. */
+    private static AABB widen(AABB box, Direction side, double by) {
+        return box.inflate(side.getStepX() == 0 ? by : 0, side.getStepY() == 0 ? by : 0, side.getStepZ() == 0 ? by : 0);
     }
 
     /** The outermost pixel of an arm. */
