@@ -1,0 +1,119 @@
+package com.aetherworks.machine;
+
+import com.aetherworks.registry.ModContent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.items.SlotItemHandler;
+
+public class MachineMenu extends AbstractContainerMenu {
+    // Menu data is sent as 16-bit values, so energy is split in two.
+    private static final int ENERGY_LOW = 0, ENERGY_HIGH = 1, PROGRESS = 2, MAX_PROGRESS = 3, FORMED = 4, TANKS = 5;
+
+    public final MachineBlockEntity machine;
+    public final MachineType type;
+    private final ContainerData data;
+
+    public static MachineMenu fromNetwork(int id, Inventory inventory, FriendlyByteBuf buf) {
+        BlockPos pos = buf.readBlockPos();
+        if (inventory.player.level().getBlockEntity(pos) instanceof MachineBlockEntity be) return new MachineMenu(id, inventory, be);
+        throw new IllegalStateException("No machine at " + pos);
+    }
+
+    public MachineMenu(int id, Inventory inventory, MachineBlockEntity machine) {
+        super(ModContent.MACHINE_MENU.get(), id);
+        this.machine = machine;
+        this.type = machine.type;
+        int size = TANKS + type.tanks() * 2;
+        this.data = machine.getLevel().isClientSide ? new SimpleContainerData(size) : new ContainerData() {
+            @Override
+            public int get(int i) {
+                return switch (i) {
+                    case ENERGY_LOW -> machine.energy.stored() & 0xFFFF;
+                    case ENERGY_HIGH -> machine.energy.stored() >>> 16;
+                    case PROGRESS -> Math.min(machine.progress, Short.MAX_VALUE);
+                    case MAX_PROGRESS -> Math.min(machine.maxProgress, Short.MAX_VALUE);
+                    case FORMED -> machine.formed ? 1 : 0;
+                    default -> {
+                        FluidStack fluid = machine.tanks[(i - TANKS) / 2].getFluid();
+                        yield (i - TANKS) % 2 == 0 ? (fluid.isEmpty() ? 0 : BuiltInRegistries.FLUID.getId(fluid.getFluid())) : fluid.getAmount();
+                    }
+                };
+            }
+
+            @Override public void set(int i, int value) {}
+            @Override public int getCount() { return size; }
+        };
+
+        for (int i = 0; i < type.itemsIn; i++) addSlot(new SlotItemHandler(machine.items, i, inputX(), slotY(type.itemsIn, i)));
+        for (int i = 0; i < type.itemsOut; i++) addSlot(new SlotItemHandler(machine.items, type.itemsIn + i, 112, slotY(type.itemsOut, i)));
+        for (int i = 0; i < MachineType.UPGRADES; i++) addSlot(new SlotItemHandler(machine.items, type.firstUpgrade() + i, 181, 17 + i * 18) {
+            @Override public int getMaxStackSize() { return 2; }
+            @Override public int getMaxStackSize(ItemStack stack) { return 2; }
+        });
+        for (int row = 0; row < 3; row++)
+            for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+        addDataSlots(data);
+    }
+
+    public int inputX() {
+        return 60;
+    }
+
+    private static int slotY(int count, int index) {
+        return 35 - (count - 1) * 9 + index * 18;
+    }
+
+    public int energy() {
+        return (data.get(ENERGY_LOW) & 0xFFFF) | data.get(ENERGY_HIGH) << 16;
+    }
+
+    public float progress() {
+        int max = data.get(MAX_PROGRESS);
+        if (max <= 0) return 0;
+        return Math.min(1f, data.get(PROGRESS) / (float) max);
+    }
+
+    public boolean formed() {
+        return data.get(FORMED) != 0;
+    }
+
+    public FluidStack fluid(int tank) {
+        int amount = data.get(TANKS + tank * 2 + 1);
+        return amount <= 0 ? FluidStack.EMPTY : new FluidStack(BuiltInRegistries.FLUID.byId(data.get(TANKS + tank * 2) & 0xFFFF), amount);
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        Slot slot = slots.get(index);
+        if (!slot.hasItem()) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem();
+        ItemStack original = stack.copy();
+        int own = type.slots();
+        if (index < own) {
+            if (!moveItemStackTo(stack, own, slots.size(), true)) return ItemStack.EMPTY;
+        } else if (!moveItemStackTo(stack, type.firstUpgrade(), own, false) && !moveItemStackTo(stack, 0, type.itemsIn, false)) {
+            int hotbar = slots.size() - 9;
+            if (index < hotbar ? !moveItemStackTo(stack, hotbar, slots.size(), false) : !moveItemStackTo(stack, own, hotbar, false))
+                return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
+        return original;
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return stillValid(ContainerLevelAccess.create(machine.getLevel(), machine.getBlockPos()), player, machine.getBlockState().getBlock());
+    }
+}

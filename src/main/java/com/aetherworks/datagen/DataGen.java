@@ -1,0 +1,152 @@
+package com.aetherworks.datagen;
+
+import com.aetherworks.Aetherworks;
+import com.aetherworks.registry.ModBlocks;
+import net.minecraft.advancements.Criterion;
+import net.minecraft.advancements.critereon.InventoryChangeTrigger;
+import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.DataGenerator;
+import net.minecraft.data.PackOutput;
+import net.minecraft.data.loot.BlockLootSubProvider;
+import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.RecipeProvider;
+import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
+import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.common.data.AdvancementProvider;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.neoforged.neoforge.common.data.LanguageProvider;
+import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+
+@EventBusSubscriber(modid = Aetherworks.MODID)
+public final class DataGen {
+    static final List<FeatureData> FEATURES = List.of(new MaterialData(), new MachineData(), new FluidData(), new NodeData(),
+            new CorruptionData(), new ForgeData(), new RitualData(), new EquipmentData(), new EntityData(), new WorldgenData(),
+            new ModularArmsData(), new GuideData());
+
+    @SubscribeEvent
+    static void gather(GatherDataEvent event) {
+        DataGenerator gen = event.getGenerator();
+        PackOutput out = gen.getPackOutput();
+        ExistingFileHelper files = event.getExistingFileHelper();
+
+        var builtin = new DatapackBuiltinEntriesProvider(out, event.getLookupProvider(), new RegistrySetBuilder()
+                .add(Registries.CONFIGURED_FEATURE, c -> FEATURES.forEach(f -> f.configuredFeatures(c)))
+                .add(Registries.PLACED_FEATURE, c -> FEATURES.forEach(f -> f.placedFeatures(c)))
+                .add(Registries.DAMAGE_TYPE, c -> FEATURES.forEach(f -> f.damageTypes(c)))
+                .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, c -> FEATURES.forEach(f -> f.biomeModifiers(c))), Set.of(Aetherworks.MODID));
+        gen.addProvider(event.includeServer(), builtin);
+        CompletableFuture<HolderLookup.Provider> lookup = builtin.getRegistryProvider();
+
+        gen.addProvider(event.includeClient(), new BlockStateProvider(out, Aetherworks.MODID, files) {
+            @Override protected void registerStatesAndModels() { FEATURES.forEach(f -> f.blockStates(this)); }
+        });
+        gen.addProvider(event.includeClient(), new ItemModelProvider(out, Aetherworks.MODID, files) {
+            @Override protected void registerModels() { FEATURES.forEach(f -> f.itemModels(this)); }
+        });
+        gen.addProvider(event.includeClient(), new LanguageProvider(out, Aetherworks.MODID, "en_us") {
+            @Override protected void addTranslations() { FEATURES.forEach(f -> f.lang(this::add)); }
+        });
+        gen.addProvider(event.includeServer(), new RecipeProvider(out, lookup) {
+            @Override protected void buildRecipes(RecipeOutput output, HolderLookup.Provider registries) { FEATURES.forEach(f -> f.recipes(output, registries)); }
+        });
+
+        var blockTags = new BlockTagsProvider(out, lookup, Aetherworks.MODID, files) {
+            @Override
+            protected void addTags(HolderLookup.Provider provider) {
+                FEATURES.forEach(f -> f.tags(new Sink() {
+                    @Override public void block(TagKey<Block> tag, Block... blocks) { tag(tag).add(blocks); }
+                    @Override public void blockTag(TagKey<Block> tag, TagKey<Block> child) { tag(tag).addTag(child); }
+                }));
+            }
+        };
+        gen.addProvider(event.includeServer(), blockTags);
+        gen.addProvider(event.includeServer(), new IntrinsicHolderTagsProvider<Item>(out, Registries.ITEM, lookup,
+                item -> item.builtInRegistryHolder().key(), Aetherworks.MODID, files) {
+            @Override
+            protected void addTags(HolderLookup.Provider provider) {
+                FEATURES.forEach(f -> f.tags(new Sink() {
+                    @Override public void item(TagKey<Item> tag, ItemLike... items) { for (ItemLike i : items) tag(tag).add(i.asItem()); }
+                    @Override public void itemTag(TagKey<Item> tag, TagKey<Item> child) { tag(tag).addTag(child); }
+                }));
+            }
+        });
+        gen.addProvider(event.includeServer(), new IntrinsicHolderTagsProvider<EntityType<?>>(out, Registries.ENTITY_TYPE, lookup,
+                type -> type.builtInRegistryHolder().key(), Aetherworks.MODID, files) {
+            @Override
+            protected void addTags(HolderLookup.Provider provider) {
+                FEATURES.forEach(f -> f.tags(new Sink() {
+                    @Override public void entity(TagKey<EntityType<?>> tag, EntityType<?>... types) { tag(tag).add(types); }
+                }));
+            }
+        });
+
+        gen.addProvider(event.includeServer(), new LootTableProvider(out, Set.of(), List.of(
+                new LootTableProvider.SubProviderEntry(Blocks::new, LootContextParamSets.BLOCK),
+                new LootTableProvider.SubProviderEntry(registries -> consumer -> FEATURES.forEach(f ->
+                        f.entityLoot((type, table) -> consumer.accept(type.getDefaultLootTable(), table), registries)), LootContextParamSets.ENTITY)), lookup));
+        gen.addProvider(event.includeServer(), new AdvancementProvider(out, lookup, files, List.of(
+                (registries, saver, helper) -> FEATURES.forEach(f -> f.advancements(saver, registries)))));
+    }
+
+    private abstract static class Sink implements FeatureData.TagSink {
+        @Override public void block(TagKey<Block> tag, Block... blocks) {}
+        @Override public void item(TagKey<Item> tag, ItemLike... items) {}
+        @Override public void blockTag(TagKey<Block> tag, TagKey<Block> child) {}
+        @Override public void itemTag(TagKey<Item> tag, TagKey<Item> child) {}
+        @Override public void entity(TagKey<EntityType<?>> tag, EntityType<?>... types) {}
+    }
+
+    private static final class Blocks extends BlockLootSubProvider implements FeatureData.BlockLoot {
+        Blocks(HolderLookup.Provider registries) {
+            super(Set.of(), FeatureFlags.REGISTRY.allFlags(), registries);
+        }
+
+        @Override protected void generate() { FEATURES.forEach(f -> f.blockLoot(this)); }
+        @Override protected Iterable<Block> getKnownBlocks() { return ModBlocks.BLOCKS.getEntries().stream().map(DeferredHolder::get).<Block>map(b -> b).toList(); }
+        @Override public void dropSelf(Block block) { super.dropSelf(block); }
+        @Override public void dropOre(Block block, Item drop) { add(block, createOreDrop(block, drop)); }
+        @Override public void add(Block block, LootTable.Builder table) { super.add(block, table); }
+        @Override public HolderLookup.Provider registries() { return registries; }
+    }
+
+    // ---- Helpers for recipe unlock conditions ----
+
+    public static Criterion<?> has(ItemLike item) {
+        return InventoryChangeTrigger.TriggerInstance.hasItems(item);
+    }
+
+    public static Criterion<?> has(TagKey<Item> tag) {
+        return InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(tag));
+    }
+
+    public static String name(ItemLike item) {
+        return BuiltInRegistries.ITEM.getKey(item.asItem()).getPath();
+    }
+
+    private DataGen() {}
+}

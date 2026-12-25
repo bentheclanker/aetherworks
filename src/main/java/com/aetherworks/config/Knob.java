@@ -1,0 +1,73 @@
+package com.aetherworks.config;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/** Every tunable multiplier, with its value for each preset. Only CUSTOM reads the config value itself. */
+public enum Knob {
+    // Per-world (server config)
+    MACHINE_SPEED("machines", 1.5, 1.0, 0.75, "How fast machines work."),
+    ENERGY_USE("machines", 0.6, 1.0, 1.4, "How much aether machines use."),
+    GENERATOR_OUTPUT("machines", 1.5, 1.0, 0.8, "How much aether generators and node taps produce."),
+    SLURRY_YIELD("fluids", 1.25, 1.0, 0.85, "How much clean slurry washing produces."),
+    SLUDGE_AMOUNT("fluids", 0.5, 1.0, 1.5, "How much Aether Sludge washing produces."),
+    PIPE_RATE("fluids", 2.0, 1.0, 1.0, "How much items and fluid pipes move at a time."),
+    PUMP_RATE("fluids", 2.0, 1.0, 0.75, "How fast pumps work."),
+    NODE_REGEN("nodes", 1.5, 1.0, 0.7, "How fast nodes regain aether."),
+    NODE_DEGRADATION("nodes", 0.4, 1.0, 2.0, "How likely an over-drained node is to degrade."),
+    CORRUPTION_GAIN("corruption", 0.5, 1.0, 1.6, "How much corruption is produced."),
+    CORRUPTION_SPREAD("corruption", 0.5, 1.0, 1.5, "How fast corruption spreads to nearby chunks."),
+    CORRUPTION_DECAY("corruption", 1.5, 1.0, 0.6, "How fast corruption fades naturally."),
+    CORRUPTION_DAMAGE("corruption", 0.5, 1.0, 1.5, "How much severe corruption hurts players."),
+    MOB_HEALTH("combat", 0.8, 1.0, 1.4, "Health of Aetherworks mobs."),
+    MOB_DAMAGE("combat", 0.7, 1.0, 1.4, "Damage of Aetherworks mobs."),
+    BOSS_HEALTH("combat", 0.7, 1.0, 1.6, "Health of the Hollow Engineer."),
+    BOSS_DAMAGE("combat", 0.7, 1.0, 1.5, "Damage of the Hollow Engineer."),
+    // Shared by all worlds (common config), because world generation loads before per-world settings
+    ORE_FREQUENCY("worldgen", 1.4, 1.0, 0.75, "How often ore veins generate. New chunks only."),
+    VEIN_SIZE("worldgen", 1.2, 1.0, 0.85, "Size of ore veins. New chunks only."),
+    NODE_FREQUENCY("worldgen", 1.5, 1.0, 0.7, "How often aether nodes generate. New chunks only.");
+
+    public final String section;
+    private final double relaxed, challenging, hardcore;
+    public final String description;
+    ModConfigSpec.DoubleValue value;
+
+    Knob(String section, double relaxed, double challenging, double hardcore, String description) {
+        this.section = section;
+        this.relaxed = relaxed;
+        this.challenging = challenging;
+        this.hardcore = hardcore;
+        this.description = description;
+    }
+
+    public boolean isCommon() {
+        return section.equals("worldgen");
+    }
+
+    public double forPreset(Preset preset) {
+        return switch (preset) {
+            case RELAXED -> relaxed;
+            case CHALLENGING -> challenging;
+            case HARDCORE -> hardcore;
+            case CUSTOM -> value.get();
+        };
+    }
+
+    public double get() {
+        ModConfigSpec spec = isCommon() ? AetherConfig.COMMON_SPEC : AetherConfig.SERVER_SPEC;
+        if (!spec.isLoaded()) return challenging;
+        return forPreset(isCommon() ? AetherConfig.GLOBAL_PRESET.get() : AetherConfig.PRESET.get());
+    }
+
+    public int scale(int base) {
+        return base <= 0 ? 0 : Math.max(1, (int) Math.round(base * get()));
+    }
+
+    /** Camel-case key used in the config file, e.g. machineSpeed. */
+    public String key() {
+        StringBuilder sb = new StringBuilder();
+        for (String part : name().toLowerCase(java.util.Locale.ROOT).split("_"))
+            sb.append(sb.isEmpty() ? part : Character.toUpperCase(part.charAt(0)) + part.substring(1));
+        return sb.toString();
+    }
+}
