@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "aetherworks:aether_salt_dust"
+    },
+    {
+      "tag": "c:dusts/silver"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:cleansing_salt"
+  }
+}

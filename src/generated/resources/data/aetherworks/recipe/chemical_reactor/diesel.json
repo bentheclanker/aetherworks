@@ -1,0 +1,26 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:catalyst_bed"
+  },
+  "corruption": 0.1,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:hydrogen"
+    },
+    {
+      "amount": 200,
+      "fluid": "aetherworks:residue"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 160,
+      "id": "aetherworks:diesel"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 100
+}

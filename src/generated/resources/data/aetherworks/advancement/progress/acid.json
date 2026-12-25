@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/reactor_chem",
+  "criteria": {
+    "sulfuric_acid_bucket": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:sulfuric_acid_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.acid.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:sulfuric_acid_bucket"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.acid"
+    }
+  },
+  "requirements": [
+    [
+      "sulfuric_acid_bucket"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

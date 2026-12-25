@@ -1,0 +1,42 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/aluminum"
+        },
+        {
+          "tag": "c:dusts/aluminum"
+        }
+      ],
+      "count": 6
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/copper"
+        },
+        {
+          "tag": "c:dusts/copper"
+        }
+      ],
+      "count": 1
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/magnesium"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 8,
+      "id": "aetherworks:duralumin_ingot"
+    }
+  ],
+  "time": 320
+}

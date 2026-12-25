@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "aetherworks:dawnglass_crystal"
+    },
+    "E": {
+      "item": "aetherworks:etched_circuit"
+    },
+    "G": {
+      "item": "aetherworks:gloam_resin_sheet"
+    },
+    "R": {
+      "item": "aetherworks:resonant_silicon_crystal"
+    },
+    "W": {
+      "item": "aetherworks:leygold_wire"
+    }
+  },
+  "pattern": [
+    "RDR",
+    "WEW",
+    "G G"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:resonant_circuit"
+  }
+}

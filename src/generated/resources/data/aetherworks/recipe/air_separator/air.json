@@ -1,0 +1,16 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 30,
+  "fluid_outputs": [
+    {
+      "amount": 400,
+      "id": "aetherworks:nitrogen"
+    },
+    {
+      "amount": 100,
+      "id": "aetherworks:oxygen"
+    }
+  ],
+  "machine": "air_separator",
+  "time": 100
+}

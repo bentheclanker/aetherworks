@@ -32,6 +32,13 @@
     "aetherworks:forge_port",
     "aetherworks:forge_vent",
     "aetherworks:plant_casing",
-    "aetherworks:plant_port"
+    "aetherworks:plant_port",
+    "aetherworks:pumpjack",
+    "aetherworks:refinery",
+    "aetherworks:ember_coil",
+    "aetherworks:fraction_tray",
+    "aetherworks:washing_tray",
+    "aetherworks:cracking_tray",
+    "aetherworks:flare_stack"
   ]
 }

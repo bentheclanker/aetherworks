@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "G": {
+      "item": "aetherworks:rubber_gasket"
+    },
+    "M": {
+      "item": "aetherworks:aether_motor"
+    },
+    "P": {
+      "item": "aetherworks:steel_plate"
+    },
+    "R": {
+      "item": "aetherworks:emberbronze_rod"
+    }
+  },
+  "pattern": [
+    "PMP",
+    "RFR",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:fuel_engine"
+  }
+}

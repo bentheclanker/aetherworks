@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "aetherworks:membrane"
+    },
+    "H": {
+      "item": "aetherworks:hushsteel_plate"
+    },
+    "L": {
+      "tag": "c:plates/lead"
+    },
+    "M": {
+      "tag": "c:ingots/manganese"
+    },
+    "S": {
+      "item": "aetherworks:aether_salt_dust"
+    },
+    "W": {
+      "item": "aetherworks:leygold_wire"
+    }
+  },
+  "pattern": [
+    "LWL",
+    "SMS",
+    "HBH"
+  ],
+  "result": {
+    "count": 2,
+    "id": "aetherworks:storage_cell"
+  }
+}

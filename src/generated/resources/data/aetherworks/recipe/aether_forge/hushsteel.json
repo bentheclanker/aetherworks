@@ -1,0 +1,41 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 3.0,
+  "energy": 200,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "item": "aetherworks:steel_ingot"
+        },
+        {
+          "item": "aetherworks:steel_dust"
+        }
+      ],
+      "count": 2
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/tungsten"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:umbra_shard"
+    }
+  ],
+  "machine": "aether_forge",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:hushsteel_ingot"
+    }
+  ],
+  "time": 1800
+}

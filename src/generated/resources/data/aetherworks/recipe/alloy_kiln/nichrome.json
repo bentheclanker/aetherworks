@@ -1,0 +1,30 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/nickel"
+        },
+        {
+          "tag": "c:dusts/nickel"
+        }
+      ],
+      "count": 4
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/chromium"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 5,
+      "id": "aetherworks:nichrome_ingot"
+    }
+  ],
+  "time": 200
+}

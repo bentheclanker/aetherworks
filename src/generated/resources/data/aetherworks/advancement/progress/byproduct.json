@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/acid",
+  "criteria": {
+    "chromium_nugget": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:chromium_nugget"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.byproduct.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:chromium_nugget"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.byproduct"
+    }
+  },
+  "requirements": [
+    [
+      "chromium_nugget"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

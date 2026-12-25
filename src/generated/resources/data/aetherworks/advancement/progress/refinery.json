@@ -1,0 +1,60 @@
+{
+  "parent": "aetherworks:progress/oil",
+  "criteria": {
+    "ember_coil": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:ember_coil"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "fraction_tray": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:fraction_tray"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "refinery": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:refinery"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.refinery.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:refinery"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.refinery"
+    }
+  },
+  "requirements": [
+    [
+      "refinery"
+    ],
+    [
+      "ember_coil"
+    ],
+    [
+      "fraction_tray"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "c:gears/bronze"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "M": {
+      "tag": "aetherworks:belt_material"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "MMM",
+    "IGI",
+    " R "
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:conveyor_belt"
+  }
+}

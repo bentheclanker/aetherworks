@@ -190,7 +190,7 @@ final class ChemistryData implements FeatureData {
         t.accept("gasket", "Tight machines need rubber. Until you have oil, make it from slime and sulphur in the Alloy Kiln.");
         t.accept("reactor", "Its lowest slot is for a Catalyst Bed, which some reactions need and none use up.");
         t.accept("electrolyser", "Splits water with an iron rod in its lowest slot, and salt water with a copper plate. Neither wears out.");
-        t.accept("separator", "Needs nothing but aether. It takes nitrogen and oxygen from the air.");
+        t.accept("separator", "Needs nothing but aether. It takes nitrogen and oxygen from the air. Its slot can stay empty.");
         t.accept("one_job", "Give each machine one job. If it holds the ingredients of two recipes, it picks the one that uses more, and starts the other as soon as something runs out. Filters on its pipes prevent that.");
         t.accept("full", "A full tank stops a machine, even if you do not want what is in it. Send spare oxygen, nitrogen or hydrogen into a Fluid Drain, where it does no harm.");
 

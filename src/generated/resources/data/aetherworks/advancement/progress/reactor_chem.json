@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/infuser",
+  "criteria": {
+    "chemical_reactor": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:chemical_reactor"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.reactor_chem.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:chemical_reactor"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.reactor_chem"
+    }
+  },
+  "requirements": [
+    [
+      "chemical_reactor"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:gems/fluorite"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:lumen_shard"
+    },
+    {
+      "count": 1,
+      "tag": "c:glass_blocks/cheap"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:dawnglass_crystal"
+    }
+  ],
+  "time": 200
+}

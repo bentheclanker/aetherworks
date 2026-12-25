@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 8,
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "count": 1,
+      "tag": "c:dusts/caustic_soda"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:aluminum_dust"
+    }
+  ],
+  "time": 200
+}

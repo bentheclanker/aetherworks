@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/infuser",
+  "criteria": {
+    "ley_sounder": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:ley_sounder"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.sounder.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:ley_sounder"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.sounder"
+    }
+  },
+  "requirements": [
+    [
+      "ley_sounder"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

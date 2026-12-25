@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:tide_shard"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:tideglass_crystal"
+    }
+  ],
+  "time": 200
+}

@@ -29,21 +29,31 @@ import com.aetherworks.oil.refinery.RefiningRecipe;
 import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModItems;
+import com.aetherworks.structure.PlantBlockEntity;
 import com.aetherworks.structure.PlantControllerBlock;
 import com.aetherworks.structure.PortBlockEntity;
 import com.aetherworks.structure.PortMode;
 import com.aetherworks.structure.StructureContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.levelgen.GenerationStep;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -130,6 +140,50 @@ public final class OilTests {
         helper.succeed();
     }
 
+    /** Asked for the middle of a field that the seed made, far away, and for the chunk next to it. */
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void seepsMarkTheMiddleOfAField(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // The test world is kept from run to run, so each looks somewhere else.
+        RandomSource random = RandomSource.create();
+        OilField field = OilFields.near(level, new ChunkPos(20_000 + random.nextInt(20_000), 20_000 + random.nextInt(20_000)), 40).getFirst();
+        ChunkPos middle = new ChunkPos(field.x(), field.z()), beside = new ChunkPos(field.x() + 1, field.z());
+        var generator = level.getChunkSource().getGenerator();
+        // The test world is flat and skips this step of making land, so what ordinary land would do is done by hand.
+        var seep = level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE).getHolderOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, Aetherworks.id("oil_seep")));
+        var steps = level.registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS).getGenerationSettings().features();
+        helper.assertTrue(steps.get(GenerationStep.Decoration.LOCAL_MODIFICATIONS.ordinal()).contains(seep), "plains have no seeps");
+        for (ChunkPos chunk : List.of(middle, beside)) {
+            level.getChunk(chunk.x, chunk.z);
+            int before = tarSand(level, chunk);
+            boolean placed = seep.value().place(level, generator, random, chunk.getWorldPosition());
+            int found = tarSand(level, chunk);
+            if (chunk == beside) helper.assertTrue(!placed && found == 0 && before == 0, "tar sand beside the middle: " + found);
+            else helper.assertTrue(placed && found - before >= 12 && found - before <= 24, found - before + " tar sand above the middle");
+        }
+        helper.succeed();
+    }
+
+    /** On the surface. The world may have placed its own there already. */
+    private static int tarSand(ServerLevel level, ChunkPos chunk) {
+        int found = 0;
+        for (int x = chunk.getMinBlockX(); x <= chunk.getMaxBlockX(); x++) for (int z = chunk.getMinBlockZ(); z <= chunk.getMaxBlockZ(); z++)
+            if (level.getBlockState(new BlockPos(x, level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) - 1, z)).is(OilContent.TAR_SAND)) found++;
+        return found;
+    }
+
+    @GameTest(template = "arena")
+    public static void soundersAreChargedAndNeedIt(GameTestHelper helper) {
+        ItemStack sounder = new ItemStack(OilContent.LEY_SOUNDER.get());
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sounder);
+        helper.assertFalse(sounder.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction(), "an empty sounder works");
+        var energy = sounder.getCapability(Capabilities.EnergyStorage.ITEM);
+        for (int i = 0; i < 3; i++) helper.assertValueEqual(energy.receiveEnergy(1_000_000, false), LeySounderItem.CHARGE_RATE, "aether taken at once");
+        helper.assertTrue(sounder.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction() && player.isUsingItem(), "a charged sounder does not work");
+        helper.succeed();
+    }
+
     @GameTest(template = "arena_large")
     public static void fieldsAreSaved(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
@@ -149,12 +203,19 @@ public final class OilTests {
 
     // ---- Pumpjack ----
 
+    /** Only a few structures are looked at in each tick, and with many tests at once a new one may have to wait. */
+    private static <T extends PlantBlockEntity> T checked(GameTestHelper helper, BlockPos pos) {
+        T plant = helper.getBlockEntity(pos);
+        plant.check();
+        return plant;
+    }
+
     /** The three blocks behind the wellhead and the post, then the wellhead itself. */
     private static PumpjackBlockEntity pumpjack(GameTestHelper helper, BlockPos pos, Direction facing) {
         for (char letter : new char[]{'C', 'S', 'P'}) for (BlockPos at : PumpjackBlockEntity.PATTERN.positions(pos, facing, 0, letter))
             helper.setBlock(at, letter == 'P' ? StructureContent.PLANT_PORT.get() : StructureContent.PLANT_CASING.get());
         helper.setBlock(pos, OilContent.PUMPJACK.get().defaultBlockState().setValue(PlantControllerBlock.FACING, facing));
-        return helper.getBlockEntity(pos);
+        return checked(helper, pos);
     }
 
     private static ItemStack pipes(int count) {
@@ -508,7 +569,7 @@ public final class OilTests {
         trays(helper, POS, facing, trays);
         helper.setBlock(top(POS, facing, trays.length), flare ? OilContent.FLARE_STACK.get() : StructureContent.PLANT_CASING.get());
         helper.setBlock(POS, OilContent.REFINERY.get().defaultBlockState().setValue(PlantControllerBlock.FACING, facing));
-        return helper.getBlockEntity(POS);
+        return checked(helper, POS);
     }
 
     private static Block[] tower(int fraction, Block... more) {
@@ -652,7 +713,7 @@ public final class OilTests {
             helper.setBlock(flare, StructureContent.PLANT_CASING.get());
             helper.setBlock(POS, OilContent.REFINERY.get().defaultBlockState().setValue(PlantControllerBlock.FACING, Direction.NORTH));
         }).thenExecuteAfter(3, () -> {
-            RefineryBlockEntity plain = helper.getBlockEntity(POS);
+            RefineryBlockEntity plain = checked(helper, POS);
             FluidTank gas = plain.products.getFirst();
             gas.fill(OilFluids.PETROLEUM_GAS.stack(gas.getCapacity()), FluidAction.EXECUTE);
             plain.crude.fill(OilFluids.CRUDE_OIL.stack(1000), FluidAction.EXECUTE);
@@ -671,6 +732,7 @@ public final class OilTests {
             helper.assertValueEqual(tower.crude.getCapacity(), 32_000, "room with 8 trays");
             tower.crude.fill(OilFluids.CRUDE_OIL.stack(32_000), FluidAction.EXECUTE);
             helper.setBlock(middle, StructureContent.PLANT_CASING.get());
+            tower.check();
         }).thenExecuteAfter(3, () -> {
             helper.assertTrue(tower.formed() && tower.repeats() == 3 && tower.crude.getCapacity() == 22_000, "did not shrink to 3 trays: " + tower.repeats());
             helper.assertValueEqual(tower.crude.getFluidAmount(), 32_000, "crude oil in the shorter tower");
@@ -715,7 +777,9 @@ public final class OilTests {
             left[0] = tower.crude.getFluidAmount();
             helper.assertTrue(left[0] < 20_000, "does not work by itself: " + tower.status());
             helper.setBlock(tray, Blocks.AIR);
-        }).thenExecuteAfter(2, () -> left[0] = tower.crude.getFluidAmount()).thenExecuteAfter(20, () -> {
+            tower.check();
+            left[0] = tower.crude.getFluidAmount();
+        }).thenExecuteAfter(20, () -> {
             helper.assertTrue(!tower.formed() && tower.crude.getFluidAmount() == left[0], "goes on with a tray missing");
             tower.tanks().forEach(tank -> tank.drain(Integer.MAX_VALUE, FluidAction.EXECUTE));
             tower.items.setStackInSlot(RefineryBlockEntity.SODA, new ItemStack(MaterialItems.item(AetherMaterial.CAUSTIC_SODA, Form.DUST), 7));

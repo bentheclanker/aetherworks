@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 400,
+      "fluid": "aetherworks:aqua_aetheris"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1600,
+      "id": "aetherworks:clean_aetherium_slurry"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "tag": "c:crushed_ores/aetherium"
+    }
+  ],
+  "machine": "leaching_vat",
+  "time": 320
+}

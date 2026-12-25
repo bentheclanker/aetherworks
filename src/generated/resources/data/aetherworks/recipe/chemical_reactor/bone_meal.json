@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 300,
+      "fluid": "aetherworks:hydrogen"
+    },
+    {
+      "amount": 100,
+      "fluid": "aetherworks:nitrogen"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:dusts/sulfur"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 8,
+      "id": "minecraft:bone_meal"
+    }
+  ],
+  "time": 100
+}

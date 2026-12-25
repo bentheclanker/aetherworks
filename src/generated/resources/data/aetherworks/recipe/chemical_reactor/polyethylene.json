@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:ethylene"
+    },
+    {
+      "amount": 50,
+      "fluid": "aetherworks:oxygen"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:nuggets/aluminum"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:polyethylene_sheet"
+    }
+  ],
+  "time": 100
+}

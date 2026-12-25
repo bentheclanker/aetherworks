@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "tag": "c:gems/fluorite"
+    },
+    "P": {
+      "item": "aetherworks:pyrelith_crystal"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "T": {
+      "tag": "c:plates/titanium"
+    }
+  },
+  "pattern": [
+    "SPS",
+    "TFT",
+    " P "
+  ],
+  "result": {
+    "count": 2,
+    "id": "aetherworks:catalyst_bed"
+  }
+}

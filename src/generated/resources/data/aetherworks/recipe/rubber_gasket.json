@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": {
+      "tag": "c:nuggets/iron"
+    },
+    "R": {
+      "tag": "c:sheets/rubber"
+    }
+  },
+  "pattern": [
+    " R ",
+    "RNR",
+    " R "
+  ],
+  "result": {
+    "count": 4,
+    "id": "aetherworks:rubber_gasket"
+  }
+}

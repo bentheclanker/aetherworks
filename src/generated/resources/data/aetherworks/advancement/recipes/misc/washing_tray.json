@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fraction_tray": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:fraction_tray"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:washing_tray"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fraction_tray"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:washing_tray"
+    ]
+  }
+}

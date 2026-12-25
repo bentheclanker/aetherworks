@@ -1,0 +1,42 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "item": "aetherworks:steel_ingot"
+        },
+        {
+          "item": "aetherworks:steel_dust"
+        }
+      ],
+      "count": 6
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/chromium"
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/nickel"
+        },
+        {
+          "tag": "c:dusts/nickel"
+        }
+      ],
+      "count": 1
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 8,
+      "id": "aetherworks:stainless_steel_ingot"
+    }
+  ],
+  "time": 320
+}

@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "minecraft:logs"
+    },
+    {
+      "count": 1,
+      "tag": "c:dusts/caustic_soda"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 12,
+      "id": "minecraft:paper"
+    }
+  ],
+  "time": 100
+}

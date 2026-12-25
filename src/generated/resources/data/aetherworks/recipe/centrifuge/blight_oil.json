@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 1.0,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:blight_oil"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 800,
+      "id": "aetherworks:crude_oil"
+    }
+  ],
+  "machine": "centrifuge",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:umbra_shard"
+    }
+  ],
+  "time": 200
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "aetherworks:conveyor_belt"
+    },
+    "D": {
+      "tag": "c:plates/duralumin"
+    },
+    "G": {
+      "item": "aetherworks:starbrass_gear"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "BRB",
+    "DGD",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:belt_splitter"
+  }
+}

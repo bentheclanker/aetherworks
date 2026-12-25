@@ -1,0 +1,24 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:hydrogen"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "c:dusts/tungsten"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:tungsten_ingot"
+    }
+  ],
+  "time": 200
+}

@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 60,
+  "inputs": [
+    {
+      "count": 3,
+      "tag": "c:dusts/titanium"
+    },
+    {
+      "count": 1,
+      "tag": "c:nuggets/magnesium"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:titanium_ingot"
+    }
+  ],
+  "time": 240
+}

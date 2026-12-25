@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_aether_salt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:aether_salt_dust"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:cleansing_salt_aether"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aether_salt"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:cleansing_salt_aether"
+    ]
+  }
+}

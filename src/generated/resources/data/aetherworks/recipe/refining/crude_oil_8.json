@@ -1,0 +1,31 @@
+{
+  "type": "aetherworks:refining",
+  "corruption": 0.06,
+  "input": {
+    "amount": 100,
+    "fluid": "aetherworks:crude_oil"
+  },
+  "min_trays": 8,
+  "outputs": [
+    {
+      "amount": 14,
+      "id": "aetherworks:petroleum_gas"
+    },
+    {
+      "amount": 27,
+      "id": "aetherworks:naphtha"
+    },
+    {
+      "amount": 37,
+      "id": "aetherworks:diesel"
+    },
+    {
+      "amount": 8,
+      "id": "aetherworks:lubricant"
+    },
+    {
+      "amount": 14,
+      "id": "aetherworks:residue"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "aetherworks:conveyor_belt"
+    },
+    "G": {
+      "item": "aetherworks:starbrass_gear"
+    },
+    "M": {
+      "item": "aetherworks:aether_motor"
+    },
+    "R": {
+      "tag": "c:sheets/rubber"
+    },
+    "Z": {
+      "item": "aetherworks:zephyrite_crystal"
+    }
+  },
+  "pattern": [
+    "BZB",
+    "RMR",
+    "BGB"
+  ],
+  "result": {
+    "count": 4,
+    "id": "aetherworks:fast_conveyor_belt"
+  }
+}

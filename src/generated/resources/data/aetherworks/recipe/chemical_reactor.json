@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "G": {
+      "item": "aetherworks:rubber_gasket"
+    },
+    "P": {
+      "tag": "c:plates/lead"
+    },
+    "U": {
+      "item": "minecraft:cauldron"
+    }
+  },
+  "pattern": [
+    "PUP",
+    "GFG",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:chemical_reactor"
+  }
+}

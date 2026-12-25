@@ -93,6 +93,18 @@
     "aetherworks:ritual_pedestal",
     "aetherworks:plant_casing",
     "aetherworks:plant_port",
-    "aetherworks:aetherglass"
+    "aetherworks:aetherglass",
+    "aetherworks:pumpjack",
+    "aetherworks:refinery",
+    "aetherworks:ember_coil",
+    "aetherworks:fraction_tray",
+    "aetherworks:washing_tray",
+    "aetherworks:cracking_tray",
+    "aetherworks:flare_stack",
+    "aetherworks:conveyor_belt",
+    "aetherworks:fast_conveyor_belt",
+    "aetherworks:belt_loader",
+    "aetherworks:belt_splitter",
+    "aetherworks:belt_sorter"
   ]
 }

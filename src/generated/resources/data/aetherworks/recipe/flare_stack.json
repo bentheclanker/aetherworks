@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "minecraft:flint_and_steel"
+    },
+    "P": {
+      "item": "aetherworks:fluid_pipe"
+    },
+    "S": {
+      "item": "aetherworks:steel_plate"
+    }
+  },
+  "pattern": [
+    "SFS",
+    "S S",
+    "SPS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:flare_stack"
+  }
+}

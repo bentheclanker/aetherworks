@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "aetherworks:aether_core"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "G": {
+      "item": "aetherworks:starbrass_gear"
+    },
+    "R": {
+      "item": "aetherworks:resonant_silicon_crystal"
+    },
+    "W": {
+      "item": "aetherworks:leygold_wire"
+    }
+  },
+  "pattern": [
+    "WRW",
+    "GAG",
+    "WCW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:ley_sounder"
+  }
+}

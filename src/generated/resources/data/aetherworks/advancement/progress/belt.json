@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/machine_frame",
+  "criteria": {
+    "conveyor_belt": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:conveyor_belt"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.belt.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:conveyor_belt"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.belt"
+    }
+  },
+  "requirements": [
+    [
+      "conveyor_belt"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

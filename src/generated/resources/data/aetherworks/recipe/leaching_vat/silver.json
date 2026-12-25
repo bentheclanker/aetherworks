@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 400,
+      "fluid": "aetherworks:sulfuric_acid"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1600,
+      "id": "aetherworks:clean_silver_slurry"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "tag": "c:crushed_ores/silver"
+    }
+  ],
+  "machine": "leaching_vat",
+  "time": 320
+}

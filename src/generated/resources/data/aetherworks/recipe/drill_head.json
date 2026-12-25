@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": {
+      "tag": "c:ingots/manganese"
+    },
+    "R": {
+      "tag": "c:rods/titanium"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "T": {
+      "tag": "c:ingots/tungsten"
+    }
+  },
+  "pattern": [
+    "SRS",
+    "TMT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:drill_head"
+  }
+}

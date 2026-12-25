@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:iron_rod"
+  },
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "aetherworks:hydrogen"
+    },
+    {
+      "amount": 500,
+      "id": "aetherworks:oxygen"
+    }
+  ],
+  "machine": "electrolyser",
+  "time": 200
+}

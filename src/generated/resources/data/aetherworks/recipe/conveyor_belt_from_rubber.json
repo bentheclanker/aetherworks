@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "c:gears/bronze"
+    },
+    "M": {
+      "tag": "c:sheets/rubber"
+    },
+    "P": {
+      "tag": "c:plates/aluminum"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "MMM",
+    "PGP",
+    " R "
+  ],
+  "result": {
+    "count": 16,
+    "id": "aetherworks:conveyor_belt"
+  }
+}

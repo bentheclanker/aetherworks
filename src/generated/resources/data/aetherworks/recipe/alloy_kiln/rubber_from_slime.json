@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:dusts/sulfur"
+    },
+    {
+      "count": 4,
+      "item": "minecraft:slime_ball"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:rubber_sheet"
+    }
+  ],
+  "time": 160
+}

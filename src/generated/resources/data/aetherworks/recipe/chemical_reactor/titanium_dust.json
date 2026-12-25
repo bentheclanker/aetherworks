@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:hydrogen"
+    },
+    {
+      "amount": 500,
+      "fluid": "aetherworks:chlorine"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "c:crushed_ores/titanium"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:titanium_dust"
+    }
+  ],
+  "time": 200
+}

@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "c:dusts/salt"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:aether_salt_dust"
+    }
+  ],
+  "time": 100
+}

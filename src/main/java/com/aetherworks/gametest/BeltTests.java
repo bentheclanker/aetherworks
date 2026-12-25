@@ -184,17 +184,37 @@ public final class BeltTests {
     @GameTest(template = "arena")
     public static void beltsCarryWhatTheGuideSays(GameTestHelper helper) {
         for (BeltBlock block : List.of(BeltContent.BELT.get(), BeltContent.FAST_BELT.get())) {
+            Line line = new Line().east(block, 40);
+            for (int i = 0; i < 40; i++) {
+                for (BeltBlockEntity belt : line.belts) line.engine.drop(belt, stones(16));
+                line.run(10);
+            }
+            int arrived = 0;
+            for (int i = 0; i < 100; i++) {
+                line.run(1);
+                ItemStack out = line.takeArrived(line.last());
+                if (out != null) arrived += out.getCount();
+            }
+            int expected = 5 * 20 * block.speed / GAP * 16;
+            helper.assertTrue(Math.abs(arrived - expected) <= 16, arrived + " items in 5 seconds instead of " + expected);
+        }
+        helper.succeed();
+    }
+
+    /** What is dropped on a moving belt starts on whole ticks, so some of the gaps stay a little wider than they need to be. */
+    @GameTest(template = "arena")
+    public static void feedingAnOpenLineKeepsItNearlyFull(GameTestHelper helper) {
+        for (BeltBlock block : List.of(BeltContent.BELT.get(), BeltContent.FAST_BELT.get())) {
             Line line = new Line().east(block, 8);
-            int[] arrived = {0};
+            int arrived = 0;
             for (int i = 0; i < 900; i++) {
                 line.engine.drop(line.belts.getFirst(), stones(16));
                 line.run(1);
                 ItemStack out = line.takeArrived(line.last());
-                if (out != null && i >= 500) arrived[0] += out.getCount();
+                if (out != null && i >= 500) arrived += out.getCount();
             }
-            // 400 ticks are 20 seconds.
             int expected = 20 * 20 * block.speed / GAP * 16;
-            helper.assertTrue(Math.abs(arrived[0] - expected) <= 32, arrived[0] + " items in 20 seconds instead of " + expected);
+            helper.assertTrue(arrived <= expected + 16 && arrived >= expected * 0.98, arrived + " items in 20 seconds of at most " + expected);
         }
         helper.succeed();
     }
@@ -249,6 +269,32 @@ public final class BeltTests {
             helper.assertTrue(a + b > 300, "only " + (a + b) + " piles arrived");
             helper.assertTrue(Math.abs(a - b) <= (a + b) / 10, a + " piles from the side and " + b + (behind ? " from behind" : " from the other side"));
         }
+        helper.succeed();
+    }
+
+    /** A chain that is due to run in the tick in which it gets a pile must not go to sleep over it. */
+    @GameTest(template = "arena")
+    public static void pilesThatArriveWhileAChainRunsMoveOn(GameTestHelper helper) {
+        Line line = new Line();
+        for (int x = 0; x < 3; x++) line.put(x, 0, Direction.EAST);
+        BeltBlockEntity side = line.put(1, -1, Direction.SOUTH);
+        line.engine.remove(side);
+        line.engine.add(side);
+        line.engine.drop(side, stones(5));
+        line.run(20);
+        // Joined again with the pile at its end: this belt runs first, then the line it feeds.
+        for (int i = 0; i < 2; i++) {
+            line.engine.remove(side);
+            if (i == 0) line.engine.drop(line.belts.getFirst(), stones(1));
+            line.run(60);
+            line.engine.add(side);
+            if (side.piles().isEmpty()) line.engine.drop(side, stones(5));
+            line.run(60);
+            helper.assertTrue(side.piles().isEmpty(), "a pile is stuck at the side");
+        }
+        List<Pile> end = line.belts.get(2).piles();
+        for (int i = 0; i < end.size(); i++) helper.assertValueEqual(end.get(i).pos(), END - i * GAP, "place of pile " + i);
+        helper.assertValueEqual(line.belts.get(0).count() + line.belts.get(1).count(), 0, "items that did not reach the end");
         helper.succeed();
     }
 
@@ -764,7 +810,8 @@ public final class BeltTests {
         BlockPos[] missing = {null};
         helper.onEachTick(() -> {
             long tick = helper.getTick();
-            if (tick < 3) return;
+            // A test that succeeds clears away what lies about, maybe before this runs in the same tick.
+            if (tick < 3 || tick >= 2100) return;
             if (tick < 1500 && tick % 9 == 0) {
                 BlockPos at = places.get(random.nextInt(places.size()));
                 if (helper.getLevel().getBlockEntity(helper.absolutePos(at)) instanceof BeltBlockEntity belt && helper.getBlockState(at).getBlock() instanceof BeltBlock)

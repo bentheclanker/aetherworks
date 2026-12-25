@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "minecraft:water"
+    },
+    {
+      "amount": 500,
+      "fluid": "aetherworks:oxygen"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "aetherworks:sulfuric_acid"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:dusts/sulfur"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 100
+}

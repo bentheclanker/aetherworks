@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:aqua_aetheris"
+    },
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:aether_sludge"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 900,
+      "id": "minecraft:water"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:aetherium_dust"
+    }
+  ],
+  "time": 200
+}

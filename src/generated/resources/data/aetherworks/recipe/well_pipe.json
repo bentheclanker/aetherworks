@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "item": "aetherworks:steel_plate"
+    },
+    "R": {
+      "tag": "c:rods/iron"
+    }
+  },
+  "pattern": [
+    "P P",
+    "PRP",
+    "P P"
+  ],
+  "result": {
+    "count": 4,
+    "id": "aetherworks:well_pipe"
+  }
+}

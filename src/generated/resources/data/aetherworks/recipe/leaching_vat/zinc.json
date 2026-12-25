@@ -1,0 +1,31 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 400,
+      "fluid": "aetherworks:sulfuric_acid"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1600,
+      "id": "aetherworks:clean_zinc_slurry"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "tag": "c:crushed_ores/zinc"
+    }
+  ],
+  "machine": "leaching_vat",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:manganese_nugget"
+    }
+  ],
+  "time": 320
+}

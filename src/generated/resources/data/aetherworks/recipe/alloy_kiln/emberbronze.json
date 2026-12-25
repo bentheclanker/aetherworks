@@ -1,0 +1,30 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/bronze"
+        },
+        {
+          "tag": "c:dusts/bronze"
+        }
+      ],
+      "count": 3
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:pyrelith_crystal"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:emberbronze_ingot"
+    }
+  ],
+  "time": 120
+}

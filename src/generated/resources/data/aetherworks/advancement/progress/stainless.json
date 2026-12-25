@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/byproduct",
+  "criteria": {
+    "stainless_steel_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:stainless_steel_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.stainless.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:stainless_steel_ingot"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.stainless"
+    }
+  },
+  "requirements": [
+    [
+      "stainless_steel_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

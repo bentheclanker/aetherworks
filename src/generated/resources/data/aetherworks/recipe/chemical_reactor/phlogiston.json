@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:hydrogen"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "aetherworks:phlogiston"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:pyrelith_crystal"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 100
+}

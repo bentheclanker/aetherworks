@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "aetherworks:aether_core"
+    },
+    "B": {
+      "item": "minecraft:blast_furnace"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "H": {
+      "item": "aetherworks:heating_coil"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    }
+  },
+  "pattern": [
+    "SAS",
+    "HFH",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:refinery"
+  }
+}

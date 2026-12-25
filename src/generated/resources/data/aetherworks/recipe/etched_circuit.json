@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "aetherworks:circuit_board"
+    },
+    "S": {
+      "tag": "c:plates/silicon"
+    },
+    "W": {
+      "tag": "c:wires/copper"
+    }
+  },
+  "pattern": [
+    "SWS",
+    " B ",
+    "W W"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:etched_circuit"
+  }
+}

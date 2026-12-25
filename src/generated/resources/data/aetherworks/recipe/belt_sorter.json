@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "aetherworks:conveyor_belt"
+    },
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "F": {
+      "item": "aetherworks:pipe_filter"
+    },
+    "G": {
+      "item": "aetherworks:starbrass_gear"
+    },
+    "S": {
+      "item": "aetherworks:resonant_silicon_crystal"
+    }
+  },
+  "pattern": [
+    "BFB",
+    "CGS",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:belt_sorter"
+  }
+}

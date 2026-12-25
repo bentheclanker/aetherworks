@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "aetherworks:aether_core"
+    },
+    "D": {
+      "item": "aetherworks:drill_head"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "M": {
+      "item": "aetherworks:aether_motor"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    }
+  },
+  "pattern": [
+    "SAS",
+    "MFM",
+    "SDS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:pumpjack"
+  }
+}

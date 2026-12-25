@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/belt",
+  "criteria": {
+    "belt_sorter": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:belt_sorter"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.sorter.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:belt_sorter"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.sorter"
+    }
+  },
+  "requirements": [
+    [
+      "belt_sorter"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

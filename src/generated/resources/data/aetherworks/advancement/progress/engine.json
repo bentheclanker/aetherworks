@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/refinery",
+  "criteria": {
+    "fuel_engine": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:fuel_engine"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.engine.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:fuel_engine"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.engine"
+    }
+  },
+  "requirements": [
+    [
+      "fuel_engine"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

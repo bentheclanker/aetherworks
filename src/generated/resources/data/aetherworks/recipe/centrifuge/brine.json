@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 30,
+  "fluid_inputs": [
+    {
+      "amount": 2000,
+      "fluid": "aetherworks:brine"
+    }
+  ],
+  "machine": "centrifuge",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:salt_dust"
+    },
+    {
+      "count": 1,
+      "id": "aetherworks:magnesium_nugget"
+    }
+  ],
+  "time": 100
+}

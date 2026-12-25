@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "c:sheets/polyethylene"
+    },
+    "S": {
+      "item": "aetherworks:aether_salt_dust"
+    },
+    "T": {
+      "item": "aetherworks:tideglass_crystal"
+    }
+  },
+  "pattern": [
+    "PTP",
+    " S "
+  ],
+  "result": {
+    "count": 2,
+    "id": "aetherworks:membrane"
+  }
+}

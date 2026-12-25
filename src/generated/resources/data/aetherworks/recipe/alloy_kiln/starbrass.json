@@ -1,0 +1,38 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/brass"
+        },
+        {
+          "tag": "c:dusts/brass"
+        }
+      ],
+      "count": 3
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/aetherium"
+        },
+        {
+          "tag": "c:dusts/aetherium"
+        }
+      ],
+      "count": 1
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:starbrass_ingot"
+    }
+  ],
+  "time": 160
+}

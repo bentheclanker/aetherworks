@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "aetherworks:emberbronze_rod"
+    },
+    "W": {
+      "tag": "c:wires/nichrome"
+    }
+  },
+  "pattern": [
+    "WWW",
+    " R ",
+    "WWW"
+  ],
+  "result": {
+    "count": 2,
+    "id": "aetherworks:heating_coil"
+  }
+}

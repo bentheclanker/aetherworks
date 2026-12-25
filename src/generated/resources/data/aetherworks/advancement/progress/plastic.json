@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/refinery",
+  "criteria": {
+    "polyethylene_sheet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:polyethylene_sheet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.plastic.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:polyethylene_sheet"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.plastic"
+    }
+  },
+  "requirements": [
+    [
+      "polyethylene_sheet"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

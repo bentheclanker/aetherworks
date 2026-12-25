@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 30,
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "c:gems/quartz"
+    },
+    {
+      "count": 1,
+      "tag": "minecraft:coals"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:silicon_crystal"
+    }
+  ],
+  "time": 200
+}

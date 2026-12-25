@@ -58,8 +58,9 @@ final class BeltChain {
                     : next.piles.isEmpty() ? 2 * BeltPath.LENGTH : next.piles.getLast().pos + BeltPath.LENGTH - BeltEngine.GAP;
             if (pile.pos <= hold) limit = Math.min(limit, hold);
             int to = Math.min(pile.pos + belt.speed, limit);
-            // A pile that came onto this belt during this tick has had its step.
+            // A pile that came onto this belt during this tick has had its step, but goes on in the next one.
             if (to <= pile.pos || pile.movedAt == engine.time) {
+                moved |= to > pile.pos;
                 ahead = pile;
                 i++;
                 continue;

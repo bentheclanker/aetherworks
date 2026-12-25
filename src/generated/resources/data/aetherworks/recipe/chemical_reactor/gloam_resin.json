@@ -1,0 +1,23 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:ethylene"
+    },
+    {
+      "amount": 250,
+      "fluid": "aetherworks:aether_sludge"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:gloam_resin_sheet"
+    }
+  ],
+  "time": 100
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "aetherworks:catalyst_bed"
+    },
+    "G": {
+      "item": "aetherworks:gloam_resin_sheet"
+    },
+    "T": {
+      "item": "aetherworks:fraction_tray"
+    }
+  },
+  "pattern": [
+    " B ",
+    "GTG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:cracking_tray"
+  }
+}

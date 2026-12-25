@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:gears/brass"
+    },
+    {
+      "count": 2,
+      "item": "aetherworks:zephyrite_crystal"
+    },
+    {
+      "count": 4,
+      "tag": "c:dusts/redstone"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:speed_upgrade"
+    }
+  ],
+  "time": 200
+}

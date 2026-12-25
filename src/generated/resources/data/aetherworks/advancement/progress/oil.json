@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/titanium",
+  "criteria": {
+    "crude_oil_bucket": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:crude_oil_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.oil.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:crude_oil_bucket"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.oil"
+    }
+  },
+  "requirements": [
+    [
+      "crude_oil_bucket"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

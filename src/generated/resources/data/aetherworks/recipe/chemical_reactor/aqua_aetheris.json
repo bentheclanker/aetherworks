@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.3,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:liquid_aether"
+    },
+    {
+      "amount": 250,
+      "fluid": "aetherworks:sulfuric_acid"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "aetherworks:aqua_aetheris"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:tideglass_crystal"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 160
+}

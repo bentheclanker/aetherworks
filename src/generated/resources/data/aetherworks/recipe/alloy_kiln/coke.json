@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "minecraft:coals"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:coke"
+    }
+  ],
+  "time": 100
+}
