@@ -461,7 +461,7 @@ public class HollowEngineer extends Monster implements PowerableMob {
 
     // ---- Leaving the fight ----
 
-    /** Counts up while no player who could fight is near. Creative and spectating players do not count. */
+    /** Counts up while no player who could fight is near. Players in creative mode count only while they strike it. */
     private boolean abandoned(ServerLevel level) {
         Player player = level.getNearestPlayer(getX(), getY(), getZ(), ARENA_RADIUS, EntitySelector.NO_CREATIVE_OR_SPECTATOR.and(Entity::isAlive));
         long now = level.getGameTime();
@@ -470,6 +470,10 @@ public class HollowEngineer extends Monster implements PowerableMob {
         boolean away = now - lastFought >= RESET_TICKS;
         if (player != null) lastFought = now;
         return away && (getHealth() < getMaxHealth() || phase() > 1);
+    }
+
+    public void lastFoughtForTest(long time) {
+        lastFought = time;
     }
 
     private void reset(ServerLevel level) {
@@ -497,7 +501,10 @@ public class HollowEngineer extends Monster implements PowerableMob {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (!level().isClientSide && isPowered() && source.getEntity() != null && isInvulnerableTo(source)) playSound(SoundEvents.SHIELD_BLOCK, 0.8f, 1.4f);
-        return super.hurt(source, amount);
+        if (!super.hurt(source, amount)) return false;
+        if (source.getEntity() instanceof Player player && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer) && !player.isSpectator()
+                && distanceToSqr(player) <= ARENA_RADIUS * ARENA_RADIUS) lastFought = level().getGameTime();
+        return true;
     }
 
     @Override

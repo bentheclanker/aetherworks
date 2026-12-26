@@ -165,6 +165,8 @@ public class Unfinished extends Monster {
     /** The middle of the floor of its arena, or null for one that somebody called elsewhere. That one never changes a block. */
     @Nullable private BlockPos arena;
     private long lastFought = -1;
+    /** While it takes harm, and while something kills it that nothing withstands, such as the command. */
+    private boolean harmed, mayDie;
 
     public Unfinished(EntityType<? extends Unfinished> type, Level level) {
         super(type, level);
@@ -383,7 +385,8 @@ public class Unfinished extends Monster {
     }
 
     private void tell(ServerLevel level, String key, Object... args) {
-        for (ServerPlayer player : fightersNear(level)) player.displayClientMessage(RitualEffects.message(key, args), true);
+        // Also for those whom it leaves alone, or nobody could try it out in creative mode.
+        for (ServerPlayer player : level.getPlayers(p -> p.isAlive() && distanceToSqr(p) <= REACH * REACH)) player.displayClientMessage(RitualEffects.message(key, args), true);
     }
 
     private void chooseAttack(ServerLevel level) {
@@ -500,7 +503,10 @@ public class Unfinished extends Monster {
 
     /** Remembers a player who takes part. */
     public void joined(@Nullable Entity entity) {
-        if (!(entity instanceof ServerPlayer player) || player instanceof FakePlayer || player.isSpectator() || !fighters.add(player.getUUID())) return;
+        if (!(entity instanceof ServerPlayer player) || player instanceof FakePlayer || player.isSpectator()) return;
+        // Or it would heal at once from whoever fights it in creative mode.
+        lastFought = level().getGameTime();
+        if (!fighters.add(player.getUUID())) return;
         if (isAlive()) MobScaling.growBoss(this, HEALTH, Knob.BOSS_HEALTH, fighters.size());
     }
 
@@ -814,6 +820,7 @@ public class Unfinished extends Monster {
 
     @Override
     public void die(DamageSource source) {
+        if (!level().isClientSide && !isDeadOrDying()) return;
         boolean wasDead = dead;
         super.die(source);
         if (wasDead || !dead || !(level() instanceof ServerLevel level)) return;
@@ -882,7 +889,16 @@ public class Unfinished extends Monster {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        if (level().isClientSide) return super.hurt(source, amount);
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            boolean before = mayDie;
+            mayDie = true;
+            try {
+                return super.hurt(source, amount);
+            } finally {
+                mayDie = before;
+            }
+        }
         ServerPlayer player = source.getEntity() instanceof ServerPlayer p ? p : null;
         if (isOutOfReach(source)) {
             refuse(player, "unfinished_too_far", Math.round(REACH));
@@ -898,7 +914,13 @@ public class Unfinished extends Monster {
             return false;
         }
         if (with != null && with == opposite(essence)) amount *= OPPOSITE;
-        if (!super.hurt(source, amount * MobScaling.damageTaken(this))) return false;
+        boolean before = harmed;
+        harmed = true;
+        try {
+            if (!super.hurt(source, amount * MobScaling.damageTaken(this))) return false;
+        } finally {
+            harmed = before;
+        }
         joined(source.getEntity());
         return true;
     }
@@ -923,13 +945,14 @@ public class Unfinished extends Monster {
         }
     }
 
-    /** One huge blow ends the part of the fight that it falls in, but not more. */
+    /** One huge blow ends the part of the fight that it falls in, but not more. What finishes creatures off without any harm does nothing before the last part. */
     @Override
-    protected void actuallyHurt(DamageSource source, float amount) {
-        super.actuallyHurt(source, amount);
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || phase() == 4) return;
-        float least = getMaxHealth() * switch (phase()) { case 1 -> SECOND; case 2 -> THIRD; default -> LAST; };
-        if (getHealth() < least) setHealth(least);
+    public void setHealth(float health) {
+        if (isAddedToLevel() && !level().isClientSide && !mayDie) {
+            if (harmed && phase() < 4) health = Math.max(health, getMaxHealth() * switch (phase()) { case 1 -> SECOND; case 2 -> THIRD; default -> LAST; });
+            else if (health <= 0 && (phase() < 4 || isClosed())) return;
+        }
+        super.setHealth(health);
     }
 
     @Override

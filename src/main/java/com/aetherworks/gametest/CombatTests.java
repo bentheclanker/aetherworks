@@ -292,6 +292,28 @@ public final class CombatTests {
             helper.succeed();
         });
     }
+
+    /** Players in creative mode count while they strike it from nearby, but nobody wears it down from outside its arena. */
+    @GameTest(template = "arena_large", timeoutTicks = 700)
+    public static void bossDoesNotHealWhileItIsStruck(GameTestHelper helper) {
+        HollowEngineer boss = helper.spawn(EntityContent.HOLLOW_ENGINEER.get(), CENTRE);
+        Player player = helper.makeMockPlayer(GameType.CREATIVE);
+        float[] left = new float[1];
+        helper.startSequence().thenExecuteAfter(HollowEngineer.RESET_TICKS + 40, () -> {
+            player.setPos(boss.position().add(3, 0, 0));
+            helper.assertTrue(boss.hurt(player.damageSources().playerAttack(player), 20), "no harm");
+            left[0] = boss.getHealth();
+        }).thenExecuteAfter(60, () -> helper.assertTrue(left[0] < boss.getMaxHealth() && boss.getHealth() == left[0], "it healed while it was fought"))
+        .thenExecute(() -> {
+            boss.lastFoughtForTest(helper.getLevel().getGameTime() - HollowEngineer.RESET_TICKS);
+            player.setPos(boss.position().add(HollowEngineer.ARENA_RADIUS + 5, 0, 0));
+            boss.hurt(player.damageSources().playerAttack(player), 20);
+        }).thenExecuteAfter(25, () -> {
+            helper.assertTrue(boss.getHealth() == boss.getMaxHealth(), "it was worn down from afar");
+            boss.discard();
+        }).thenSucceed();
+    }
+
     // ---- 0.3 ----
 
     private static void wear(net.minecraft.world.entity.LivingEntity wearer, GearSet set) {

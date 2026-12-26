@@ -59,6 +59,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -1247,6 +1248,72 @@ public final class FinaleTests {
             boss.discard();
             WellmawTests.leave(player);
             level.getEntitiesOfClass(Entity.class, new AABB(middle).inflate(24), e -> e instanceof ItemEntity || e instanceof UnfinishedHand || e instanceof net.minecraft.world.entity.ExperienceOrb).forEach(Entity::discard);
+        }).thenSucceed();
+    }
+
+    /** What effects of other mods do to creatures with little health left: no harm at all, only the end. */
+    private static void finishOff(LivingEntity victim, ServerPlayer player) {
+        victim.setHealth(0);
+        victim.die(player.damageSources().playerAttack(player));
+    }
+
+    /** Neither the hands nor an unfinished fight can be ended by something that kills without harm. */
+    @GameTest(template = "arena_large", batch = "finale_execute", timeoutTicks = 700 + CLEARED)
+    public static void nothingFinishesItOffTooEarly(GameTestHelper helper) {
+        ServerPlayer player = player(helper, ALTAR.east(2));
+        ServerLevel level = crucible(helper);
+        Fight fight = call(helper, ALTAR);
+        var steps = arrive(helper, fight, player).thenExecuteAfter(RISEN + 5, () -> {
+            Unfinished boss = boss(helper, fight);
+            finishOff(boss, player);
+            helper.assertTrue(boss.isAlive() && boss.getHealth() == boss.getMaxHealth(), "it was finished off while it is shut");
+            UnfinishedHand hand = boss.hands(level).getFirst();
+            strike(hand, player, 100_000);
+            // A limp one has almost no health, so such effects always reach it.
+            finishOff(hand, player);
+            helper.assertTrue(hand.isLimp() && hand.isAlive(), "the limp hand died");
+            finishOff(boss.hands(level).getLast(), player);
+            helper.assertTrue(boss.hands(level).size() == 2 && boss.hands(level).stream().allMatch(UnfinishedHand::isLimp), "the other hand is not limp");
+        }).thenExecuteAfter(3, () -> {
+            Unfinished boss = boss(helper, fight);
+            helper.assertTrue(boss.attack() == Attack.OPEN, "not open");
+            finishOff(boss, player);
+            helper.assertTrue(boss.isAlive() && boss.getHealth() == boss.getMaxHealth(), "it was finished off in the first part");
+            strike(boss, player, 100_000);
+        }).thenExecuteAfter(3, () -> {
+            Unfinished boss = boss(helper, fight);
+            helper.assertValueEqual(boss.phase(), 2, "part of the fight");
+            finishOff(boss, player);
+            near(helper, boss, Unfinished.SECOND);
+            UnfinishedHand hand = boss.hands(level).getFirst();
+            hand.kill();
+            helper.assertTrue(hand.isDeadOrDying(), "the command does not kill a hand");
+            boss.kill();
+            helper.assertTrue(boss.isDeadOrDying() && fight.state() == Fight.State.WON, "the command does not kill it");
+        });
+        end(helper, steps, player.getUUID());
+    }
+
+    /** It leaves players in creative mode alone, but it does not heal while they strike it. */
+    @GameTest(template = "arena_large", batch = "finale_egg_creative", timeoutTicks = 1300)
+    public static void itDoesNotHealFromCreativePlayersWhoFightIt(GameTestHelper helper) {
+        ServerPlayer player = player(helper, new BlockPos(4, 2, 4));
+        player.setGameMode(GameType.CREATIVE);
+        ServerLevel level = helper.getLevel();
+        Unfinished boss = FinaleMobContent.UNFINISHED.get().create(level);
+        boss.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(ALTAR)));
+        level.addFreshEntity(boss);
+        float[] left = new float[1];
+        helper.startSequence().thenExecuteAfter(Unfinished.RESET_TICKS + 40, () -> limp(boss, player)).thenExecuteAfter(3, () -> {
+            helper.assertTrue(strike(boss, player, 50), "no harm");
+            left[0] = boss.getHealth();
+            helper.assertTrue(left[0] < boss.getMaxHealth(), "it has all its health");
+        }).thenExecuteAfter(100, () -> helper.assertValueEqual(boss.getHealth(), left[0], "health while it is fought"))
+        .thenExecuteAfter(Unfinished.RESET_TICKS, () -> {
+            helper.assertValueEqual(boss.getHealth(), boss.getMaxHealth(), "health after it was left alone");
+            boss.hands(level).forEach(Entity::discard);
+            boss.discard();
+            WellmawTests.leave(player);
         }).thenSucceed();
     }
 

@@ -1233,7 +1233,11 @@ public final class ArchiveTests {
             nether.setBlockAndUpdate(there.east(), ArchiveContent.SHELF.get().defaultBlockState());
             ((ShelfBlockEntity) nether.getBlockEntity(there.east())).crystals().insertItem(0, crystal(ArchiveContent.CRYSTAL_4K), false);
             portal.join(new Place(helper.getLevel(), here, Direction.EAST), new Place(nether, there, Direction.WEST));
-        }).thenWaitUntil(() -> helper.assertTrue(heart.online() && heart.deviceCount() == 1, "the shelf is not found")).thenIdle(2).thenExecute(() -> {
+        }).thenWaitUntil(() -> {
+            // The far chunk may have taken so long that the heart ran dry.
+            charge(heart);
+            helper.assertTrue(heart.online() && heart.deviceCount() == 1, "the shelf is not found");
+        }).thenIdle(2).thenExecute(() -> {
             dirt[0] = heart.insert(key(Items.DIRT), 500, false);
             helper.assertValueEqual(dirt[0], 500L, "dirt stored");
             portal.setOpen(false);

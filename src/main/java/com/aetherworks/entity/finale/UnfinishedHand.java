@@ -51,6 +51,8 @@ public class UnfinishedHand extends Mob {
     @Nullable private UUID boss;
     @Nullable private LivingEntity victim;
     private int actStart, alone;
+    /** While something kills it that nothing withstands, such as the command. */
+    private boolean mayDie;
 
     public UnfinishedHand(EntityType<? extends UnfinishedHand> type, Level level) {
         super(type, level);
@@ -213,7 +215,16 @@ public class UnfinishedHand extends Mob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        if (level().isClientSide) return super.hurt(source, amount);
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            boolean before = mayDie;
+            mayDie = true;
+            try {
+                return super.hurt(source, amount);
+            } finally {
+                mayDie = before;
+            }
+        }
         Unfinished owner = boss();
         if (owner != null && owner.isOutOfReach(source)) return false;
         if (!super.hurt(source, amount)) return false;
@@ -221,15 +232,21 @@ public class UnfinishedHand extends Mob {
         return true;
     }
 
-    /** Never quite dead, or the game would take it away. */
+    /** Never quite dead, or the game would take it away. Asked here because effects of other mods set the health of what they finish off without any harm. */
     @Override
-    protected void actuallyHurt(DamageSource source, float amount) {
-        super.actuallyHurt(source, amount);
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || getHealth() > 0 || !(level() instanceof ServerLevel)) return;
-        setHealth(1);
+    public void setHealth(float health) {
+        boolean spent = health <= 0 && isAddedToLevel() && !level().isClientSide && !mayDie;
+        super.setHealth(spent ? 1 : health);
+        if (!spent || isLimp()) return;
         act(Act.LIMP);
         playSound(FinaleSounds.LIMP.get(), 2, 1);
         if (boss() instanceof Unfinished owner) owner.handLimp();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (!level().isClientSide && !isDeadOrDying()) return;
+        super.die(source);
     }
 
     @Override

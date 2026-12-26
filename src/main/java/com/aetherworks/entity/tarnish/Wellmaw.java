@@ -162,6 +162,8 @@ public class Wellmaw extends Monster implements PowerableMob {
     private float fed, tainted;
     /** Game time when a player who could fight was last near, or -1 before the first check. */
     private long lastFought = -1;
+    /** While it takes harm, and while something kills it that nothing withstands, such as the command. */
+    private boolean harmed, mayDie;
 
     public Wellmaw(EntityType<? extends Wellmaw> type, Level level) {
         super(type, level);
@@ -496,7 +498,10 @@ public class Wellmaw extends Monster implements PowerableMob {
 
     /** Remembers a player who takes part. */
     public void joined(@Nullable Entity entity) {
-        if (!(entity instanceof ServerPlayer player) || player instanceof FakePlayer || player.isSpectator() || !fighters.add(player.getUUID())) return;
+        if (!(entity instanceof ServerPlayer player) || player instanceof FakePlayer || player.isSpectator()) return;
+        // Or it would heal at once from whoever fights it in creative mode.
+        lastFought = level().getGameTime();
+        if (!fighters.add(player.getUUID())) return;
         // Those who waited outside until it had risen count as well.
         if (isAlive()) MobScaling.growBoss(this, HEALTH, Knob.BOSS_HEALTH, fighters.size());
     }
@@ -741,7 +746,7 @@ public class Wellmaw extends Monster implements PowerableMob {
 
     // ---- Leaving the fight ----
 
-    /** Counts up while no player who could fight is near. Creative and spectating players do not count. */
+    /** Counts up while no player who could fight is near. Players in creative mode count only while they strike it. */
     private boolean abandoned(ServerLevel level) {
         long now = level.getGameTime();
         if (lastFought < 0) lastFought = now;
@@ -771,6 +776,7 @@ public class Wellmaw extends Monster implements PowerableMob {
 
     @Override
     public void die(DamageSource source) {
+        if (!level().isClientSide && !isDeadOrDying()) return;
         boolean wasDead = dead;
         super.die(source);
         if (wasDead || !dead || !(level() instanceof ServerLevel level)) return;
@@ -832,7 +838,16 @@ public class Wellmaw extends Monster implements PowerableMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return super.hurt(source, amount);
+        if (level().isClientSide) return super.hurt(source, amount);
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            boolean before = mayDie;
+            mayDie = true;
+            try {
+                return super.hurt(source, amount);
+            } finally {
+                mayDie = before;
+            }
+        }
         if (isOutOfReach(source)) {
             showOutOfReach(this, source);
             return false;
@@ -840,18 +855,25 @@ public class Wellmaw extends Monster implements PowerableMob {
         if (isPowered() && source.getEntity() != null) {
             playSound(TarnishSounds.WELLMAW_BLOCKED.get(), 1f, 1.2f);
         }
-        if (!super.hurt(source, amount * MobScaling.damageTaken(this))) return false;
+        boolean before = harmed;
+        harmed = true;
+        try {
+            if (!super.hurt(source, amount * MobScaling.damageTaken(this))) return false;
+        } finally {
+            harmed = before;
+        }
         joined(source.getEntity());
         return true;
     }
 
-    /** One huge blow ends the part of the fight that it falls in, but not more. */
+    /** One huge blow ends the part of the fight that it falls in, but not more. What finishes creatures off without any harm does nothing before the last part. */
     @Override
-    protected void actuallyHurt(DamageSource source, float amount) {
-        super.actuallyHurt(source, amount);
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || phase() == 3) return;
-        float least = getMaxHealth() * (phase() == 1 ? SECOND : THIRD);
-        if (getHealth() < least) setHealth(least);
+    public void setHealth(float health) {
+        if (isAddedToLevel() && !level().isClientSide && !mayDie) {
+            if (harmed && phase() < 3) health = Math.max(health, getMaxHealth() * (phase() == 1 ? SECOND : THIRD));
+            else if (health <= 0 && (phase() < 3 || isPowered())) return;
+        }
+        super.setHealth(health);
     }
 
     @Override

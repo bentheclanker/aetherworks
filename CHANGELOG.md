@@ -1,5 +1,12 @@
 # Aetherworks
 
+## 1.0.1
+
+### Fixed
+- The hands of the Unfinished could be killed instead of going limp by effects of other mods that finish off creatures with little health, such as "Executing" of Apotheosis. New hands then took their place, and its plates did not open. Such effects could also end the fight too early, here and with the Wellmaw
+- Outside the Crucible, the Unfinished healed again and again while a player in creative mode fought it. The same is fixed for the Wellmaw and the Hollow Engineer. They still leave such players alone, and heal 20 seconds after the last blow
+- Players in creative mode now see the messages of the last fight too
+
 ## 1.0.0 "Ascendance"
 
 **Back up your world before you open it with this version, and copy the whole world folder.** What memory crystals hold, and what is still owed to you from the last fight, is kept in files of that world, so single chunks or player files are not enough. Worlds from 0.1 to 0.3 load as they were. The new ores of the End only appear in land that nobody has visited yet. Minecraft may warn of experimental settings, because the mod adds dimensions.

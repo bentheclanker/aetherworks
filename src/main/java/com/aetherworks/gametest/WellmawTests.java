@@ -195,6 +195,10 @@ public final class WellmawTests {
             helper.assertValueEqual(boss.phase(), 1, "phase");
             strike(boss, player, HUGE);
             helper.assertTrue(boss.isAlive() && Math.abs(boss.getHealth() / boss.getMaxHealth() - Wellmaw.SECOND) < 0.01, "one blow left " + boss.getHealth());
+            // Effects of other mods that finish off creatures with little health do not harm them.
+            boss.setHealth(0);
+            boss.die(boss.damageSources().generic());
+            helper.assertTrue(boss.isAlive() && Math.abs(boss.getHealth() / boss.getMaxHealth() - Wellmaw.SECOND) < 0.01, "it was finished off, " + boss.getHealth());
         }).thenExecuteAfter(SETTLE, () -> {
             helper.assertValueEqual(boss.phase(), 2, "phase");
             helper.assertTrue(boss.isPowered(), "there is no shield");
