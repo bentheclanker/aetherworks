@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:crafting_table"
+    },
+    "D": {
+      "item": "aetherworks:archive_desk"
+    },
+    "S": {
+      "tag": "c:wires/solder"
+    },
+    "W": {
+      "item": "aetherworks:dusksilver_wire"
+    }
+  },
+  "pattern": [
+    " C ",
+    "WDW",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:crafting_archive_desk"
+  }
+}

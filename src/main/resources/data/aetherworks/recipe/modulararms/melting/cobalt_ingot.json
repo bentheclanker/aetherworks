@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:ingots/cobalt"
+  },
+  "result": {
+    "id": "aetherworks:molten_cobalt",
+    "amount": 144
+  },
+  "temperature": 1495,
+  "time": 60
+}

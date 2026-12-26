@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:compass"
+    },
+    "M": {
+      "item": "aetherworks:murkite_ingot"
+    },
+    "X": {
+      "item": "aetherworks:vexalite_crystal"
+    }
+  },
+  "pattern": [
+    " X ",
+    "MCM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:rift_compass"
+  }
+}

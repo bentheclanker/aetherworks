@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:etched_circuit"
+    },
+    "H": {
+      "item": "minecraft:chest"
+    },
+    "P": {
+      "item": "aetherworks:steel_plate"
+    },
+    "S": {
+      "tag": "c:wires/solder"
+    },
+    "V": {
+      "tag": "c:sheets/polyvinyl"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "VHV",
+    "PSP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:archive_shelf"
+  }
+}

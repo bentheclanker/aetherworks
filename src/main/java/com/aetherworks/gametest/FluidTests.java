@@ -248,7 +248,8 @@ public final class FluidTests {
     @GameTest(template = "arena")
     public static void hazardsMatchTheirTable(GameTestHelper helper) {
         Map<ModFluids.Entry, Float> table = Map.of(ModFluids.SLUDGE, 40f, OilFluids.BLIGHT_OIL, 40f, ModFluids.of(AetherMaterial.SULFURIC_ACID), 10f,
-                ModFluids.of(AetherMaterial.AQUA_AETHERIS), 10f, OilFluids.RESIDUE, 10f, OilFluids.CRUDE_OIL, 5f);
+                ModFluids.of(AetherMaterial.AQUA_AETHERIS), 10f, OilFluids.RESIDUE, 10f, OilFluids.CRUDE_OIL, 5f,
+                ModFluids.of(AetherMaterial.ICHOR), 40f, ModFluids.of(AetherMaterial.MIASMA), 20f, ModFluids.of(AetherMaterial.HYDROCHLORIC_ACID), 10f);
         BlockPos pos = new BlockPos(4, 2, 4);
         helper.setBlock(pos, ModBlocks.DRAIN.get());
         IFluidHandler drain = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.UP);

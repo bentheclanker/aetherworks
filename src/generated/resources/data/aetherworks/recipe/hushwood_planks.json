@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    [
+      {
+        "item": "aetherworks:hushwood_log"
+      },
+      {
+        "item": "aetherworks:stripped_hushwood_log"
+      }
+    ]
+  ],
+  "result": {
+    "count": 4,
+    "id": "aetherworks:hushwood_planks"
+  }
+}

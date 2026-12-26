@@ -204,7 +204,8 @@ public final class GuideBook {
     public static List<Chapter> chapters(RecipeManager recipes) {
         List<Chapter> book = new ArrayList<>(List.of(start(recipes), materials(recipes), machines(recipes), fluids(recipes),
                 ChemistryChapter.build(recipes), OilChapter.build(recipes), PlantChapter.build(recipes), VaultChapter.build(recipes), BeltChapter.build(recipes),
-                pipes(recipes), nodes(recipes), corruption(recipes), forge(recipes), rituals(new Writer("rituals", recipes)), equipment(recipes), settings(recipes)));
+                pipes(recipes), ArchiveChapter.build(recipes), CraftChapter.build(recipes), nodes(recipes), corruption(recipes), forge(recipes),
+                rituals(new Writer("rituals", recipes)), equipment(recipes), ChamberChapter.build(recipes), TarnishChapter.build(recipes), WellmawChapter.build(recipes), settings(recipes)));
         // A chapter that nobody has written yet.
         book.removeIf(chapter -> chapter.elements().isEmpty());
         if (ModularArmsCondition.module(ModularArmsHooks.CORE).test()) book.add(modularArms(recipes));
@@ -230,7 +231,7 @@ public final class GuideBook {
                 .heading("first").text("ores").text("bronze").craft(Aetherworks.id("bronze_dust_by_hand"))
                 .text("frame").craft(ModBlocks.MACHINE_FRAME, machine(MachineType.AETHER_BURNER), machine(MachineType.CRUSHER), machine(MachineType.ALLOY_KILN), machine(MachineType.PRESS))
                 .text("power").text("dies").craft(ModItems.PLATE_DIE, ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE)
-                .heading("next").text("step1").text("step2").text("step3").text("step4").text("step5").text("step6").text("step7")
+                .heading("next").text("step1").text("step2").text("step3").text("step4").text("step5").text("step6").text("step7").text("step8")
                 .text("lost").craft(GuideContent.GUIDE)
                 .bind(GuideContent.GUIDE);
     }
@@ -338,10 +339,10 @@ public final class GuideBook {
     private static Chapter nodes(RecipeManager recipes) {
         Writer w = new Writer("nodes", recipes);
         w.text("intro").entry(NodeFeatureContent.LENS, "lens", (int) AetherLensItem.SEARCH_RANGE).craft(NodeFeatureContent.LENS)
-                .heading("using").text("tap", MachineBlockEntity.TAP_RANGE, percent(MachineBlockEntity.SAFE_LEVEL)).text("overdrain")
+                .heading("using").text("tap", MachineBlockEntity.TAP_RANGE, percent(MachineBlockEntity.SAFE_LEVEL)).text("overdrain").text("degraded", percent(NodeContents.DEGRADED_REGENERATION))
                 .text("ley", (int) NodeIndex.LINK_RANGE, NodeIndex.MAX_LINKS)
                 .entry(NodeFeatureContent.JAR, "jar").craft(NodeFeatureContent.JAR)
-                .entry(NodeFeatureContent.CATALYST, "catalyst", number(NodeContents.MAX_CAPACITY)).craft(NodeFeatureContent.CATALYST)
+                .entry(NodeFeatureContent.CATALYST, "catalyst", number(NodeContents.CATALYST_MAX)).craft(NodeFeatureContent.CATALYST)
                 .heading("types");
         for (NodeType type : NodeType.values())
             w.elements.add(new Text(w.say("type." + type.id, Component.translatable(type.translationKey()).withStyle(s -> s.withBold(true)))));
@@ -406,7 +407,8 @@ public final class GuideBook {
         return new Writer("equipment", recipes)
                 .text("intro")
                 .entry(GearSet.STEEL.pickaxe, "steel").craft(GearSet.STEEL.pickaxe, GearSet.STEEL.sword, GearSet.STEEL.chestplate)
-                .entry(GearSet.VOIDSTEEL.sword, "voidsteel", percent(EquipmentContent.VOIDSTEEL_BANE - 1), percent(1 - EquipmentContent.VOIDSTEEL_WARD)).text("shapes")
+                .entry(GearSet.VOIDSTEEL.sword, "voidsteel", percent(EquipmentContent.VOIDSTEEL_BANE - 1), percent(1 - EquipmentContent.VOIDSTEEL_WARD))
+                .entry(GearSet.MURKSTEEL.sword, "murksteel", (int) EquipmentContent.MURKSTEEL_LIMIT).text("shapes")
                 .entry(EquipmentContent.STAFF, "staff", MachineFigures.decimal(AetherStaffItem.DAMAGE), number(AetherStaffItem.COST), number(AetherStaffItem.CAPACITY))
                 .craft(EquipmentContent.STAFF)
                 .heading("mobs").text("thrall").text("shardling")

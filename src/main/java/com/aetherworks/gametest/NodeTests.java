@@ -224,7 +224,7 @@ public final class NodeTests {
         helper.useBlock(CENTRE, player);
         helper.assertTrue(node.contents().type() == NodeType.STABLE && player.getMainHandItem().getCount() == 15, "after one use: " + node.contents());
         for (int i = 0; i < 9; i++) helper.useBlock(CENTRE, player);
-        helper.assertTrue(node.contents().type() == NodeType.BRIGHT && node.contents().capacity() == NodeContents.MAX_CAPACITY, "after ten uses: " + node.contents());
+        helper.assertTrue(node.contents().type() == NodeType.BRIGHT && node.contents().capacity() == NodeContents.CATALYST_MAX, "after ten uses: " + node.contents());
         // 1000 needs six steps to reach 3200. A perfect node uses nothing up, even when it is not full.
         node.setContents(node.contents().withAether(5));
         helper.useBlock(CENTRE, player);
@@ -284,6 +284,27 @@ public final class NodeTests {
                 helper.assertFalse(first.links().contains(second.getBlockPos()), "link outlived its node");
                 finish(helper, a);
             });
+        });
+    }
+
+    /** At three quarters of the speed, in figures and over real seconds, until it is mended. */
+    @GameTest(template = "arena", batch = "degraded_node", timeoutTicks = 300)
+    public static void degradedNodesRefillMoreSlowly(GameTestHelper helper) {
+        NodeBlockEntity node = place(helper, CENTRE, NodeType.STABLE, 8000, 1000);
+        float healthy = node.regeneration();
+        node.setContents(node.contents().asDegraded());
+        helper.assertTrue(Math.abs(node.regeneration() - healthy * 0.75f) < 0.001f && NodeContents.DEGRADED_REGENERATION == 0.75f, node.regeneration() + " a second, and " + healthy + " before");
+        var line = (net.minecraft.network.chat.contents.TranslatableContents) NodeContents.degradedText().getContents();
+        helper.assertTrue(line.getArgs().length == 1 && line.getArgs()[0].equals(75), "the tooltip says something else");
+        float slow = node.regeneration();
+        int[] first = {0};
+        helper.runAfterDelay(5, () -> first[0] = node.aether());
+        // Ten times it works, whenever the first is.
+        helper.runAfterDelay(205, () -> {
+            helper.assertTrue(Math.abs(node.aether() - first[0] - slow * 10) <= 1, "it regained " + (node.aether() - first[0]) + ", not " + slow * 10);
+            node.setContents(node.contents().improved());
+            helper.assertTrue(!node.contents().degraded(), "a catalyst does not mend it");
+            finish(helper, CENTRE);
         });
     }
 
@@ -408,4 +429,35 @@ public final class NodeTests {
         var direction = (net.minecraft.network.chat.contents.TranslatableContents) ((net.minecraft.network.chat.Component) text.getArgs()[1]).getContents();
         return text.getKey().endsWith("found_above") && direction.getKey().endsWith("north_east");
     }
+    /** A region replaces the odds of its biomes and makes their nodes larger. Added and taken away within one tick. */
+    @GameTest(template = "arena")
+    public static void regionsHaveNodesOfTheirOwn(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(4, 2, 4));
+        var biome = helper.getLevel().getBiome(pos);
+        var tag = biome.tags().findFirst().orElseThrow();
+        double[] sum = new double[2];
+        try {
+            for (int round = 0; round < 2; round++) {
+                if (round == 1) NodeGenerator.region(tag, java.util.Map.of(NodeType.TAINTED, 1), 200);
+                RandomSource random = RandomSource.create(77);
+                for (int i = 0; i < 300; i++) {
+                    NodeContents node = round == 1 ? NodeGenerator.roll(helper.getLevel(), pos, random) : NodeGenerator.create(helper.getLevel(), pos, random, NodeType.TAINTED);
+                    helper.assertTrue(node.type() == NodeType.TAINTED && node.aether() <= node.capacity() && node.capacity() <= NodeContents.ABSOLUTE_MAX, "made " + node);
+                    sum[round] += node.capacity();
+                }
+            }
+        } finally {
+            NodeGenerator.removeRegion(tag);
+        }
+        helper.assertTrue(Math.abs(sum[1] / sum[0] - 2) < 0.15, "nodes are " + sum[1] / sum[0] + " times as large");
+        boolean refused = false;
+        try {
+            NodeGenerator.region(tag, java.util.Map.of(NodeType.RAVENOUS, 1), 100);
+        } catch (IllegalArgumentException e) {
+            refused = true;
+        }
+        helper.assertTrue(refused, "only ravenous nodes are allowed");
+        helper.succeed();
+    }
+
 }

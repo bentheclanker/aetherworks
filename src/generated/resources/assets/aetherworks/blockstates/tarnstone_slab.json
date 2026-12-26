@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "aetherworks:block/tarnstone_slab"
+    },
+    "type=double": {
+      "model": "aetherworks:block/tarnstone"
+    },
+    "type=top": {
+      "model": "aetherworks:block/tarnstone_slab_top"
+    }
+  }
+}

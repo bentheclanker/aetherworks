@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:miasma"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "item": "minecraft:amethyst_shard"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:vexalite_crystal"
+    }
+  ],
+  "time": 400
+}

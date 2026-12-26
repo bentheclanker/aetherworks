@@ -1,0 +1,84 @@
+{
+  "type": "aetherworks:tarnish",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "aetherworks:drowned_works",
+          "parameters": {
+            "continentalness": 0.0,
+            "depth": 0.0,
+            "erosion": 0.0,
+            "humidity": [
+              0.22,
+              2.0
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              2.0
+            ],
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "aetherworks:quiet_wood",
+          "parameters": {
+            "continentalness": 0.0,
+            "depth": 0.0,
+            "erosion": 0.0,
+            "humidity": [
+              -2.0,
+              0.22
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -2.0,
+              -0.17
+            ],
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "aetherworks:rust_flats",
+          "parameters": {
+            "continentalness": 0.0,
+            "depth": 0.0,
+            "erosion": 0.0,
+            "humidity": [
+              -2.0,
+              0.22
+            ],
+            "offset": 0.0,
+            "temperature": [
+              -0.17,
+              0.2
+            ],
+            "weirdness": 0.0
+          }
+        },
+        {
+          "biome": "aetherworks:weeping_spires",
+          "parameters": {
+            "continentalness": 0.0,
+            "depth": 0.0,
+            "erosion": 0.0,
+            "humidity": [
+              -2.0,
+              0.22
+            ],
+            "offset": 0.0,
+            "temperature": [
+              0.2,
+              2.0
+            ],
+            "weirdness": 0.0
+          }
+        }
+      ]
+    },
+    "settings": "aetherworks:tarnish"
+  }
+}

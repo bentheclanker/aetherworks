@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:liquid_aether"
+    },
+    {
+      "amount": 500,
+      "fluid": "aetherworks:argon"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "aetherworks:radiance"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:lumen_mote"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 200
+}

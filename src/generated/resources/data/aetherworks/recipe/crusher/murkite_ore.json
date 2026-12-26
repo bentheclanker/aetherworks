@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ores/murkite"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:crushed_murkite_ore"
+    }
+  ],
+  "time": 160
+}

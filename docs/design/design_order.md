@@ -124,6 +124,7 @@ G Groundwork -> A Reactor ------------> B Final boss -> E Balance and release
 
 ### Groundwork (one builder)
 
+0. Write `data/aetherworks/ids_0_3.txt` from the 0.3.0 jar, in the form of `ids_0_2.txt`, and test it in `MachineTests`. The switches that let tests pass while a version was unfinished (`INDUSTRY_UNFINISHED`, `NETWORK_UNFINISHED`) are gone: all of 0.3 is always checked. If 1.0 needs such a switch, let it excuse only what is missing from `ids_0_3.txt` and materials of 1.0, and remove it in the Finish step.
 1. Materials of M 2.3, `PartItems`, `Leaching`, textures, tests; `ChemistryData`, `AlloyData`, `PartData`, `ModularArmsData`, `WorldgenData` (End ores).
 2. `RitualRecipe.Effect` gains `ASCEND`, `EVERWELL` at the end. Ritual recipe classes keep their format, so old data loads.
 3. `machine/`: `chronal_upgrade` (M 5). `Hazards.cleanse` for panacea.

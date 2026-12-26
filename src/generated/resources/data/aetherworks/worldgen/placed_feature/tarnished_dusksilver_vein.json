@@ -1,0 +1,27 @@
+{
+  "feature": "aetherworks:tarnished_dusksilver_vein",
+  "placement": [
+    {
+      "type": "aetherworks:vein_frequency",
+      "per_chunk": 0.16
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": {
+          "absolute": 100
+        },
+        "min_inclusive": {
+          "absolute": 5
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

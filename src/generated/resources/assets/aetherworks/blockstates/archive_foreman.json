@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "aetherworks:block/archive_foreman"
+    },
+    "lit=true": {
+      "model": "aetherworks:block/archive_foreman_on"
+    }
+  }
+}

@@ -26,6 +26,7 @@ public final class AetherConfig {
     public static final ModConfigSpec.BooleanValue OIL_DEPLETES;
     public static final ModConfigSpec.BooleanValue GAS_HAZARDS;
     public static final ModConfigSpec.BooleanValue BELTS_MOVE_CREATURES;
+    public static final ModConfigSpec.BooleanValue RUSTLINGS_EAT_METAL;
     /** Longest side of a giant tank or battery, walls included. Never more than {@link #VAULT_LIMIT}. */
     public static final ModConfigSpec.IntValue MAX_VAULT_SIZE;
     /** 30 x 30 x 30 inner blocks of 64,000 mB still fit an int. */
@@ -67,9 +68,10 @@ public final class AetherConfig {
         OIL_DEPLETES = s.comment("Wells give less as their oil field runs dry.").translation(key("oilDepletes")).define("oilDepletes", true);
         GAS_HAZARDS = s.comment("Chlorine that gets out poisons nearby creatures.").translation(key("gasHazards")).define("gasHazards", true);
         BELTS_MOVE_CREATURES = s.comment("Conveyor belts carry players and creatures.").translation(key("beltsMoveCreatures")).define("beltsMoveCreatures", true);
+        RUSTLINGS_EAT_METAL = s.comment("Rustlings in the Tarnish eat metal items that lie on the ground.").translation(key("rustlingsEatMetal")).define("rustlingsEatMetal", false);
         MAX_VAULT_SIZE = s.comment("Longest side of a giant tank or battery, walls included.").translation(key("maxVaultSize")).defineInRange("maxVaultSize", 24, 5, VAULT_LIMIT);
         s.pop();
-        for (String section : new String[]{"machines", "fluids", "nodes", "corruption", "combat"}) {
+        for (String section : new String[]{"machines", "fluids", "nodes", "corruption", "combat", "archive", "tarnish"}) {
             s.translation(key("section." + section)).push(section + "Multipliers");
             defineKnobs(s, section);
             s.pop();

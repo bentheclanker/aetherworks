@@ -1,8 +1,10 @@
 package com.aetherworks.network;
 
+import com.aetherworks.api.ConduitLinks.Place;
 import com.aetherworks.fluid.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -66,7 +68,9 @@ public enum PipeKind {
     }
 
     /** Whether a block that is not a conduit can use this kind on that side. Decides where conduits show a connection. */
-    public boolean canServe(Level level, BlockPos pos, Direction side) {
+    public boolean canServe(ServerLevel level, BlockPos pos, Direction side) {
+        // Half of a double chest would load the other half to answer.
+        if (this != REDSTONE && !PipeNetworks.isWhole(new Place(level, pos, side))) return false;
         return switch (this) {
             case POWER -> level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, side) != null;
             case ITEM -> level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side) != null;

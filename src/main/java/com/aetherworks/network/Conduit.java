@@ -179,7 +179,7 @@ public final class Conduit implements NetworkNode {
         for (Direction side : Direction.values()) {
             if (!mode(side).extracts() || !active(side)) continue;
             Place from = PipeNetworks.neighbour(level, getBlockPos(), side);
-            if (from == null || !PipeNetworks.isReady(from)) continue;
+            if (from == null || !PipeNetworks.isWhole(from)) continue;
             // Conduits pass things on by themselves; only other blocks are emptied.
             if (from.level().getBlockEntity(from.pos()) instanceof PipeBlockEntity) continue;
             switch (kind) {

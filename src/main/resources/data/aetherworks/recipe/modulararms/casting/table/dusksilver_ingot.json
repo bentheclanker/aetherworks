@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:casting_table",
+  "cast": "ingot",
+  "fluid": {
+    "fluid": "aetherworks:molten_dusksilver"
+  },
+  "amount": 144,
+  "result": {
+    "id": "aetherworks:dusksilver_ingot"
+  },
+  "cooling": 40
+}

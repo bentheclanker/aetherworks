@@ -108,6 +108,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     /** The essence taken from the last shard, and how often it can still be used. */
     @Nullable private Essence essence;
     private int essenceUses;
+    /** Jobs that a recipe machine has ever finished. Whoever sent the things can tell by it whether they were used or taken out. */
+    private int finishedJobs;
     /** The bonus of the current job, or of this moment for machines without jobs. */
     @Nullable private Effect bonus;
 
@@ -331,7 +333,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         int cost = Knob.ENERGY_USE.scale(400);
         if (energy.stored() < cost) return false;
         boolean worked = false, sludge = tanks[0].getFluidAmount() >= 100 && tanks[1].fill(new FluidStack(Fluids.WATER, 90), IFluidHandler.FluidAction.SIMULATE) == 90;
-        boolean dirty = Corruption.get(level, worldPosition) > 0;
+        boolean dirty = Corruption.canCleanse(level, worldPosition);
         bonus = null;
         if (nextEffect() == Effect.PANNING ? sludge : dirty) useEssence();
         if (sludge) {
@@ -416,6 +418,15 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         return best;
     }
 
+    /** Whether what is in it now is enough for a job, even if it cannot begin yet. */
+    public boolean hasWork() {
+        return type.kind == MachineType.Kind.RECIPE && findRecipe((ServerLevel) level) != null;
+    }
+
+    public int finishedJobs() {
+        return finishedJobs;
+    }
+
     /** Finds which slot feeds each ingredient, or null if something is missing. */
     @Nullable
     private int[] matchItems(MachineRecipe recipe) {
@@ -448,13 +459,51 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         return true;
     }
 
+    /**
+     * Whether everything that one job uses up would fit in the input slots and tanks now, each thing in a place of its own.
+     * What is there already counts, so the same job fits again until the slots are full. A catalyst is not looked at.
+     */
+    public boolean canAccept(MachineRecipe recipe) {
+        if (isRemoved() || !recipe.machine().equals(type.id) || recipe.fluidInputs().size() > type.tanksIn) return false;
+        int free = type.catalyst ? type.itemsIn - 1 : type.itemsIn;
+        if (recipe.inputs().size() > free || !room(recipe.inputs(), 0, new boolean[free])) return false;
+        for (int i = 0; i < recipe.fluidInputs().size(); i++) {
+            var wanted = recipe.fluidInputs().get(i);
+            FluidStack held = tanks[i].getFluid();
+            if (!held.isEmpty() && !wanted.ingredient().test(held) || held.getAmount() + wanted.amount() > tanks[i].getCapacity()) return false;
+        }
+        return true;
+    }
+
+    /** Tries every slot for ingredient i, as {@link #assign} does. A slot that holds the ingredient must take it, because pipes never use a second one. */
+    private boolean room(List<SizedIngredient> wanted, int i, boolean[] used) {
+        if (i == wanted.size()) return true;
+        SizedIngredient next = wanted.get(i);
+        for (int slot = 0; slot < used.length; slot++) {
+            ItemStack held = items.getStackInSlot(slot);
+            if (used[slot] || !held.isEmpty() && !next.ingredient().test(held)) continue;
+            int most = held.isEmpty() ? Arrays.stream(next.ingredient().getItems()).mapToInt(ItemStack::getMaxStackSize).max().orElse(0) : held.getMaxStackSize();
+            if (held.getCount() + next.count() > Math.min(most, items.getSlotLimit(slot))) continue;
+            used[slot] = true;
+            if (room(wanted, i + 1, used)) return true;
+            used[slot] = false;
+        }
+        return false;
+    }
+
+    /** How much of a fluid that a recipe names really comes out, with the settings of the world. */
+    public static int realAmount(MachineType type, FluidStack fluid) {
+        int amount = fluid.getAmount();
+        if (type == MachineType.SLURRY_WASHER && fluid.is(ModFluids.SLUDGE.source().get())) amount = Knob.SLUDGE_AMOUNT.scale(amount);
+        if ((type == MachineType.SLURRY_WASHER || type == MachineType.LEACHING_VAT) && ModFluids.isCleanSlurry(fluid.getFluid())) amount = Knob.SLURRY_YIELD.scale(amount);
+        return amount;
+    }
+
     private List<FluidStack> scaledFluids(MachineRecipe recipe) {
         List<FluidStack> out = new ArrayList<>();
         for (FluidStack fluid : recipe.fluidOutputs()) {
-            int amount = fluid.getAmount();
+            int amount = realAmount(type, fluid);
             boolean sludge = fluid.is(ModFluids.SLUDGE.source().get());
-            if (type == MachineType.SLURRY_WASHER && sludge) amount = Knob.SLUDGE_AMOUNT.scale(amount);
-            if ((type == MachineType.SLURRY_WASHER || type == MachineType.LEACHING_VAT) && ModFluids.isCleanSlurry(fluid.getFluid())) amount = Knob.SLURRY_YIELD.scale(amount);
             if (bonus == Effect.LESS_SLUDGE && sludge) amount /= 2;
             if (bonus == Effect.MORE_SLURRY && ModFluids.isSlurry(fluid.getFluid())) amount = amount * 23 / 20;
             out.add(fluid.copyWithAmount(amount));
@@ -500,6 +549,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     private void finish(MachineRecipe recipe) {
         int[] chosen = matchItems(recipe);
         if (chosen == null) return;
+        finishedJobs++;
         for (int i = 0; i < chosen.length; i++) items.extractItem(chosen[i], recipe.inputs().get(i).count(), false);
         boolean spared = bonus == Effect.SPARING && level.random.nextInt(4) == 0;
         if (!spared) for (int i = 0; i < recipe.fluidInputs().size(); i++)
@@ -852,6 +902,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         tag.putInt("Energy", energy.stored());
         tag.putInt("Progress", progress);
         tag.putInt("MaxProgress", maxProgress);
+        if (finishedJobs != 0) tag.putInt("Finished", finishedJobs);
         if (essence != null) tag.putString("Essence", essence.id);
         tag.putInt("EssenceUses", essenceUses);
         if (bonus != null) tag.putString("Bonus", bonus.name());
@@ -882,6 +933,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         engineCorruption = tag.getFloat("EngineCorruption");
         progress = tag.getInt("Progress");
         maxProgress = tag.getInt("MaxProgress");
+        finishedJobs = tag.getInt("Finished");
         recipeId = tag.contains("Recipe") ? ResourceLocation.tryParse(tag.getString("Recipe")) : null;
         byte[] modes = tag.getByteArray("Sides");
         for (int i = 0; i < Math.min(6, modes.length); i++) sides[i] = SideMode.values()[Math.floorMod(modes[i], SideMode.values().length)];

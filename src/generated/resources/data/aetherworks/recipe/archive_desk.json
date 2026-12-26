@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "aetherworks:display_panel"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "P": {
+      "item": "aetherworks:steel_plate"
+    },
+    "S": {
+      "tag": "c:wires/solder"
+    }
+  },
+  "pattern": [
+    "PDP",
+    "PFP",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:archive_desk"
+  }
+}

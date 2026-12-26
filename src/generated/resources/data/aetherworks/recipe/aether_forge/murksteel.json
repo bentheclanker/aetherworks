@@ -1,0 +1,41 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 5.0,
+  "energy": 240,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:miasma"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "item": "aetherworks:murkite_ingot"
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "item": "aetherworks:steel_ingot"
+        },
+        {
+          "item": "aetherworks:steel_dust"
+        }
+      ],
+      "count": 2
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:ember_mote"
+    }
+  ],
+  "machine": "aether_forge",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:murksteel_ingot"
+    }
+  ],
+  "time": 2400
+}

@@ -1,0 +1,19 @@
+{
+  "type": "aetherworks:ore_vein",
+  "config": {
+    "density": 0.4,
+    "height": 4.0,
+    "radius": 4.0,
+    "targets": [
+      {
+        "state": {
+          "Name": "aetherworks:tarnished_vexalite_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "aetherworks:tarnish_ore_replaceables"
+        }
+      }
+    ]
+  }
+}

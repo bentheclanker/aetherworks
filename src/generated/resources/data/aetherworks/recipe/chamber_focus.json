@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "H": {
+      "item": "aetherworks:hallowbrass_plate"
+    },
+    "L": {
+      "item": "aetherworks:focus_lens"
+    },
+    "R": {
+      "tag": "c:rods/graphite"
+    }
+  },
+  "pattern": [
+    "HLH",
+    "RCR",
+    "H H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:chamber_focus"
+  }
+}

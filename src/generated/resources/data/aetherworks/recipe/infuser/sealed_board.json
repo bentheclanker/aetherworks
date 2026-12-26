@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:epoxy"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:circuit_board"
+    },
+    {
+      "count": 2,
+      "tag": "c:glass_panes"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:sealed_board"
+    }
+  ],
+  "time": 100
+}

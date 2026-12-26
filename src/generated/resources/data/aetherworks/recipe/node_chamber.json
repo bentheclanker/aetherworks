@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "L": {
+      "item": "aetherworks:focus_lens"
+    },
+    "M": {
+      "item": "aetherworks:murksteel_plate"
+    },
+    "P": {
+      "tag": "c:plates/platinum"
+    },
+    "R": {
+      "item": "aetherworks:resonant_circuit"
+    }
+  },
+  "pattern": [
+    "PLP",
+    "CFC",
+    "MRM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:node_chamber"
+  }
+}

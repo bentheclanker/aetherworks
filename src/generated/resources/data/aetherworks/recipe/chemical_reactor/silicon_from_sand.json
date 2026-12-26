@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "aetherworks:hydrogen"
+    },
+    {
+      "amount": 250,
+      "fluid": "aetherworks:hydrochloric_acid"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "tag": "minecraft:smelts_to_glass"
+    },
+    {
+      "count": 1,
+      "tag": "minecraft:coals"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:silicon_crystal"
+    }
+  ],
+  "time": 200
+}

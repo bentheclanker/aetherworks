@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "minecraft:water"
+    },
+    {
+      "amount": 100,
+      "fluid": "aetherworks:nitrogen"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "tag": "minecraft:coals"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:graphite_dust"
+    }
+  ],
+  "time": 200
+}

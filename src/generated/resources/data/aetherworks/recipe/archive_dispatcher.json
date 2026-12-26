@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:etched_circuit"
+    },
+    "G": {
+      "tag": "c:gears/brass"
+    },
+    "M": {
+      "item": "minecraft:dropper"
+    },
+    "S": {
+      "tag": "c:wires/solder"
+    },
+    "V": {
+      "tag": "c:sheets/polyvinyl"
+    }
+  },
+  "pattern": [
+    " C ",
+    "SMG",
+    " V "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:archive_dispatcher"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 500,
+  "center": {
+    "item": "aetherworks:rift_anchor"
+  },
+  "effect": "open_rift",
+  "pedestals": [
+    {
+      "item": "aetherworks:umbra_shard"
+    },
+    {
+      "item": "aetherworks:umbra_shard"
+    },
+    {
+      "item": "aetherworks:umbra_shard"
+    },
+    {
+      "item": "aetherworks:umbra_shard"
+    },
+    {
+      "item": "aetherworks:voidsteel_ingot"
+    },
+    {
+      "item": "aetherworks:voidsteel_ingot"
+    },
+    {
+      "item": "minecraft:crying_obsidian"
+    },
+    {
+      "item": "minecraft:ender_pearl"
+    }
+  ]
+}

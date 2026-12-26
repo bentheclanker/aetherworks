@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "aetherworks:quiet_wood",
+  "spawners": [
+    {
+      "type": "aetherworks:hushling",
+      "maxCount": 2,
+      "minCount": 1,
+      "weight": 40
+    },
+    {
+      "type": "aetherworks:lampback",
+      "maxCount": 3,
+      "minCount": 2,
+      "weight": 10
+    }
+  ]
+}

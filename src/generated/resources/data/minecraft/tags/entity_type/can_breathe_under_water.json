@@ -2,6 +2,12 @@
   "values": [
     "aetherworks:aether_thrall",
     "aetherworks:shardling",
-    "aetherworks:hollow_engineer"
+    "aetherworks:hollow_engineer",
+    "aetherworks:rustling",
+    "aetherworks:slagwalker",
+    "aetherworks:weeper",
+    "aetherworks:hushling",
+    "aetherworks:wellmaw",
+    "aetherworks:well_anchor"
   ]
 }

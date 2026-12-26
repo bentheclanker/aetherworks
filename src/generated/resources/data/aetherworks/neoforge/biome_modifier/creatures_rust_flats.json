@@ -1,0 +1,18 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "aetherworks:rust_flats",
+  "spawners": [
+    {
+      "type": "aetherworks:rustling",
+      "maxCount": 7,
+      "minCount": 4,
+      "weight": 14
+    },
+    {
+      "type": "aetherworks:slagwalker",
+      "maxCount": 1,
+      "minCount": 1,
+      "weight": 10
+    }
+  ]
+}

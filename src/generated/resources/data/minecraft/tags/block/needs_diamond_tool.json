@@ -1,5 +1,13 @@
 {
   "values": [
-    "aetherworks:voidsteel_block"
+    "aetherworks:voidsteel_block",
+    "aetherworks:murkite_block",
+    "aetherworks:tarnished_murkite_ore",
+    "aetherworks:vexalite_block",
+    "aetherworks:tarnished_vexalite_ore",
+    "aetherworks:hollowite_block",
+    "aetherworks:tarnished_hollowite_ore",
+    "aetherworks:dusksilver_block",
+    "aetherworks:tarnished_dusksilver_ore"
   ]
 }

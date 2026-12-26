@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/node_chamber_front",
+    "side": "aetherworks:block/chamber_casing",
+    "top": "aetherworks:block/chamber_casing"
+  }
+}

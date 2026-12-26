@@ -1,0 +1,35 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 40,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "item": "aetherworks:dusksilver_ingot"
+        },
+        {
+          "item": "aetherworks:dusksilver_dust"
+        }
+      ],
+      "count": 3
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/bismuth"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:gale_mote"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:chimesilver_ingot"
+    }
+  ],
+  "time": 160
+}

@@ -14,6 +14,11 @@
     "#c:ores/fluorite",
     "#c:ores/pyrelith",
     "#c:ores/tideglass",
-    "#c:ores/zephyrite"
+    "#c:ores/zephyrite",
+    "#c:ores/monazite",
+    "#c:ores/murkite",
+    "#c:ores/vexalite",
+    "#c:ores/hollowite",
+    "#c:ores/dusksilver"
   ]
 }

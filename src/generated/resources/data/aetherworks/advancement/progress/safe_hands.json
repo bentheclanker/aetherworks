@@ -1,0 +1,30 @@
+{
+  "parent": "aetherworks:progress/altar",
+  "criteria": {
+    "safe_hands": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.safe_hands.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:node_chamber"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.safe_hands"
+    }
+  },
+  "requirements": [
+    [
+      "safe_hands"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}

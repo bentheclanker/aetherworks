@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_murkite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:plates/murkite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:rift_anchor_from_murkite"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_murkite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:rift_anchor_from_murkite"
+    ]
+  }
+}

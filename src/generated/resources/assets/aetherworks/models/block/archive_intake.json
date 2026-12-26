@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "aetherworks:block/archive_casing",
+    "east": "aetherworks:block/archive_casing",
+    "north": "aetherworks:block/archive_port",
+    "particle": "aetherworks:block/archive_casing",
+    "south": "aetherworks:block/archive_intake",
+    "up": "aetherworks:block/archive_casing",
+    "west": "aetherworks:block/archive_casing"
+  }
+}

@@ -111,7 +111,7 @@ public final class NodeJarItem extends Item {
             return;
         }
         tooltip.add(held.type().label());
-        if (held.degraded()) tooltip.add(Component.translatable("tooltip.aetherworks.node.degraded").withStyle(ChatFormatting.RED));
+        if (held.degraded()) tooltip.add(NodeContents.degradedText().withStyle(ChatFormatting.RED));
         tooltip.add(Component.translatable("tooltip.aetherworks.node.aether", held.aether(), held.capacity()).withStyle(ChatFormatting.GRAY));
         for (Essence e : Essence.values())
             if (held.essence(e) > 0) tooltip.add(Component.translatable("tooltip.aetherworks.node.essence",

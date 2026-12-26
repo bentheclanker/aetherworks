@@ -18,7 +18,8 @@ import static com.aetherworks.node.Essence.*;
 public enum Plant {
     PUMPJACK("pumpjack", 16, EssenceBonus.two(TERRA, Effect.SPARING_FIELD, GALE, Effect.FAST)),
     REFINERY("refinery", 16, EssenceBonus.two(LUMEN, Effect.CLEAN, EMBER, Effect.FAST)),
-    ORE_PLANT("ore_plant", 4, EssenceBonus.two(TERRA, Effect.RICH_LOAD, LUMEN, Effect.THRIFTY));
+    ORE_PLANT("ore_plant", 4, EssenceBonus.two(TERRA, Effect.RICH_LOAD, LUMEN, Effect.THRIFTY)),
+    NODE_CHAMBER("node_chamber", 2, EssenceBonus.two(LUMEN, Effect.SAFER, UMBRA, Effect.CHEAP_RISK));
 
     public final String id;
     public final List<EssenceBonus> bonuses;

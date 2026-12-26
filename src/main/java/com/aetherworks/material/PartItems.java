@@ -36,6 +36,13 @@ public final class PartItems {
     public static final DeferredItem<Item> DRILL_HEAD = part("drill_head");
     /** Speeds up a reaction without being used up. */
     public static final DeferredItem<Item> CATALYST_BED = part("catalyst_bed");
+    // ---- 0.3 ----
+    public static final DeferredItem<Item> SEALED_BOARD = part("sealed_board");
+    public static final DeferredItem<Item> LOGIC_CORE = part("logic_core");
+    public static final DeferredItem<Item> DATA_MATRIX = part("data_matrix");
+    public static final DeferredItem<Item> DISPLAY_PANEL = part("display_panel");
+    public static final DeferredItem<Item> STRONG_MAGNET = part("strong_magnet");
+    public static final DeferredItem<Item> FOCUS_LENS = part("focus_lens");
 
     /** Fuel. Its burning times are in data/neoforge/data_maps/item/furnace_fuels.json. */
     public static final DeferredItem<Item> COKE = ModItems.ITEMS.registerSimpleItem("coke");

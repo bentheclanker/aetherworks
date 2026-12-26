@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "minecraft:crafting_table"
+    },
+    "L": {
+      "item": "aetherworks:logic_core"
+    },
+    "M": {
+      "item": "aetherworks:aether_motor"
+    },
+    "P": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "W": {
+      "tag": "c:wires/nichrome"
+    }
+  },
+  "pattern": [
+    "PLP",
+    "MCM",
+    "PWP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:archive_assembler"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "item": "aetherworks:dusksilver_nugget"
+  },
+  "result": {
+    "id": "aetherworks:molten_dusksilver",
+    "amount": 16
+  },
+  "temperature": 940,
+  "time": 24
+}

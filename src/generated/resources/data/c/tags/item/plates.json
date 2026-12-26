@@ -17,6 +17,10 @@
     "#c:plates/silicon",
     "#c:plates/stainless_steel",
     "#c:plates/duralumin",
-    "#c:plates/hushsteel"
+    "#c:plates/hushsteel",
+    "#c:plates/platinum",
+    "#c:plates/murkite",
+    "#c:plates/murksteel",
+    "#c:plates/hallowbrass"
   ]
 }

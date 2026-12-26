@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "aetherworks:block/tarnished_hollowite_ore"
+  }
+}

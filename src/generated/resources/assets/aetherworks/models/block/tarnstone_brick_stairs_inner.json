@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "aetherworks:block/tarnstone_bricks",
+    "side": "aetherworks:block/tarnstone_bricks",
+    "top": "aetherworks:block/tarnstone_bricks"
+  }
+}

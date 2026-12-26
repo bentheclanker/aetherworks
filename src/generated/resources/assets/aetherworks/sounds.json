@@ -1,0 +1,447 @@
+{
+  "entity.hushling.ambient": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.warden.listening",
+        "pitch": 1.3,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.hushling.ambient"
+  },
+  "entity.hushling.death": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.warden.death",
+        "pitch": 1.4,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.hushling.death"
+  },
+  "entity.hushling.hurt": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.wood.break",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.hushling.hurt"
+  },
+  "entity.hushling.wake": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.fence_gate.open",
+        "pitch": 0.4
+      },
+      {
+        "type": "event",
+        "name": "block.wood.break",
+        "pitch": 0.4,
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.hushling.wake"
+  },
+  "entity.lampback.ambient": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.camel.ambient",
+        "pitch": 0.7,
+        "volume": 0.7
+      },
+      {
+        "type": "event",
+        "name": "block.beacon.ambient",
+        "pitch": 1.6,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.lampback.ambient"
+  },
+  "entity.lampback.death": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.camel.death",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.lampback.death"
+  },
+  "entity.lampback.hurt": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.camel.hurt",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.lampback.hurt"
+  },
+  "entity.rustling.ambient": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.copper_grate.step",
+        "pitch": 1.7,
+        "volume": 0.7
+      },
+      {
+        "type": "event",
+        "name": "entity.silverfish.ambient",
+        "pitch": 0.7,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.rustling.ambient"
+  },
+  "entity.rustling.death": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.copper.break",
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.rustling.death"
+  },
+  "entity.rustling.eat": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.grindstone.use",
+        "pitch": 1.7,
+        "volume": 0.4
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.rustling.eat"
+  },
+  "entity.rustling.hurt": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.copper.hit",
+        "pitch": 1.5
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.rustling.hurt"
+  },
+  "entity.slagwalker.ambient": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.lava.ambient",
+        "pitch": 0.7,
+        "volume": 0.8
+      },
+      {
+        "type": "event",
+        "name": "block.furnace.fire_crackle",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.slagwalker.ambient"
+  },
+  "entity.slagwalker.block": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.anvil.land",
+        "pitch": 1.4,
+        "volume": 0.35
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.slagwalker.block"
+  },
+  "entity.slagwalker.death": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.lava.extinguish",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.slagwalker.death"
+  },
+  "entity.slagwalker.hurt": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.netherite_block.hit",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.slagwalker.hurt"
+  },
+  "entity.weeper.ambient": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.ghast.ambient",
+        "pitch": 1.4,
+        "volume": 0.3
+      },
+      {
+        "type": "event",
+        "name": "block.amethyst_block.chime",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.weeper.ambient"
+  },
+  "entity.weeper.charge": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.amethyst_block.resonate",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.weeper.charge"
+  },
+  "entity.weeper.death": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.amethyst_cluster.break",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.weeper.death"
+  },
+  "entity.weeper.hurt": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.ghast.hurt",
+        "pitch": 1.5,
+        "volume": 0.3
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.weeper.hurt"
+  },
+  "entity.weeper.shoot": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.shulker.shoot",
+        "pitch": 1.5,
+        "volume": 0.7
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.weeper.shoot"
+  },
+  "entity.well_anchor.break": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.respawn_anchor.deplete",
+        "pitch": 1.3
+      },
+      {
+        "type": "event",
+        "name": "block.amethyst_cluster.break",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.well_anchor.break"
+  },
+  "entity.well_anchor.hurt": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.amethyst_cluster.hit",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.well_anchor.hurt"
+  },
+  "entity.well_seal.claim": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.vault.eject_item",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.well_seal.claim"
+  },
+  "entity.wellmaw.ambient": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.warden.heartbeat",
+        "pitch": 0.6
+      },
+      {
+        "type": "event",
+        "name": "entity.ender_dragon.ambient",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.ambient"
+  },
+  "entity.wellmaw.bite": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.evoker_fangs.attack",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.bite"
+  },
+  "entity.wellmaw.blocked": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.shield.block",
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.blocked"
+  },
+  "entity.wellmaw.bolts": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.shulker.shoot",
+        "pitch": 0.6
+      },
+      {
+        "type": "event",
+        "name": "block.amethyst_block.resonate",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.bolts"
+  },
+  "entity.wellmaw.call": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.evoker.prepare_summon",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.call"
+  },
+  "entity.wellmaw.death": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.ender_dragon.death",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.death"
+  },
+  "entity.wellmaw.emerge": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.warden.emerge",
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.emerge"
+  },
+  "entity.wellmaw.hurt": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.bone_block.break",
+        "pitch": 0.6
+      },
+      {
+        "type": "event",
+        "name": "entity.ravager.hurt",
+        "pitch": 0.6,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.hurt"
+  },
+  "entity.wellmaw.pull": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.warden.sonic_charge",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.pull"
+  },
+  "entity.wellmaw.roar": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.ravager.roar",
+        "pitch": 0.6
+      },
+      {
+        "type": "event",
+        "name": "entity.ender_dragon.growl",
+        "pitch": 0.8,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.roar"
+  },
+  "entity.wellmaw.roots": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.warden.dig",
+        "pitch": 1.2,
+        "volume": 0.8
+      },
+      {
+        "type": "event",
+        "name": "block.rooted_dirt.break",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.roots"
+  },
+  "entity.wellmaw.shield": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "block.beacon.activate",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.shield"
+  },
+  "entity.wellmaw.slam": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "item.mace.smash_ground_heavy",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.slam"
+  },
+  "entity.wellmaw.stunned": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "entity.ravager.stunned",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.aetherworks.entity.wellmaw.stunned"
+  }
+}

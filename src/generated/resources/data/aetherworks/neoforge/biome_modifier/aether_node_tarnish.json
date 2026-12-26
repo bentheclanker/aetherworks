@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#aetherworks:is_tarnish",
+  "features": "aetherworks:aether_node",
+  "step": "top_layer_modification"
+}

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "state=awake": {
+      "model": "aetherworks:block/well_seal_awake"
+    },
+    "state=offered": {
+      "model": "aetherworks:block/well_seal_offered"
+    },
+    "state=ready": {
+      "model": "aetherworks:block/well_seal_ready"
+    },
+    "state=spent": {
+      "model": "aetherworks:block/well_seal_spent"
+    }
+  }
+}

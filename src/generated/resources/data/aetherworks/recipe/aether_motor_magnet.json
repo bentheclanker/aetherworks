@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "aetherworks:starbrass_gear"
+    },
+    "M": {
+      "item": "aetherworks:strong_magnet"
+    },
+    "R": {
+      "item": "aetherworks:steel_rod"
+    },
+    "S": {
+      "tag": "c:sheets/rubber"
+    },
+    "W": {
+      "tag": "c:wires/copper"
+    }
+  },
+  "pattern": [
+    "WGW",
+    "MR ",
+    "WSW"
+  ],
+  "result": {
+    "count": 4,
+    "id": "aetherworks:aether_motor"
+  }
+}

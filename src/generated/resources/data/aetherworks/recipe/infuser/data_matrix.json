@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:epoxy"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "item": "aetherworks:mnemosite_crystal"
+    },
+    {
+      "count": 4,
+      "tag": "c:nuggets/cobalt"
+    },
+    {
+      "count": 2,
+      "item": "aetherworks:chimesilver_wire"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:data_matrix"
+    }
+  ],
+  "time": 200
+}

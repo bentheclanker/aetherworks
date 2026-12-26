@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * Draws a node as layered glows that always face the camera, and its half of each ley line. Glows are drawn
  * additively, so they need no sorting and look bright against dark places.
  */
-final class NodeRenderer implements BlockEntityRenderer<NodeBlockEntity> {
+public final class NodeRenderer implements BlockEntityRenderer<NodeBlockEntity> {
     private static final RenderType GLOW = glow("glow"), RAYS = glow("rays"), RING = glow("ring"), SPARKS = glow("sparks"), LEY = glow("ley");
     private static final RenderType CORE = solid("core"), BLIGHT = solid("blight"), MAW = solid("maw");
     private static final int VIEW_DISTANCE = 64, LENS_VIEW_DISTANCE = 128, BEAM_SEGMENTS = 10;
@@ -60,7 +60,8 @@ final class NodeRenderer implements BlockEntityRenderer<NodeBlockEntity> {
         pose.popPose();
     }
 
-    private static void drawNode(NodeContents node, float time, float strength, PoseStack pose, MultiBufferSource buffers) {
+    /** Around the origin, on a plane that already faces the camera. Strength from 0 to 1. */
+    public static void drawNode(NodeContents node, float time, float strength, PoseStack pose, MultiBufferSource buffers) {
         int color = node.color();
         float pulse = 1 + 0.08f * Mth.sin(time * 0.06f);
         switch (node.type()) {

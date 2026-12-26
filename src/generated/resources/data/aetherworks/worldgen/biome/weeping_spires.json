@@ -1,0 +1,65 @@
+{
+  "carvers": {},
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 6175324,
+    "foliage_color": 14013135,
+    "grass_color": 9077368,
+    "mood_sound": {
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 6000
+    },
+    "sky_color": 2757680,
+    "water_color": 5982778,
+    "water_fog_color": 2366488
+  },
+  "features": [
+    [
+      "aetherworks:tarn_sludge"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "aetherworks:tarnished_murkite_vein",
+      "aetherworks:tarnished_dusksilver_vein",
+      "aetherworks:tarnished_vexalite_vein",
+      "aetherworks:tarnished_hollowite_vein"
+    ],
+    [],
+    [],
+    [
+      "aetherworks:vexalite_clusters"
+    ]
+  ],
+  "has_precipitation": false,
+  "spawn_costs": {},
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [
+      {
+        "type": "aetherworks:aether_thrall",
+        "maxCount": 2,
+        "minCount": 1,
+        "weight": 20
+      },
+      {
+        "type": "aetherworks:shardling",
+        "maxCount": 2,
+        "minCount": 1,
+        "weight": 15
+      }
+    ],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "temperature": 0.9
+}

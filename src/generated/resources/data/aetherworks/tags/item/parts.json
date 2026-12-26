@@ -9,6 +9,12 @@
     "aetherworks:resonant_circuit",
     "aetherworks:storage_cell",
     "aetherworks:drill_head",
-    "aetherworks:catalyst_bed"
+    "aetherworks:catalyst_bed",
+    "aetherworks:sealed_board",
+    "aetherworks:logic_core",
+    "aetherworks:data_matrix",
+    "aetherworks:display_panel",
+    "aetherworks:strong_magnet",
+    "aetherworks:focus_lens"
   ]
 }

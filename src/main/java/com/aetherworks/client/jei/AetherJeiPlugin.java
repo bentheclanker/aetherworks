@@ -17,15 +17,16 @@ import com.aetherworks.registry.ModItems;
 import com.aetherworks.ritual.RitualContent;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.gui.handlers.IGuiClickableArea;
 import mezz.jei.api.gui.handlers.IGuiContainerHandler;
 import mezz.jei.api.recipe.IFocusFactory;
 import mezz.jei.api.recipe.RecipeType;
-import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.runtime.IRecipesGui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Rect2i;
@@ -41,7 +42,8 @@ import java.util.Map;
 /** Shows machine recipes and rituals in JEI. JEI finds this class by its annotation; nothing else may refer to this package. */
 @JeiPlugin
 public final class AetherJeiPlugin implements IModPlugin {
-    static final List<JeiFeature> FEATURES = List.of(new EngineJei(), new OilJei(), new PlantJei(), new BeltJei());
+    static final List<JeiFeature> FEATURES = List.of(new EngineJei(), new OilJei(), new PlantJei(), new BeltJei(),
+            new ArchiveTransfer(), new ChamberJei(), new TarnishJei(), new WellmawJei());
     /** Every machine that runs recipes. */
     static final Map<MachineType, RecipeType<RecipeHolder<MachineRecipe>>> MACHINES = new EnumMap<>(MachineType.class);
     static final RecipeType<RecipeHolder<RitualRecipe>> RITUAL = RecipeType.createRecipeHolderType(Aetherworks.id("ritual"));
@@ -86,6 +88,11 @@ public final class AetherJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(RitualContent.ALTAR, RITUAL);
         registration.addRecipeCatalyst(RitualContent.PEDESTAL, RITUAL);
         FEATURES.forEach(f -> f.catalysts(registration));
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        FEATURES.forEach(f -> f.transfers(registration));
     }
 
     /** Opens the machine's recipes. The screen has its own tooltip there, so JEI must not draw a second one over it. */

@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:cobalt",
+  "traits": {
+    "energy": "modulararms_power:inductive"
+  }
+}

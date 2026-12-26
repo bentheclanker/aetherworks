@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hushwood_planks": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:hushwood_planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:hushwood_slab"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hushwood_planks"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:hushwood_slab"
+    ]
+  }
+}

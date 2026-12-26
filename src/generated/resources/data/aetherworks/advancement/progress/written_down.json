@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/total_recall",
+  "criteria": {
+    "blueprint": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:blueprint"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.written_down.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:blueprint"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.written_down"
+    }
+  },
+  "requirements": [
+    [
+      "blueprint"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

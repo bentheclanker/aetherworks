@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "F": {
+      "item": "aetherworks:aetherweave_fiber"
+    },
+    "M": {
+      "item": "aetherworks:mnemosite_crystal"
+    },
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "S": {
+      "tag": "c:wires/solder"
+    }
+  },
+  "pattern": [
+    "PMP",
+    " F ",
+    "PSP"
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:blueprint"
+  }
+}

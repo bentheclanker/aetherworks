@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_aetherweave_fiber": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:aetherweave_fiber"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:pipe_filter_weave"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aetherweave_fiber"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:pipe_filter_weave"
+    ]
+  }
+}

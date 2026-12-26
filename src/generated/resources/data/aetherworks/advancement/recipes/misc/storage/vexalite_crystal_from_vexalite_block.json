@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:storage/vexalite_crystal_from_vexalite_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_vexalite_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:vexalite_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_vexalite_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:storage/vexalite_crystal_from_vexalite_block"
+    ]
+  }
+}

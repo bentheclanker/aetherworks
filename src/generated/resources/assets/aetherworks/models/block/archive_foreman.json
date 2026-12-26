@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "aetherworks:block/archive_casing",
+    "side": "aetherworks:block/archive_foreman"
+  }
+}

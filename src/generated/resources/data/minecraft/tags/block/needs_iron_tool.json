@@ -28,6 +28,8 @@
     "aetherworks:tideglass_block",
     "aetherworks:zephyrite_ore",
     "aetherworks:zephyrite_block",
+    "aetherworks:monazite_ore",
+    "aetherworks:deepslate_monazite_ore",
     "aetherworks:forge_casing",
     "aetherworks:forge_port",
     "aetherworks:forge_vent",
@@ -50,6 +52,19 @@
     "aetherworks:vault_valve",
     "aetherworks:battery_terminal",
     "aetherworks:charge_cell",
-    "aetherworks:dense_charge_cell"
+    "aetherworks:dense_charge_cell",
+    "aetherworks:archive_shelf",
+    "aetherworks:archive_intake",
+    "aetherworks:archive_dispatcher",
+    "aetherworks:archive_annex",
+    "aetherworks:archive_foreman",
+    "aetherworks:archive_assembler",
+    "aetherworks:planning_core",
+    "aetherworks:archive_desk",
+    "aetherworks:crafting_archive_desk",
+    "aetherworks:node_chamber",
+    "aetherworks:chamber_casing",
+    "aetherworks:chamber_focus",
+    "aetherworks:chamber_port"
   ]
 }

@@ -7,6 +7,10 @@
     "aetherworks:voidsteel_helmet",
     "aetherworks:voidsteel_chestplate",
     "aetherworks:voidsteel_leggings",
-    "aetherworks:voidsteel_boots"
+    "aetherworks:voidsteel_boots",
+    "aetherworks:murksteel_helmet",
+    "aetherworks:murksteel_chestplate",
+    "aetherworks:murksteel_leggings",
+    "aetherworks:murksteel_boots"
   ]
 }

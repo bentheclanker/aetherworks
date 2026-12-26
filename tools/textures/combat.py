@@ -3,7 +3,7 @@ import random
 from texlib import ramp, rgb, shade, mix, new, draw, save
 
 BRASS, IRON, TEAL = rgb(0xC9973B), rgb(0x3E4452), rgb(0x4FE3D0)
-STEEL, VOID = rgb(0x9AA6B5), rgb(0x6E4BA6)
+STEEL, VOID, MURK = rgb(0x9AA6B5), rgb(0x6E4BA6), rgb(0x566B42)
 
 # ---- Items. 0-4 metal ramp, a-c grip, g-j brass, t/T teal, o outline ----
 
@@ -326,6 +326,163 @@ VOID_ART = {
 ................""",
 }
 
+# Heavier than voidsteel, with barbs and a sickly glow in the seams. The grips are bound with dusksilver.
+MURK_ART = {
+'sword': """
+............000.
+..........004430
+.........0443t20
+........0434T200
+.......0434T20..
+......0434T230..
+.....0434T200...
+..0.0434T230....
+.0i0434T200.....
+.0ii034T20......
+..0gii320.......
+...0hgi0........
+..ab0hgi0.......
+.abc.0hi0.......
+0gb...00........
+010.............""",
+'pickaxe': """
+..00000000......
+.044434433000...
+.03300343tgi00..
+0310..00hgig3t0.
+030.....abhg33t0
+00.....abc.0233t
+.......bc...0233
+......abc....023
+.....abc.....023
+....abc......023
+...abc......0230
+..abc.......020.
+.0bc.........0..
+0iT0............
+0h0.............
+.0..............""",
+'axe': """
+..0.............
+.030.000........
+.03304430.00....
+..0344t330g30...
+..034tT33igi30..
+.0344t33ihgT30..
+0344333ahigt320.
+.00033abc.03320.
+...00abc..0320..
+....abc..0310...
+...abc...010....
+..abc.....0.....
+.0bc............
+0iT0............
+0h0.............
+.0..............""",
+'shovel': """
+...........000..
+.........004430.
+.......00443t20.
+.......0433T320.
+........03T3320.
+......0hgt3320..
+.......iig220...
+.......abhi0....
+......abc.0.....
+.....abc........
+....abc.........
+...abc..........
+.0bc............
+0iT0............
+0h0.............
+.0..............""",
+'hoe': """
+...000000.......
+..04444330.gi...
+.0433t3333gih0..
+.033200233hg30..
+.0320..00abc20..
+.030...abc.00...
+.00...abc.......
+.....abc........
+....abc.........
+...abc..........
+.0bc............
+0iT0............
+0h0.............
+.0..............
+................
+................""",
+'helmet': """
+................
+.0............0.
+.030.000000..030
+.0330344332003.0
+..0334443332330.
+...03444333220..
+..0343i33i3210..
+..03330tt02210..
+..03tTT00TTt10..
+..032000000210..
+..033202202110..
+..0232t22t2110..
+...02210011110..
+....000..0000...
+................
+................""",
+'chestplate': """
+0..............0
+030.00....00.030
+0340330..03304t0
+.034433003333210
+.0T4443333332T10
+.0234333333221.0
+..03hi3333ih210.
+..034hittih3210.
+..0333hTThh2210.
+..0334itti32210.
+..033ih33hi2210.
+...0hi3322ih10..
+...033t22t2210..
+...0232222110...
+....00000000....
+................""",
+'leggings': """
+................
+...0000000000...
+..0hiihttihih0..
+..034433332210..
+..034t3223t210..
+..03430..03210..
+.044320..033210.
+.03t320..033t10.
+..03320..03210..
+..0hi0....0ih0..
+..03320..03210..
+..03t20..02t10..
+..02210..02110..
+...000....000...
+................
+................""",
+'boots': """
+................
+................
+................
+................
+..000......000..
+..04330..04320..
+..03t20..03t10..
+..0hi00..0hi00..
+..03320..03210..
+.004320..034210.
+0344320..0343210
+0333t20..0333t10
+0222110..0222110
+0000000..0000000
+................
+................""",
+}
+
 STAFF = """
 ..........0000..
 .........0tTt0..
@@ -345,6 +502,13 @@ gij.............
 .g.............."""
 
 def art(text, pal): return draw(text.strip('\n').split('\n'), pal)
+
+def murk_palette():
+    p, silver = palette(MURK), rgb(0x8E90C8)
+    p.update(zip('abc', (rgb(0x231C2E), rgb(0x40354F), rgb(0x5C4E70))))
+    p.update(zip('ghi', (shade(silver, 0.45), shade(silver, 0.75), shade(silver, 1.15))))
+    p.update({'t': rgb(0x93B83C), 'T': rgb(0xD8F57A)})
+    return p
 
 # ---- Skins. Each box is (u, v, width, height, depth) and must match addBox in client/model ----
 
@@ -589,9 +753,48 @@ def armour(name, metal, void):
         if void: s.map(LEG, f, 1, 2, ["tT", "Tt"], pal)
     save(s.base, 'models/armor/%s_layer_2' % name)
 
+def murk_armour():
+    """Scaled plates with a glow in the gaps between them, horned shoulders and bands of dusksilver."""
+    metal, pal, sides = MURK, murk_palette(), ('right', 'front', 'left', 'back')
+    silver, glow = rgb(0x8E90C8), rgb(0x93B83C)
+    def scales(s, box, f, y0, y1):
+        w = faces(box)[f][2]
+        for y in range(y0, y1):
+            for x in range(w):
+                step = (x + 2 * ((y // 3) % 2)) % 4
+                if y % 3 == 2: s.rect(box, f, x, y, 1, 1, glow if step == 0 and y % 2 == 0 else metal, 0.8 if step == 0 and y % 2 == 0 else 0.55)
+                elif y % 3 == 0 and step in (1, 2): s.rect(box, f, x, y, 1, 1, metal, 1.25)
+    s = Skin(64, 32, 47)
+    s.fill(HEAD, metal, 0.04); clear(s, HEAD, 'bottom', 0, 0, 8, 8)
+    for x in (1, 6): s.rect(HEAD, 'top', x, 0, 1, 8, silver, 0.9)
+    for f in sides: scales(s, HEAD, f, 0, 7); s.rect(HEAD, f, 0, 7, 8, 1, silver, 0.7)
+    clear(s, HEAD, 'front', 2, 5, 4, 3)
+    s.map(HEAD, 'front', 0, 3, ["0ihggih0", "0TT00TT0"], pal); s.map(HEAD, 'front', 1, 5, ["0"], pal); s.map(HEAD, 'front', 6, 5, ["0"], pal)
+    s.fill(BODY, metal, 0.04); clear(s, BODY, 'top', 2, 0, 4, 4)
+    for f in sides: scales(s, BODY, f, 0, 9); s.rect(BODY, f, 0, 9, 8, 1, silver, 0.85); s.rect(BODY, f, 0, 10, 8, 2, metal, 0.6)
+    s.map(BODY, 'front', 1, 1, ["i0000i", "hi00ih", "0hTTh0", "00TT00", "0ihhi0", "i0000i"], pal)
+    s.map(BODY, 'back', 3, 0, ["it", "tT", "ht", "tT", "ht", "tT", "ht", "tT", "ih"], pal)
+    s.fill(ARM, metal, 0.04)
+    for f in sides:
+        scales(s, ARM, f, 0, 4); s.rect(ARM, f, 0, 4, 4, 1, silver, 0.85); clear(s, ARM, f, 0, 5, 4, 4)
+        s.rect(ARM, f, 0, 9, 4, 1, silver, 0.7); s.rect(ARM, f, 0, 10, 4, 2, metal, 0.85)
+    s.fill(LEG, metal, 0.04); clear(s, LEG, 'top', 0, 0, 4, 4)
+    for f in sides:
+        clear(s, LEG, f, 0, 0, 4, 7); scales(s, LEG, f, 7, 11); s.rect(LEG, f, 0, 7, 4, 1, silver, 0.85); s.rect(LEG, f, 0, 11, 4, 1, metal, 0.5)
+    save(s.base, 'models/armor/murksteel_layer_1')
+    s = Skin(64, 32, 53)
+    s.fill(BODY, metal, 0.04); clear(s, BODY, 'top', 0, 0, 8, 4)
+    for f in sides: clear(s, BODY, f, 0, 0, faces(BODY)[f][2], 7); s.rect(BODY, f, 0, 7, 8, 1, silver, 0.9); s.rect(BODY, f, 0, 8, 8, 1, metal, 0.7)
+    s.map(BODY, 'front', 3, 7, ["TT", "tt"], pal)
+    s.fill(LEG, metal, 0.04); clear(s, LEG, 'bottom', 0, 0, 4, 4)
+    for f in sides: scales(s, LEG, f, 0, 9); s.rect(LEG, f, 0, 9, 4, 1, silver, 0.7); clear(s, LEG, f, 0, 10, 4, 2)
+    save(s.base, 'models/armor/murksteel_layer_2')
+
 def generate():
     for name, metal, maps in (('steel', STEEL, STEEL_ART), ('voidsteel', VOID, VOID_ART)):
         for item, text in maps.items(): save(art(text, palette(metal)), 'item/%s_%s' % (name, item))
         armour(name, metal, name == 'voidsteel')
+    for item, text in MURK_ART.items(): save(art(text, murk_palette()), 'item/murksteel_' + item)
+    murk_armour()
     save(art(STAFF, palette(STEEL)), 'item/aether_staff')
     thrall(); shardling(); engineer(); bolt()

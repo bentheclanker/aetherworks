@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "minecraft:water"
+    },
+    {
+      "amount": 250,
+      "fluid": "aetherworks:sulfuric_acid"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "aetherworks:hydrochloric_acid"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "c:dusts/salt"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 100
+}

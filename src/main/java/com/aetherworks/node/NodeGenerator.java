@@ -12,6 +12,9 @@ import net.minecraft.world.level.biome.Biomes;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static com.aetherworks.node.Essence.*;
 import static com.aetherworks.node.NodeType.*;
@@ -21,8 +24,34 @@ public final class NodeGenerator {
     /** Ravenous nodes stay at least this far from the world spawn, measured horizontally. */
     public static final int SAFE_SPAWN_DISTANCE = 100;
 
+    /** What a biome tag changes: the odds of each {@link NodeType} in their order, and the capacity in percent. */
+    private record Region(TagKey<Biome> biomes, List<Integer> odds, int capacity) {}
+
+    /** The first that fits counts, and takes the place of the odds below. Filled while the mod is made. */
+    private static final List<Region> REGIONS = new CopyOnWriteArrayList<>();
+
+    /**
+     * Gives the biomes of a tag odds of their own.
+     *
+     * @param odds     weight of each type; those that are missing never occur
+     * @param capacity average size in percent of an ordinary node, 100 or more
+     */
+    public static void region(TagKey<Biome> biomes, Map<NodeType, Integer> odds, int capacity) {
+        List<Integer> weights = Arrays.stream(NodeType.values()).map(type -> odds.getOrDefault(type, 0)).toList();
+        // Ravenous nodes are kept away from the spawn, so they cannot be the only kind.
+        if (capacity < 100 || weights.stream().anyMatch(w -> w < 0) || weights.stream().mapToInt(w -> w).sum() <= weights.get(RAVENOUS.ordinal()))
+            throw new IllegalArgumentException("Wrong odds for the nodes of " + biomes.location());
+        REGIONS.add(new Region(biomes, weights, capacity));
+    }
+
+    /** For tests only. */
+    public static void removeRegion(TagKey<Biome> biomes) {
+        REGIONS.removeIf(region -> region.biomes.equals(biomes));
+    }
+
     private final RandomSource random;
     private final Holder<Biome> biome;
+    private int size = 100;
     private final int[] essences = new int[Essence.values().length];
     private final int[] odds = {50, 10, 20, 12, 6, 2};
 
@@ -53,6 +82,7 @@ public final class NodeGenerator {
         int capacity = 400 + random.nextInt(471) + random.nextInt(471);
         if (type == BRIGHT) capacity = Math.min(1600, capacity * 3 / 2);
         if (type == FADING) capacity = Math.max(400, capacity * 3 / 4);
+        capacity = capacity * size / 100;
         float fill = type == FADING ? 0.4f : 0.8f + 0.2f * random.nextFloat();
         return new NodeContents(type, Arrays.stream(essences).boxed().toList(), capacity, Math.round(capacity * fill), false);
     }
@@ -102,6 +132,12 @@ public final class NodeGenerator {
             }
             if (biome.is(Tags.Biomes.IS_SPOOKY) || biome.is(Tags.Biomes.IS_SWAMP) || biome.is(Biomes.DEEP_DARK)) odds[TAINTED.ordinal()] += 12;
             if (biome.is(Tags.Biomes.IS_FLORAL) || biome.is(Tags.Biomes.IS_LUSH)) odds[BRIGHT.ordinal()] += 10;
+        }
+        for (Region region : REGIONS) {
+            if (!biome.is(region.biomes)) continue;
+            setOdds(region.odds.stream().mapToInt(Integer::intValue).toArray());
+            size = region.capacity;
+            break;
         }
     }
 

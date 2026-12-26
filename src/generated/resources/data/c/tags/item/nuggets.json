@@ -18,6 +18,15 @@
     "#c:nuggets/tungsten",
     "#c:nuggets/chromium",
     "#c:nuggets/manganese",
-    "#c:nuggets/magnesium"
+    "#c:nuggets/magnesium",
+    "#c:nuggets/cobalt",
+    "#c:nuggets/gallium",
+    "#c:nuggets/indium",
+    "#c:nuggets/platinum",
+    "#c:nuggets/neodymium",
+    "#c:nuggets/bismuth",
+    "#c:nuggets/tantalum",
+    "#c:nuggets/murkite",
+    "#c:nuggets/dusksilver"
   ]
 }

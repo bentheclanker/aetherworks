@@ -1,0 +1,6 @@
+{
+  "type": "aetherworks:last_well",
+  "biomes": "#aetherworks:is_tarnish",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}

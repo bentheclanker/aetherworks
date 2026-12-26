@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "aetherworks:aether_core"
+    },
+    "L": {
+      "item": "aetherworks:logic_core"
+    },
+    "M": {
+      "item": "aetherworks:aether_motor"
+    },
+    "P": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "W": {
+      "item": "aetherworks:dusksilver_wire"
+    }
+  },
+  "pattern": [
+    "PLP",
+    "WAW",
+    "PMP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:archive_foreman"
+  }
+}

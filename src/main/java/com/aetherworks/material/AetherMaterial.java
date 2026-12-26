@@ -1,5 +1,6 @@
 package com.aetherworks.material;
 
+import com.aetherworks.node.Essence;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -73,7 +74,44 @@ public enum AetherMaterial {
     PHLOGISTON("Phlogiston", 0xFF9540, 2, null, -40, gas()),
     AQUA_AETHERIS("Aqua Aetheris", 0x38E08C, 3, null, -60, liquid()),
     GLOAM_RESIN("Gloam Resin", 0x6B3F7E, 2, null, 210, polymer(), SHEET),
-    LEYGOLD("Leygold", 0xFFE36B, 3, null, 1090, blend(), WIRE);
+    LEYGOLD("Leygold", 0xFFE36B, 3, null, 1090, blend(), WIRE),
+    // ---- 0.3, real ----
+    COBALT("Cobalt", 0x2F55C8, 3, null, 1495, metal()),
+    GALLIUM("Gallium", 0x9FB6C9, 3, null, 30, metal()),
+    INDIUM("Indium", 0xCDBCE0, 3, null, 157, metal()),
+    PLATINUM("Platinum", 0xEDEAE0, 3, null, 1768, metal(), PLATE, WIRE),
+    MONAZITE("Monazite", 0xB5622F, 3, BlockTags.NEEDS_IRON_TOOL, 2050, mineral(), ORE, DEEPSLATE_ORE),
+    NEODYMIUM("Neodymium", 0xC79BC4, 3, null, 1024, metal()),
+    BISMUTH("Bismuth", 0xE59AB0, 3, null, 271, metal()),
+    TANTALUM("Tantalum", 0x6A5F9E, 3, null, 3017, metal()),
+    GRAPHITE("Graphite", 0x2B2D33, 3, null, 3600, mineral(), ROD),
+    GALLIUM_NITRIDE("Gallium Nitride", 0xCFFF7A, 3, null, 2500, crystal()),
+    HYDROCHLORIC_ACID("Hydrochloric Acid", 0xB8E8A0, 3, null, -30, liquid()),
+    POLYVINYL("Polyvinyl", 0xD98B4F, 3, null, 160, polymer(), SHEET),
+    EPOXY("Epoxy", 0xE0A93B, 3, null, 60, liquid()),
+    ARGON("Argon", 0xB79BFF, 3, null, -189, gas()),
+    SOLDER("Solder", 0xC6CBB0, 3, null, 138, blend(), WIRE),
+    // ---- 0.3, magical ----
+    EMBER("Ember", 0xFF6A2B, 3, null, 2000, mote()),
+    TIDE("Tide", 0x3C8CFF, 3, null, 0, mote()),
+    TERRA("Terra", 0x6FBF3A, 3, null, 1100, mote()),
+    GALE("Gale", 0xF4F1A6, 3, null, -100, mote()),
+    LUMEN("Lumen", 0xFFFFFF, 3, null, 3000, mote()),
+    UMBRA("Umbra", 0x7A3FB5, 3, null, -200, mote()),
+    MURKITE("Murkite", 0x5A6B4A, 4, BlockTags.NEEDS_DIAMOND_TOOL, 1350, farOre(), TARN_ORE, PLATE),
+    VEXALITE("Vexalite", 0xD936C8, 4, BlockTags.NEEDS_DIAMOND_TOOL, 1200, crystal(), TARN_ORE, BLOCK),
+    HOLLOWITE("Hollowite", 0x8E1F3C, 4, BlockTags.NEEDS_DIAMOND_TOOL, 2200, crystal(), TARN_ORE, BLOCK),
+    DUSKSILVER("Dusksilver", 0x7C7FC4, 4, BlockTags.NEEDS_DIAMOND_TOOL, 940, farOre(), TARN_ORE, WIRE),
+    ICHOR("Ichor", 0xB01E45, 4, null, -5, liquid()),
+    MIASMA("Miasma", 0x83A03A, 4, null, -80, gas()),
+    MURKSTEEL("Murksteel", 0x2F3B22, 4, null, 1700, blend(), PLATE, ROD),
+    CHIMESILVER("Chimesilver", 0xA9D6F5, 4, null, 890, blend(), WIRE),
+    NODEGLASS("Nodeglass", 0x8CFFF0, 4, null, 1900, crystal()),
+    MNEMOSITE("Mnemosite", 0x6F5BFF, 4, null, 1300, crystal()),
+    HALLOWBRASS("Hallowbrass", 0xFFF0B0, 4, null, 1150, blend(), PLATE),
+    AETHERWEAVE("Aetherweave", 0x5FD9C4, 4, null, 400, polymer(), FIBER),
+    STILLWATER("Stillwater", 0x9BE8F0, 4, null, -120, liquid()),
+    RADIANCE("Radiance", 0xFFF6CC, 4, null, -250, gas());
 
     public final String id;
     public final String displayName;
@@ -148,6 +186,23 @@ public enum AetherMaterial {
         return ordinal() <= VOIDSTEEL.ordinal();
     }
 
+    /** Whether it came with 0.3 or later. */
+    public boolean isNetworkAge() {
+        return ordinal() > LEYGOLD.ordinal();
+    }
+
+    /** The material whose motes hold that essence. */
+    public static AetherMaterial of(Essence essence) {
+        return switch (essence) {
+            case EMBER -> EMBER;
+            case TIDE -> TIDE;
+            case TERRA -> TERRA;
+            case GALE -> GALE;
+            case LUMEN -> LUMEN;
+            case UMBRA -> UMBRA;
+        };
+    }
+
     public static Stream<AetherMaterial> ores() {
         return Stream.of(values()).filter(AetherMaterial::isOre);
     }
@@ -155,12 +210,13 @@ public enum AetherMaterial {
     /** Kept apart because an enum cannot use a static set of its own values while they are being made. */
     private static final class Groups {
         /** Metals added after 0.1 that make Modular Arms parts. */
-        static final Set<AetherMaterial> CAST = EnumSet.of(TITANIUM, TUNGSTEN, STAINLESS_STEEL, HUSHSTEEL, STARBRASS, EMBERBRONZE);
+        static final Set<AetherMaterial> CAST = EnumSet.of(TITANIUM, TUNGSTEN, STAINLESS_STEEL, HUSHSTEEL, STARBRASS, EMBERBRONZE, COBALT, MURKITE, DUSKSILVER, MURKSTEEL, HALLOWBRASS);
         /** The metals of the Aether Forge and every magical material added after 0.1. */
         static final Set<AetherMaterial> EXACT = EnumSet.of(STEEL, VOIDSTEEL);
 
         static {
             EXACT.addAll(EnumSet.range(PYRELITH, LEYGOLD));
+            EXACT.addAll(EnumSet.range(EMBER, RADIANCE));
         }
     }
 
@@ -168,6 +224,11 @@ public enum AetherMaterial {
 
     private static Base ore() {
         return new Base(MaterialKind.METAL, EnumSet.of(ORE, DEEPSLATE_ORE, BLOCK, RAW, CRUSHED, INGOT, NUGGET, DUST), Map.of());
+    }
+
+    /** A metal of the Tarnish. The row names the rock it lies in. */
+    private static Base farOre() {
+        return new Base(MaterialKind.METAL, EnumSet.of(BLOCK, RAW, CRUSHED, INGOT, NUGGET, DUST), Map.of());
     }
 
     private static Base alloy() {
@@ -203,6 +264,11 @@ public enum AetherMaterial {
 
     private static Base gas() {
         return new Base(MaterialKind.GAS, EnumSet.noneOf(Form.class), Map.of());
+    }
+
+    /** An essence, held in a mote. */
+    private static Base mote() {
+        return new Base(MaterialKind.ESSENCE, EnumSet.of(MOTE), Map.of());
     }
 
     private static Base vanilla(Map<Form, Item> items) {

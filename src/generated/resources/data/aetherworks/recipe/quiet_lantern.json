@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "item": "minecraft:lantern"
+    },
+    "P": {
+      "item": "aetherworks:hallowbrass_plate"
+    },
+    "S": {
+      "item": "aetherworks:aether_salt_dust"
+    }
+  },
+  "pattern": [
+    " P ",
+    "SLS",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:quiet_lantern"
+  }
+}

@@ -188,7 +188,7 @@ public class PipeBlockEntity extends BlockEntity {
 
     /** Looks at every neighbour again. */
     void refresh() {
-        if (!(level instanceof ServerLevel)) return;
+        if (!(level instanceof ServerLevel server)) return;
         int now = 0;
         boolean changed = false;
         for (Direction side : Direction.values()) {
@@ -206,10 +206,13 @@ public class PipeBlockEntity extends BlockEntity {
             boolean air = next.level().getBlockState(next.pos()).isAir();
             if (!air) now |= bit;
             PipeBlockEntity other = next.level().getBlockEntity(next.pos()) instanceof PipeBlockEntity be ? be : null;
+            // The same for half a chest while the other half is not loaded.
+            boolean whole = PipeNetworks.isWhole(next);
+            if (!whole) PipeNetworks.waitForOtherHalf(next, level, worldPosition);
             for (Conduit conduit : conduits.values()) {
                 boolean link = other != null && PipeNetworks.joined(conduit, side, next);
                 // A linked block next to it always shows its arm, whatever is at the far end.
-                boolean end = far ? !link && conduit.joins(side) : other == null && !air && conduit.joins(side) && conduit.kind.canServe(level, next.pos(), next.face());
+                boolean end = far ? !link && conduit.joins(side) : other == null && !air && conduit.joins(side) && (whole ? conduit.kind.canServe(server, next.pos(), next.face()) : conduit.connected(side));
                 boolean plate = link && conduit.kind != PipeKind.POWER && conduits.size() == 1 && other.conduits.size() > 1;
                 int links = link ? conduit.links | bit : conduit.links & ~bit;
                 int ends = end ? conduit.ends | bit : conduit.ends & ~bit;

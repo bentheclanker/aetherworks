@@ -5,12 +5,16 @@ import com.aetherworks.corruption.CorruptionContent;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.material.PartItems;
 import com.aetherworks.registry.MaterialItems;
+import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.common.Tags;
 
 import static com.aetherworks.datagen.Job.*;
 import static com.aetherworks.material.AetherMaterial.*;
@@ -21,6 +25,7 @@ final class PartData implements FeatureData {
     @Override
     public void recipes(RecipeOutput out, HolderLookup.Provider registries) {
         parts(out);
+        improved(out);
         machines(out);
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, CorruptionContent.CLEANSING_SALT, 8)
                 .requires(in(AETHER_SALT, DUST)).requires(in(SILVER, DUST)).requires(Items.BONE_MEAL, 2)
@@ -47,6 +52,29 @@ final class PartData implements FeatureData {
                 .define('M', in(MANGANESE, INGOT)), MaterialItems.item(TITANIUM, INGOT));
         save(out, shaped(PartItems.CATALYST_BED, 2, "SPS", "TFT", " P ").define('S', in(STAINLESS_STEEL, PLATE)).define('P', in(PYRELITH, CRYSTAL))
                 .define('T', in(TITANIUM, PLATE)).define('F', in(FLUORITE, CRYSTAL)), MaterialItems.item(TITANIUM, INGOT));
+
+        save(out, shaped(PartItems.LOGIC_CORE, 1, "EWE", "NBN", "GTS").define('E', PartItems.ETCHED_CIRCUIT).define('W', in(PLATINUM, WIRE)).define('N', in(GALLIUM_NITRIDE, CRYSTAL))
+                .define('B', PartItems.SEALED_BOARD).define('G', in(GALLIUM, NUGGET)).define('T', in(TANTALUM, INGOT)).define('S', in(SOLDER, WIRE)), PartItems.SEALED_BOARD);
+        save(out, shaped(PartItems.DISPLAY_PANEL, 1, "INI", "DED", "S W").define('I', in(INDIUM, NUGGET)).define('N', in(GALLIUM_NITRIDE, CRYSTAL)).define('D', in(DURALUMIN, PLATE))
+                .define('E', PartItems.ETCHED_CIRCUIT).define('S', in(SOLDER, WIRE)).define('W', in(SILVER, WIRE)), MaterialItems.item(GALLIUM_NITRIDE, CRYSTAL));
+        save(out, shaped(PartItems.FOCUS_LENS, 1, "MVM", "HGH", " N ").define('M', in(NEODYMIUM, NUGGET)).define('V', in(VEXALITE, CRYSTAL)).define('H', in(HALLOWBRASS, PLATE))
+                .define('G', in(NODEGLASS, CRYSTAL)).define('N', in(GALLIUM_NITRIDE, CRYSTAL)), MaterialItems.item(NODEGLASS, CRYSTAL));
+    }
+
+    /** Better ways to make what earlier recipes make already. */
+    private static void improved(RecipeOutput out) {
+        saveAs(out, shaped(PartItems.AETHER_MOTOR, 4, "WGW", "MR ", "WSW").define('W', in(COPPER, WIRE)).define('G', in(STARBRASS, GEAR)).define('M', PartItems.STRONG_MAGNET)
+                .define('R', in(STEEL, ROD)).define('S', in(RUBBER, SHEET)), PartItems.STRONG_MAGNET, "aether_motor_magnet");
+        saveAs(out, shaped(PartItems.CATALYST_BED, 6, "SLS", "TPT").define('S', in(STAINLESS_STEEL, PLATE)).define('L', in(PLATINUM, INGOT)).define('T', in(TITANIUM, PLATE))
+                .define('P', in(PYRELITH, CRYSTAL)), MaterialItems.item(PLATINUM, INGOT), "catalyst_bed_platinum");
+        saveAs(out, shaped(ModItems.PIPE_FILTER, 8, "NPN", "PWP", "NPN").define('N', in(IRON, NUGGET)).define('P', Items.PAPER).define('W', in(AETHERWEAVE, FIBER)),
+                MaterialItems.item(AETHERWEAVE, FIBER), "pipe_filter_weave");
+        saveAs(out, shaped(ModBlocks.CONDUIT, 16, "CCC", "PRP", "CCC").define('C', in(COPPER, WIRE)).define('P', in(POLYVINYL, SHEET)).define('R', Tags.Items.DUSTS_REDSTONE),
+                MaterialItems.item(POLYVINYL, SHEET), "aether_conduit_polyvinyl");
+    }
+
+    private static void saveAs(RecipeOutput out, ShapedRecipeBuilder builder, ItemLike unlock, String name) {
+        builder.unlockedBy("has_" + DataGen.name(unlock), DataGen.has(unlock)).save(out, Aetherworks.id(name));
     }
 
     private static void machines(RecipeOutput out) {

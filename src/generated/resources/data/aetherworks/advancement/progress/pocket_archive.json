@@ -1,0 +1,34 @@
+{
+  "parent": "aetherworks:progress/archive_desk",
+  "criteria": {
+    "pocket_archive": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:pocket_archive"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.pocket_archive.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:pocket_archive"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.pocket_archive"
+    }
+  },
+  "requirements": [
+    [
+      "pocket_archive"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

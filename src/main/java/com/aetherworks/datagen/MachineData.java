@@ -170,6 +170,7 @@ final class MachineData implements FeatureData {
         option(add, "oilDepletes", "Oil runs dry", "Wells give less as their oil field runs dry.");
         option(add, "gasHazards", "Gas hazards", "Chlorine that gets out poisons nearby creatures.");
         option(add, "beltsMoveCreatures", "Belts move creatures", "Conveyor belts carry players and creatures.");
+        option(add, "rustlingsEatMetal", "Rustlings eat metal", "Rustlings in the Tarnish eat metal items that lie on the ground.");
         option(add, "maxVaultSize", "Largest tank or battery", "Longest side of a giant tank or battery in blocks, walls included.");
         option(add, "beltItemDistance", "Belt item distance", "Items on belts are drawn up to this many blocks away. 0 hides them.");
         option(add, "beltModelDistance", "Belt model distance", "Up to this many blocks away, items on belts are drawn as full models. Farther ones are flat pictures.");
@@ -180,7 +181,9 @@ final class MachineData implements FeatureData {
         section(add, "fluids", "Fluids and pipes", "Slurry yields, pipes, pumps and oil.");
         section(add, "nodes", "Nodes", "How nodes recover and wear out.");
         section(add, "corruption", "Corruption", "How corruption builds, spreads and fades.");
-        section(add, "combat", "Combat", "Strength of mutated mobs and the boss.");
+        section(add, "combat", "Combat", "Strength of mutated mobs and bosses.");
+        section(add, "archive", "Archive", "Aether use of archives and the speed of autocrafting.");
+        section(add, "tarnish", "The Tarnish", "Dangers of the corrupted dimension.");
         section(add, "worldgen", "World generation", "Ores, nodes and oil. Mostly affects new chunks.");
         section(add, "modularArms", "Modular Arms", "Connection to the Modular Arms mod.");
 

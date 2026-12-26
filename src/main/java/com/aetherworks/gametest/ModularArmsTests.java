@@ -123,7 +123,7 @@ public final class ModularArmsTests {
         var ops = helper.getLevel().registryAccess().createSerializationContext(JsonOps.INSTANCE);
         // Of 0.1, 12 ingots, 12 nuggets and the copper nugget on the table; 12 blocks in the basin.
         // Then the ingots of the six metals of 0.2 that make parts, with nuggets and blocks of titanium and tungsten.
-        Map.of("casting_table", 25 + 8, "casting_basin", 12 + 2).forEach((type, expected) -> {
+        Map.of("casting_table", 25 + 8 + 8, "casting_basin", 12 + 2 + 2).forEach((type, expected) -> {
             var recipes = smelteryRecipes(helper, type);
             helper.assertValueEqual(recipes.size(), expected, "number of " + type + " recipes");
             recipes.forEach((id, recipe) -> {

@@ -231,6 +231,41 @@ public final class ChemistryTests {
         helper.succeed();
     }
 
+    /** Ichor also comes out of the vat, but no setting and no essence for slurry may add to it. */
+    @GameTest(template = "arena", batch = "aetherworks_ichor_yield")
+    public static void ichorIsNoSlurry(GameTestHelper helper) {
+        Preset before = AetherConfig.PRESET.get();
+        MachineBlockEntity vat = place(helper, MachineType.LEACHING_VAT);
+        put(vat, 0, item(HOLLOWITE, CRYSTAL), 2);
+        put(vat, vat.type.essenceSlot(), ModItems.essenceShard(Essence.TIDE), 1);
+        pour(helper, vat, fluid(AQUA_AETHERIS, 500));
+        try {
+            AetherConfig.PRESET.set(Preset.RELAXED);
+            run(helper, vat, 320);
+        } finally {
+            AetherConfig.PRESET.set(before);
+        }
+        helper.assertTrue(FluidStack.matches(vat.tanks[1].getFluid(), fluid(ICHOR, 1000)), "two hollowite gave " + vat.tanks[1].getFluid());
+        helper.assertTrue(vat.items.getStackInSlot(vat.type.essenceSlot()).getCount() == 1 && vat.essenceUses() == 0, "the shard was wasted");
+        helper.succeed();
+    }
+
+    /** The sieve chooses the gas and stays. Taking it out halfway costs nothing but time. */
+    @GameTest(template = "arena")
+    public static void sieveCatchesArgon(GameTestHelper helper) {
+        MachineBlockEntity separator = place(helper, MachineType.AIR_SEPARATOR);
+        put(separator, 0, item(ZEPHYRITE, CRYSTAL), 1);
+        run(helper, separator, 200);
+        helper.assertTrue(FluidStack.matches(separator.tanks[0].getFluid(), fluid(ARGON, 200)) && FluidStack.matches(separator.tanks[1].getFluid(), fluid(OXYGEN, 100)), "wrong gases");
+        helper.assertValueEqual(count(separator, item(ZEPHYRITE, CRYSTAL)), 1, "zephyrite in the slot");
+        run(helper, separator, 100);
+        separator.items.setStackInSlot(0, ItemStack.EMPTY);
+        run(helper, separator, 300);
+        // Nitrogen has no place beside argon, so the machine waits.
+        helper.assertTrue(FluidStack.matches(separator.tanks[0].getFluid(), fluid(ARGON, 200)) && separator.tanks[1].getFluidAmount() == 100, "gases were mixed or lost");
+        helper.succeed();
+    }
+
     // ---- Stops, breaks and reloads ----
 
     /** A vat with work for five jobs, stopped by whatever is full, and started again. */
@@ -407,7 +442,7 @@ public final class ChemistryTests {
         Progress progress = reach(helper, r -> true);
         Set<AetherMaterial> missing = EnumSet.noneOf(AetherMaterial.class);
         for (AetherMaterial m : AetherMaterial.values()) if (!m.isFirstVersion() && !reached(progress, m)) missing.add(m);
-        helper.assertValueEqual(missing, EnumSet.of(ETHYLENE, POLYETHYLENE, GLOAM_RESIN), "materials that need oil");
+        helper.assertValueEqual(missing, EnumSet.of(ETHYLENE, POLYETHYLENE, GLOAM_RESIN, POLYVINYL, EPOXY, AETHERWEAVE), "materials that need oil");
 
         Set<String> gone = new TreeSet<>(), early = new TreeSet<>();
         MaterialItems.forEachItem((m, form) -> {
@@ -430,8 +465,8 @@ public final class ChemistryTests {
     public static void everyChemicalMachineIsNeeded(GameTestHelper helper) {
         checkWithout(helper, MachineType.ELECTROLYSER, TITANIUM, TUNGSTEN, HUSHSTEEL, DURALUMIN, HYDROGEN, CHLORINE, PHLOGISTON);
         checkWithout(helper, MachineType.CHEMICAL_REACTOR, TUNGSTEN, HUSHSTEEL, SULFURIC_ACID, STAINLESS_STEEL, NICHROME, PHLOGISTON, AQUA_AETHERIS);
-        checkWithout(helper, MachineType.LEACHING_VAT, CHROMIUM, MANGANESE, STAINLESS_STEEL, NICHROME);
-        checkWithout(helper, MachineType.AIR_SEPARATOR, NITROGEN, RESONANT_SILICON);
+        checkWithout(helper, MachineType.LEACHING_VAT, CHROMIUM, MANGANESE, STAINLESS_STEEL, NICHROME, COBALT, PLATINUM, SOLDER, NEODYMIUM, ICHOR);
+        checkWithout(helper, MachineType.AIR_SEPARATOR, NITROGEN, RESONANT_SILICON, GALLIUM_NITRIDE, GRAPHITE, ARGON, NODEGLASS);
         helper.succeed();
     }
 

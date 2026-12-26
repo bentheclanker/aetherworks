@@ -1,5 +1,27 @@
 # Aetherworks
 
+## 0.3.0 "The Network"
+
+**Back up your world before you open it with a new version, and copy the whole world folder.** What a memory crystal holds is kept in a file of that world, not in the crystal itself, so single chunks or player files are not enough. Worlds from 0.1 and 0.2 load as they were. The Tarnish needs no new world: a ritual opens the way to it. Minecraft may warn of experimental settings, because the mod adds a dimension.
+
+### New
+- The Archive: keeps items and fluids on memory and fluid crystals and shows them in one list. It runs over ordinary Aether Conduits, with a Heart, Shelves, Intake, Dispatcher, Annex, two desks and the wireless Pocket Archive
+- Autocrafting: write Blueprints, and the Assembler and the Foreman make what you order, over several machines if need be. Jobs survive a restart, and cancelling gives back what was not used
+- The Tarnish: a corrupted dimension with four lands, storms, ruins, new blocks and four ores found nowhere else. Defeat the Hollow Engineer to open the first rift
+- Five creatures of the Tarnish, and a second boss: the Wellmaw, in the Last Wells
+- Node Engineering Chamber: merge, grow, reshape and mend nodes, at a risk
+- 35 materials, half of them magical, among them motes, electronics and rare metals from monazite
+- Murksteel tools and armour, a little better than netherite
+- With Modular Arms: five more metals for tool parts
+- With Farwritten: opening a rift also gives a waybook to the Tarnish
+- New guide chapters, advancements, JEI pages and settings for archives, the chamber and the Tarnish
+
+### Changed
+- Degraded nodes, also those in old worlds, now refill at 75% of their speed until a Node Catalyst or the Node Engineering Chamber mends them
+- Monazite, the new ore of forests and plains, only appears in land that nobody has visited yet
+- Some older parts have a second, better recipe with the new materials
+- Pipes and conduits wait at a double chest while half of it is not loaded
+
 ## 0.2.0 "Industry"
 
 **Back up your world before you open it with a new version.** Worlds from 0.1 load as they were. New ores and tar sand only appear in land that nobody has visited yet.

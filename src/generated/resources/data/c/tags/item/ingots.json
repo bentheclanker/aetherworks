@@ -24,6 +24,19 @@
     "#c:ingots/hushsteel",
     "#c:ingots/starbrass",
     "#c:ingots/emberbronze",
-    "#c:ingots/leygold"
+    "#c:ingots/leygold",
+    "#c:ingots/cobalt",
+    "#c:ingots/gallium",
+    "#c:ingots/indium",
+    "#c:ingots/platinum",
+    "#c:ingots/neodymium",
+    "#c:ingots/bismuth",
+    "#c:ingots/tantalum",
+    "#c:ingots/solder",
+    "#c:ingots/murkite",
+    "#c:ingots/dusksilver",
+    "#c:ingots/murksteel",
+    "#c:ingots/chimesilver",
+    "#c:ingots/hallowbrass"
   ]
 }

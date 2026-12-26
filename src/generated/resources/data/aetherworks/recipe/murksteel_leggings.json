@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "I": {
+      "tag": "c:ingots/murksteel"
+    },
+    "P": {
+      "tag": "c:plates/murksteel"
+    }
+  },
+  "pattern": [
+    "PIP",
+    "P P",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:murksteel_leggings"
+  }
+}

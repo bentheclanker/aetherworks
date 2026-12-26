@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "aetherworks:sealed_board"
+    },
+    "E": {
+      "item": "aetherworks:etched_circuit"
+    },
+    "G": {
+      "tag": "c:nuggets/gallium"
+    },
+    "N": {
+      "tag": "c:gems/gallium_nitride"
+    },
+    "S": {
+      "tag": "c:wires/solder"
+    },
+    "T": {
+      "tag": "c:ingots/tantalum"
+    },
+    "W": {
+      "tag": "c:wires/platinum"
+    }
+  },
+  "pattern": [
+    "EWE",
+    "NBN",
+    "GTS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:logic_core"
+  }
+}

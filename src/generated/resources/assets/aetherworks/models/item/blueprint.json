@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "aetherworks:item/blueprint_written",
+      "predicate": {
+        "aetherworks:written": 1.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "aetherworks:item/blueprint_blank"
+  }
+}

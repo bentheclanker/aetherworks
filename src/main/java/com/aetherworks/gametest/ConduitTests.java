@@ -23,19 +23,24 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -611,4 +616,32 @@ public final class ConduitTests {
     }
 
     private ConduitTests() {}
+
+    /** The other half of the chest is in a chunk that is not loaded. A look at it loads nothing, and the arm appears when that chunk is there. */
+    @GameTest(template = "arena", timeoutTicks = 60_000)
+    public static void halfLoadedChestsWaitForTheirOtherHalf(GameTestHelper helper) {
+        ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+        ChunkPos forced = new ChunkPos(helper.absolutePos(BlockPos.ZERO).offset(0, 0, 512 * 19));
+        // Around a forced chunk two more are loaded.
+        BlockPos chest = new ChunkPos(forced.x + 2, forced.z).getBlockAt(15, 200, 8), half = chest.east(), at = chest.west();
+        int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        nether.setChunkForced(forced.x, forced.z, true);
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(PipeNetworks.isReady(nether, chest), "not loaded yet")).thenExecute(() -> {
+            helper.assertFalse(PipeNetworks.isReady(nether, half), "the other chunk is loaded, so this proves nothing");
+            nether.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.NORTH).setValue(ChestBlock.TYPE, ChestType.LEFT), quiet);
+            nether.setBlock(at, ModBlocks.conduit(PipeKind.FLUID, ConduitTier.BASIC).defaultBlockState(), quiet);
+            PipeBlockEntity bundle = (PipeBlockEntity) nether.getBlockEntity(at);
+            bundle.add(PipeKind.ITEM, ConduitTier.BASIC);
+            helper.assertFalse(PipeNetworks.isReady(nether, half), "it loaded the other half");
+            helper.assertFalse(PipeKind.ITEM.canServe(nether, chest, Direction.WEST) || PipeNetworks.isReady(nether, half), "half a chest counts as a whole one");
+            helper.assertFalse(bundle.conduit(PipeKind.ITEM).connected(Direction.EAST), "an arm to half a chest");
+            nether.setChunkForced(forced.x + 1, forced.z, true);
+        }).thenWaitUntil(() -> helper.assertTrue(PipeNetworks.isReady(nether, half), "the other half is not loaded yet")).thenIdle(5).thenExecute(() -> {
+            PipeBlockEntity bundle = (PipeBlockEntity) nether.getBlockEntity(at);
+            helper.assertTrue(bundle.conduit(PipeKind.ITEM).connected(Direction.EAST) && !bundle.conduit(PipeKind.FLUID).connected(Direction.EAST), "no arm to a whole chest");
+            nether.setBlock(at, Blocks.AIR.defaultBlockState(), quiet);
+            nether.setBlock(chest, Blocks.AIR.defaultBlockState(), quiet);
+            for (int i = 0; i < 2; i++) nether.setChunkForced(forced.x + i, forced.z, false);
+        }).thenSucceed();
+    }
 }

@@ -1,0 +1,34 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 60,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/neodymium"
+    },
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/iron"
+        },
+        {
+          "tag": "c:dusts/iron"
+        }
+      ],
+      "count": 3
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/cobalt"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:strong_magnet"
+    }
+  ],
+  "time": 300
+}

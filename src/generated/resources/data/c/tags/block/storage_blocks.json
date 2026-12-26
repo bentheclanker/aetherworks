@@ -20,6 +20,10 @@
     "#c:storage_blocks/fluorite",
     "#c:storage_blocks/pyrelith",
     "#c:storage_blocks/tideglass",
-    "#c:storage_blocks/zephyrite"
+    "#c:storage_blocks/zephyrite",
+    "#c:storage_blocks/murkite",
+    "#c:storage_blocks/vexalite",
+    "#c:storage_blocks/hollowite",
+    "#c:storage_blocks/dusksilver"
   ]
 }

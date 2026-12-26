@@ -17,12 +17,15 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -47,7 +50,7 @@ public final class DataGen {
     static final List<FeatureData> FEATURES = List.of(new MaterialData(), new MachineData(), new FluidData(), new NodeData(),
             new CorruptionData(), new ForgeData(), new RitualData(), new EquipmentData(), new EntityData(), new WorldgenData(),
             new ModularArmsData(), new ChemistryData(), new AlloyData(), new PartData(), new StructureData(), new OilData(), new PlantData(),
-            new VaultData(), new BeltData(), new GuideData());
+            new VaultData(), new BeltData(), new ArchiveData(), new CraftData(), new DeskData(), new ChamberData(), new TarnishData(), new TarnishMobData(), new GuideData());
 
     @SubscribeEvent
     static void gather(GatherDataEvent event) {
@@ -58,6 +61,16 @@ public final class DataGen {
         var builtin = new DatapackBuiltinEntriesProvider(out, event.getLookupProvider(), new RegistrySetBuilder()
                 .add(Registries.CONFIGURED_FEATURE, c -> FEATURES.forEach(f -> f.configuredFeatures(c)))
                 .add(Registries.PLACED_FEATURE, c -> FEATURES.forEach(f -> f.placedFeatures(c)))
+                .add(Registries.CONFIGURED_CARVER, c -> FEATURES.forEach(f -> f.carvers(c)))
+                .add(Registries.BIOME, c -> FEATURES.forEach(f -> f.biomes(c)))
+                .add(Registries.DENSITY_FUNCTION, c -> FEATURES.forEach(f -> f.densityFunctions(c)))
+                .add(Registries.NOISE_SETTINGS, c -> FEATURES.forEach(f -> f.noiseSettings(c)))
+                .add(Registries.DIMENSION_TYPE, c -> FEATURES.forEach(f -> f.dimensionTypes(c)))
+                .add(Registries.LEVEL_STEM, c -> FEATURES.forEach(f -> f.levelStems(c)))
+                .add(Registries.PROCESSOR_LIST, c -> FEATURES.forEach(f -> f.processorLists(c)))
+                .add(Registries.TEMPLATE_POOL, c -> FEATURES.forEach(f -> f.templatePools(c)))
+                .add(Registries.STRUCTURE, c -> FEATURES.forEach(f -> f.structures(c)))
+                .add(Registries.STRUCTURE_SET, c -> FEATURES.forEach(f -> f.structureSets(c)))
                 .add(Registries.DAMAGE_TYPE, c -> FEATURES.forEach(f -> f.damageTypes(c)))
                 .add(NeoForgeRegistries.Keys.BIOME_MODIFIERS, c -> FEATURES.forEach(f -> f.biomeModifiers(c))), Set.of(Aetherworks.MODID));
         gen.addProvider(event.includeServer(), builtin);
@@ -106,10 +119,29 @@ public final class DataGen {
             }
         });
 
+        gen.addProvider(event.includeServer(), new TagsProvider<Biome>(out, Registries.BIOME, lookup, Aetherworks.MODID, files) {
+            @Override
+            protected void addTags(HolderLookup.Provider provider) {
+                FEATURES.forEach(f -> f.tags(new Sink() {
+                    @Override public void biome(TagKey<Biome> tag, List<ResourceKey<Biome>> biomes) { tag(tag).addAll(biomes); }
+                    @Override public void biomeTag(TagKey<Biome> tag, TagKey<Biome> child) { tag(tag).addTag(child); }
+                }));
+            }
+        });
+        gen.addProvider(event.includeServer(), new TagsProvider<Structure>(out, Registries.STRUCTURE, lookup, Aetherworks.MODID, files) {
+            @Override
+            protected void addTags(HolderLookup.Provider provider) {
+                FEATURES.forEach(f -> f.tags(new Sink() {
+                    @Override public void structure(TagKey<Structure> tag, List<ResourceKey<Structure>> structures) { tag(tag).addAll(structures); }
+                }));
+            }
+        });
+
         gen.addProvider(event.includeServer(), new LootTableProvider(out, Set.of(), List.of(
                 new LootTableProvider.SubProviderEntry(Blocks::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(registries -> consumer -> FEATURES.forEach(f ->
-                        f.entityLoot((type, table) -> consumer.accept(type.getDefaultLootTable(), table), registries)), LootContextParamSets.ENTITY)), lookup));
+                        f.entityLoot((type, table) -> consumer.accept(type.getDefaultLootTable(), table), registries)), LootContextParamSets.ENTITY),
+                new LootTableProvider.SubProviderEntry(registries -> consumer -> FEATURES.forEach(f -> f.chestLoot(consumer, registries)), LootContextParamSets.CHEST)), lookup));
         gen.addProvider(event.includeServer(), new AdvancementProvider(out, lookup, files, List.of(
                 (registries, saver, helper) -> FEATURES.forEach(f -> f.advancements(saver, registries)))));
     }
@@ -120,6 +152,9 @@ public final class DataGen {
         @Override public void blockTag(TagKey<Block> tag, TagKey<Block> child) {}
         @Override public void itemTag(TagKey<Item> tag, TagKey<Item> child) {}
         @Override public void entity(TagKey<EntityType<?>> tag, EntityType<?>... types) {}
+        @Override public void biome(TagKey<Biome> tag, List<ResourceKey<Biome>> biomes) {}
+        @Override public void biomeTag(TagKey<Biome> tag, TagKey<Biome> child) {}
+        @Override public void structure(TagKey<Structure> tag, List<ResourceKey<Structure>> structures) {}
     }
 
     private static final class Blocks extends BlockLootSubProvider implements FeatureData.BlockLoot {

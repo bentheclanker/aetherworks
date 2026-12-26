@@ -9,6 +9,7 @@ import com.aetherworks.registry.MaterialItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 
@@ -28,6 +29,11 @@ final class AlloyData implements FeatureData {
         return job(MachineType.ALLOY_KILN, 40 * count, 20).output(MaterialItems.item(result, INGOT), count);
     }
 
+    /** The same for the alloys of 0.3, which take twice as much aether. */
+    private static Job rare(AetherMaterial result, int count) {
+        return job(MachineType.ALLOY_KILN, 40 * count, 40).output(MaterialItems.item(result, INGOT), count);
+    }
+
     @Override
     public void recipes(RecipeOutput out, HolderLookup.Provider registries) {
         kiln(STAINLESS_STEEL, 8).input(metal(STEEL), 6).input(metal(CHROMIUM), 1).input(metal(NICKEL), 1).save(out, "stainless_steel");
@@ -39,8 +45,20 @@ final class AlloyData implements FeatureData {
         // Magnesium pulls the last of the chlorine out of the dust.
         job(MachineType.ALLOY_KILN, 240, 60).input(in(TITANIUM, DUST), 3).input(in(MAGNESIUM, NUGGET), 1).output(MaterialItems.item(TITANIUM, INGOT), 3).save(out, "titanium");
 
+        rare(SOLDER, 6).input(metal(TIN), 4).input(metal(BISMUTH), 1).input(metal(INDIUM), 1).save(out, "solder");
+        rare(CHIMESILVER, 4).corruption(0.2f).input(metal(DUSKSILVER), 3).input(metal(BISMUTH), 1).input(in(GALE, MOTE), 1).save(out, "chimesilver");
+        rare(HALLOWBRASS, 4).input(metal(STARBRASS), 4).input(in(LUMEN, MOTE), 1).save(out, "hallowbrass");
+        // The only way to melt murkite dust.
+        job(MachineType.ALLOY_KILN, 200, 80).input(in(MURKITE, DUST), 1).output(MaterialItems.item(MURKITE, INGOT), 1).save(out, "murkite_sintered");
+        job(MachineType.ALLOY_KILN, 300, 60).input(metal(NEODYMIUM), 1).input(metal(IRON), 3).input(metal(COBALT), 1).output(PartItems.STRONG_MAGNET, 2).save(out, "strong_magnet");
+
         job(MachineType.AETHER_FORGE, 1800, 200).corruption(3).fluid(ModFluids.LIQUID_AETHER.stack(250)).input(metal(STEEL), 2).input(metal(TUNGSTEN), 1)
                 .input(shard(Essence.UMBRA), 1).output(MaterialItems.item(HUSHSTEEL, INGOT), 3).save(out, "hushsteel");
+        job(MachineType.AETHER_FORGE, 2400, 240).corruption(5).fluid(ModFluids.of(MIASMA).stack(500)).input(metal(MURKITE), 2).input(metal(STEEL), 2)
+                .input(in(EMBER, MOTE), 1).output(MaterialItems.item(MURKSTEEL, INGOT), 4).save(out, "murksteel");
+        job(MachineType.AETHER_FORGE, 2400, 240).corruption(6).fluid(ModFluids.LIQUID_AETHER.stack(500)).input(in(STEEL, INGOT), 2).input(metal(MURKITE), 2)
+                .input(in(UMBRA, MOTE), 1).output(MaterialItems.item(VOIDSTEEL, INGOT), 4).save(out, "voidsteel_murkite");
+        job(MachineType.AETHER_FORGE, 2400, 240).corruption(3).fluid(ModFluids.LIQUID_AETHER.stack(1000)).input(in(GRAPHITE, DUST), 8).output(Items.DIAMOND, 1).save(out, "diamond");
         // Both give twice as much steel from the same heat.
         job(MachineType.AETHER_FORGE, 1200, 160).corruption(2).fluid(ModFluids.of(PHLOGISTON).stack(250)).input(metal(IRON), 4).input(Ingredient.of(ItemTags.COALS), 2)
                 .output(MaterialItems.item(STEEL, INGOT), 4).save(out, "steel_phlogiston");

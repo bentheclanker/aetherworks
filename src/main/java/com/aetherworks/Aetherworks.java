@@ -1,10 +1,15 @@
 package com.aetherworks;
 
+import com.aetherworks.archive.ArchiveContent;
+import com.aetherworks.archive.craft.CraftContent;
+import com.aetherworks.archive.menu.DeskContent;
 import com.aetherworks.belt.BeltContent;
+import com.aetherworks.chamber.ChamberContent;
 import com.aetherworks.compat.modulararms.ModularArmsHooks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.corruption.CorruptionContent;
 import com.aetherworks.entity.EntityContent;
+import com.aetherworks.entity.tarnish.TarnishMobContent;
 import com.aetherworks.equipment.EquipmentContent;
 import com.aetherworks.guide.GuideContent;
 import com.aetherworks.multiblock.ForgeContent;
@@ -14,6 +19,7 @@ import com.aetherworks.plant.PlantContent;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.ritual.RitualContent;
 import com.aetherworks.structure.StructureContent;
+import com.aetherworks.tarnish.TarnishContent;
 import com.aetherworks.vault.VaultContent;
 import com.aetherworks.worldgen.WorldgenContent;
 import com.mojang.logging.LogUtils;
@@ -48,6 +54,12 @@ public final class Aetherworks {
         PlantContent.register(modBus);
         VaultContent.register(modBus);
         BeltContent.register(modBus);
+        ArchiveContent.register(modBus);
+        CraftContent.register(modBus);
+        DeskContent.register(modBus);
+        ChamberContent.register(modBus);
+        TarnishContent.register(modBus);
+        TarnishMobContent.register(modBus);
         ModularArmsHooks.register(modBus);
         ModContent.register(modBus);
     }

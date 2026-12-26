@@ -24,7 +24,8 @@ import java.util.List;
 public record RitualRecipe(Ingredient center, List<Ingredient> pedestals, int aether, Effect effect, ItemStack result) implements Recipe<RecipeInput> {
 
     public enum Effect implements StringRepresentable {
-        CRAFT, STABILISE, CLEANSE, SUMMON;
+        // The network sends the position, so only add to the end.
+        CRAFT, STABILISE, CLEANSE, SUMMON, OPEN_RIFT;
         public static final Codec<Effect> CODEC = StringRepresentable.fromEnum(Effect::values);
 
         @Override

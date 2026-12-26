@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "H": {
+      "item": "aetherworks:hollow_core"
+    },
+    "V": {
+      "item": "aetherworks:voidsteel_ingot"
+    }
+  },
+  "pattern": [
+    " V ",
+    "VHV",
+    "EV "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:rift_anchor"
+  }
+}

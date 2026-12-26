@@ -27,7 +27,7 @@ public class CleansingSaltItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         if (!(context.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
         BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
-        if (Corruption.get(level, pos) <= 0) {
+        if (!Corruption.canCleanse(level, pos)) {
             if (context.getPlayer() != null) context.getPlayer().displayClientMessage(Component.translatable("item.aetherworks.cleansing_salt.clean"), true);
             return InteractionResult.CONSUME;
         }

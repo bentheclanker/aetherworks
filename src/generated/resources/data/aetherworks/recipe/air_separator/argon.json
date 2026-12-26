@@ -1,0 +1,19 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:zephyrite_crystal"
+  },
+  "energy": 40,
+  "fluid_outputs": [
+    {
+      "amount": 200,
+      "id": "aetherworks:argon"
+    },
+    {
+      "amount": 100,
+      "id": "aetherworks:oxygen"
+    }
+  ],
+  "machine": "air_separator",
+  "time": 200
+}

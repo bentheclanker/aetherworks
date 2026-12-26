@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 3.0,
+  "energy": 240,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 8,
+      "tag": "c:dusts/graphite"
+    }
+  ],
+  "machine": "aether_forge",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "minecraft:diamond"
+    }
+  ],
+  "time": 2400
+}

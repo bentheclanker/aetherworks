@@ -292,4 +292,66 @@ public final class CombatTests {
             helper.succeed();
         });
     }
+    // ---- 0.3 ----
+
+    private static void wear(net.minecraft.world.entity.LivingEntity wearer, GearSet set) {
+        wearer.setItemSlot(EquipmentSlot.HEAD, set.helmet.toStack());
+        wearer.setItemSlot(EquipmentSlot.CHEST, set.chestplate.toStack());
+        wearer.setItemSlot(EquipmentSlot.LEGS, set.leggings.toStack());
+        wearer.setItemSlot(EquipmentSlot.FEET, set.boots.toStack());
+    }
+
+    /** A full set keeps corruption off, except where the land is almost lost. In a batch of its own, because the chunk is shared. */
+    @GameTest(template = "arena", batch = "corruption")
+    public static void murksteelKeepsCorruptionOff(GameTestHelper helper) {
+        var level = helper.getLevel();
+        AetherThrall wearer = helper.spawnWithNoFreeWill(EntityContent.THRALL.get(), new BlockPos(4, 2, 4));
+        var source = new net.minecraft.world.damagesource.DamageSource(level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE).getHolderOrThrow(EquipmentContent.CORRUPTION_DAMAGE));
+        BlockPos at = wearer.blockPosition();
+        float before = com.aetherworks.corruption.Corruption.get(level, at);
+        try {
+            for (boolean full : new boolean[]{true, false})
+                for (float corruption : new float[]{EquipmentContent.MURKSTEEL_LIMIT - 1, EquipmentContent.MURKSTEEL_LIMIT}) {
+                    wear(wearer, GearSet.MURKSTEEL);
+                    if (!full) wearer.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+                    com.aetherworks.corruption.Corruption.set(level, at, corruption);
+                    var event = new net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent(wearer, new net.neoforged.neoforge.common.damagesource.DamageContainer(source, 4));
+                    net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+                    helper.assertTrue(event.isCanceled() == (full && corruption < EquipmentContent.MURKSTEEL_LIMIT), "wrong at " + corruption + (full ? " with" : " without") + " a full set");
+                }
+        } finally {
+            com.aetherworks.corruption.Corruption.set(level, at, before);
+        }
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var night = net.minecraft.world.effect.MobEffects.NIGHT_VISION;
+        EquipmentContent.sharpenSight(player, com.aetherworks.tarnish.TarnishKeys.LEVEL);
+        helper.assertFalse(player.hasEffect(night), "sees in the dark without the set");
+        wear(player, GearSet.MURKSTEEL);
+        EquipmentContent.sharpenSight(player, level.dimension());
+        helper.assertFalse(player.hasEffect(night), "sees in the dark outside the Tarnish");
+        EquipmentContent.sharpenSight(player, com.aetherworks.tarnish.TarnishKeys.LEVEL);
+        helper.assertTrue(player.hasEffect(night), "the set gives no night vision");
+        helper.assertTrue(GearSet.MURKSTEEL.pickaxe.toStack().isCorrectToolForDrops(Blocks.ANCIENT_DEBRIS.defaultBlockState()), "murksteel should mine what netherite does");
+        helper.succeed();
+    }
+
+    /** A boss for many players needs more health than an attribute can hold, so the rest is taken off the damage. */
+    @GameTest(template = "arena")
+    public static void bossesGrowWithPlayers(GameTestHelper helper) {
+        double knob = Knob.BOSS_HEALTH.get();
+        for (int players : new int[]{0, 1, 2, 5, 20}) {
+            var boss = EntityType.ZOMBIE.create(helper.getLevel());
+            com.aetherworks.entity.MobScaling.applyBoss(boss, 600, Knob.BOSS_HEALTH, Knob.BOSS_DAMAGE, players);
+            double wanted = 600 * knob * switch (players) { case 0, 1 -> 1; case 2 -> 1.4; case 5 -> 2.6; default -> 3; };
+            check(helper, "health for " + players, boss.getMaxHealth(), Math.min(1024, wanted));
+            helper.assertTrue(boss.getHealth() == boss.getMaxHealth(), "it does not start with full health");
+            var loaded = EntityType.ZOMBIE.create(helper.getLevel());
+            loaded.load(boss.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
+            com.aetherworks.entity.MobScaling.applyBoss(loaded, 600, Knob.BOSS_HEALTH, Knob.BOSS_DAMAGE, 1);
+            check(helper, "health after loading", loaded.getMaxHealth(), boss.getMaxHealth());
+            helper.assertTrue(Math.abs(loaded.getMaxHealth() / com.aetherworks.entity.MobScaling.damageTaken(loaded) - wanted) < 0.5, "worth " + loaded.getMaxHealth() / com.aetherworks.entity.MobScaling.damageTaken(loaded) + " health instead of " + wanted);
+        }
+        helper.succeed();
+    }
+
 }

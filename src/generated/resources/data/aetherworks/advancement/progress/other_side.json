@@ -1,0 +1,30 @@
+{
+  "parent": "aetherworks:progress/hollow_engineer",
+  "criteria": {
+    "entered": {
+      "conditions": {
+        "to": "aetherworks:tarnish"
+      },
+      "trigger": "minecraft:changed_dimension"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.other_side.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:rift_anchor"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.other_side"
+    }
+  },
+  "requirements": [
+    [
+      "entered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

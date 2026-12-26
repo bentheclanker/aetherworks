@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/crafting_archive_desk_on",
+    "side": "aetherworks:block/archive_casing",
+    "top": "aetherworks:block/crafting_archive_desk_top"
+  }
+}

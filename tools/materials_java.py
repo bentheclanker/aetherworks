@@ -35,7 +35,9 @@ def materials():
     bases = {name: (kind, _names(given)) for name, kind, given in BASE.findall(text)}
     cast = {n.lower() for n in _names(re.search(r'CAST = EnumSet\.of\(([^)]*)\)', text).group(1))}
     exact = {n.lower() for n in _names(re.search(r'EXACT = EnumSet\.of\(([^)]*)\)', text).group(1))}
-    first, last = (n.lower() for n in re.search(r'EXACT\.addAll\(EnumSet\.range\((\w+), (\w+)\)\)', text).groups())
+    ranges = re.findall(r'EXACT\.addAll\(EnumSet\.range\((\w+), (\w+)\)\)', text)
+    starts, ends = {a.lower() for a, _ in ranges}, {b.lower() for _, b in ranges}
+    assert starts
     found, old, magical = [], True, False
     for name, shown, color, tier, _, melting, factory, extra in ENTRY.findall(text):
         kind, base = bases[factory]
@@ -43,13 +45,13 @@ def materials():
         assert given <= set(order), (name, given)
         id, melting, vanilla = name.lower(), int(melting), factory == 'vanilla'
         metal = kind in ('METAL', 'ALLOY')
-        magical = magical or id == first
+        magical = magical or id in starts
         found.append(dict(id=id, name=shown, color=int(color, 16), tier=int(tier), melting=melting, factory=factory, kind=kind,
                           forms=[f for f in order if f in given], vanilla=vanilla,
                           furnace_smelts=metal and (old or melting <= 1300), molten=metal and not vanilla and (old or id in cast),
                           exact=magical or id in exact))
         if id == LAST_OLD: old = False
-        if id == last: magical = False
+        if id in ends: magical = False
     expected = len(re.findall(r'^    [A-Z_]+\("', text, re.M))
     assert found and len(found) == expected, 'read %d of %d materials' % (len(found), expected)
     return found

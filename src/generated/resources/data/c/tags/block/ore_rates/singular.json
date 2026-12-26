@@ -28,6 +28,12 @@
     "aetherworks:nether_pyrelith_ore",
     "aetherworks:tideglass_ore",
     "aetherworks:deepslate_tideglass_ore",
-    "aetherworks:zephyrite_ore"
+    "aetherworks:zephyrite_ore",
+    "aetherworks:monazite_ore",
+    "aetherworks:deepslate_monazite_ore",
+    "aetherworks:tarnished_murkite_ore",
+    "aetherworks:tarnished_vexalite_ore",
+    "aetherworks:tarnished_hollowite_ore",
+    "aetherworks:tarnished_dusksilver_ore"
   ]
 }

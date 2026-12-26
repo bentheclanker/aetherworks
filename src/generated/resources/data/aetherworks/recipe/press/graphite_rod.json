@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:rod_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:dusts/graphite"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:graphite_rod"
+    }
+  ],
+  "time": 80
+}

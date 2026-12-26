@@ -41,6 +41,7 @@ final class EquipmentData implements FeatureData {
         add.accept("message.aetherworks.staff_empty", "The staff needs charging.");
         add.accept("tooltip.aetherworks.voidsteel_tool", "Extra damage to corrupted creatures");
         add.accept("tooltip.aetherworks.voidsteel_armor", "Full set: corruption hurts half as much");
+        add.accept("tooltip.aetherworks.murksteel_armor", "Full set: only the worst corruption hurts, and you see in the dark of the Tarnish");
     }
 
     @Override

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_murkite_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:murkite_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:storage/murkite_block_from_murkite_ingot"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_murkite_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:storage/murkite_block_from_murkite_ingot"
+    ]
+  }
+}

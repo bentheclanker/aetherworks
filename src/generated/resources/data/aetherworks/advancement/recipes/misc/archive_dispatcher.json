@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_etched_circuit": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:etched_circuit"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:archive_dispatcher"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_etched_circuit"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:archive_dispatcher"
+    ]
+  }
+}

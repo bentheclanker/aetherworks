@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 50,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:stillwater"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:plates/brass"
+    },
+    {
+      "count": 2,
+      "tag": "c:wires/silver"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:preservation_upgrade"
+    }
+  ],
+  "time": 200
+}

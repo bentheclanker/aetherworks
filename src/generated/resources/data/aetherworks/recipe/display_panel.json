@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "tag": "c:plates/duralumin"
+    },
+    "E": {
+      "item": "aetherworks:etched_circuit"
+    },
+    "I": {
+      "tag": "c:nuggets/indium"
+    },
+    "N": {
+      "tag": "c:gems/gallium_nitride"
+    },
+    "S": {
+      "tag": "c:wires/solder"
+    },
+    "W": {
+      "tag": "c:wires/silver"
+    }
+  },
+  "pattern": [
+    "INI",
+    "DED",
+    "S W"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:display_panel"
+  }
+}

@@ -32,7 +32,8 @@ public final class ModularArmsHooks {
     public static final List<AetherMaterial> PART_MATERIALS = List.of(AetherMaterial.LEAD, AetherMaterial.BRONZE, AetherMaterial.NICKEL,
             AetherMaterial.BRASS, AetherMaterial.SILVER, AetherMaterial.INVAR, AetherMaterial.ELECTRUM, AetherMaterial.AETHERIUM,
             AetherMaterial.STEEL, AetherMaterial.VOIDSTEEL, AetherMaterial.TITANIUM, AetherMaterial.TUNGSTEN, AetherMaterial.STAINLESS_STEEL,
-            AetherMaterial.HUSHSTEEL, AetherMaterial.STARBRASS, AetherMaterial.EMBERBRONZE);
+            AetherMaterial.HUSHSTEEL, AetherMaterial.STARBRASS, AetherMaterial.EMBERBRONZE,
+            AetherMaterial.COBALT, AetherMaterial.MURKITE, AetherMaterial.DUSKSILVER, AetherMaterial.MURKSTEEL, AetherMaterial.HALLOWBRASS);
 
     /**
      * Data packs with the traits of one module each. They are separate because Modular Arms ignores conditions in

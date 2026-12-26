@@ -19,17 +19,19 @@ public record Leaching(AetherMaterial ore, AetherMaterial acid, List<Byproduct> 
 
     public static final List<Leaching> ALL = List.of(
             of(IRON, SULFURIC_ACID, new Byproduct(CHROMIUM, 4)),
-            of(ZINC, SULFURIC_ACID, new Byproduct(MANGANESE, 4)),
+            of(ZINC, SULFURIC_ACID, new Byproduct(MANGANESE, 4), new Byproduct(INDIUM, 1)),
             of(COPPER, SULFURIC_ACID, new Byproduct(GOLD, 1)),
             of(GOLD, SULFURIC_ACID, new Byproduct(SILVER, 2)),
-            of(NICKEL, SULFURIC_ACID),
-            of(LEAD, SULFURIC_ACID),
-            of(TIN, SULFURIC_ACID),
-            of(ALUMINUM, SULFURIC_ACID),
+            of(NICKEL, SULFURIC_ACID, new Byproduct(COBALT, 4), new Byproduct(PLATINUM, 1)),
+            of(LEAD, SULFURIC_ACID, new Byproduct(BISMUTH, 4)),
+            of(TIN, SULFURIC_ACID, new Byproduct(TANTALUM, 2)),
+            of(ALUMINUM, SULFURIC_ACID, new Byproduct(GALLIUM, 2)),
             of(SILVER, SULFURIC_ACID),
             of(TITANIUM, SULFURIC_ACID),
             of(TUNGSTEN, SULFURIC_ACID),
-            of(AETHERIUM, AQUA_AETHERIS));
+            of(AETHERIUM, AQUA_AETHERIS),
+            of(MURKITE, AQUA_AETHERIS),
+            of(DUSKSILVER, AQUA_AETHERIS));
 
     private static Leaching of(AetherMaterial ore, AetherMaterial acid, Byproduct... byproducts) {
         return new Leaching(ore, acid, List.of(byproducts));

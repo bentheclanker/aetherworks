@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 200,
+      "fluid": "aetherworks:hydrogen"
+    },
+    {
+      "amount": 500,
+      "fluid": "aetherworks:nitrogen"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/gallium"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:gallium_nitride_crystal"
+    }
+  ],
+  "time": 400
+}

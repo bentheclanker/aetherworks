@@ -32,7 +32,9 @@ public record EssenceBonus(Essence essence, Effect effect) {
         CLEANSING("Cleans the land twice as well"),
         PANNING("Finds aetherium dust in sludge twice as often"),
         SPARING_FIELD("Uses up the oil field 25% slower"),
-        RICH_LOAD("Gives 10% more dust");
+        RICH_LOAD("Gives 10% more dust"),
+        SAFER("Goes wrong less often, by 5 in 100"),
+        CHEAP_RISK("Uses 25% less of everything but the reagents, but goes wrong more often, by 5 in 100");
 
         public final String text;
 

@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#2F55C8",
+  "durability": 780,
+  "attack": 3.7,
+  "handle_modifier": 1.05,
+  "extra_durability": 130,
+  "mining_speed": 11.0,
+  "harvest_tier": "diamond",
+  "ingredient": {
+    "tag": "c:ingots/cobalt"
+  },
+  "trait": "modulararms:magnetic",
+  "icon": "aetherworks:cobalt_ingot",
+  "sort": 115,
+  "part_builder": false,
+  "stats": {
+    "enchantability": 13
+  }
+}

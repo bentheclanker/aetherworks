@@ -7,6 +7,7 @@ import com.aetherworks.material.Form;
 import com.aetherworks.material.MaterialKind;
 import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModItems;
+import com.aetherworks.tarnish.TarnishKeys;
 import com.aetherworks.worldgen.VeinFeature;
 import com.aetherworks.worldgen.VeinFrequency;
 import com.mojang.serialization.JsonOps;
@@ -39,6 +40,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -120,7 +122,7 @@ public final class WorldgenTests {
     /** The biomes of each regional vein, and one where it must not be. Written out separately from the data generator. */
     @GameTest(template = "arena")
     public static void regionalVeins(GameTestHelper helper) {
-        Map<String, List<ResourceKey<Biome>>> places = Map.of(
+        Map<String, List<ResourceKey<Biome>>> places = new HashMap<>(Map.of(
                 "aluminum_vein", List.of(Biomes.JUNGLE, Biomes.SAVANNA, Biomes.BADLANDS, Biomes.SWAMP),
                 "titanium_vein", List.of(Biomes.OCEAN, Biomes.BEACH, Biomes.RIVER),
                 "tungsten_vein", List.of(Biomes.JAGGED_PEAKS, Biomes.WINDSWEPT_HILLS),
@@ -130,22 +132,34 @@ public final class WorldgenTests {
                 "fluorite_vein", List.of(Biomes.FOREST, Biomes.TAIGA),
                 "pyrelith_vein", List.of(Biomes.NETHER_WASTES, Biomes.CRIMSON_FOREST),
                 "tideglass_vein", List.of(Biomes.WARM_OCEAN, Biomes.RIVER, Biomes.SWAMP),
-                "zephyrite_vein", List.of(Biomes.JAGGED_PEAKS, Biomes.MEADOW));
+                "zephyrite_vein", List.of(Biomes.JAGGED_PEAKS, Biomes.MEADOW)));
+        places.put("monazite_vein", List.of(Biomes.FOREST, Biomes.DARK_FOREST, Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS));
         places.forEach((id, biomes) -> {
             for (var biome : biomes) helper.assertTrue(generates(helper, biome, vein(id)), biome.location() + " has no " + id);
-            for (var biome : List.of(Biomes.PLAINS, Biomes.THE_END, Biomes.THE_VOID)) helper.assertFalse(generates(helper, biome, vein(id)), biome.location() + " has " + id);
+            for (var biome : List.of(Biomes.PLAINS, Biomes.THE_END, Biomes.THE_VOID)) if (!biomes.contains(biome)) helper.assertFalse(generates(helper, biome, vein(id)), biome.location() + " has " + id);
         });
         helper.assertFalse(generates(helper, Biomes.DESERT, vein("sulfur_vein_nether")), "nether sulphur is in the desert");
+        helper.assertFalse(generates(helper, Biomes.DESERT, vein("monazite_vein")), "monazite is in the desert");
+
+        // The ores of the Tarnish are in all of its lands and nowhere else.
+        List<String> tarnished = List.of("tarnished_murkite_vein", "tarnished_dusksilver_vein", "tarnished_vexalite_vein", "tarnished_hollowite_vein");
+        for (String id : tarnished) {
+            for (var biome : TarnishKeys.BIOMES) helper.assertTrue(generates(helper, biome, vein(id)), biome.location() + " has no " + id);
+            for (var biome : List.of(Biomes.PLAINS, Biomes.NETHER_WASTES, Biomes.THE_END, Biomes.THE_VOID)) helper.assertFalse(generates(helper, biome, vein(id)), biome.location() + " has " + id);
+        }
 
         // Every ore that came after 0.1 is somewhere, and no biome gets too much.
         for (AetherMaterial m : AetherMaterial.values())
-            if (m.hasOreBlock() && !m.isFirstVersion()) helper.assertTrue(places.containsKey(m.id + "_vein"), "no vein is tested for " + m);
+            if (m.hasOreBlock() && !m.isFirstVersion()) helper.assertTrue(m.has(Form.TARN_ORE) ? tarnished.contains("tarnished_" + m.id + "_vein") : places.containsKey(m.id + "_vein"), "no vein is tested for " + m);
         var registries = helper.getLevel().registryAccess();
         var features = registries.registryOrThrow(Registries.PLACED_FEATURE);
         registries.registryOrThrow(Registries.BIOME).holders().forEach(biome -> {
             double sum = 0;
             for (String id : places.keySet()) if (biome.value().getGenerationSettings().hasFeature(features.getOrThrow(vein(id)))) sum += perChunk(helper, id);
-            helper.assertTrue(sum <= 0.4 + 1e-4, biome.key().location() + " gains " + sum + " veins for each chunk");
+            // The Tarnish has none of the older ores, so there may be more of its own.
+            for (String id : tarnished) if (biome.value().getGenerationSettings().hasFeature(features.getOrThrow(vein(id)))) sum += perChunk(helper, id);
+            double most = TarnishKeys.BIOMES.contains(biome.key()) ? 0.65 : 0.4;
+            helper.assertTrue(sum <= most + 1e-4, biome.key().location() + " gains " + sum + " veins for each chunk");
         });
         helper.succeed();
     }
@@ -162,10 +176,11 @@ public final class WorldgenTests {
     public static void regionalVeinsKeepToTheirRock(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Block[] rocks = {Blocks.STONE, Blocks.DEEPSLATE, Blocks.NETHERRACK, Blocks.BASALT, Blocks.DIRT};
-        Map<String, List<Block>> hosts = Map.of("aluminum_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "titanium_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE),
+        Map<String, List<Block>> hosts = new HashMap<>(Map.of("aluminum_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "titanium_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE),
                 "tungsten_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "sulfur_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "sulfur_vein_nether", List.of(Blocks.NETHERRACK),
                 "salt_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "fluorite_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "tideglass_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE),
-                "pyrelith_vein", List.of(Blocks.NETHERRACK, Blocks.BASALT), "zephyrite_vein", List.of(Blocks.STONE));
+                "pyrelith_vein", List.of(Blocks.NETHERRACK, Blocks.BASALT), "zephyrite_vein", List.of(Blocks.STONE)));
+        hosts.put("monazite_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE));
         var veins = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
         hosts.forEach((id, allowed) -> {
             Set<Block> replaced = new HashSet<>();

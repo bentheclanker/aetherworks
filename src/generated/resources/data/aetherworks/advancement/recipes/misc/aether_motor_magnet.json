@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_strong_magnet": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:strong_magnet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:aether_motor_magnet"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_strong_magnet"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:aether_motor_magnet"
+    ]
+  }
+}

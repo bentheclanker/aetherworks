@@ -2,9 +2,8 @@ package com.aetherworks.gametest;
 
 import com.aetherworks.Aetherworks;
 import com.aetherworks.compat.modulararms.ModularArmsHooks;
-import com.aetherworks.entity.EntityContent;
+import com.aetherworks.equipment.GearSet;
 import com.aetherworks.fluid.ModFluids;
-import com.aetherworks.fluid.OilFluids;
 import com.aetherworks.guide.GuideBook;
 import com.aetherworks.guide.GuideContent;
 import com.aetherworks.guide.PageFlow;
@@ -20,43 +19,58 @@ import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModItems;
 import com.aetherworks.ritual.RitualContent;
-import com.aetherworks.structure.StructureContent;
+import com.aetherworks.tarnish.TarnishContent;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -123,8 +137,8 @@ public final class GuideTests {
         for (var item : ModItems.ITEMS.getEntries()) checkText(lang, new ItemStack(item.get()).getHoverName(), wrong);
         for (var block : ModBlocks.BLOCKS.getEntries()) checkText(lang, block.get().getName(), wrong);
         for (var fluid : ModFluids.all()) checkText(lang, fluid.stack(1).getHoverName(), wrong);
-        for (var type : List.of(EntityContent.THRALL.get(), EntityContent.SHARDLING.get(), EntityContent.HOLLOW_ENGINEER.get()))
-            checkText(lang, type.getDescription(), wrong);
+        for (var type : BuiltInRegistries.ENTITY_TYPE)
+            if (BuiltInRegistries.ENTITY_TYPE.getKey(type).getNamespace().equals(Aetherworks.MODID)) checkText(lang, type.getDescription(), wrong);
         helper.assertTrue(wrong.isEmpty(), "missing names: " + wrong);
         helper.succeed();
     }
@@ -155,7 +169,7 @@ public final class GuideTests {
         elements(helper, "rituals").forEach(e -> {
             if (e instanceof GuideBook.Ritual ritual) effects.add(ritual.recipe().effect());
         });
-        helper.assertValueEqual(effects, Set.of(RitualRecipe.Effect.values()), "effects listed");
+        helper.assertValueEqual(effects, EnumSet.allOf(RitualRecipe.Effect.class), "effects listed");
         helper.succeed();
     }
 
@@ -237,7 +251,7 @@ public final class GuideTests {
             checkText(lang, display.getTitle(), wrong);
             checkText(lang, display.getDescription(), wrong);
             // Only what is made from the boss's own drop may follow it.
-            if (!a.id().getPath().equals("progress/catalyst")) helper.assertFalse(a.value().parent().filter(Aetherworks.id("progress/hollow_engineer")::equals).isPresent(), a.id() + " comes after the boss");
+            if (!Set.of("progress/catalyst", "progress/other_side").contains(a.id().getPath())) helper.assertFalse(a.value().parent().filter(Aetherworks.id("progress/hollow_engineer")::equals).isPresent(), a.id() + " comes after the boss");
         }
         helper.assertTrue(wrong.isEmpty(), "missing text: " + wrong);
 
@@ -254,29 +268,7 @@ public final class GuideTests {
     // ---- Progression ----
 
     /** Each feature that makes things in its own way has a rule here. */
-    private static final List<ProgressRule> PROGRESS_RULES = List.of(new OilProgress(), new PlantProgress());
-
-    /**
-     * True while the feature packages of 0.2 are being built, because their recipes make the new materials and parts.
-     * The last step of 0.2 sets this to false. Until then those items, and new machines without recipes, are only written to the log.
-     */
-    static final boolean INDUSTRY_UNFINISHED = false;
-
-    /** Items of the new materials, parts, machines and structures. Everything of 0.1 must always be obtainable. */
-    private static Set<Item> waitingForRecipes() {
-        Set<Item> waiting = new HashSet<>();
-        if (!INDUSTRY_UNFINISHED) return waiting;
-        MaterialItems.forEachItem((m, form) -> {
-            if (!m.isFirstVersion()) waiting.add(MaterialItems.item(m, form));
-        });
-        PartItems.parts().forEach(part -> waiting.add(part.get()));
-        waiting.addAll(List.of(PartItems.COKE.get(), PartItems.COKE_BLOCK.asItem(), PartItems.WARD_UPGRADE.get()));
-        ModFluids.PLAIN.values().forEach(fluid -> waiting.add(fluid.bucket().get()));
-        OilFluids.all().forEach(fluid -> waiting.add(fluid.bucket().get()));
-        for (MachineType type : MachineType.values()) if (type.ordinal() > MachineType.AETHER_FORGE.ordinal()) waiting.add(ModBlocks.MACHINES.get(type).asItem());
-        waiting.addAll(List.of(StructureContent.PLANT_CASING.asItem(), StructureContent.PLANT_PORT.asItem(), StructureContent.AETHERGLASS.asItem()));
-        return waiting;
-    }
+    private static final List<ProgressRule> PROGRESS_RULES = List.of(new OilProgress(), new PlantProgress(), new TarnishProgress(), new WellmawProgress());
 
     /**
      * Starts with vanilla items and what can be mined, then uses every recipe whose ingredients and machine are at hand
@@ -284,9 +276,48 @@ public final class GuideTests {
      */
     @GameTest(template = "arena", timeoutTicks = 200)
     public static void everythingCanBeObtained(GameTestHelper helper) {
-        Progress progress = new Progress(PROGRESS_RULES);
+        Progress progress = progress(helper, PROGRESS_RULES, m -> true);
+        Set<Item> expected = new HashSet<>();
+        // Cast from Modular Arms' Smeltery, which may not be installed.
+        ModFluids.MOLTEN.values().forEach(fluid -> expected.add(fluid.bucket().get()));
+        Set<String> missing = new TreeSet<>();
+        for (var entry : ModItems.ITEMS.getEntries()) {
+            Item item = entry.get();
+            if (!progress.items.contains(item) && !expected.contains(item) && !(item instanceof SpawnEggItem) && !(item instanceof CreativeNodeItem))
+                missing.add(entry.getId().getPath());
+        }
+        helper.assertTrue(missing.isEmpty(), "cannot be obtained: " + missing);
+        helper.succeed();
+    }
+
+    /**
+     * What can be made before anyone has been to the Tarnish. The first archive depends on it, so the list of what needs the
+     * Tarnish is exact: a recipe that moves something to the other side of the gate must be noticed.
+     */
+    @GameTest(template = "arena", timeoutTicks = 200)
+    public static void mostChemistryNeedsNoTarnish(GameTestHelper helper) {
+        Progress progress = progress(helper, List.of(new OilProgress(), new PlantProgress()), m -> !m.has(Form.TARN_ORE));
+        Set<AetherMaterial> missing = EnumSet.noneOf(AetherMaterial.class);
+        for (AetherMaterial m : AetherMaterial.values()) {
+            boolean found = m.kind.isFluid() ? progress.fluids.contains(ModFluids.of(m).source().get())
+                    : progress.items.contains(MaterialItems.item(m, m.mainForm() != null ? m.mainForm() : m.has(Form.MOTE) ? Form.MOTE : m.has(Form.SHEET) ? Form.SHEET : Form.FIBER));
+            if (!found && !m.vanillaForms.containsKey(Form.INGOT)) missing.add(m);
+        }
+        helper.assertValueEqual(missing, EnumSet.of(AetherMaterial.MURKITE, AetherMaterial.HOLLOWITE, AetherMaterial.DUSKSILVER, AetherMaterial.ICHOR, AetherMaterial.MURKSTEEL,
+                AetherMaterial.CHIMESILVER, AetherMaterial.NODEGLASS), "materials that need the Tarnish");
+        Set<Item> parts = new HashSet<>();
+        PartItems.parts().forEach(part -> {
+            if (!progress.has(part)) parts.add(part.get());
+        });
+        helper.assertValueEqual(parts, Set.of(PartItems.DATA_MATRIX.get(), PartItems.FOCUS_LENS.get()), "parts that need the Tarnish");
+        helper.succeed();
+    }
+
+    /** Works out everything that can be made from vanilla items, water, lava and those ores. */
+    private static Progress progress(GameTestHelper helper, List<ProgressRule> rules, Predicate<AetherMaterial> mined) {
+        Progress progress = new Progress(rules);
         // Mined: raw metal, crystals or dust, or the ore itself with Silk Touch.
-        Stream.of(AetherMaterial.values()).filter(AetherMaterial::hasOreBlock).forEach(m -> {
+        Stream.of(AetherMaterial.values()).filter(AetherMaterial::hasOreBlock).filter(mined).forEach(m -> {
             progress.items.add(MaterialItems.item(m, m.oreDrop()));
             for (Form form : Form.values()) if (form.isOreBlock() && m.has(form)) progress.items.add(MaterialItems.item(m, form));
         });
@@ -294,20 +325,129 @@ public final class GuideTests {
         progress.fluids.add(Fluids.LAVA);
         var level = helper.getLevel();
         while (progress.step(level.getRecipeManager().getRecipes(), level.registryAccess())) {}
+        return progress;
+    }
 
-        Set<Item> expected = new HashSet<>();
-        // Cast from Modular Arms' Smeltery, which may not be installed.
-        ModFluids.MOLTEN.values().forEach(fluid -> expected.add(fluid.bucket().get()));
-        Set<Item> waiting = waitingForRecipes();
-        Set<String> missing = new TreeSet<>(), later = new TreeSet<>();
+    /** The book leaves out a recipe that is not loaded, so a wrong name would go unnoticed. Here every new material and part must turn up. */
+    @GameTest(template = "arena")
+    public static void everyNewMaterialIsInTheGuide(GameTestHelper helper) {
+        Set<Item> items = new HashSet<>();
+        Set<Fluid> fluids = new HashSet<>();
+        var recipes = helper.getLevel().getRecipeManager();
+        for (var chapter : chapters(helper)) for (var element : chapter.elements()) {
+            if (element instanceof GuideBook.Entry entry) items.add(entry.icon().getItem());
+            if (element instanceof GuideBook.Crafting crafting) crafting.recipes().forEach(id -> recipes.byKey(id).ifPresent(h -> items.add(h.value().getResultItem(helper.getLevel().registryAccess()).getItem())));
+            if (element instanceof GuideBook.Job job) {
+                job.recipe().outputs().forEach(stack -> items.add(stack.getItem()));
+                job.recipe().fluidOutputs().forEach(stack -> fluids.add(stack.getFluid()));
+            }
+        }
+        Set<String> missing = new TreeSet<>();
+        for (AetherMaterial m : AetherMaterial.values()) {
+            if (m.isFirstVersion()) continue;
+            boolean shown = m.kind.isFluid() ? fluids.contains(ModFluids.of(m).source().get()) : Stream.of(Form.values()).anyMatch(f -> m.has(f) && items.contains(MaterialItems.item(m, f)));
+            if (!shown) missing.add(m.id);
+        }
+        PartItems.parts().forEach(part -> {
+            if (!items.contains(part.get())) missing.add(part.getId().getPath());
+        });
+        helper.assertTrue(missing.isEmpty(), "not in the guide: " + missing);
+        helper.succeed();
+    }
+
+    /** What came with 0.3, apart from materials and parts, which have a test of their own. Stairs and the like go without saying. */
+    @GameTest(template = "arena")
+    public static void everythingOfTheNetworkIsInTheGuide(GameTestHelper helper) {
+        Set<Item> skipped = new HashSet<>();
+        MaterialItems.forEachItem((m, form) -> skipped.add(MaterialItems.item(m, form)));
+        PartItems.parts().forEach(part -> skipped.add(part.get()));
+        // Named in the text beside the rock or the wood.
+        List.of(TarnishContent.DEEP_TARNSTONE, TarnishContent.ASH_SOIL, TarnishContent.HUSHWOOD_LEAVES, TarnishContent.STRIPPED_HUSHWOOD_LOG).forEach(block -> skipped.add(block.asItem()));
+        Set<Item> shown = new HashSet<>();
+        StringBuilder said = new StringBuilder();
+        JsonObject lang = lang();
+        var recipes = helper.getLevel().getRecipeManager();
+        for (var chapter : chapters(helper)) for (var element : chapter.elements()) {
+            Component text = element instanceof GuideBook.Heading heading ? heading.text() : chapter.title();
+            if (element instanceof GuideBook.Entry entry) {
+                shown.add(entry.icon().getItem());
+                text = entry.text();
+            } else if (element instanceof GuideBook.Text t) text = t.text();
+            else if (element instanceof GuideBook.Crafting crafting) crafting.recipes().forEach(id -> recipes.byKey(id).ifPresent(h -> shown.add(h.value().getResultItem(helper.getLevel().registryAccess()).getItem())));
+            if (text.getContents() instanceof TranslatableContents contents && lang.has(contents.getKey())) said.append(lang.get(contents.getKey()).getAsString().toLowerCase(Locale.ROOT)).append('\n');
+        }
+        // One entry speaks for the whole set.
+        GearSet gear = GearSet.MURKSTEEL;
+        if (shown.contains(gear.sword.get())) Stream.of(gear.pickaxe, gear.axe, gear.shovel, gear.hoe, gear.helmet, gear.chestplate, gear.leggings, gear.boots).forEach(piece -> skipped.add(piece.get()));
+        Set<String> missing = new TreeSet<>();
         for (var entry : ModItems.ITEMS.getEntries()) {
             Item item = entry.get();
-            if (!progress.items.contains(item) && !expected.contains(item) && !(item instanceof SpawnEggItem) && !(item instanceof CreativeNodeItem))
-                (waiting.contains(item) ? later : missing).add(entry.getId().getPath());
+            if (MachineTests.IDS_0_2.contains("item " + entry.getId().getPath()) || shown.contains(item) || skipped.contains(item) || item instanceof SpawnEggItem || item instanceof BucketItem) continue;
+            if (item instanceof BlockItem b && (b.getBlock() instanceof StairBlock || b.getBlock() instanceof SlabBlock || b.getBlock() instanceof WallBlock || b.getBlock() instanceof DoorBlock
+                    || b.getBlock() instanceof TrapDoorBlock)) continue;
+            missing.add(entry.getId().getPath());
         }
-        if (!later.isEmpty()) Aetherworks.LOGGER.info("Not obtainable until 0.2 is finished: {}", later);
-        helper.assertTrue(missing.isEmpty(), "cannot be obtained: " + missing);
+        for (var type : BuiltInRegistries.ENTITY_TYPE) {
+            var id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+            if (id.getNamespace().equals(Aetherworks.MODID) && DefaultAttributes.hasSupplier(type) && !MachineTests.IDS_0_2.contains("entity " + id.getPath())
+                    && !said.toString().contains(id.getPath().replace("well_", ""))) missing.add(id.getPath());
+        }
+        helper.assertTrue(missing.isEmpty(), "not in the guide: " + missing);
         helper.succeed();
+    }
+
+    /** A model that is missing shows only in the game, as black and purple squares. */
+    @GameTest(template = "arena")
+    public static void everythingHasATexture(GameTestHelper helper) {
+        Set<String> wrong = new TreeSet<>();
+        for (var entry : ModItems.ITEMS.getEntries()) checkModel(Aetherworks.id("item/" + entry.getId().getPath()), wrong);
+        for (var entry : ModBlocks.BLOCKS.getEntries()) {
+            JsonElement states = asset("blockstates/" + entry.getId().getPath() + ".json");
+            if (states == null) wrong.add("blockstates of " + entry.getId().getPath());
+            else for (String model : strings(states, "model", new TreeSet<>())) checkModel(ResourceLocation.parse(model), wrong);
+        }
+        helper.assertTrue(wrong.isEmpty(), "missing pictures: " + wrong);
+        helper.succeed();
+    }
+
+    /** Follows a model of this mod through its parents. */
+    private static void checkModel(ResourceLocation id, Set<String> wrong) {
+        while (id != null && id.getNamespace().equals(Aetherworks.MODID)) {
+            JsonElement model = asset("models/" + id.getPath() + ".json");
+            if (model == null) {
+                wrong.add("model " + id.getPath());
+                return;
+            }
+            JsonObject json = model.getAsJsonObject();
+            if (json.has("textures")) for (var texture : json.getAsJsonObject("textures").entrySet()) {
+                if (!texture.getValue().isJsonPrimitive() || texture.getValue().getAsString().startsWith("#")) continue;
+                ResourceLocation at = ResourceLocation.parse(texture.getValue().getAsString());
+                if (at.getNamespace().equals(Aetherworks.MODID) && !Files.exists(assetPath("textures/" + at.getPath() + ".png"))) wrong.add("texture " + at.getPath() + " of " + id.getPath());
+            }
+            id = json.has("parent") ? ResourceLocation.parse(json.get("parent").getAsString()) : null;
+        }
+    }
+
+    private static Set<String> strings(JsonElement in, String key, Set<String> found) {
+        if (in.isJsonArray()) in.getAsJsonArray().forEach(e -> strings(e, key, found));
+        else if (in.isJsonObject()) in.getAsJsonObject().entrySet().forEach(e -> {
+            if (e.getKey().equals(key) && e.getValue().isJsonPrimitive()) found.add(e.getValue().getAsString());
+            else strings(e.getValue(), key, found);
+        });
+        return found;
+    }
+
+    private static Path assetPath(String path) {
+        return ModList.get().getModFileById(Aetherworks.MODID).getFile().findResource(Stream.concat(Stream.of("assets", Aetherworks.MODID), Stream.of(path.split("/"))).toArray(String[]::new));
+    }
+
+    private static @Nullable JsonElement asset(String path) {
+        if (!Files.exists(assetPath(path))) return null;
+        try (Reader reader = Files.newBufferedReader(assetPath(path))) {
+            return JsonParser.parseReader(reader);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     // ---- Helpers ----

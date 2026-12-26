@@ -1,5 +1,6 @@
 {
   "values": [
-    "aetherworks:aether_node"
+    "aetherworks:aether_node",
+    "aetherworks:tarnish_rift"
   ]
 }

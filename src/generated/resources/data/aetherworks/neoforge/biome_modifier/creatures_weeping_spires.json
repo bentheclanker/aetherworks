@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": "aetherworks:weeping_spires",
+  "spawners": {
+    "type": "aetherworks:weeper",
+    "maxCount": 3,
+    "minCount": 1,
+    "weight": 30
+  }
+}

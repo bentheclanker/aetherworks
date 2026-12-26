@@ -21,5 +21,11 @@
     }
   ],
   "machine": "leaching_vat",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:tantalum_nugget"
+    }
+  ],
   "time": 320
 }

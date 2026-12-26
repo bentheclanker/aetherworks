@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/byproduct",
+  "criteria": {
+    "neodymium_nugget": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:neodymium_nugget"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.rare_earth.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:neodymium_nugget"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.rare_earth"
+    }
+  },
+  "requirements": [
+    [
+      "neodymium_nugget"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

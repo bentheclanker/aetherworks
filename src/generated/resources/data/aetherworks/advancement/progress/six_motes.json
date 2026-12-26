@@ -1,0 +1,102 @@
+{
+  "parent": "aetherworks:progress/reactor_chem",
+  "criteria": {
+    "ember_mote": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:ember_mote"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "gale_mote": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:gale_mote"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "lumen_mote": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:lumen_mote"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "terra_mote": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:terra_mote"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "tide_mote": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:tide_mote"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "umbra_mote": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:umbra_mote"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.six_motes.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:lumen_mote"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.six_motes"
+    }
+  },
+  "requirements": [
+    [
+      "ember_mote"
+    ],
+    [
+      "tide_mote"
+    ],
+    [
+      "terra_mote"
+    ],
+    [
+      "gale_mote"
+    ],
+    [
+      "lumen_mote"
+    ],
+    [
+      "umbra_mote"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

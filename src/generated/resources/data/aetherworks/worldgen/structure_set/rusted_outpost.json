@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "aetherworks:last_well"
+    },
+    "salt": 730412911,
+    "separation": 8,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "aetherworks:rusted_outpost",
+      "weight": 1
+    }
+  ]
+}

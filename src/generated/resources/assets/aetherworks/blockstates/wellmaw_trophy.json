@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "aetherworks:block/wellmaw_trophy",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "aetherworks:block/wellmaw_trophy"
+    },
+    "facing=south": {
+      "model": "aetherworks:block/wellmaw_trophy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "aetherworks:block/wellmaw_trophy",
+      "y": 270
+    }
+  }
+}

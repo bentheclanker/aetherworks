@@ -13,6 +13,7 @@
     "aetherworks:salt_ore",
     "aetherworks:fluorite_ore",
     "aetherworks:tideglass_ore",
-    "aetherworks:zephyrite_ore"
+    "aetherworks:zephyrite_ore",
+    "aetherworks:monazite_ore"
   ]
 }

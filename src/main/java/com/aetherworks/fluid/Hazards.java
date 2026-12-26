@@ -36,6 +36,9 @@ public final class Hazards {
         add(ModFluids.of(AetherMaterial.SULFURIC_ACID), 10, true);
         add(ModFluids.of(AetherMaterial.AQUA_AETHERIS), 10, true);
         add(new Hazard(ModFluids.of(AetherMaterial.CHLORINE), 0, false, true));
+        add(ModFluids.of(AetherMaterial.ICHOR), 40, true);
+        add(ModFluids.of(AetherMaterial.MIASMA), 20, true);
+        add(ModFluids.of(AetherMaterial.HYDROCHLORIC_ACID), 10, true);
     }
 
     /**

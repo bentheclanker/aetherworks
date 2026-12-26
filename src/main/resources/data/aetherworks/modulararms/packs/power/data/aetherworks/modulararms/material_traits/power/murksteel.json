@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:murksteel",
+  "traits": {
+    "energy": "modulararms_power:superconductor"
+  }
+}

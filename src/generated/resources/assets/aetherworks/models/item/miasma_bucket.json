@@ -1,0 +1,10 @@
+{
+  "parent": "neoforge:item/default",
+  "flip_gas": true,
+  "fluid": "aetherworks:miasma",
+  "loader": "neoforge:fluid_container",
+  "textures": {
+    "base": "aetherworks:item/fluid_bucket",
+    "fluid": "aetherworks:item/fluid_bucket_fluid"
+  }
+}

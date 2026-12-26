@@ -1,0 +1,33 @@
+{
+  "parent": "aetherworks:progress/archive_desk",
+  "criteria": {
+    "crafting_archive_desk": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:crafting_archive_desk"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.crafting_archive_desk.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:crafting_archive_desk"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.crafting_archive_desk"
+    }
+  },
+  "requirements": [
+    [
+      "crafting_archive_desk"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

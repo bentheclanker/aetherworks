@@ -86,7 +86,7 @@ final class NodeData implements FeatureData {
         add.accept("hud.aetherworks.node", "%s Node");
         add.accept("hud.aetherworks.links", "Ley lines: %s");
         add.accept("tooltip.aetherworks.node.aether", "Aether: %s / %s");
-        add.accept("tooltip.aetherworks.node.degraded", "Degraded");
+        add.accept("tooltip.aetherworks.node.degraded", "Degraded: refills at %s%% speed");
         add.accept("tooltip.aetherworks.node.essence", "%s: %s");
         add.accept("tooltip.aetherworks.node_jar", "Use on a node to pick it up. Each move costs it a little capacity.");
         add.accept("tooltip.aetherworks.aether_lens", "Hold or wear to see nodes and ley lines clearly.");

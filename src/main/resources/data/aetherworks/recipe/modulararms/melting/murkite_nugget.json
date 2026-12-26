@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "item": "aetherworks:murkite_nugget"
+  },
+  "result": {
+    "id": "aetherworks:molten_murkite",
+    "amount": 16
+  },
+  "temperature": 1350,
+  "time": 24
+}

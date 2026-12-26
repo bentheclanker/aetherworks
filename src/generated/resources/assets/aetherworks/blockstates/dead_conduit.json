@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "aetherworks:block/dead_conduit",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "aetherworks:block/dead_conduit"
+    },
+    "axis=z": {
+      "model": "aetherworks:block/dead_conduit",
+      "x": 90
+    }
+  }
+}

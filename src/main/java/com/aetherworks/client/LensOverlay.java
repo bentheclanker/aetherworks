@@ -29,7 +29,7 @@ final class LensOverlay {
         lines.add(Component.translatable("hud.aetherworks.node", contents.type().label()));
         lines.add(Component.translatable("tooltip.aetherworks.node.aether", contents.aether(), contents.capacity()));
         if (!node.links().isEmpty()) lines.add(Component.translatable("hud.aetherworks.links", node.links().size()));
-        if (contents.degraded()) lines.add(Component.translatable("tooltip.aetherworks.node.degraded").withColor(0xFF6A5A));
+        if (contents.degraded()) lines.add(NodeContents.degradedText().withColor(0xFF6A5A));
 
         int nameWidth = 0, strongest = 1;
         for (Essence e : Essence.values()) {

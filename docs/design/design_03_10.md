@@ -11,7 +11,7 @@ Read against the 0.1 source. Nothing here has been compiled or run. Numbers mark
 `structure/` (FixedPattern, StructureIndex, PlantControllerBlock, PlantBlockEntity, PortBlockEntity, PortMode, StructureHelp, EssenceCharge), `SharedBlock`, `machine/Upgrades`, `datagen/Job` and `Steps`, `JeiFeature`, `ProgressRule`, `Hazards.add`, the Catalyst Bed and the circuits. The chamber and the reactor extend `PlantBlockEntity` and `FixedPattern`. They do not touch `multiblock/`, which stays the Aether Forge's own.
 
 ### 0.2 Hooks
-- Every feature package has `XContent.register(IEventBus)`, `datagen/XData implements FeatureData`, a guide chapter class, a `JeiFeature` if needed, a `ProgressRule` if it makes items outside recipes, `client/x/XClient`, `gametest/XTests`, `tools/textures/x.py`. The groundwork step adds the one-line hooks for all of them against empty classes, so feature builders never touch shared files.
+- Every feature package has `XContent.register(IEventBus)`, `datagen/XData implements FeatureData`, a guide chapter class, a `JeiFeature` if needed, a `ProgressRule` if it makes items outside recipes, `client/x/XClient`, `gametest/XTests`, `tools/textures/x.py`. The groundwork step adds the one-line hooks for all of them against empty classes, so feature builders never touch shared files. `FeatureData` cannot write damage type tags; a feature that needs them adds its own provider, as `TarnishData` does.
 - `DataGen` gains registry hooks in `FeatureData`: `BIOME`, `NOISE_SETTINGS`, `DENSITY_FUNCTION`, `DIMENSION_TYPE`, `LEVEL_STEM`, `CONFIGURED_CARVER`, `STRUCTURE`, `STRUCTURE_SET`, `TEMPLATE_POOL`, `PROCESSOR_LIST`, plus biome tags and chest loot. `DataPackRegistriesHooks.getDataPackRegistriesWithDimensions()` lets the provider emit level stems.
 
 ### 0.3 Changes to existing code (groundwork, done first; all old tests must still pass)
@@ -229,7 +229,7 @@ Every operation also uses 250 mB stillwater for each 100 t. "LA" is Liquid Aethe
 | Grow | A | 2,000 mB LA, 1 vexalite, 1 terra mote, 400 t at 1,500/t | +200 capacity, max 12,800 |
 | Reshape | A | 2,000 mB LA, 1,000 mB radiance, reagents below, 600 t at 2,000/t | new type |
 | Shift essence | A | 500 mB LA, 1 mote of that essence, 300 t at 1,000/t | +10 to that essence, -10 spread over the others in proportion; none below 0, the sum never changes. Refused if the others are all 0 |
-| Mend | A (degraded) | 4,000 mB LA, 1 Node Catalyst | degraded removed, nothing else |
+| Mend | A (degraded) | 4,000 mB LA, 1 aetherium plate, 400 t at 1,500/t | degraded removed, nothing else. A catalyst used by hand mends too, and improves the node |
 
 Reshape reagents: Stable = 1 terra mote; Bright = 2 lumen motes; Volatile = 1 ember mote; Fading = 1 tide mote; Tainted = 1 umbra mote; Ravenous = 1 umbra mote + 1 hollowite. Reshape changes only the type.
 
@@ -237,7 +237,7 @@ A result smaller than jar A is impossible: every operation keeps or raises capac
 
 ### 3.3 Risk
 risk = base + 3 points per full 1,600 capacity of the result above 1,600 + 5 if A is troubled (NodeType.troubled); base Merge 8, Grow 2, Reshape 6, Shift 2, Mend 0. Times knob `CHAMBER_RISK` (0.5 / 1 / 1.5). Range 0-60%. The screen shows the exact chance and what may happen before starting.
-On failure the operation still finishes, then one of: 60% the node becomes degraded; 30% it becomes Volatile; 10% it becomes Tainted. Always +40 corruption at the chamber. **A node is never destroyed.** Ravenous nodes are refused in Merge as B.
+On failure the operation still finishes, then one of: 60% the node becomes degraded; 30% it becomes Volatile; 10% it becomes Tainted. A degraded node regains aether at 75% speed (`NodeContents.DEGRADED_REGENERATION`) until it is mended. Always +40 corruption at the chamber, less with Ward Upgrades that were in at the start. **A node is never destroyed.** Ravenous nodes are refused in Merge as B.
 Energy check: a 12,800 Bright node with 3 links gives 12,800/800 x 2 x 2.5 x 60 / 20 = 240/t. Good for Tier 3 upkeep, far below the reactor, so nodes do not replace it.
 
 Package `chamber/`; owner builds its own menu, screen, JEI info and guide chapter `chamber`. Tests: each operation, limits, forced failure (inject `RandomSource`), break in the middle, jar full inventory, automation by ports cannot take jars during work.
@@ -293,7 +293,7 @@ No compile-time link needed. `compat/farwritten/RiftBook`, only if `farwritten` 
 All use `MobScaling.apply`. Caps: normal spawn rules, hostile limit unchanged, at most 2 swarms in 64 blocks.
 
 ### 4.5 Structures
-Templates are written by `tools/structures/build.py` into `.nbt`, so they can be checked and changed as text. All are jigsaw structures.
+Templates are written by `tools/structures/tarnish.py` into `.nbt`, so they can be checked and changed as text. The Outpost and the Foundry are jigsaw structures; the Last Well is a structure type of its own (`tarnish/world/LastWell`), because it needs a stair up to the surface.
 - **Rusted Outpost**: 3-6 pieces; spacing 24, separation 8; Rust Flats and Quiet Wood. Chest: alloys, blueprint blanks, Homeward Bell, page of lore.
 - **Drowned Foundry**: one piece 25x14x25; spacing 32, separation 12; two slagwalkers, a damaged Forge (4 forge casings).
 - **The Last Well**: 41x24x41, spacing 48, separation 20, any biome, underground entrance; boss arena. The Rift Compass points to the nearest; search runs once per use, 100-chunk radius, cooldown 30 s.
@@ -307,9 +307,13 @@ A creature grown round a Ravenous node, fixed in the middle of the Last Well. Ba
 | Shield | 66-33% | 4 anchor nodes round the wall hold a shield (no damage taken). Each has 60 health or can be drained with a staff. They come back once after 25 s if not all are broken |
 | Hunger | 33-0% | Pull towards the mouth for 3 s every 12 s (stand behind a pillar), bite 16, bolts in a circle; +5 corruption per second in its chunk, at most +200 |
 
-- Damage from more than 32 blocks away is ignored. It has no path to leave and cannot be pushed or moved by portals.
+- No safe places. Whoever the root lines cannot reach (further than 17 blocks, high up, deep down) is answered by roots that break out where they stood when the warning began (1.1 s, 10 damage). Nothing blocks these; stepping 2 blocks aside avoids them. Everyone within 32 blocks can be hit this way, except passers-by outside the arena who took no part.
+- Damage from more than 32 blocks away is ignored, with smoke and a message. Pets count from where their owner is; golems and machines count only while a player who can fight is within 32 blocks. For anchors the distance to the boss counts.
+- A player who joins after it has risen raises its health; the share it has left stays.
+- It has no path to leave and cannot be pushed or moved by portals.
 - No player within 40 for 400 ticks: full reset, offering returned on the seal.
-- Loot per player who dealt or took damage: 4-6 wellbone, 2 hollowite, 1 mnemosite; one trophy. First kill: advancement.
+- Loot per player who dealt or took damage: 4-6 wellbone, 2 hollowite, 1 mnemosite and one trophy. First kill: advancement.
+- Players who join later raise its health (`MobScaling.growBoss`), because they get a full share too. The boss of 1.0 should do the same.
 
 Packages: `tarnish/` (dimension, blocks, biomes, rift), `tarnish/world/` (features, structures, hazards), `entity/tarnish/` (creatures, Wellmaw), `client/tarnish/`.
 Tests: rift both ways with and without safe ground, node removed, entrance removed, two players, base corruption cleanses only to its floor, old overworld chunks keep their level, ores in replaceable stone, boss phases, reset, 1024 limit with 5 players, structure pieces load.

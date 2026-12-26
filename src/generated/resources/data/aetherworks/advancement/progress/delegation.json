@@ -1,0 +1,27 @@
+{
+  "parent": "aetherworks:progress/written_down",
+  "criteria": {
+    "delegation": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.delegation.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:archive_foreman"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.delegation"
+    }
+  },
+  "requirements": [
+    [
+      "delegation"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

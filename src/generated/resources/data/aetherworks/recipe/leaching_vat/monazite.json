@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 400,
+      "fluid": "aetherworks:hydrochloric_acid"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "tag": "c:dusts/monazite"
+    }
+  ],
+  "machine": "leaching_vat",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:neodymium_nugget"
+    }
+  ],
+  "time": 320
+}

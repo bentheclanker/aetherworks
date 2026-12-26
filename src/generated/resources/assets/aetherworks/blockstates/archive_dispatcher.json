@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "aetherworks:block/archive_dispatcher",
+      "x": 90
+    },
+    "facing=east": {
+      "model": "aetherworks:block/archive_dispatcher",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "aetherworks:block/archive_dispatcher"
+    },
+    "facing=south": {
+      "model": "aetherworks:block/archive_dispatcher",
+      "y": 180
+    },
+    "facing=up": {
+      "model": "aetherworks:block/archive_dispatcher",
+      "x": 270
+    },
+    "facing=west": {
+      "model": "aetherworks:block/archive_dispatcher",
+      "y": 270
+    }
+  }
+}

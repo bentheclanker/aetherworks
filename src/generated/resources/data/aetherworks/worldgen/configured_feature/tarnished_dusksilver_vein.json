@@ -1,0 +1,19 @@
+{
+  "type": "aetherworks:ore_vein",
+  "config": {
+    "density": 0.5,
+    "height": 3.0,
+    "radius": 6.0,
+    "targets": [
+      {
+        "state": {
+          "Name": "aetherworks:tarnished_dusksilver_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "aetherworks:tarnish_ore_replaceables"
+        }
+      }
+    ]
+  }
+}

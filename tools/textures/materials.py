@@ -159,6 +159,42 @@ SHAPES = {
         '.022222211030...',
         '.00000000000....',
         '................'],
+    # A hank of thread, tied in the middle, with loose ends
+    'FIBER': [
+        '................',
+        '..00......00....',
+        '.0440000004400..',
+        '.04334444333420.',
+        '.032123332123220',
+        '..0342111243210.',
+        '...03432234210..',
+        '....004444200...',
+        '....032222210...',
+        '...00433334200..',
+        '..0343211234320.',
+        '.03421233321243.',
+        '.034234334323421',
+        '..02233223322210',
+        '...0011001100.30',
+        '.....00..00....2'],
+    # A round drop of light: the glow of an essence, held by a thin skin
+    'MOTE': [
+        '................',
+        '.......0........',
+        '......030.......',
+        '......0330......',
+        '.....032230.....',
+        '....03222230....',
+        '...0322112230...',
+        '..032214412230..',
+        '..032144441230..',
+        '..032144441230..',
+        '..032214412230..',
+        '..033221122330..',
+        '...0332222330...',
+        '....00333300....',
+        '......0000......',
+        '................'],
 }
 # Each crystal takes one of these by position.
 GEMS = [
@@ -391,6 +427,25 @@ def netherrack():
     return img
 
 
+def tarnstone():
+    """Rock of the Tarnish: dark violet scales, each lit along its upper edge, with a sick green stain in the seams."""
+    r, img = random.Random('aetherworks tarnstone'), noise(0x4A4256, 'aetherworks tarnstone', 0.05)
+    for row in range(4):
+        shift = 4 * (row % 2) + r.randint(0, 1)
+        for n in range(2):
+            left, f = shift + n * 8, r.choice((0.9, 1.0, 1.08))
+            for y in range(4):
+                inset = (0, 0, 1, 2)[y]
+                for x in range(8):
+                    p = ((left + x) % 16, row * 4 + y); c = shade(img.getpixel(p)[:3], f)
+                    if x < inset or x >= 8 - inset: c = shade(c, 0.62)
+                    elif y == 0: c = shade(c, 1.16)
+                    elif y == 3: c = shade(c, 0.72)
+                    if x == 0 and r.random() < 0.45: c = mix(c, rgb(0x6E7F3C), 0.5)
+                    img.putpixel(p, tuple(c) + (255,))
+    return img
+
+
 def ore(background, rows, color):
     palette = {str(i): c for i, c in enumerate(ramp(color))}
     # Deposits sit in the rock: a dark rim below and to the right, taken from the rock itself.
@@ -458,11 +513,11 @@ def mineral_block(color, seed):
 
 def generate():
     patterns, index = {form: v['pattern'] for form, v in materials_java.forms().items()}, {}
-    rocks = {'ORE': stone(), 'DEEPSLATE_ORE': deepslate(), 'NETHER_ORE': netherrack()}
+    rocks = {'ORE': stone(), 'DEEPSLATE_ORE': deepslate(), 'NETHER_ORE': netherrack(), 'TARN_ORE': tarnstone()}
     for m in materials_java.materials():
         name, color, kind, forms = m['id'], m['color'], m['kind'], m['forms']
         # A look is chosen by position among those of the same group. A new row at the end therefore changes no older one.
-        group = 'ore' if m['factory'] == 'ore' else kind
+        group = m['factory'] if m['factory'] in ('ore', 'farOre') else kind
         n = index[group] = index.get(group, -1) + 1
         rows = CRYSTALS if name == 'aetherium' else FACETS[n % 2] if kind == 'CRYSTAL' else BEDS if kind == 'MINERAL' else DEPOSITS[n % len(DEPOSITS)]
         for form in forms:

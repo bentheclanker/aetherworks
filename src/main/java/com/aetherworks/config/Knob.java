@@ -17,14 +17,18 @@ public enum Knob {
     OIL_RESERVE("fluids", 2.0, 1.0, 0.7, "How much oil a field holds."),
     NODE_REGEN("nodes", 1.5, 1.0, 0.7, "How fast nodes regain aether."),
     NODE_DEGRADATION("nodes", 0.4, 1.0, 2.0, "How likely an over-drained node is to degrade."),
+    CHAMBER_RISK("nodes", 0.5, 1.0, 1.5, "How often work on a node goes wrong in the Node Engineering Chamber."),
     CORRUPTION_GAIN("corruption", 0.5, 1.0, 1.6, "How much corruption is produced."),
     CORRUPTION_SPREAD("corruption", 0.5, 1.0, 1.5, "How fast corruption spreads to nearby chunks."),
     CORRUPTION_DECAY("corruption", 1.5, 1.0, 0.6, "How fast corruption fades naturally."),
     CORRUPTION_DAMAGE("corruption", 0.5, 1.0, 1.5, "How much severe corruption hurts players."),
     MOB_HEALTH("combat", 0.8, 1.0, 1.4, "Health of Aetherworks mobs."),
     MOB_DAMAGE("combat", 0.7, 1.0, 1.4, "Damage of Aetherworks mobs."),
-    BOSS_HEALTH("combat", 0.7, 1.0, 1.6, "Health of the Hollow Engineer."),
-    BOSS_DAMAGE("combat", 0.7, 1.0, 1.5, "Damage of the Hollow Engineer."),
+    BOSS_HEALTH("combat", 0.7, 1.0, 1.6, "Health of bosses."),
+    BOSS_DAMAGE("combat", 0.7, 1.0, 1.5, "Damage of bosses."),
+    ARCHIVE_POWER("archive", 0.5, 1.0, 1.5, "How much aether an archive uses."),
+    CRAFT_SPEED("archive", 2.0, 1.0, 0.75, "How fast Assemblers craft."),
+    TARNISH_HAZARDS("tarnish", 0.5, 1.0, 1.5, "How often the storms and other dangers of the Tarnish strike, and how much they hurt."),
     // Shared by all worlds (common config), because world generation loads before per-world settings
     ORE_FREQUENCY("worldgen", 1.4, 1.0, 0.75, "How often ore veins generate. New chunks only."),
     VEIN_SIZE("worldgen", 1.2, 1.0, 0.85, "Size of ore veins. New chunks only."),
@@ -63,7 +67,7 @@ public enum Knob {
         return forPreset(isCommon() ? AetherConfig.GLOBAL_PRESET.get() : AetherConfig.PRESET.get());
     }
 
-    /** Highest value the config accepts. Minecraft caps any creature at 1024 health, and the boss starts from 300. */
+    /** Highest value the config accepts. Minecraft caps any creature at 1024 health, and the Hollow Engineer starts from 300. */
     double max() {
         return this == BOSS_HEALTH ? 3.4 : 10;
     }

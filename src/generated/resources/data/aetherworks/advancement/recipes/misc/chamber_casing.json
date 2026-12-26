@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hallowbrass_plate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:hallowbrass_plate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:chamber_casing"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hallowbrass_plate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:chamber_casing"
+    ]
+  }
+}

@@ -11,6 +11,8 @@
     "#c:crushed_ores/aetherium",
     "#c:crushed_ores/aluminum",
     "#c:crushed_ores/titanium",
-    "#c:crushed_ores/tungsten"
+    "#c:crushed_ores/tungsten",
+    "#c:crushed_ores/murkite",
+    "#c:crushed_ores/dusksilver"
   ]
 }

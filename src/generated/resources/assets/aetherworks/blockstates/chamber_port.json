@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "aetherworks:block/chamber_port"
+    },
+    "lit=true": {
+      "model": "aetherworks:block/chamber_port_on"
+    }
+  }
+}

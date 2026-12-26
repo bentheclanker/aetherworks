@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "aetherworks:nodeglass_crystal"
+    },
+    "H": {
+      "item": "aetherworks:hallowbrass_plate"
+    },
+    "M": {
+      "tag": "c:nuggets/neodymium"
+    },
+    "N": {
+      "tag": "c:gems/gallium_nitride"
+    },
+    "V": {
+      "item": "aetherworks:vexalite_crystal"
+    }
+  },
+  "pattern": [
+    "MVM",
+    "HGH",
+    " N "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:focus_lens"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_archive_desk": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:archive_desk"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:crafting_archive_desk"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_archive_desk"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:crafting_archive_desk"
+    ]
+  }
+}

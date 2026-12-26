@@ -26,14 +26,15 @@ final class ModularArmsData implements FeatureData {
         add.accept("manual.aetherworks.metals.1", "Lead, bronze, nickel, brass, silver, invar and electrum make early parts. Bronze lasts longer than iron, and electrum mines very quickly but wears out soon.");
         add.accept("manual.aetherworks.metals.2", "Aetherium sits between iron and diamond. Steel is a match for diamond, and voidsteel for netherite.");
         add.accept("manual.aetherworks.metals.3", "Titanium is light and quick, tungsten hits hard but slowly, and stainless steel and hushsteel last longer than steel. Starbrass mines faster than any of them, and emberbronze sits between iron and steel.");
-        add.accept("manual.aetherworks.metals.4", "Tin, zinc and aluminium are too soft for parts. Use them in alloys.");
+        add.accept("manual.aetherworks.metals.4", "Cobalt mines as quickly as electrum and lasts far longer. Hallowbrass is almost as quick. Murkite, dusksilver, hallowbrass and murksteel can mine whatever netherite can, and murksteel lasts longest.");
+        add.accept("manual.aetherworks.metals.5", "Tin, zinc and aluminium are too soft for parts. Use them in alloys.");
         add.accept("manual.aetherworks.traits.title", "Aether Traits");
         add.accept("manual.aetherworks.traits.1", "Aetheric (aetherium and starbrass): repairs itself while you carry it near an aether node.");
-        add.accept("manual.aetherworks.traits.2", "Voidbound (voidsteel): hits corrupted creatures harder.");
+        add.accept("manual.aetherworks.traits.2", "Voidbound (voidsteel and murksteel): hits corrupted creatures harder.");
         add.accept("manual.aetherworks.smeltery.title", "Aetherworks and the Smeltery");
         add.accept("manual.aetherworks.smeltery.1", "Every metal that makes parts can be melted and cast. Raw ore gives two ingots, like the Crusher. Slurry and acid still give more.");
         add.accept("manual.aetherworks.smeltery.2", "Alloys: 3 copper + 1 tin makes bronze, 3 copper + 1 zinc makes brass, 2 iron + 1 nickel makes invar, and 1 gold + 1 silver makes electrum.");
-        add.accept("manual.aetherworks.smeltery.3", "Steel, voidsteel and hushsteel can be melted here, but only the Aether Forge can make them. Titanium and tungsten melt as ingots, not as ore or dust.");
+        add.accept("manual.aetherworks.smeltery.3", "Steel, voidsteel, hushsteel and murksteel can be melted here, but only the Aether Forge can make them. Titanium, tungsten and murkite melt as ingots, not as ore or dust.");
         add.accept("manual.aetherworks.smeltery.4", "Liquid Aether is a fuel. It lasts twice as long as lava. Fluid pipes connect to Seared Tanks and Drains; use a wrench to set a pipe to extract.");
         add.accept("manual.aetherworks.smeltery.cast_only", "Parts of aetherium, steel, voidsteel and the newer metals must be cast. The Part Builder cannot shape them.");
         add.accept("manual.aetherworks.power.title", "Sharing Power");

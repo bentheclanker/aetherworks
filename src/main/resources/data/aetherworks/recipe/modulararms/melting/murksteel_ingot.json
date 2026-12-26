@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "item": "aetherworks:murksteel_ingot"
+  },
+  "result": {
+    "id": "aetherworks:molten_murksteel",
+    "amount": 144
+  },
+  "temperature": 1700,
+  "time": 60
+}

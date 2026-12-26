@@ -41,7 +41,7 @@ import java.util.List;
  * tap draws 2 aether every 5 ticks, 8 a second. A stable 800 node therefore feeds a tap flat out for about 100 seconds
  * (720 aether above the safe level, falling by 7 a second), and after that sustains 1/8 of its full output alone or
  * 2.5/8 with three links. Three linked nodes are worth far more than one, but no stable node keeps a tap running
- * non-stop; only a large, fully linked bright node (2 x 2 x 2.5 = 10 a second) can.
+ * non-stop; only a large, fully linked bright node (2 x 2 x 2.5 = 10 a second) can. A degraded one regains a quarter less.
  */
 public class NodeBlockEntity extends BlockEntity {
     /** Capacity that regains one aether a second. */
@@ -119,7 +119,7 @@ public class NodeBlockEntity extends BlockEntity {
 
     /** Aether regained each second at the current settings. */
     public float regeneration() {
-        return capacity() / CAPACITY_PER_REGENERATION * type().regeneration * (1 + LINK_BONUS * links.size()) * (float) Knob.NODE_REGEN.get();
+        return capacity() / CAPACITY_PER_REGENERATION * type().regeneration * (contents.degraded() ? NodeContents.DEGRADED_REGENERATION : 1) * (1 + LINK_BONUS * links.size()) * (float) Knob.NODE_REGEN.get();
     }
 
     // ---- Use by other features ----

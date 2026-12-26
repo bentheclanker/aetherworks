@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 8,
+      "item": "aetherworks:gale_shard"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:aether_salt_dust"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:gale_mote"
+    }
+  ],
+  "time": 400
+}

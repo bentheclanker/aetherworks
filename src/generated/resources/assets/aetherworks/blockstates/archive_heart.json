@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "aetherworks:block/archive_heart"
+    },
+    "lit=true": {
+      "model": "aetherworks:block/archive_heart_on"
+    }
+  }
+}

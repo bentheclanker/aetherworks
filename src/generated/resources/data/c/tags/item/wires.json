@@ -6,6 +6,10 @@
     "#c:wires/aetherium",
     "#c:wires/electrum",
     "#c:wires/nichrome",
-    "#c:wires/leygold"
+    "#c:wires/leygold",
+    "#c:wires/platinum",
+    "#c:wires/solder",
+    "#c:wires/dusksilver",
+    "#c:wires/chimesilver"
   ]
 }

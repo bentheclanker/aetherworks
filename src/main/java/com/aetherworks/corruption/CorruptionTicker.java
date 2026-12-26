@@ -18,7 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Fades and spreads corruption. Only chunks that are loaded and corrupted are visited. */
+/** Fades and spreads corruption. Only chunks that are loaded and differ from their base are visited. */
 @EventBusSubscriber(modid = Aetherworks.MODID)
 public final class CorruptionTicker {
     private static final int INTERVAL = 100;
@@ -33,7 +33,7 @@ public final class CorruptionTicker {
 
     static void track(ServerLevel level, LevelChunk chunk) {
         long key = chunk.getPos().toLong();
-        if (Corruption.stored(chunk) > 0) TRACKED.computeIfAbsent(level, l -> new Long2ObjectOpenHashMap<>()).put(key, chunk);
+        if (Corruption.isChanged(chunk)) TRACKED.computeIfAbsent(level, l -> new Long2ObjectOpenHashMap<>()).put(key, chunk);
         else untrack(level, key);
     }
 
@@ -48,7 +48,7 @@ public final class CorruptionTicker {
         return chunks == null ? List.of() : List.copyOf(chunks.values());
     }
 
-    /** Sum over every loaded chunk. */
+    /** Sum over every loaded chunk that is not at its base. */
     public static double total(ServerLevel level) {
         return corrupted(level).stream().mapToDouble(Corruption::stored).sum();
     }
@@ -59,19 +59,22 @@ public final class CorruptionTicker {
         decay(level);
     }
 
-    /** Moves corruption from worse chunks to better loaded neighbours without creating or losing any. */
+    /** Moves corruption from worse chunks to better loaded neighbours without creating or losing any. Only what is above the base of a chunk moves. */
     public static void spread(ServerLevel level) {
         // The cap keeps extreme settings from pushing out more than a chunk holds.
         float rate = Math.min(0.2f, SPREAD_RATE * (float) Knob.CORRUPTION_SPREAD.get());
         var change = new Reference2FloatOpenHashMap<LevelChunk>();
         for (LevelChunk chunk : corrupted(level)) {
-            float value = Corruption.stored(chunk);
+            float value = excess(chunk);
             if (value < SPREAD_FROM) continue;
             ChunkPos pos = chunk.getPos();
             for (Direction side : Direction.Plane.HORIZONTAL) {
                 LevelChunk next = level.getChunkSource().getChunkNow(pos.x + side.getStepX(), pos.z + side.getStepZ());
                 if (next == null) continue;
-                float flow = (value - Corruption.stored(next)) * rate;
+                // Land cleansed below its base pulls no harder than clean land, or a chunk could push out more than its excess.
+                float flow = (value - Math.max(0, excess(next))) * rate;
+                // A neighbour with a high base may have little room left, and up to four chunks push at once.
+                flow = Math.min(flow, (Corruption.MAX - Corruption.stored(next)) / 4);
                 if (flow <= 0) continue;
                 change.addTo(chunk, -flow);
                 change.addTo(next, flow);
@@ -80,11 +83,17 @@ public final class CorruptionTicker {
         change.reference2FloatEntrySet().forEach(e -> Corruption.store(level, e.getKey(), Corruption.stored(e.getKey()) + e.getFloatValue()));
     }
 
+    private static float excess(LevelChunk chunk) {
+        return Corruption.stored(chunk) - Corruption.base(chunk);
+    }
+
+    /** Every chunk returns to its base, from above or from below. */
     public static void decay(ServerLevel level) {
         float scale = (float) Knob.CORRUPTION_DECAY.get();
         for (LevelChunk chunk : corrupted(level)) {
-            float value = Corruption.stored(chunk);
-            Corruption.store(level, chunk, value - (DECAY_FLAT + value * DECAY_SHARE) * scale);
+            float base = Corruption.base(chunk), excess = Corruption.stored(chunk) - base;
+            float left = Math.max(0, Math.abs(excess) - (DECAY_FLAT + Math.abs(excess) * DECAY_SHARE) * scale);
+            Corruption.store(level, chunk, base + Math.signum(excess) * left);
         }
     }
 

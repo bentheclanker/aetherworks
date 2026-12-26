@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "aetherworks:block/hushwood_slab"
+    },
+    "type=double": {
+      "model": "aetherworks:block/hushwood_planks"
+    },
+    "type=top": {
+      "model": "aetherworks:block/hushwood_slab_top"
+    }
+  }
+}

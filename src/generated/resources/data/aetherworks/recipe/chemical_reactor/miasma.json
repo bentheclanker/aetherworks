@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "minecraft:water"
+    },
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:aether_sludge"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 250,
+      "id": "aetherworks:miasma"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "minecraft:soul_sand"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 200
+}

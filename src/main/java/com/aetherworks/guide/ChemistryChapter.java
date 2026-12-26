@@ -1,5 +1,6 @@
 package com.aetherworks.guide;
 
+import com.aetherworks.Aetherworks;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.Leaching;
@@ -37,8 +38,21 @@ final class ChemistryChapter {
                 .heading("plastic").text("plastic_text").craft(PartItems.CATALYST_BED).job(MachineType.CHEMICAL_REACTOR, "ethylene").job(MachineType.CHEMICAL_REACTOR, "ethylene_from_gas")
                 .job(MachineType.CHEMICAL_REACTOR, "polyethylene").job(MachineType.CHEMICAL_REACTOR, "rubber").job(MachineType.CHEMICAL_REACTOR, "gloam_resin")
                 .job(MachineType.CHEMICAL_REACTOR, "circuit_board").craft(PartItems.ETCHED_CIRCUIT, PartItems.RESONANT_CIRCUIT, PartItems.MEMBRANE, PartItems.STORAGE_CELL)
+                .heading("rare").text("rare_text").text("monazite").job(MachineType.CHEMICAL_REACTOR, "hydrochloric_acid").job(MachineType.LEACHING_VAT, "monazite")
+                .job(MachineType.ALLOY_KILN, "strong_magnet").craft(Aetherworks.id("aether_motor_magnet"), Aetherworks.id("catalyst_bed_platinum"))
+                .text("solder").job(MachineType.ALLOY_KILN, "solder")
+                .heading("electronics").text("electronics_text").job(MachineType.CHEMICAL_REACTOR, "gallium_nitride").job(MachineType.CHEMICAL_REACTOR, "epoxy")
+                .job(MachineType.CHEMICAL_REACTOR, "polyvinyl").job(MachineType.INFUSER, "sealed_board").craft(PartItems.LOGIC_CORE, PartItems.DISPLAY_PANEL)
+                .craft(Aetherworks.id("aether_conduit_polyvinyl")).text("data").job(MachineType.INFUSER, "data_matrix")
+                .heading("motes").text("motes_text").job(MachineType.INFUSER, "ember_mote").text("motes_use").job(MachineType.CHEMICAL_REACTOR, "stillwater")
+                .job(MachineType.INFUSER, "aetherweave").craft(Aetherworks.id("pipe_filter_weave")).job(MachineType.ALLOY_KILN, "hallowbrass")
+                .heading("tarnish").text("tarnish_text").job(MachineType.CHEMICAL_REACTOR, "miasma").job(MachineType.CHEMICAL_REACTOR, "vexalite").job(MachineType.INFUSER, "mnemosite")
+                .text("hollowite").job(MachineType.LEACHING_VAT, "ichor").job(MachineType.ELECTROLYSER, "ichor")
+                .text("murkite").job(MachineType.ALLOY_KILN, "murkite_sintered").job(MachineType.AETHER_FORGE, "murksteel").job(MachineType.ALLOY_KILN, "chimesilver")
+                .text("nodeglass").job(MachineType.AIR_SEPARATOR, "argon").job(MachineType.CHEMICAL_REACTOR, "radiance").job(MachineType.CHEMICAL_REACTOR, "nodeglass").craft(PartItems.FOCUS_LENS)
                 .heading("useful").text("useful_text").job(MachineType.CHEMICAL_REACTOR, "bone_meal").job(MachineType.CHEMICAL_REACTOR, "paper")
-                .job(MachineType.CHEMICAL_REACTOR, "aluminum_from_clay");
+                .job(MachineType.CHEMICAL_REACTOR, "aluminum_from_clay").job(MachineType.CHEMICAL_REACTOR, "silicon_from_sand").job(MachineType.CHEMICAL_REACTOR, "graphite")
+                .job(MachineType.AETHER_FORGE, "diamond").job(MachineType.INFUSER, "glowstone_dust");
 
         w.heading("engine").text("engine_text").craft(machine(MachineType.FUEL_ENGINE));
         for (EngineFuels.Fuel fuel : EngineFuels.all()) {

@@ -8,6 +8,8 @@
     "#c:raw_materials/aetherium",
     "#c:raw_materials/aluminum",
     "#c:raw_materials/titanium",
-    "#c:raw_materials/tungsten"
+    "#c:raw_materials/tungsten",
+    "#c:raw_materials/murkite",
+    "#c:raw_materials/dusksilver"
   ]
 }

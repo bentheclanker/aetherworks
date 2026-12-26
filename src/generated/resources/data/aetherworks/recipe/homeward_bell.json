@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "minecraft:bell"
+    },
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "M": {
+      "item": "aetherworks:murkite_ingot"
+    }
+  },
+  "pattern": [
+    " M ",
+    "GBG"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:homeward_bell"
+  }
+}

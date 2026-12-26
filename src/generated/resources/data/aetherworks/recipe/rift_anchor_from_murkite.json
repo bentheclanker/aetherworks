@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "M": {
+      "item": "aetherworks:murkite_plate"
+    }
+  },
+  "pattern": [
+    " M ",
+    "MCM",
+    "EM "
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:rift_anchor"
+  }
+}

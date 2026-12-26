@@ -3,6 +3,8 @@ package com.aetherworks.node;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
@@ -15,11 +17,13 @@ import java.util.List;
  * the jar item and the network.
  *
  * @param essences one amount per {@link Essence}, in declaration order. They describe the mix and are not used up.
- * @param degraded whether the node has ever been permanently weakened
+ * @param degraded whether the node has been weakened and not mended since. It then regains aether more slowly
  */
 public record NodeContents(NodeType type, List<Integer> essences, int capacity, int aether, boolean degraded) {
-    /** Natural nodes reach 1600; a catalyst can double that. */
-    public static final int MIN_CAPACITY = 100, MAX_CAPACITY = 3200;
+    /** Natural nodes reach 1600 (2000 in some biomes), a catalyst stops at 3200, and nothing ever makes one larger than the last. */
+    public static final int MIN_CAPACITY = 100, CATALYST_MAX = 3200, ABSOLUTE_MAX = 12_800;
+    /** A degraded node regains aether at this share of its speed. */
+    public static final float DEGRADED_REGENERATION = 0.75f;
     private static final int KINDS = Essence.values().length;
 
     /** Used for nodes placed by command, so they are predictable. */
@@ -66,12 +70,17 @@ public record NodeContents(NodeType type, List<Integer> essences, int capacity, 
     /** One step better: troubled, then stable, then bright. Also mends it, fills it and adds a quarter to its capacity. */
     public NodeContents improved() {
         NodeType better = type.troubled ? NodeType.STABLE : NodeType.BRIGHT;
-        int larger = Math.max(capacity, Math.min(MAX_CAPACITY, capacity + Math.max(1, capacity / 4)));
+        int larger = Math.max(capacity, Math.min(CATALYST_MAX, capacity + Math.max(1, capacity / 4)));
         return new NodeContents(better, essences, larger, larger, false);
     }
 
     public NodeContents asDegraded() {
         return new NodeContents(type, essences, capacity, aether, true);
+    }
+
+    /** The line for a degraded node in tooltips and in the lens. */
+    public static MutableComponent degradedText() {
+        return Component.translatable("tooltip.aetherworks.node.degraded", Math.round(DEGRADED_REGENERATION * 100));
     }
 
     public Essence pickEssence(RandomSource random) {

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hollowite_block": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:hollowite_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:storage/hollowite_crystal_from_hollowite_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hollowite_block"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:storage/hollowite_crystal_from_hollowite_block"
+    ]
+  }
+}

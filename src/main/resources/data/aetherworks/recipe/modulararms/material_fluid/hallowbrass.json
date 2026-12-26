@@ -1,0 +1,14 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:material_fluid",
+  "material": "aetherworks:hallowbrass",
+  "fluid": {
+    "fluid": "aetherworks:molten_hallowbrass"
+  },
+  "temperature": 1150
+}

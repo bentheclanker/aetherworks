@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "item": "aetherworks:aetherglass"
+    },
+    "N": {
+      "item": "aetherworks:nodeglass_crystal"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "GNG",
+    "GGG"
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:chamber_window"
+  }
+}

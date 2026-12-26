@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.2,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "tag": "c:sheets/polyethylene"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:terra_mote"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:aetherweave_fiber"
+    }
+  ],
+  "time": 200
+}

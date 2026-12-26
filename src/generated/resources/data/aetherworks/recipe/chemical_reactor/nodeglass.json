@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:radiance"
+    },
+    {
+      "amount": 250,
+      "fluid": "aetherworks:argon"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "item": "aetherworks:dawnglass_crystal"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:hollowite_crystal"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:nodeglass_crystal"
+    }
+  ],
+  "time": 400
+}

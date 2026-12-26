@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:ethylene"
+    },
+    {
+      "amount": 250,
+      "fluid": "aetherworks:chlorine"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "aetherworks:epoxy"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:dusts/caustic_soda"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 160
+}

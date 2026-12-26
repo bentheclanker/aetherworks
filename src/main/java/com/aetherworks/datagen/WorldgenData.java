@@ -121,7 +121,8 @@ final class WorldgenData implements FeatureData {
             new Regional(PYRELITH, "", 0.12f, 4, 4, 0.35f, 10, 100, Host.NETHERRACK_AND_BASALT, List.of(BiomeTags.IS_NETHER)),
             new Regional(TIDEGLASS, "", 0.08f, 4, 3, 0.4f, -20, 50, Host.ROCK, List.of(BiomeTags.IS_OCEAN, BiomeTags.IS_RIVER, Tags.Biomes.IS_SWAMP)),
             // Most of this range is open air, so far fewer are found.
-            new Regional(ZEPHYRITE, "", 0.20f, 4, 3, 0.4f, 90, 220, Host.ROCK, List.of(BiomeTags.IS_MOUNTAIN)));
+            new Regional(ZEPHYRITE, "", 0.20f, 4, 3, 0.4f, 90, 220, Host.ROCK, List.of(BiomeTags.IS_MOUNTAIN)),
+            new Regional(MONAZITE, "", 0.06f, 5, 3, 0.45f, -60, 0, Host.ROCK, List.of(BiomeTags.IS_FOREST, Tags.Biomes.IS_PLAINS)));
 
     private static List<PlacementModifier> placement(float perChunk, int minY, int maxY) {
         return List.of(new VeinFrequency(perChunk), InSquarePlacement.spread(),

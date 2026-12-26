@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "aetherworks:block/archive_assembler"
+    },
+    "lit=true": {
+      "model": "aetherworks:block/archive_assembler_on"
+    }
+  }
+}

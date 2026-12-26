@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=east,lit=false": {
+      "model": "aetherworks:block/crafting_archive_desk",
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "aetherworks:block/crafting_archive_desk_on",
+      "y": 90
+    },
+    "facing=north,lit=false": {
+      "model": "aetherworks:block/crafting_archive_desk"
+    },
+    "facing=north,lit=true": {
+      "model": "aetherworks:block/crafting_archive_desk_on"
+    },
+    "facing=south,lit=false": {
+      "model": "aetherworks:block/crafting_archive_desk",
+      "y": 180
+    },
+    "facing=south,lit=true": {
+      "model": "aetherworks:block/crafting_archive_desk_on",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "aetherworks:block/crafting_archive_desk",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "aetherworks:block/crafting_archive_desk_on",
+      "y": 270
+    }
+  }
+}

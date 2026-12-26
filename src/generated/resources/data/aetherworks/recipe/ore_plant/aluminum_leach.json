@@ -4,6 +4,12 @@
     "amount": 200,
     "id": "aetherworks:sulfuric_acid"
   },
+  "byproducts_of_two": [
+    {
+      "count": 2,
+      "id": "aetherworks:gallium_nugget"
+    }
+  ],
   "corruption": 0.05,
   "energy": 14000,
   "ingredient": [

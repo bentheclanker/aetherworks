@@ -67,17 +67,22 @@ public final class PipeNetworks {
         boolean serves(int channel) {
             return channel == ANY_CHANNEL || node.channel(side) == channel;
         }
+
+        /** Colour of the side that touches the target, as a number of vanilla's dyes. */
+        public int colour() {
+            return node.channel(side);
+        }
     }
 
     /** A block in some level. */
-    record Spot(Level level, BlockPos pos) {}
+    public record Spot(Level level, BlockPos pos) {}
 
     public static final class Network {
         private final PipeKind kind;
         private final List<NetworkNode> nodes = new ArrayList<>();
         /** That of the slowest conduit. */
-        ConduitTier tier = ConduitTier.BASIC;
-        /** Highest priority first. */
+        public ConduitTier tier = ConduitTier.BASIC;
+        /** Highest priority first. Never air, but the target may lie in land that is not loaded: ask {@link #isReady(Place)} before looking at it. */
         public final List<Endpoint> endpoints = new ArrayList<>();
         /** Set while moving something, so two networks that touch cannot call each other forever. */
         boolean busy;
@@ -254,25 +259,42 @@ public final class PipeNetworks {
 
     /** One block for all blocks that share an inventory: both halves of a chest, or a structure and its ports. */
     @Nullable
-    static Spot owner(@Nullable Place place) {
+    public static Spot owner(@Nullable Place place) {
         if (place == null) return null;
         return new Spot(place.level(), isReady(place) ? owner(place.level(), place.pos()) : place.pos());
     }
 
     private static BlockPos owner(Level level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
-            BlockPos other = pos.relative(ChestBlock.getConnectedDirection(state));
-            return pos.compareTo(other) <= 0 ? pos : other;
-        }
+        BlockPos other = otherHalf(level, pos);
+        if (other != null) return pos.compareTo(other) <= 0 ? pos : other;
         BlockPos owner = level.getBlockEntity(pos) instanceof SharedBlock shared ? shared.owner() : null;
         return owner == null ? pos : owner;
+    }
+
+    /** Where the other half of a double chest is, or null if there is none at pos. */
+    @Nullable
+    private static BlockPos otherHalf(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof ChestBlock && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE ? pos.relative(ChestBlock.getConnectedDirection(state)) : null;
+    }
+
+    /** Whether the block is loaded, and with it the other half of a double chest. A chest that is asked for its contents would load that. */
+    public static boolean isWhole(Place place) {
+        if (!isReady(place)) return false;
+        BlockPos other = otherHalf(place.level(), place.pos());
+        return other == null || isReady(place.level(), other);
+    }
+
+    /** Makes the block at pos look again when the missing half of a chest has loaded. */
+    static void waitForOtherHalf(Place chest, Level level, BlockPos pos) {
+        BlockPos other = otherHalf(chest.level(), chest.pos());
+        if (other != null) waitFor(new Place(chest.level(), other, chest.face()), level, pos);
     }
 
     /** What an endpoint delivers into, or null if it cannot be used now. The except owner is where the goods came from. */
     @Nullable
     static <H> H handler(Endpoint end, BlockCapability<H, Direction> capability, @Nullable Spot except) {
-        if (end.node().isRemoved() || !end.node().delivers(end.side()) || !end.node().active(end.side()) || !isReady(end.target())
+        if (end.node().isRemoved() || !end.node().delivers(end.side()) || !end.node().active(end.side()) || !isWhole(end.target())
                 || owner(end.target()).equals(except)) return null;
         return end.target().level().getCapability(capability, end.target().pos(), end.target().face());
     }

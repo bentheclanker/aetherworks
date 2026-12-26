@@ -11,6 +11,7 @@ import com.aetherworks.registry.ModItems;
 import com.aetherworks.ritual.AltarBlockEntity;
 import com.aetherworks.ritual.PedestalBlockEntity;
 import com.aetherworks.ritual.RitualContent;
+import com.aetherworks.ritual.RitualEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -330,6 +331,42 @@ public final class RitualTests {
         helper.destroyBlock(pos);
         helper.assertItemEntityPresent(Items.EMERALD, pos, 2);
         helper.succeed();
+    }
+
+    /** An altar without an owner for the effect says so. No feature may take the effect of another. */
+    @GameTest(template = "arena")
+    public static void everyRitualEffectHasOneOwner(GameTestHelper helper) {
+        for (RitualRecipe.Effect kind : RitualRecipe.Effect.values()) {
+            RitualEffects.RitualEffect effect = RitualEffects.of(kind);
+            helper.assertTrue(effect != null, "nothing carries out " + kind);
+            boolean refused = false;
+            try {
+                RitualEffects.register(kind, effect);
+            } catch (IllegalStateException e) {
+                refused = true;
+            }
+            helper.assertTrue(refused && RitualEffects.of(kind) == effect, kind + " can be taken over");
+        }
+        helper.succeed();
+    }
+
+    /** Someone builds over the altar while it calls the boss: the ritual stops at once and gives everything back. */
+    @GameTest(template = "arena_large", batch = "ritual_summon_blocked", timeoutTicks = 200)
+    public static void blockedSummoningGivesItemsBack(GameTestHelper helper) {
+        AABB area = new AABB(helper.absolutePos(ALTAR_LARGE)).inflate(100);
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(Aetherworks.id("hollow_engineer"));
+        helper.getLevel().getEntities(type, area, e -> true).forEach(Entity::discard);
+        Scene scene = scene(helper, ALTAR_LARGE, "hollow_summoning", NodeType.STABLE, 1600, 1600);
+        helper.startSequence().thenExecuteAfter(SETTLE, scene::start)
+                .thenExecuteAfter(40, () -> helper.setBlock(ALTAR_LARGE.above(2), Blocks.STONE))
+                .thenExecuteAfter(15, () -> {
+                    helper.assertFalse(scene.altar().isActive(), "the ritual goes on without room for the boss");
+                    int items = scene.offeringsLeft() + (scene.altar().item().isEmpty() ? 0 : 1);
+                    items += helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).stream().mapToInt(e -> e.getItem().getCount()).sum();
+                    helper.assertValueEqual(items, scene.recipe.pedestals().size() + 1, "items after the ritual stopped");
+                    helper.assertTrue(helper.getLevel().getEntities(type, area, Entity::isAlive).isEmpty(), "a boss came all the same");
+                    scene.clean();
+                }).thenSucceed();
     }
 
     private RitualTests() {}

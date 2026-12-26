@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_focus_lens": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:focus_lens"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:node_chamber"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_focus_lens"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:node_chamber"
+    ]
+  }
+}

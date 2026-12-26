@@ -1,0 +1,27 @@
+{
+  "feature": "aetherworks:tarnished_murkite_vein",
+  "placement": [
+    {
+      "type": "aetherworks:vein_frequency",
+      "per_chunk": 0.3
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": {
+          "absolute": 200
+        },
+        "min_inclusive": {
+          "absolute": 5
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

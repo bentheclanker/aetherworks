@@ -565,17 +565,19 @@ public final class OilTests {
         }
     }
 
-    /** Built across a chunk border, with real pipes and no help from the test but aether. */
-    @GameTest(template = "arena_large", timeoutTicks = 200)
+    /** Built across a chunk border, with real pipes and no help from the test but aether. In a batch of its own, because the oil field of its chunk may reach into the next arena. */
+    @GameTest(batch = "oil_border", template = "arena_large", timeoutTicks = 200)
     public static void pumpjacksWorkAcrossAChunkBorder(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         int border = 1;
         while ((helper.absolutePos(new BlockPos(border, 2, 8)).getX() & 15) != 0) border++;
         boolean west = border >= 4;
-        // The wellhead is on one side of the border and its port on the other, whichever way there is room.
-        BlockPos pos = new BlockPos(west ? Math.min(border + 1, 15) : border - 1, 2, 8);
+        // The wellhead is on one side of the border and its port on the other, whichever way there is room. The arena is 17 blocks wide, so one of them always fits.
+        BlockPos pos = new BlockPos(west ? Math.min(border + 1, 16) : border - 1, 2, 8);
         Direction facing = west ? Direction.EAST : Direction.WEST;
         BlockPos port = pos.relative(facing.getOpposite(), 3);
+        // Pumpjacks that earlier tests left behind in this chunk would draw on the same field. Nothing else runs in this batch.
+        for (var be : List.copyOf(level.getChunkAt(helper.absolutePos(pos)).getBlockEntities().values())) if (be instanceof PumpjackBlockEntity) level.setBlockAndUpdate(be.getBlockPos(), Blocks.AIR.defaultBlockState());
         var stock = OilFieldData.of(level).replace(small(helper, pos, Kind.PLAIN, 5000, 10, 40));
         PumpjackBlockEntity jack = pumpjack(helper, pos, facing);
         helper.assertTrue(helper.absolutePos(pos).getX() >> 4 != helper.absolutePos(port).getX() >> 4, "it stands in one chunk");

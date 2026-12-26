@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "aetherworks:block/quiet_lantern"
+    },
+    "hanging=true": {
+      "model": "aetherworks:block/quiet_lantern_hanging"
+    }
+  }
+}

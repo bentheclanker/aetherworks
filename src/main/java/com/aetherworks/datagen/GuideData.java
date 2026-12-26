@@ -190,6 +190,7 @@ final class GuideData implements FeatureData {
         add.accept("guide.aetherworks.ritual_effect.stabilise", "Makes the nearest troubled node within %s blocks stable.");
         add.accept("guide.aetherworks.ritual_effect.cleanse", "Removes corruption from the land around the altar.");
         add.accept("guide.aetherworks.ritual_effect.summon", "Summons the Hollow Engineer above the altar.");
+        add.accept("guide.aetherworks.ritual_effect.open_rift", "Opens a rift to the Tarnish.");
         add.accept("jei.aetherworks.rituals", "Rituals");
         add.accept("jei.aetherworks.not_used", "Not used up");
         add.accept("jei.aetherworks.corrupts", "Causes a little corruption");
@@ -216,6 +217,7 @@ final class GuideData implements FeatureData {
                 .put("step5", "5. Build the Aether Forge to make steel, then voidsteel.")
                 .put("step6", "6. Raise a Ritual Altar and learn its rituals.")
                 .put("step7", "7. Summon the Hollow Engineer when you are ready, and defeat it.")
+                .put("step8", "8. Its Hollow Core opens a rift to the Tarnish, where the best metals lie. An Archive for all your goods can be built before that.")
                 .put("lost", "Lost this book? Make another one.");
     }
 
@@ -242,9 +244,14 @@ final class GuideData implements FeatureData {
                 .put("pyrelith", "In the Nether, between heights 10 and 100. Needs an iron pickaxe. Its crystals also burn as fuel.")
                 .put("tideglass", "Under oceans, rivers and swamps, between heights -20 and 50. Needs an iron pickaxe.")
                 .put("zephyrite", "High in mountains, between heights 90 and 220. Needs an iron pickaxe.")
+                .put("monazite", "Under forests and plains, between heights -60 and 0. Needs an iron pickaxe. Holds neodymium for strong magnets.")
+                .put("murkite", "In the Tarnish, almost everywhere. Needs a diamond pickaxe. Used for murksteel, the best metal for tools and armour.")
+                .put("vexalite", "In the Tarnish. Needs a diamond pickaxe. Used for memory crystals and in the Node Engineering Chamber.")
+                .put("hollowite", "In the Tarnish, below height 40, and rare. Needs a diamond pickaxe. Holds ichor.")
+                .put("dusksilver", "In the Tarnish, below height 100. Needs a diamond pickaxe. Used for wire in the finer machines.")
                 .put("alloys", "Alloys")
                 .put("kiln", "The Alloy Kiln melts things together. Most metals can go in as ingots or dusts:")
-                .put("forged", "Steel, voidsteel and hushsteel can only be made in the Aether Forge.")
+                .put("forged", "Steel, voidsteel, hushsteel and murksteel can only be made in the Aether Forge.")
                 .put("shapes", "Shapes")
                 .put("press", "The Press shapes ingots with a die. Some examples:")
                 .put("vanilla", "Vanilla recipes")
@@ -339,6 +346,7 @@ final class GuideData implements FeatureData {
                 .put("using", "Using a node")
                 .put("tap", "Place a Node Tap within %s blocks. It stops when %s of the node's aether is left, and the node slowly refills.")
                 .put("overdrain", "A redstone signal makes the tap take everything. That corrupts the land and can weaken the node for good.")
+                .put("degraded", "Such a node is degraded and refills at %s of its speed. A Node Catalyst or the Node Engineering Chamber mends it.")
                 .put("ley", "Nodes within %s blocks of each other are joined by ley lines, up to %s for each node. Every line makes a node refill faster.")
                 .put("jar", "Use it on a node to pick the node up, and use it again to place it. Each move costs the node a little capacity.")
                 .put("catalyst", "Use it on a node to improve it for good. A troubled node becomes stable, and a stable one becomes bright. Each use also mends the node, fills it and adds a quarter to its capacity, up to %s.")
@@ -379,7 +387,7 @@ final class GuideData implements FeatureData {
 
     private static void forge(Text t) {
         t.put("title", "Aether Forge")
-                .put("intro", "The Aether Forge is a structure, 3 by 3 blocks and 4 high. It is the only way to make steel, voidsteel and hushsteel.")
+                .put("intro", "The Aether Forge is a structure, 3 by 3 blocks and 4 high. It is the only way to make steel, voidsteel, hushsteel and murksteel.")
                 .put("build", "Build these layers from the bottom up, with %s Forge Casings. They are seen from above, with the front at the bottom.")
                 .put("layer", "Layer %s")
                 .put("front", "The controller sits in the middle of the front, in layer 2, facing out. The two blocks inside must be empty.")
@@ -404,7 +412,8 @@ final class GuideData implements FeatureData {
                 .put("intro", "Metal from the Aether Forge makes the best gear in Aetherworks.")
                 .put("steel", "Between iron and diamond. Like iron, it cannot mine obsidian.")
                 .put("voidsteel", "A little better than diamond. Tools and swords do %s more damage to corrupted creatures, and a full set of armour blocks %s of the harm from corruption.")
-                .put("shapes", "Voidsteel gear uses the same recipes as steel. The other tools and armour follow the usual shapes, using plates, ingots and rods.")
+                .put("murksteel", "A little better than netherite. With a full set of armour, corruption below %s does not hurt you, and you can see in the dark of the Tarnish.")
+                .put("shapes", "Voidsteel and murksteel gear use the same recipes as steel. The other tools and armour follow the usual shapes, using plates, ingots and rods.")
                 .put("staff", "Fires bolts that do %s damage. Each uses %s of the %s aether it holds. Charge it in an Aether Battery.")
                 .put("mobs", "Mutated monsters")
                 .put("thrall", "Aether Thralls hit hard and wear down your armour.")
@@ -416,7 +425,7 @@ final class GuideData implements FeatureData {
                 .put("phase2", "2. It hides behind a shield and calls thralls. Kill them all to break the shield early.")
                 .put("phase3", "3. It speeds up and slams the ground. Get out of the ring of particles.")
                 .put("leave", "If everyone goes further than %s blocks away, it heals and starts again.")
-                .put("drops", "Always dropped by the boss, along with voidsteel and shards. It makes Node Catalysts, which improve nodes for good.");
+                .put("drops", "Always dropped by the boss, along with voidsteel and shards. It makes Node Catalysts, which improve nodes for good, and the first Rift Anchor.");
     }
 
     private static void settings(Text t) {
@@ -433,7 +442,7 @@ final class GuideData implements FeatureData {
                 .put("preset.hardcore.text", "%s: slow machines, strong monsters and fast corruption. As the shared preset: rare veins.")
                 .put("preset.custom.text", "%s: uses the numbers you set yourself.")
                 .put("where", "Two sets of settings")
-                .put("world", "World settings belong to one world. They cover machines, fluids, nodes, corruption and combat, and most changes work at once.")
+                .put("world", "World settings belong to one world. They cover machines, fluids, nodes, archives, corruption, combat and the Tarnish, and most changes work at once.")
                 .put("shared", "Shared settings have their own preset, called World generation preset. They cover ores, nodes in new land, vanilla recipes and Modular Arms. Changes to them need a restart, and only new chunks get different ores.")
                 .put("switches", "You can also turn off corruption, node damage, mutated monsters and ravenous nodes completely.");
     }
@@ -441,11 +450,11 @@ final class GuideData implements FeatureData {
     private static void modularArms(Text t) {
         t.put("title", "Modular Arms")
                 .put("intro", "Modular Arms is installed, so the two mods work together. The Weaponsmith's Manual has a chapter with the details.")
-                .put("parts", "Lead, bronze, nickel, brass, silver, invar, electrum, aetherium, titanium, tungsten, steel, stainless steel, voidsteel, hushsteel, starbrass and emberbronze all make tool parts.")
-                .put("traits", "Aetherium parts repair themselves near a node. Voidsteel parts hit corrupted creatures harder.")
+                .put("parts", "Lead, bronze, nickel, brass, silver, invar, electrum, aetherium, titanium, tungsten, steel, stainless steel, voidsteel, hushsteel, starbrass, emberbronze, cobalt, murkite, dusksilver, murksteel and hallowbrass all make tool parts.")
+                .put("traits", "Aetherium parts repair themselves near a node. Voidsteel and murksteel parts hit corrupted creatures harder.")
                 .put("smeltery", "Smeltery")
-                .put("melting", "Every metal that makes tool parts can be melted and cast. Titanium and tungsten melt as ingots, not as ore or dust. The Smeltery can also make bronze, brass, invar and electrum.")
-                .put("forged", "It cannot make steel, voidsteel or hushsteel, which need the Aether Forge, or the newer alloys, which need the Alloy Kiln.")
+                .put("melting", "Every metal that makes tool parts can be melted and cast. Titanium, tungsten and murkite melt as ingots, not as ore or dust. The Smeltery can also make bronze, brass, invar and electrum.")
+                .put("forged", "It cannot make steel, voidsteel, hushsteel or murksteel, which need the Aether Forge, or the newer alloys, which need the Alloy Kiln.")
                 .put("fuel", "Liquid Aether is a hot, long-lasting fuel.")
                 .put("cast_only", "Parts of aetherium, steel, voidsteel and the newer metals must be cast.")
                 .put("power", "Power")

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "aetherworks:hollowite_crystal"
+    },
+    "M": {
+      "item": "aetherworks:murkite_block"
+    },
+    "U": {
+      "item": "aetherworks:umbra_shard"
+    }
+  },
+  "pattern": [
+    " H ",
+    "UMU",
+    "UHU"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:well_offering"
+  }
+}

@@ -12,6 +12,12 @@
     "aetherworks:flowing_ethylene",
     "aetherworks:phlogiston",
     "aetherworks:flowing_phlogiston",
+    "aetherworks:argon",
+    "aetherworks:flowing_argon",
+    "aetherworks:miasma",
+    "aetherworks:flowing_miasma",
+    "aetherworks:radiance",
+    "aetherworks:flowing_radiance",
     "aetherworks:petroleum_gas",
     "aetherworks:flowing_petroleum_gas"
   ]

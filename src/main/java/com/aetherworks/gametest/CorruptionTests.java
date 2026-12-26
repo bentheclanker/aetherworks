@@ -3,11 +3,12 @@ package com.aetherworks.gametest;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.config.Knob;
+import com.aetherworks.config.Preset;
 import com.aetherworks.corruption.CleansingSaltItem;
 import com.aetherworks.corruption.Corruption;
-import com.aetherworks.corruption.CorruptionContent;
 import com.aetherworks.corruption.CorruptionEffects;
 import com.aetherworks.corruption.CorruptionStage;
+import com.aetherworks.corruption.CorruptionContent;
 import com.aetherworks.corruption.CorruptionTicker;
 import com.aetherworks.fluid.AetherBucketItem;
 import com.aetherworks.fluid.ModFluids;
@@ -37,11 +38,13 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.attachment.AttachmentHolder;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
@@ -306,5 +309,121 @@ public final class CorruptionTests {
         helper.assertTrue(CorruptionStage.of(Corruption.HAZE - 50, haze) == CorruptionStage.CLEAR, "a large drop keeps the stage");
         helper.assertTrue(CorruptionStage.of(Corruption.MAX, haze) == CorruptionStage.DAMAGE, "stages were skipped wrongly");
         helper.succeed();
+    }
+
+    // ---- Land that is corrupted by nature ----
+
+    /** Gives the two chunks at pos and east of it a base for the time of the test. */
+    private static void runWithBase(GameTestHelper helper, float here, float east, BiConsumer<ServerLevel, BlockPos> test) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos at = new ChunkPos(helper.absolutePos(CENTRE));
+        run(helper, (l, pos) -> {
+            Corruption.setBase(level.dimension(), (where, chunk) -> chunk.getPos().equals(at) ? here : chunk.getPos().equals(new ChunkPos(at.x + 1, at.z)) ? east : 0);
+            try {
+                test.accept(level, pos);
+                // The values belong to this base, so they must go before it does.
+                for (int x = 0; x <= 1; x++) Corruption.set(level, pos.offset(x * 16, 0, 0), Corruption.base(level, pos.offset(x * 16, 0, 0)));
+            } finally {
+                Corruption.removeBase(level.dimension());
+            }
+        });
+    }
+
+    @GameTest(template = "arena", batch = BATCH)
+    public static void corruptionStartsAtItsBase(GameTestHelper helper) {
+        runWithBase(helper, 300, 0, (level, pos) -> {
+            LevelChunk chunk = level.getChunkAt(pos);
+            assertNear(helper, Corruption.get(level, pos), 300, "untouched land");
+            assertNear(helper, Corruption.get(level, pos.offset(16, 0, 0)), 0, "land without a base");
+            helper.assertFalse(Corruption.isChanged(chunk), "untouched land is saved");
+            Corruption.add(level, pos, 10);
+            assertNear(helper, Corruption.get(level, pos), 300 + gain(10), "corruption added to the base");
+            assertNear(helper, reload(level, chunk), 300 + gain(10), "loaded value");
+            Corruption.set(level, pos, 0);
+            helper.assertTrue(reload(level, chunk) == 0, "clean land loads at its base");
+            Corruption.set(level, pos, 300);
+            helper.assertFalse(Corruption.isChanged(chunk), "land at its base is saved");
+        });
+    }
+
+    @GameTest(template = "arena", batch = BATCH)
+    public static void cleansingStopsBelowTheBase(GameTestHelper helper) {
+        runWithBase(helper, 300, 100, (level, pos) -> {
+            helper.assertTrue(Corruption.canCleanse(level, pos), "land at its base cannot be cleansed");
+            Corruption.cleanse(level, pos, 1, 1000);
+            assertNear(helper, Corruption.get(level, pos), 300 - Corruption.BELOW_BASE, "cleansed land");
+            assertNear(helper, Corruption.get(level, pos.offset(16, 0, 0)), 0, "land with a low base");
+            helper.assertFalse(Corruption.canCleanse(level, pos), "it could be cleansed for ever");
+            // Set lower by hand, it must not rise by cleansing.
+            Corruption.set(level, pos, 50);
+            Corruption.cleanse(level, pos, 0, 10);
+            assertNear(helper, Corruption.get(level, pos), 50, "land below the limit");
+        });
+    }
+
+    @GameTest(template = "arena", batch = BATCH)
+    public static void corruptionReturnsToItsBase(GameTestHelper helper) {
+        runWithBase(helper, 300, 0, (level, pos) -> {
+            for (float start : new float[]{400, 200}) {
+                Corruption.set(level, pos, start);
+                CorruptionTicker.decay(level);
+                float after = Corruption.get(level, pos);
+                helper.assertTrue(Math.abs(after - 300) < 100 && Math.abs(after - 300) > 90, "from " + start + " to " + after);
+                Corruption.set(level, pos, 300 + Math.signum(start - 300) * 0.001f);
+                CorruptionTicker.decay(level);
+                helper.assertTrue(Corruption.get(level, pos) == 300, "it never reaches the base");
+            }
+        });
+    }
+
+    @GameTest(template = "arena", batch = BATCH)
+    public static void onlyCorruptionAboveTheBaseSpreads(GameTestHelper helper) {
+        runWithBase(helper, 600, 980, (level, pos) -> {
+            BlockPos east = pos.offset(16, 0, 0), west = pos.offset(-16, 0, 0);
+            Corruption.set(level, pos, 640);
+            CorruptionTicker.spread(level);
+            assertNear(helper, Corruption.get(level, pos), 640, "land a little above its base");
+            Corruption.set(level, pos, 1000);
+            double before = Corruption.get(level, pos) + Corruption.get(level, east) + Corruption.get(level, west);
+            for (int i = 0; i < 20; i++) CorruptionTicker.spread(level);
+            float after = Corruption.get(level, east);
+            helper.assertTrue(after > 980 && after <= Corruption.MAX, "the neighbour with a high base has " + after);
+            helper.assertTrue(Corruption.get(level, west) > 1 && Corruption.get(level, pos) < 1000, "nothing spread");
+            double sides = Corruption.get(level, pos.offset(0, 0, 16)) + Corruption.get(level, pos.offset(0, 0, -16));
+            helper.assertTrue(Corruption.get(level, pos) + after + Corruption.get(level, west) + sides <= before + 0.1, "corruption came from nothing");
+        });
+    }
+
+    /** At the fastest spread, land cleansed far below its base all around must not pull a chunk below its own. */
+    @GameTest(template = "arena", batch = BATCH)
+    public static void cleansedLandPullsNoHarder(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        run(helper, (l, pos) -> {
+            ChunkPos at = new ChunkPos(pos);
+            var preset = AetherConfig.PRESET.get();
+            ModConfigSpec.DoubleValue speed = AetherConfig.SERVER_SPEC.getValues().get(List.of("corruptionMultipliers", Knob.CORRUPTION_SPREAD.key()));
+            double before = speed.get();
+            Corruption.setBase(level.dimension(), (where, chunk) -> chunk.getPos().equals(at) ? 100 : 300);
+            try {
+                AetherConfig.PRESET.set(Preset.CUSTOM);
+                speed.set(10.0);
+                Corruption.set(level, pos, 160);
+                double sum = 160;
+                for (Direction side : Direction.Plane.HORIZONTAL) {
+                    Corruption.set(level, pos.relative(side, 16), 300 - Corruption.BELOW_BASE);
+                    sum += 300 - Corruption.BELOW_BASE;
+                }
+                CorruptionTicker.spread(level);
+                float left = Corruption.get(level, pos);
+                helper.assertTrue(left >= 100 && left < 160, "land with a base of 100 went from 160 to " + left);
+                double after = left;
+                for (Direction side : Direction.Plane.HORIZONTAL) after += Corruption.get(level, pos.relative(side, 16));
+                assertNear(helper, after, sum, "corruption altogether");
+            } finally {
+                speed.set(before);
+                AetherConfig.PRESET.set(preset);
+                Corruption.removeBase(level.dimension());
+            }
+        });
     }
 }

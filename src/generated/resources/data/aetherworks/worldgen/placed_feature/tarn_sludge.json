@@ -1,0 +1,8 @@
+{
+  "feature": "aetherworks:tarn_sludge",
+  "placement": [
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

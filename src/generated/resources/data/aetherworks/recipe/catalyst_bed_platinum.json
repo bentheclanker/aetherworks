@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": {
+      "tag": "c:ingots/platinum"
+    },
+    "P": {
+      "item": "aetherworks:pyrelith_crystal"
+    },
+    "S": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "T": {
+      "tag": "c:plates/titanium"
+    }
+  },
+  "pattern": [
+    "SLS",
+    "TPT"
+  ],
+  "result": {
+    "count": 6,
+    "id": "aetherworks:catalyst_bed"
+  }
+}

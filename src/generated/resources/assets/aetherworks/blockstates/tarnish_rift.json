@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "half=lower,open=false": {
+      "model": "aetherworks:block/tarnish_rift_lower_dormant"
+    },
+    "half=lower,open=true": {
+      "model": "aetherworks:block/tarnish_rift_lower"
+    },
+    "half=upper,open=false": {
+      "model": "aetherworks:block/tarnish_rift_upper_dormant"
+    },
+    "half=upper,open=true": {
+      "model": "aetherworks:block/tarnish_rift_upper"
+    }
+  }
+}

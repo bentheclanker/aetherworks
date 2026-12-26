@@ -21,6 +21,10 @@
     "#c:dusts/sulfur",
     "#c:dusts/salt",
     "#c:dusts/caustic_soda",
-    "#c:dusts/aether_salt"
+    "#c:dusts/aether_salt",
+    "#c:dusts/monazite",
+    "#c:dusts/graphite",
+    "#c:dusts/murkite",
+    "#c:dusts/dusksilver"
   ]
 }

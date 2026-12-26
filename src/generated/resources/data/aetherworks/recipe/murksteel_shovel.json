@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "tag": "c:plates/murksteel"
+    },
+    "R": {
+      "tag": "c:rods/murksteel"
+    }
+  },
+  "pattern": [
+    "P",
+    "R",
+    "R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:murksteel_shovel"
+  }
+}

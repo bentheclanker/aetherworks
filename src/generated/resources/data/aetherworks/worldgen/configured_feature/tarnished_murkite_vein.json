@@ -1,0 +1,19 @@
+{
+  "type": "aetherworks:ore_vein",
+  "config": {
+    "density": 0.55,
+    "height": 4.0,
+    "radius": 7.0,
+    "targets": [
+      {
+        "state": {
+          "Name": "aetherworks:tarnished_murkite_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "aetherworks:tarnish_ore_replaceables"
+        }
+      }
+    ]
+  }
+}

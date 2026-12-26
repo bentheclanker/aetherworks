@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 40,
+  "inputs": [
+    {
+      "count": 4,
+      "item": "aetherworks:starbrass_ingot"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:lumen_mote"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:hallowbrass_ingot"
+    }
+  ],
+  "time": 160
+}

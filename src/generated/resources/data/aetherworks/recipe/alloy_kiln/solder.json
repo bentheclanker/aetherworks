@@ -1,0 +1,34 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 40,
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/tin"
+        },
+        {
+          "tag": "c:dusts/tin"
+        }
+      ],
+      "count": 4
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/bismuth"
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/indium"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 6,
+      "id": "aetherworks:solder_ingot"
+    }
+  ],
+  "time": 240
+}

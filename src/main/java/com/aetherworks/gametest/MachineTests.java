@@ -1,8 +1,5 @@
 package com.aetherworks.gametest;
 
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.registries.BuiltInRegistries;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.machine.MachineBlockEntity;
@@ -20,8 +17,10 @@ import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,6 +36,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,6 +44,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 import static com.aetherworks.material.AetherMaterial.*;
 
@@ -429,32 +431,53 @@ public final class MachineTests {
         }
         for (MachineType type : MachineType.values())
             if (type.kind == MachineType.Kind.RECIPE && !type.smelts() && !found.containsKey(type.id)) {
-                // The recipes of the chemical machines come last, and are waited for as in GuideTests.
-                helper.assertTrue(GuideTests.INDUSTRY_UNFINISHED && type.ordinal() > MachineType.AETHER_FORGE.ordinal(), type.id + " has no recipes");
-                Aetherworks.LOGGER.info("No recipes until 0.2 is finished: {}", type.id);
+                helper.fail(type.id + " has no recipes");
             }
         helper.succeed();
+    }
+
+    /** Every "kind name" of 0.2, with those of attachments, components, menus and the like, because all of them are in saves or packets. */
+    static final Set<String> IDS_0_2 = ids("0_2");
+
+    private static Set<String> ids(String version) {
+        try (var in = MachineTests.class.getResourceAsStream("/data/aetherworks/ids_" + version + ".txt")) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().collect(Collectors.toCollection(TreeSet::new));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     /** Worlds from 0.1 hold these ids, so none may ever be renamed. The list was taken from the 0.1.0 jar, with the conduits and upgrades that came soon after. */
     @GameTest(template = "arena")
     public static void everyIdOfTheFirstVersionExists(GameTestHelper helper) {
+        checkIds(helper, "0.1", ids("0_1"));
+    }
+
+    @GameTest(template = "arena")
+    public static void everyIdOfTheSecondVersionExists(GameTestHelper helper) {
+        helper.assertTrue(IDS_0_2.size() > 500, "only " + IDS_0_2.size() + " ids are listed");
+        checkIds(helper, "0.2", IDS_0_2);
+    }
+
+    private static void checkIds(GameTestHelper helper, String version, Set<String> ids) {
         List<String> missing = new ArrayList<>();
-        try (var in = MachineTests.class.getResourceAsStream("/data/aetherworks/ids_0_1.txt")) {
-            for (String line : new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).lines().toList()) {
-                String[] parts = line.split(" ");
-                var registry = switch (parts[0]) {
-                    case "item" -> BuiltInRegistries.ITEM;
-                    case "block" -> BuiltInRegistries.BLOCK;
-                    case "entity" -> BuiltInRegistries.ENTITY_TYPE;
-                    default -> NeoForgeRegistries.FLUID_TYPES;
-                };
-                if (!registry.containsKey(Aetherworks.id(parts[1]))) missing.add(line);
-            }
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
+        for (String line : ids) {
+            String[] parts = line.split(" ");
+            var registry = switch (parts[0]) {
+                case "item" -> BuiltInRegistries.ITEM;
+                case "block" -> BuiltInRegistries.BLOCK;
+                case "entity" -> BuiltInRegistries.ENTITY_TYPE;
+                case "fluid" -> NeoForgeRegistries.FLUID_TYPES;
+                case "block_entity" -> BuiltInRegistries.BLOCK_ENTITY_TYPE;
+                case "menu" -> BuiltInRegistries.MENU;
+                case "component" -> BuiltInRegistries.DATA_COMPONENT_TYPE;
+                case "recipe_serializer" -> BuiltInRegistries.RECIPE_SERIALIZER;
+                case "attachment" -> NeoForgeRegistries.ATTACHMENT_TYPES;
+                default -> throw new IllegalStateException(line);
+            };
+            if (!registry.containsKey(Aetherworks.id(parts[1]))) missing.add(line);
         }
-        helper.assertTrue(missing.isEmpty(), "gone since 0.1: " + missing);
+        helper.assertTrue(missing.isEmpty(), "gone since " + version + ": " + missing);
         helper.succeed();
     }
 
@@ -497,7 +520,7 @@ public final class MachineTests {
 
     /** Recipes that take a metal out of something that is not metal. Each is a source, like an ore. */
     private static final Set<String> METAL_SOURCES = Set.of("chemical_reactor/aluminum_from_clay", "chemical_reactor/sludge_recovery",
-            "centrifuge/brine", "electrolyser/brine");
+            "centrifuge/brine", "electrolyser/brine", "leaching_vat/monazite");
 
     /** Whether the other metals in this ore come out with this output of this recipe. */
     private static boolean isByproduct(String recipe, ItemStack output) {
@@ -575,4 +598,40 @@ public final class MachineTests {
             }
         helper.succeed();
     }
+    /** The question a Foreman asks before it sends anything. */
+    @GameTest(template = "arena")
+    public static void machinesTellWhetherAJobFits(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        helper.setBlock(pos, ModBlocks.MACHINES.get(MachineType.CRUSHER).get());
+        MachineBlockEntity crusher = helper.getBlockEntity(pos);
+        MachineRecipe raw = recipe(helper, "crusher/raw_iron"), acid = recipe(helper, "chemical_reactor/aqua_aetheris");
+        int one = raw.inputs().getFirst().count();
+        helper.assertTrue(crusher.canAccept(raw), "an empty machine is full");
+        helper.assertFalse(crusher.canAccept(acid), "takes the job of another machine");
+        crusher.items.setStackInSlot(0, new ItemStack(Items.RAW_IRON, 64 - one));
+        helper.assertTrue(crusher.canAccept(raw), "one more job does not fit");
+        crusher.items.setStackInSlot(0, new ItemStack(Items.RAW_IRON, 65 - one));
+        helper.assertFalse(crusher.canAccept(raw), "more than a stack fits");
+        crusher.items.setStackInSlot(0, new ItemStack(Items.DIRT));
+        helper.assertFalse(crusher.canAccept(raw), "two things fit in one slot");
+
+        BlockPos other = new BlockPos(6, 2, 4);
+        helper.setBlock(other, ModBlocks.MACHINES.get(MachineType.CHEMICAL_REACTOR).get());
+        MachineBlockEntity reactor = helper.getBlockEntity(other);
+        helper.assertTrue(reactor.canAccept(acid), "an empty reactor is full");
+        var fluid = acid.fluidInputs().getFirst();
+        reactor.tanks[0].setFluid(fluid.getFluids()[0].copyWithAmount(reactor.tanks[0].getCapacity() - fluid.amount()));
+        helper.assertTrue(reactor.canAccept(acid), "the last of the tank does not count");
+        reactor.tanks[0].setFluid(fluid.getFluids()[0].copyWithAmount(reactor.tanks[0].getCapacity() - fluid.amount() + 1));
+        helper.assertFalse(reactor.canAccept(acid), "a tank takes more than it holds");
+        reactor.tanks[0].setFluid(com.aetherworks.fluid.ModFluids.SLUDGE.stack(1));
+        helper.assertFalse(reactor.canAccept(acid), "two fluids fit in one tank");
+        reactor.tanks[0].setFluid(net.neoforged.neoforge.fluids.FluidStack.EMPTY);
+        helper.succeed();
+    }
+
+    private static MachineRecipe recipe(GameTestHelper helper, String id) {
+        return (MachineRecipe) helper.getLevel().getRecipeManager().byKey(Aetherworks.id(id)).orElseThrow().value();
+    }
+
 }

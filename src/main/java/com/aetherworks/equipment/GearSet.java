@@ -33,10 +33,12 @@ import java.util.stream.Stream;
 
 /** A metal's five tools and four pieces of armour. */
 public enum GearSet implements Tier {
-    /** Between iron and diamond. Mines what iron mines, so obsidian still needs diamond or voidsteel. */
+    /** Between iron and diamond. Mines what iron mines, so obsidian still needs something better. */
     STEEL(AetherMaterial.STEEL, BlockTags.INCORRECT_FOR_IRON_TOOL, 750, 7f, 2.5f, 12, -3.1f, -1f, 22, 2, 7, 5, 3, 1f, 0f),
     /** Slightly above diamond and below netherite. Mines what diamond mines. */
-    VOIDSTEEL(AetherMaterial.VOIDSTEEL, BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1800, 8.5f, 3.5f, 14, -3f, 0f, 35, 3, 8, 6, 3, 2.5f, 0.05f);
+    VOIDSTEEL(AetherMaterial.VOIDSTEEL, BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1800, 8.5f, 3.5f, 14, -3f, 0f, 35, 3, 8, 6, 3, 2.5f, 0.05f),
+    /** A little better than netherite. Mines what netherite mines. */
+    MURKSTEEL(AetherMaterial.MURKSTEEL, BlockTags.INCORRECT_FOR_NETHERITE_TOOL, 2400, 9.5f, 4f, 15, -3f, 0f, 40, 4, 9, 7, 4, 3.5f, 0.1f);
 
     static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS = DeferredRegister.create(Registries.ARMOR_MATERIAL, Aetherworks.MODID);
 

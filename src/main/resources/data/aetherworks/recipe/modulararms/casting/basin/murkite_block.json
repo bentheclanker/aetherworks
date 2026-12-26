@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:casting_basin",
+  "fluid": {
+    "fluid": "aetherworks:molten_murkite"
+  },
+  "amount": 1296,
+  "result": {
+    "id": "aetherworks:murkite_block"
+  },
+  "cooling": 120
+}

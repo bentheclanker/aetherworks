@@ -12,6 +12,7 @@ import com.aetherworks.recipe.RitualRecipe;
 import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
+import com.aetherworks.structure.Plant;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -79,8 +80,8 @@ public final class MaterialTests {
         Set<Item> hot = new HashSet<>();
         for (AetherMaterial m : AetherMaterial.values())
             if (m.kind.isMetal() && !m.furnaceSmelts()) for (Form form : m.forms) hot.add(MaterialItems.item(m, form));
-        helper.assertTrue(hot.contains(MaterialItems.item(AetherMaterial.TITANIUM, Form.INGOT)) && hot.contains(MaterialItems.item(AetherMaterial.TUNGSTEN, Form.INGOT)),
-                "titanium and tungsten can be smelted");
+        helper.assertTrue(hot.contains(MaterialItems.item(AetherMaterial.TITANIUM, Form.INGOT)) && hot.contains(MaterialItems.item(AetherMaterial.TUNGSTEN, Form.INGOT))
+                && hot.contains(MaterialItems.item(AetherMaterial.MURKITE, Form.INGOT)), "titanium, tungsten or murkite can be smelted");
         for (var holder : helper.getLevel().getRecipeManager().getRecipes())
             if (holder.value() instanceof AbstractCookingRecipe recipe)
                 helper.assertFalse(hot.contains(recipe.getResultItem(helper.getLevel().registryAccess()).getItem()), holder.id() + " smelts a metal that is too hot for it");
@@ -169,8 +170,12 @@ public final class MaterialTests {
 
     // ---- Recipes ----
 
-    /** Uses that are no recipe, each with the class that sees to them. */
-    private static final Map<AetherMaterial, String> OTHER_USES = Map.of(AetherMaterial.PHLOGISTON, "EngineFuel");
+    /** How often a material is used in a way that is no recipe: engine fuel, and the Node Engineering Chamber once it exists. */
+    private static int otherUses(AetherMaterial m) {
+        if (m == AetherMaterial.PHLOGISTON) return 1;
+        boolean inChamber = m.kind == MaterialKind.ESSENCE || m == AetherMaterial.STILLWATER || m == AetherMaterial.RADIANCE;
+        return inChamber && Plant.NODE_CHAMBER.block().isPresent() ? 1 : 0;
+    }
 
     /** What a recipe takes and gives. Molten metals are left out, because they belong to the Smeltery. */
     private record Work(String id, Set<Item> itemsIn, Set<Fluid> fluidsIn, Set<Item> itemsOut) {}
@@ -205,13 +210,7 @@ public final class MaterialTests {
         return family;
     }
 
-    /** Reports to the log while other packages are still adding recipes, and fails afterwards. */
-    private static void report(GameTestHelper helper, Set<String> wrong, String what) {
-        if (GuideTests.INDUSTRY_UNFINISHED && !wrong.isEmpty()) Aetherworks.LOGGER.info("Until 0.2 is finished, {}: {}", what, wrong);
-        else helper.assertTrue(wrong.isEmpty(), what + ": " + wrong);
-    }
-
-    /** Turning a material into another shape of itself is no use. */
+    /** Turning a material into another shape of itself is no use. A recipe that only gives a fluid is one. */
     @GameTest(template = "arena")
     public static void everyMaterialHasTwoUses(GameTestHelper helper) {
         List<Work> recipes = recipes(helper);
@@ -219,10 +218,10 @@ public final class MaterialTests {
         for (AetherMaterial m : AetherMaterial.values()) {
             Set<Item> family = family(m);
             long uses = recipes.stream().filter(r -> m.kind.isFluid() ? r.fluidsIn.contains(ModFluids.of(m).source().get())
-                    : r.itemsIn.stream().anyMatch(family::contains) && !family.containsAll(r.itemsOut)).count() + (OTHER_USES.containsKey(m) ? 1 : 0);
+                    : r.itemsIn.stream().anyMatch(family::contains) && (r.itemsOut.isEmpty() || !family.containsAll(r.itemsOut))).count() + otherUses(m);
             if (uses < 2) wrong.add(m.id + " (" + uses + ")");
         }
-        report(helper, wrong, "materials with less than two uses");
+        helper.assertTrue(wrong.isEmpty(), "materials with less than two uses: " + wrong);
         helper.succeed();
     }
 
@@ -238,7 +237,7 @@ public final class MaterialTests {
         MaterialItems.forEachItem((m, form) -> {
             if (form != Form.BLOCK && !used.contains(MaterialItems.item(m, form))) wrong.add(form.id(m));
         });
-        report(helper, wrong, "forms in no recipe");
+        helper.assertTrue(wrong.isEmpty(), "forms in no recipe: " + wrong);
         helper.succeed();
     }
 

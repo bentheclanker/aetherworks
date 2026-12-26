@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "aetherworks:tarn_sludge",
+      "required": false
+    },
+    {
+      "id": "aetherworks:rust_storm",
+      "required": false
+    }
+  ]
+}

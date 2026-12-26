@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:dusksilver",
+  "traits": {
+    "energy": "modulararms_power:conductive"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ores/monazite"
+    }
+  ],
+  "machine": "crusher",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:monazite_dust"
+    }
+  ],
+  "time": 160
+}

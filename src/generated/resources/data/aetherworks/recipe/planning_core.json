@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": {
+      "item": "aetherworks:hallowbrass_plate"
+    },
+    "L": {
+      "item": "aetherworks:logic_core"
+    },
+    "M": {
+      "item": "aetherworks:mnemosite_crystal"
+    },
+    "P": {
+      "tag": "c:plates/platinum"
+    }
+  },
+  "pattern": [
+    "HMH",
+    "PLP",
+    "H H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:planning_core"
+  }
+}

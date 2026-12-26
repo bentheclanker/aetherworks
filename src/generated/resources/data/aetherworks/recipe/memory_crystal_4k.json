@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:etched_circuit"
+    },
+    "G": {
+      "item": "aetherworks:resonant_silicon_crystal"
+    },
+    "P": {
+      "item": "aetherworks:steel_plate"
+    },
+    "S": {
+      "tag": "c:wires/solder"
+    }
+  },
+  "pattern": [
+    "PGP",
+    "SCS",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:memory_crystal_4k"
+  }
+}

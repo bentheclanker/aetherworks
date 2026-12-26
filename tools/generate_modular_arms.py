@@ -43,7 +43,7 @@ ALLOYS = {
     "invar": ({"iron": 2, "nickel": 1}, 3),
     "electrum": ({"gold": 1, "silver": 1}, 2),
 }
-FORGE_ONLY = {"steel", "voidsteel", "hushsteel"}
+FORGE_ONLY = {"steel", "voidsteel", "hushsteel", "murksteel"}
 # How hot Liquid Aether burns. It must be able to melt everything.
 HOTTEST = 1800
 
@@ -67,6 +67,11 @@ TOOLS = {
     "hushsteel":       (1250, 4.3, 1.1, 240, 7.5, "diamond", 12, 114, "modulararms:dense"),
     "starbrass":       (600, 3.3, 1.2, 140, 10.0, "diamond", 22, 107, "aetherworks:aetheric"),
     "emberbronze":     (650, 3.8, 1.1, 130, 8.0, "diamond", 15, 106, "modulararms:superheat"),
+    "cobalt":          (780, 3.7, 1.05, 130, 11.0, "diamond", 13, 115, "modulararms:magnetic"),
+    "murkite":         (1200, 4.4, 0.95, 220, 7.5, "netherite", 9, 118, "modulararms:heavy"),
+    "dusksilver":      (700, 4.0, 1.0, 120, 9.5, "netherite", 24, 119, "modulararms:insightful"),
+    "murksteel":       (1700, 5.0, 1.1, 300, 8.5, "netherite", 12, 126, "aetherworks:voidbound"),
+    "hallowbrass":     (900, 4.0, 1.2, 160, 10.0, "netherite", 26, 121, "modulararms:holy"),
 }
 # Module stats that should differ from the formula Modular Arms uses when they are missing.
 STATS = {
@@ -80,19 +85,23 @@ TRAITS = {
     "armour": ("modulararms_armour", "armor", {
         "lead": "unyielding", "bronze": "reinforced", "nickel": "stalwart", "brass": "tidebound", "silver": "skeletal",
         "invar": "flameproof", "electrum": "studious", "aetherium": "aetherworks:aetheric", "steel": "resilient", "voidsteel": "unyielding",
-        "titanium": "tidebound", "tungsten": "unyielding", "stainless_steel": "reinforced", "hushsteel": "resilient", "starbrass": "aetherworks:aetheric", "emberbronze": "flameproof"}),
+        "titanium": "tidebound", "tungsten": "unyielding", "stainless_steel": "reinforced", "hushsteel": "resilient", "starbrass": "aetherworks:aetheric", "emberbronze": "flameproof",
+        "cobalt": "stalwart", "murkite": "unyielding", "dusksilver": "studious", "murksteel": "resilient", "hallowbrass": "aetherworks:aetheric"}),
     "power": ("modulararms_power", "energy", {
         "lead": "dense", "bronze": "stable", "nickel": "inductive", "brass": "sparking", "silver": "conductive",
         "invar": "stable", "electrum": "efficient", "aetherium": "crystalline", "steel": "stable", "voidsteel": "superconductor",
-        "titanium": "stable", "tungsten": "dense", "stainless_steel": "stable", "hushsteel": "inductive", "starbrass": "crystalline", "emberbronze": "sparking"}),
+        "titanium": "stable", "tungsten": "dense", "stainless_steel": "stable", "hushsteel": "inductive", "starbrass": "crystalline", "emberbronze": "sparking",
+        "cobalt": "inductive", "murkite": "dense", "dusksilver": "conductive", "murksteel": "superconductor", "hallowbrass": "crystalline"}),
     "arcana": ("modulararms_arcana", "arcane", {
         "lead": "grounded", "bronze": "steadfast", "nickel": "grounded", "brass": "crackling", "silver": "radiant",
         "invar": "pyromantic", "electrum": "arcane_conductive", "aetherium": "arcane_brilliant", "steel": "steadfast", "voidsteel": "void_touched",
-        "titanium": "grounded", "tungsten": "steadfast", "stainless_steel": "grounded", "hushsteel": "void_touched", "starbrass": "arcane_brilliant", "emberbronze": "pyromantic"}),
+        "titanium": "grounded", "tungsten": "steadfast", "stainless_steel": "grounded", "hushsteel": "void_touched", "starbrass": "arcane_brilliant", "emberbronze": "pyromantic",
+        "cobalt": "crackling", "murkite": "grounded", "dusksilver": "arcane_conductive", "murksteel": "void_touched", "hallowbrass": "radiant"}),
     "trinkets": ("modulararms_trinkets", "trinket", {
         "lead": "steadfast", "bronze": "sturdy", "nickel": "ironclad", "brass": "tidal", "silver": "natural",
         "invar": "heatproof", "electrum": "conductive", "aetherium": "brilliant", "steel": "ironclad", "voidsteel": "infernal",
-        "titanium": "tidal", "tungsten": "steadfast", "stainless_steel": "ironclad", "hushsteel": "sturdy", "starbrass": "brilliant", "emberbronze": "heatproof"}),
+        "titanium": "tidal", "tungsten": "steadfast", "stainless_steel": "ironclad", "hushsteel": "sturdy", "starbrass": "brilliant", "emberbronze": "heatproof",
+        "cobalt": "ironclad", "murkite": "sturdy", "dusksilver": "conductive", "murksteel": "infernal", "hallowbrass": "brilliant"}),
 }
 
 
@@ -145,9 +154,9 @@ def write(path, data, module=None):
 
 
 def item_of(name, form, exact):
-    """Any mod's metal will do, except for those that must be made our way."""
-    if exact:
-        return {"item": "aetherworks:%s_%s" % (name, form.lower())}
+    """Any mod's metal will do, except for those that must be made our way. Several ore blocks share a tag, and an ore is not made at all."""
+    if exact and form != "ORE":
+        return {"item": "aetherworks:" + materials_java.forms()[form]["pattern"] % name}
     return {"tag": "c:%s/%s" % (FOLDERS[form], name)}
 
 

@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 1.0,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:aqua_aetheris"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "aetherworks:ichor"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "item": "aetherworks:hollowite_crystal"
+    }
+  ],
+  "machine": "leaching_vat",
+  "time": 320
+}
