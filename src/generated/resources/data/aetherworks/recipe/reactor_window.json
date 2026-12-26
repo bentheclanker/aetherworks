@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "item": "aetherworks:eclipsite_crystal"
+    },
+    "G": {
+      "item": "aetherworks:aetherglass"
+    }
+  },
+  "pattern": [
+    "GGG",
+    "GEG",
+    "GGG"
+  ],
+  "result": {
+    "count": 8,
+    "id": "aetherworks:reactor_window"
+  }
+}

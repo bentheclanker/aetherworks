@@ -22,7 +22,6 @@ import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.SingleItemRecipeBuilder;
-import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -41,7 +40,6 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -58,15 +56,12 @@ import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.world.BiomeModifier;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import java.util.List;
 import java.util.Set;
@@ -292,9 +287,9 @@ final class TarnishData implements FeatureData {
         add.accept("bell", "Ring it for %s seconds in the Tarnish. It takes you back to the rift you came by, wherever you are.");
         add.accept("land", "Four lands");
         add.accept("corrupted", "The whole Tarnish is corrupted by nature. Cleansing lowers it by %s at most, and it comes back slowly. Some parts lie close to %s of %s, where creatures begin to change. Beds explode here.");
-        add.accept("rust_flats", "Rust Flats. Every %s to %s minutes a rust storm blows for %s to %s seconds. In the open it slows you and deals %s damage every %s seconds. Find a roof, or wear %s pieces of voidsteel or murksteel.");
+        add.accept("rust_flats", "Rust Flats. Every %s to %s minutes a rust storm blows for %s to %s seconds. In the open it slows you and deals %s damage every %s seconds. Find a roof, or wear %s pieces of voidsteel, murksteel or ascendant armour.");
         add.accept("weeping_spires", "Weeping Spires. Crystals fall from above and deal %s damage. Dust falls %s second before, so step aside. A roof within %s blocks above you keeps them off. Rising air can carry you up between the pillars; sneak to stay down.");
-        add.accept("drowned_works", "Drowned Works. The sludge slows you and deals %s damage every %s seconds, unless you wear murksteel boots. Hold jump to climb out. Pumps get nothing from it.");
+        add.accept("drowned_works", "Drowned Works. The sludge slows you and deals %s damage every %s seconds, unless you wear murksteel or ascendant boots. Hold jump to climb out. Pumps get nothing from it.");
         add.accept("quiet_wood", "Quiet Wood. Hardly a sound is heard, and lamps brighter than %s cannot be placed. Creatures notice you only from %s%% of the usual distance, unless you run.");
         add.accept("lantern", "Within %s blocks of it there are no storms and no falling crystals, and lamps of any kind can be placed in the Quiet Wood.");
         add.accept("finds", "Worth the trip");
@@ -381,6 +376,7 @@ final class TarnishData implements FeatureData {
 
     @Override
     public void tags(TagSink tags) {
+        tags.damageType(DamageTypeTags.NO_KNOCKBACK, List.of(TarnishHazards.SLUDGE_DAMAGE, TarnishHazards.STORM_DAMAGE));
         tags.block(BlockTags.MINEABLE_WITH_PICKAXE, TARNSTONE.get(), TARNSTONE_STAIRS.get(), TARNSTONE_SLAB.get(), TARNSTONE_WALL.get(), POLISHED_TARNSTONE.get(), TARNSTONE_BRICKS.get(),
                 TARNSTONE_BRICK_STAIRS.get(), TARNSTONE_BRICK_SLAB.get(), TARNSTONE_BRICK_WALL.get(), DEEP_TARNSTONE.get(), RUST_PLATE.get(), SLUDGE_ICE.get(), VEXALITE_CLUSTER.get(),
                 DEAD_CONDUIT.get(), QUIET_LANTERN.get());
@@ -422,27 +418,6 @@ final class TarnishData implements FeatureData {
         for (var tag : List.of(BlockTags.WITHER_IMMUNE, BlockTags.DRAGON_IMMUNE, BlockTags.FEATURES_CANNOT_REPLACE, Tags.Blocks.RELOCATION_NOT_SUPPORTED)) tags.block(tag, RIFT.get());
 
         tags.biome(TarnishKeys.IS_TARNISH, TarnishKeys.BIOMES);
-    }
-
-    /** FeatureData has no hook for damage type tags, so this feature adds its own provider. */
-    @EventBusSubscriber(modid = Aetherworks.MODID)
-    static final class DamageTags {
-        @SubscribeEvent
-        static void gather(GatherDataEvent event) {
-            event.getGenerator().addProvider(event.includeServer(), new TagsProvider<DamageType>(event.getGenerator().getPackOutput(),
-                    Registries.DAMAGE_TYPE, event.getLookupProvider(), Aetherworks.MODID, event.getExistingFileHelper()) {
-                @Override
-                protected void addTags(HolderLookup.Provider provider) {
-                    // Optional, because this lookup does not contain damage types made in the same run.
-                    tag(DamageTypeTags.NO_KNOCKBACK).addOptional(TarnishHazards.SLUDGE_DAMAGE.location()).addOptional(TarnishHazards.STORM_DAMAGE.location());
-                }
-
-                @Override
-                public String getName() {
-                    return "Aetherworks Tarnish damage tags";
-                }
-            });
-        }
     }
 
     @Override

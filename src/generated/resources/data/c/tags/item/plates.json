@@ -21,6 +21,12 @@
     "#c:plates/platinum",
     "#c:plates/murkite",
     "#c:plates/murksteel",
-    "#c:plates/hallowbrass"
+    "#c:plates/hallowbrass",
+    "#c:plates/zirconium",
+    "#c:plates/superalloy",
+    "#c:plates/tungsten_carbide",
+    "#c:plates/ascendium",
+    "#c:plates/dawnsteel",
+    "#c:plates/mirrorsteel"
   ]
 }

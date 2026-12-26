@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#FFB6E6",
+  "durability": 1500,
+  "attack": 5.5,
+  "handle_modifier": 1.1,
+  "extra_durability": 240,
+  "mining_speed": 12.0,
+  "harvest_tier": "netherite",
+  "ingredient": {
+    "item": "aetherworks:empyrium_ingot"
+  },
+  "trait": "aetherworks:aetheric",
+  "icon": "aetherworks:empyrium_ingot",
+  "sort": 131,
+  "part_builder": false,
+  "stats": {
+    "enchantability": 28
+  }
+}

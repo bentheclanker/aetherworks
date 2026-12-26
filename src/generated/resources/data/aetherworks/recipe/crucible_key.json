@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": {
+      "item": "aetherworks:blackfire_bucket"
+    },
+    "H": {
+      "item": "aetherworks:hollow_core"
+    },
+    "M": {
+      "item": "aetherworks:mirrorsteel_plate"
+    },
+    "Q": {
+      "item": "aetherworks:quintessence_mote"
+    },
+    "W": {
+      "item": "aetherworks:wellbone"
+    }
+  },
+  "pattern": [
+    " Q ",
+    "MHM",
+    "W B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:crucible_key"
+  }
+}

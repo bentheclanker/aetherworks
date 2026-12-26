@@ -1,0 +1,24 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:panacea"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "minecraft:golden_apple"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "minecraft:enchanted_golden_apple"
+    }
+  ],
+  "time": 400
+}

@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "item": "aetherworks:aetherweave_fiber"
+    },
+    {
+      "count": 2,
+      "tag": "c:sheets/polyimide"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:empyrium_ingot"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:starweave_fiber"
+    }
+  ],
+  "time": 400
+}

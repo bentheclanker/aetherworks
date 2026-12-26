@@ -1,0 +1,26 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 60,
+  "inputs": [
+    {
+      "count": 6,
+      "tag": "c:ingots/nichrome"
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/niobium"
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/thorium"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 8,
+      "id": "aetherworks:superalloy_ingot"
+    }
+  ],
+  "time": 320
+}

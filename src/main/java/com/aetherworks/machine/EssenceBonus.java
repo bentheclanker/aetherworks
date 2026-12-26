@@ -99,7 +99,7 @@ public record EssenceBonus(Essence essence, Effect effect) {
         return Knob.ESSENCE_DURATION.scale(switch (type) {
             case AETHER_FORGE -> 4;
             case AETHER_BURNER -> 8;
-            case BATTERY -> 1200;
+            case BATTERY -> 400;
             case NODE_TAP -> 240;
             case PURIFIER -> 60;
             case FUEL_ENGINE -> 100;

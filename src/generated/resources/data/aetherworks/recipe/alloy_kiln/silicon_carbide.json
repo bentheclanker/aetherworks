@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 80,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:gems/silicon"
+    },
+    {
+      "count": 1,
+      "tag": "c:dusts/graphite"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:silicon_carbide_crystal"
+    }
+  ],
+  "time": 300
+}

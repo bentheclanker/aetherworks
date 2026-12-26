@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:platinum_plate"
+  },
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 4000,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 100,
+      "id": "aetherworks:deuterium"
+    },
+    {
+      "amount": 2000,
+      "id": "aetherworks:oxygen"
+    }
+  ],
+  "machine": "electrolyser",
+  "time": 800
+}

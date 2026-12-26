@@ -5,6 +5,7 @@
     "aetherworks:conduit_upgrade",
     "aetherworks:preservation_upgrade",
     "aetherworks:siphon_upgrade",
-    "aetherworks:ward_upgrade"
+    "aetherworks:ward_upgrade",
+    "aetherworks:chronal_upgrade"
   ]
 }

@@ -58,6 +58,7 @@ public final class GuideScreen extends Screen {
     private final List<Chapter> chapters;
     private int chapter, page;
     private List<List<Block>> pages = List.of();
+    private int tabRows;
     private int left, top, panelWidth, panelHeight, bodyX, bodyY, bodyWidth, bodyHeight;
     private PageButton back, forward;
     /** Tooltip of whatever slot the mouse is over, found while drawing. */
@@ -80,13 +81,15 @@ public final class GuideScreen extends Screen {
         top = (height - panelHeight) / 2;
         bodyX = left + MARGIN + 2;
         bodyWidth = panelWidth - 2 * MARGIN - 4;
-        bodyY = top + 6 + TAB + 18;
+        // Tabs share the width when there is not enough of it, and take a second row before their icons would overlap.
+        int room = panelWidth - 2 * MARGIN, count = chapters.size();
+        tabRows = room / count < SLOT ? 2 : 1;
+        int perRow = Math.ceilDiv(count, tabRows), step = Math.min(TAB + 2, room / perRow);
+        bodyY = top + 6 + tabRows * TAB + 18;
         bodyHeight = Math.max(LINE, top + panelHeight - FOOTER - 8 - bodyY);
 
-        // Tabs share the width when there is not enough of it.
-        int step = Math.min(TAB + 2, (panelWidth - 2 * MARGIN) / chapters.size());
-        int tabsLeft = left + (panelWidth - step * chapters.size()) / 2;
-        for (int i = 0; i < chapters.size(); i++) addRenderableWidget(new Tab(tabsLeft + i * step, top + 5, Math.min(TAB, step), i));
+        int tabsLeft = left + (panelWidth - step * perRow) / 2;
+        for (int i = 0; i < count; i++) addRenderableWidget(new Tab(tabsLeft + i % perRow * step, top + 5 + i / perRow * TAB, Math.min(TAB, step), i));
         int footerY = top + panelHeight - FOOTER - 5;
         back = addRenderableWidget(new PageButton(bodyX, footerY, false, b -> turn(-1), true));
         forward = addRenderableWidget(new PageButton(bodyX + bodyWidth - 23, footerY, true, b -> turn(1), true));
@@ -314,7 +317,7 @@ public final class GuideScreen extends Screen {
         g.fill(left + 1, top + 1, right - 1, bottom - 1, BRASS);
         g.fill(left + 2, top + 2, right - 2, bottom - 2, COVER);
         g.fill(left + 2, top + 2, right - 2, top + 3, COVER_LIGHT);
-        int paperTop = top + 6 + TAB;
+        int paperTop = top + 6 + tabRows * TAB;
         g.fill(left + 5, paperTop, right - 5, bottom - 5, PAPER_EDGE);
         g.fill(left + 6, paperTop + 1, right - 6, bottom - 6, PAPER);
     }
@@ -396,9 +399,11 @@ public final class GuideScreen extends Screen {
 
         @Override
         protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            // Only the lowest row touches the page.
             boolean open = index == chapter;
-            if (open) g.fill(getX(), getY(), getRight(), getBottom() + 2, PAPER_EDGE);
-            g.fill(getX() + 1, getY() + 1, getRight() - 1, getBottom() + (open ? 2 : -1), open ? PAPER : isHoveredOrFocused() ? BRASS : COVER_LIGHT);
+            int page = open && getBottom() >= top + 5 + tabRows * TAB ? 2 : 0;
+            if (open) g.fill(getX(), getY(), getRight(), getBottom() + page, PAPER_EDGE);
+            g.fill(getX() + 1, getY() + 1, getRight() - 1, getBottom() + (page > 0 ? page : -1), open ? PAPER : isHoveredOrFocused() ? BRASS : COVER_LIGHT);
             g.renderItem(chapters.get(index).icon(), getX() + (width - 16) / 2, getY() + 2);
         }
 

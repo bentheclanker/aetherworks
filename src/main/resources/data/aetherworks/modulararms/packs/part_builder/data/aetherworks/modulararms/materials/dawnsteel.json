@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#E8A15C",
+  "durability": 2000,
+  "attack": 5.2,
+  "handle_modifier": 1.2,
+  "extra_durability": 320,
+  "mining_speed": 9.5,
+  "harvest_tier": "netherite",
+  "ingredient": {
+    "item": "aetherworks:dawnsteel_ingot"
+  },
+  "trait": "modulararms:holy",
+  "icon": "aetherworks:dawnsteel_ingot",
+  "sort": 130,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 18
+  }
+}

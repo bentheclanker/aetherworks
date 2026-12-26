@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_dawnsteel_plate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:dawnsteel_plate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:reactor_core_repair"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_dawnsteel_plate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:reactor_core_repair"
+    ]
+  }
+}

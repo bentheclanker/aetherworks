@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 100,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:stillwater"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "aetherworks:panacea"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:quintessence_mote"
+    },
+    {
+      "count": 4,
+      "item": "aetherworks:aether_salt_dust"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 400
+}

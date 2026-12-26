@@ -1,0 +1,32 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 100,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:winterbreath"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 8,
+      "tag": "c:wires/niobium_tin"
+    },
+    {
+      "count": 2,
+      "tag": "c:sheets/polyimide"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:mirrorsteel_plate"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:superconducting_coil"
+    }
+  ],
+  "time": 400
+}

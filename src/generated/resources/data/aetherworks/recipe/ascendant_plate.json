@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "item": "aetherworks:ascendant_core"
+    },
+    "F": {
+      "item": "aetherworks:flight_core"
+    },
+    "P": {
+      "tag": "c:plates/ascendium"
+    },
+    "S": {
+      "tag": "c:fibers/starweave"
+    },
+    "U": {
+      "item": "aetherworks:unfinished_plate"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "SFS",
+    "PUP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:ascendant_plate"
+  }
+}

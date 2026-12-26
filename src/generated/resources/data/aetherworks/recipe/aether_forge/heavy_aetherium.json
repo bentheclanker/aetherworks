@@ -1,0 +1,37 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 4.0,
+  "energy": 300,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:deuterium"
+    }
+  ],
+  "inputs": [
+    {
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "tag": "c:ingots/aetherium"
+        },
+        {
+          "tag": "c:dusts/aetherium"
+        }
+      ],
+      "count": 4
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/thorium"
+    }
+  ],
+  "machine": "aether_forge",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:heavy_aetherium_ingot"
+    }
+  ],
+  "time": 3000
+}

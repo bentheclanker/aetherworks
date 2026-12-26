@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:plate_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:ingots/superalloy"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:superalloy_plate"
+    }
+  ],
+  "time": 80
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "aetherworks:progress/unfinished",
+  "criteria": {
+    "off_the_ground": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.off_the_ground.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:ascendant_plate"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.off_the_ground"
+    }
+  },
+  "requirements": [
+    [
+      "off_the_ground"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

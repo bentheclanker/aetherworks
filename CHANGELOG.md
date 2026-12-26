@@ -1,5 +1,36 @@
 # Aetherworks
 
+## 1.0.0 "Ascendance"
+
+**Back up your world before you open it with this version, and copy the whole world folder.** What memory crystals hold, and what is still owed to you from the last fight, is kept in files of that world, so single chunks or player files are not enough. Worlds from 0.1 to 0.3 load as they were. The new ores of the End only appear in land that nobody has visited yet. Minecraft may warn of experimental settings, because the mod adds dimensions.
+
+**A reactor that melts down destroys the blocks around it.** Two switches in the world settings turn off the damage to blocks, or meltdowns altogether.
+
+### New
+- The Aether Reactor: more aether than anything before it, from fuel cells, in a structure 7 blocks long, wide and high. It must be cooled, and it warns you before it melts down
+- The last boss, the Unfinished, in the Crucible, a place of its own. A ritual beside a running reactor leads there, alone or with friends. If you die there, you get your items back, unless that is switched off
+- Ascendant gear, made with what the boss leaves: armour with powers of its own that lets you fly as a full set, a staff and a multitool. The Aether Ring, which pulls items to you, can be made before the boss
+- The Everwell, the final goal: aether for ever, without fuel or a node
+- 35 materials, more than half of them magical, among them iridium, empyrium and nullite from the outer islands of the End
+- Chronal Upgrade: makes machines and plants much faster
+- Panacea: a bucket of it cleanses the land around you
+- Late recipes for elytra and enchanted golden apples
+- With Modular Arms: five more metals for tool parts
+- New guide chapters, advancements, JEI pages and settings for the reactor, the last boss, the ascendant gear and the Everwell
+
+### Changed
+- An essence shard in an Aether Battery lasts a third as long as before
+- The Aether Forge makes 2 murksteel ingots from a batch instead of 4. **Blueprints for murksteel from 0.3 no longer work and must be written again**
+- A ritual that fails because the nodes run dry gives back all offerings, filled buckets too. If you disturb a ritual, what it has already used is still lost
+- Some work gives one more by-product: acid gets zirconium out of titanium and niobium out of tungsten, monazite also gives thorium, and brine also gives lithium. Lines from 0.3 need room for them, or their machines stop when they are full
+- Some older parts have another, better recipe with the new materials
+- A very fast Refinery now reaches its full speed
+
+## 0.3.1
+
+### Changed
+- A Node Tap now only makes shards of the strongest essence of its node. Before, each shard was picked by chance from the whole mix. The Node Engineering Chamber can change which essence is the strongest
+
 ## 0.3.0 "The Network"
 
 **Back up your world before you open it with a new version, and copy the whole world folder.** What a memory crystal holds is kept in a file of that world, not in the crystal itself, so single chunks or player files are not enough. Worlds from 0.1 and 0.2 load as they were. The Tarnish needs no new world: a ritual opens the way to it. Minecraft may warn of experimental settings, because the mod adds a dimension.

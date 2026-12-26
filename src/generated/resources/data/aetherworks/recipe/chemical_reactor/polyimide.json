@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:ethylene"
+    },
+    {
+      "amount": 250,
+      "fluid": "aetherworks:nitric_acid"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "c:sheets/polyethylene"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:polyimide_sheet"
+    }
+  ],
+  "time": 200
+}

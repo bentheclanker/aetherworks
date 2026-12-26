@@ -1,0 +1,30 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 100,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 200,
+      "id": "aetherworks:helium"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "item": "minecraft:end_stone"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "minecraft:sand"
+    }
+  ],
+  "time": 200
+}

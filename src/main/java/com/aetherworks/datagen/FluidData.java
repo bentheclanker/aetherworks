@@ -156,6 +156,7 @@ final class FluidData implements FeatureData {
         tooltip(add, "fluid_drain", "Destroys any fluid piped into it");
         tooltip(add, "fluid_drain_hazard", "Needs a redstone signal to accept Aether Sludge and other fluids that corrupt the land");
         tooltip(add, "hazardous_bucket", "Pouring this out corrupts the land");
+        add.accept("item.aetherworks.panacea_bucket.tooltip", "Use it to remove %s corruption from each of the %s chunks around you");
     }
 
     private static void conduitText(BiConsumer<String, String> add) {

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "aetherworks:heavy_aetherium_ingot"
+    },
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "H": {
+      "item": "aetherworks:horalite_crystal"
+    },
+    "P": {
+      "item": "aetherworks:ascendium_plate"
+    },
+    "T": {
+      "tag": "c:plates/tungsten_carbide"
+    },
+    "W": {
+      "item": "aetherworks:stillgold_wire"
+    }
+  },
+  "pattern": [
+    "PHP",
+    "WCW",
+    "TAT"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:ascendant_core"
+  }
+}

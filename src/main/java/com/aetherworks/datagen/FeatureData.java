@@ -72,6 +72,7 @@ public interface FeatureData {
         void biome(net.minecraft.tags.TagKey<Biome> tag, List<ResourceKey<Biome>> biomes);
         void biomeTag(net.minecraft.tags.TagKey<Biome> tag, net.minecraft.tags.TagKey<Biome> child);
         void structure(net.minecraft.tags.TagKey<Structure> tag, List<ResourceKey<Structure>> structures);
+        void damageType(net.minecraft.tags.TagKey<DamageType> tag, List<ResourceKey<DamageType>> types);
     }
 
     interface BlockLoot {

@@ -9,6 +9,7 @@ public enum Knob {
     ENERGY_USE("machines", 0.6, 1.0, 1.4, "How much aether machines use."),
     GENERATOR_OUTPUT("machines", 1.5, 1.0, 0.8, "How much aether generators and node taps produce."),
     ESSENCE_DURATION("machines", 1.5, 1.0, 0.75, "How long an essence shard lasts in a machine."),
+    EVERWELL_POWER("machines", 1.25, 1.0, 0.5, "How much aether an Everwell gives."),
     SLURRY_YIELD("fluids", 1.25, 1.0, 0.85, "How much clean slurry washing produces."),
     SLUDGE_AMOUNT("fluids", 0.5, 1.0, 1.5, "How much Aether Sludge washing produces."),
     PIPE_RATE("fluids", 2.0, 1.0, 1.0, "How much items and fluid pipes move at a time."),
@@ -29,6 +30,10 @@ public enum Knob {
     ARCHIVE_POWER("archive", 0.5, 1.0, 1.5, "How much aether an archive uses."),
     CRAFT_SPEED("archive", 2.0, 1.0, 0.75, "How fast Assemblers craft."),
     TARNISH_HAZARDS("tarnish", 0.5, 1.0, 1.5, "How often the storms and other dangers of the Tarnish strike, and how much they hurt."),
+    REACTOR_OUTPUT("reactor", 1.5, 1.0, 0.8, "How much aether the Aether Reactor makes."),
+    REACTOR_HEAT("reactor", 0.75, 1.0, 1.2, "How fast the Aether Reactor heats up."),
+    MELTDOWN_POWER("reactor", 0.6, 1.0, 1.4, "How strong the blasts of a meltdown are."),
+    FLIGHT_COST("equipment", 0.5, 1.0, 2.0, "How much aether flying with ascendant armour uses."),
     // Shared by all worlds (common config), because world generation loads before per-world settings
     ORE_FREQUENCY("worldgen", 1.4, 1.0, 0.75, "How often ore veins generate. New chunks only."),
     VEIN_SIZE("worldgen", 1.2, 1.0, 0.85, "Size of ore veins. New chunks only."),

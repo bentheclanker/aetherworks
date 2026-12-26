@@ -33,7 +33,8 @@ public final class ModularArmsHooks {
             AetherMaterial.BRASS, AetherMaterial.SILVER, AetherMaterial.INVAR, AetherMaterial.ELECTRUM, AetherMaterial.AETHERIUM,
             AetherMaterial.STEEL, AetherMaterial.VOIDSTEEL, AetherMaterial.TITANIUM, AetherMaterial.TUNGSTEN, AetherMaterial.STAINLESS_STEEL,
             AetherMaterial.HUSHSTEEL, AetherMaterial.STARBRASS, AetherMaterial.EMBERBRONZE,
-            AetherMaterial.COBALT, AetherMaterial.MURKITE, AetherMaterial.DUSKSILVER, AetherMaterial.MURKSTEEL, AetherMaterial.HALLOWBRASS);
+            AetherMaterial.COBALT, AetherMaterial.MURKITE, AetherMaterial.DUSKSILVER, AetherMaterial.MURKSTEEL, AetherMaterial.HALLOWBRASS,
+            AetherMaterial.IRIDIUM, AetherMaterial.SUPERALLOY, AetherMaterial.DAWNSTEEL, AetherMaterial.EMPYRIUM, AetherMaterial.ASCENDIUM);
 
     /**
      * Data packs with the traits of one module each. They are separate because Modular Arms ignores conditions in

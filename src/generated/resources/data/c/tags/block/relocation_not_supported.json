@@ -1,6 +1,13 @@
 {
   "values": [
     "aetherworks:aether_node",
-    "aetherworks:tarnish_rift"
+    "aetherworks:tarnish_rift",
+    "aetherworks:crucible_tile",
+    "aetherworks:crucible_inlay",
+    "aetherworks:crucible_frame",
+    "aetherworks:crucible_light",
+    "aetherworks:coolant_valve",
+    "aetherworks:crucible_gate",
+    "aetherworks:spoils_chest"
   ]
 }

@@ -31,6 +31,9 @@ import com.aetherworks.config.Knob;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineType;
+import com.aetherworks.material.AetherMaterial;
+import com.aetherworks.material.Form;
+import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.network.ConduitTier;
 import com.aetherworks.network.PipeBlockEntity;
 import com.aetherworks.network.PipeKind;
@@ -83,12 +86,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /** Blueprints, planning and jobs. Nothing may be lost or made twice, whatever stops a job. */
 @GameTestHolder(Aetherworks.MODID)
@@ -664,6 +669,110 @@ public final class CraftTests {
     }
 
     // ---- Jobs in machines ----
+
+    /** As the blueprint would have been written before 1.0, when some jobs gave less. Null if nothing was different. */
+    @Nullable
+    private static Processing old(MachineRecipe recipe) {
+        Processing now = Blueprints.of(recipe);
+        if (now == null) return null;
+        List<Amount> out = now.outputs().stream().filter(a -> !isNew(a.key())).toList();
+        return out.isEmpty() || out.size() == now.outputs().size() || now.inputs().stream().anyMatch(a -> isNew(a.key())) ? null : new Processing(now.inputs(), out, now.machine(), now.catalyst());
+    }
+
+    private static boolean isNew(ArchiveKey key) {
+        for (AetherMaterial m : AetherMaterial.values()) {
+            if (!m.isAscendanceAge()) continue;
+            if (key instanceof ArchiveKey.FluidKey fluid ? m.kind.isFluid() && fluid.stack(1).is(ModFluids.of(m).source().get())
+                    : Stream.of(Form.values()).anyMatch(f -> m.has(f) && ((ItemKey) key).stack(1).is(MaterialItems.item(m, f)))) return true;
+        }
+        return false;
+    }
+
+    /** Several jobs of 0.3 give a new metal as well. Blueprints that do not know of it still work, and it is stored too. */
+    @GameTest(template = "arena", timeoutTicks = 900)
+    public static void blueprintsOfOlderVersionsStillWork(GameTestHelper helper) {
+        Set<String> changed = new HashSet<>();
+        for (var holder : helper.getLevel().getRecipeManager().getAllRecipesFor(ModContent.MACHINE_RECIPE.get())) {
+            Processing data = old(holder.value());
+            // These two came with 1.0. They give something old beside something new.
+            if (data == null || Set.of("electrolyser/deuterium", "chemical_reactor/helium").contains(holder.id().getPath())) continue;
+            changed.add(holder.id().getPath());
+            helper.assertTrue(Blueprints.work(helper.getLevel(), data) != null, "a blueprint for " + holder.id() + " from 0.3 is of no use");
+        }
+        helper.assertValueEqual(changed, Set.of("leaching_vat/titanium", "leaching_vat/tungsten", "leaching_vat/monazite", "centrifuge/brine"), "jobs that give more than in 0.3");
+
+        Site site = new Site(helper);
+        Processing monazite = old((MachineRecipe) helper.getLevel().getRecipeManager().byKey(Aetherworks.id("leaching_vat/monazite")).orElseThrow().value());
+        MachineBlockEntity vat = site.machine(MIDDLE, MachineType.LEACHING_VAT);
+        site.foreman(MIDDLE.west(), monazite);
+        for (Amount in : monazite.inputs()) site.put(in.key(), 2 * in.amount());
+        ArchiveKey neodymium = monazite.outputs().getFirst().key(), thorium = key(MaterialItems.item(AetherMaterial.THORIUM, Form.NUGGET));
+        site.order(neodymium, 8);
+        helper.startSequence().thenWaitUntil(site::done).thenExecute(() -> {
+            helper.assertValueEqual(site.archive.amount(neodymium), 8L, "neodymium");
+            long inside = 0;
+            for (int i = 0; i < vat.items.getSlots(); i++) if (thorium instanceof ItemKey k && k.matches(vat.items.getStackInSlot(i))) inside += vat.items.getStackInSlot(i).getCount();
+            helper.assertValueEqual(site.archive.amount(thorium) + inside, 4L, "thorium stored and in the vat");
+        }).thenSucceed();
+    }
+
+    /** Murksteel gave four ingots in 0.3 and gives two now. A blueprint that still promises four is refused rather than believed. */
+    @GameTest(template = "arena")
+    public static void blueprintsThatPromiseTooMuchAreRefused(GameTestHelper helper) {
+        Processing now = recipe(helper, MachineType.AETHER_FORGE, "murksteel");
+        helper.assertValueEqual(now.outputs().getFirst().amount(), 2L, "murksteel");
+        Processing old = new Processing(now.inputs(), List.of(new Amount(now.outputs().getFirst().key(), 4)), now.machine(), now.catalyst());
+        helper.assertTrue(Blueprints.work(helper.getLevel(), old) == null, "four ingots are still promised");
+        Site site = new Site(helper);
+        site.foreman(MIDDLE, old);
+        for (Amount in : now.inputs()) site.put(in.key(), in.amount());
+        helper.assertFalse(site.board.craftable().contains(now.outputs().getFirst().key()), "murksteel can be ordered with an old blueprint");
+        helper.succeed();
+    }
+
+    /** As the jobs would have been saved when a crusher still gave four. */
+    private static void promiseFour(CompoundTag saved) {
+        for (Tag each : saved.getList("Jobs", Tag.TAG_COMPOUND)) {
+            CompoundTag job = (CompoundTag) each, wanted = job.getCompound("Wanted");
+            wanted.putLong("amount", 2 * wanted.getLong("amount"));
+            for (Tag step : job.getList("Steps", Tag.TAG_COMPOUND)) ((CompoundTag) step).getCompound("Blueprint").getList("outputs", Tag.TAG_COMPOUND).getCompound(0).putLong("amount", 4);
+            for (Tag run : job.getList("Runs", Tag.TAG_COMPOUND)) ((CompoundTag) run).getList("Expected", Tag.TAG_COMPOUND).getCompound(0).putLong("amount", 4);
+        }
+    }
+
+    /** The recipe gives less than when the job began. Nothing is lost or made up, and the machine is free again. */
+    @GameTest(template = "arena", timeoutTicks = 1100)
+    public static void jobsOutliveASmallerYield(GameTestHelper helper) {
+        Site site = crushers(helper, 1, 4);
+        UUID first = site.order(crushed(), 4);
+        UUID[] next = {null};
+        helper.runAfterDelay(30, () -> site.restart(CraftTests::promiseFour));
+        helper.runAfterDelay(300, () -> {
+            // One set was in the crusher. The other cannot begin.
+            site.waitsFor(first, "broken");
+            helper.assertValueEqual(site.job(first).steps().getFirst().running(), 0L, "sets at work");
+            helper.assertValueEqual(site.board.held(), Map.of(crushed(), 2L, key(Items.RAW_IRON), 1L), "what the job has");
+            next[0] = site.order(crushed(), 2);
+        });
+        helper.runAfterDelay(460, () -> {
+            helper.assertTrue(site.job(next[0]) == null, "the crusher is not free: " + site.board.jobs());
+            helper.assertTrue(site.board.cancel(first), "cannot be cancelled");
+        });
+        helper.runAfterDelay(480, () -> {
+            site.done();
+            helper.assertValueEqual(site.archive.amount(crushed()), 4L, "crushed iron");
+            site.has(Items.RAW_IRON, 2);
+            // With nothing left to begin the job ends by itself.
+            next[0] = site.order(crushed(), 2);
+        });
+        helper.runAfterDelay(510, () -> site.restart(CraftTests::promiseFour));
+        helper.runAfterDelay(800, () -> {
+            site.done();
+            helper.assertValueEqual(site.archive.amount(crushed()), 6L, "crushed iron in the end");
+            site.has(Items.RAW_IRON, 1);
+            helper.succeed();
+        });
+    }
 
     /** Three crushers work at the same time, through a restart. */
     @GameTest(template = "arena", timeoutTicks = 700)

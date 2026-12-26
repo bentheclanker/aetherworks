@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "aetherworks:block/reactor_coil_end",
+    "side": "aetherworks:block/reactor_core"
+  }
+}

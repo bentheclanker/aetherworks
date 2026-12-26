@@ -25,7 +25,7 @@ public record RitualRecipe(Ingredient center, List<Ingredient> pedestals, int ae
 
     public enum Effect implements StringRepresentable {
         // The network sends the position, so only add to the end.
-        CRAFT, STABILISE, CLEANSE, SUMMON, OPEN_RIFT;
+        CRAFT, STABILISE, CLEANSE, SUMMON, OPEN_RIFT, ASCEND, EVERWELL;
         public static final Codec<Effect> CODEC = StringRepresentable.fromEnum(Effect::values);
 
         @Override

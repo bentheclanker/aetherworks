@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:wire_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:stillgold_ingot"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:stillgold_wire"
+    }
+  ],
+  "time": 80
+}

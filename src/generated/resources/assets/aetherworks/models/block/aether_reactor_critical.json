@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "aetherworks:block/aether_reactor_front_critical",
+    "side": "aetherworks:block/reactor_casing",
+    "top": "aetherworks:block/reactor_casing"
+  }
+}

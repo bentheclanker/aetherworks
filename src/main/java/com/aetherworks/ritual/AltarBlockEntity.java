@@ -53,6 +53,8 @@ public class AltarBlockEntity extends PedestalBlockEntity {
     private ItemStack centre = ItemStack.EMPTY;
     private final List<Offering> offerings = new ArrayList<>();
     private final List<ItemStack> spent = new ArrayList<>();
+    /** Used up offerings that left something on their pedestal, such as an empty bucket. */
+    private final List<Offering> emptied = new ArrayList<>();
 
     public AltarBlockEntity(BlockPos pos, BlockState state) {
         super(RitualContent.ALTAR_BE.get(), pos, state);
@@ -122,7 +124,7 @@ public class AltarBlockEntity extends PedestalBlockEntity {
 
     private void tickRitual(ServerLevel server) {
         // Pedestals across a chunk border may be unloaded for a while. Wait for them rather than failing.
-        for (Offering o : offerings) if (!server.isLoaded(o.pos)) return;
+        for (List<Offering> list : List.of(offerings, emptied)) for (Offering o : list) if (!server.isLoaded(o.pos)) return;
         RitualRecipe recipe = server.getRecipeManager().byKey(ritual)
                 .map(RecipeHolder::value).map(r -> r instanceof RitualRecipe ritualRecipe ? ritualRecipe : null).orElse(null);
         if (recipe == null) {
@@ -145,6 +147,7 @@ public class AltarBlockEntity extends PedestalBlockEntity {
         int wanted = recipe.aether() * time / DURATION;
         drawn += draw(server, wanted - drawn);
         if (drawn < wanted) {
+            refund(server);
             fail(server, message("ritual_ran_out"));
             return;
         }
@@ -179,8 +182,8 @@ public class AltarBlockEntity extends PedestalBlockEntity {
 
     private void useOffering(ServerLevel server, Offering offering) {
         if (!(server.getBlockEntity(offering.pos) instanceof PedestalBlockEntity pedestal)) return;
-        // Something that leaves a container behind, such as a filled bucket, is not fully gone and so not refunded.
-        if (!offering.item.hasCraftingRemainingItem()) spent.add(offering.item);
+        if (offering.item.hasCraftingRemainingItem()) emptied.add(offering);
+        else spent.add(offering.item);
         pedestal.setItem(offering.item.getCraftingRemainingItem());
         Vec3 at = Vec3.atBottomCenterOf(offering.pos).add(0, 1.2, 0);
         server.sendParticles(ParticleTypes.POOF, at.x, at.y, at.z, 6, 0.1, 0.1, 0.1, 0.02);
@@ -191,6 +194,9 @@ public class AltarBlockEntity extends PedestalBlockEntity {
     /** Gives back what was used up, for when something other than the player's handling stopped the ritual. */
     private void refund(ServerLevel server) {
         for (ItemStack stack : spent) Containers.dropItemStack(server, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), stack.copy());
+        // A bucket is filled again where it stands. If somebody has taken it, there would be two.
+        for (Offering o : emptied)
+            if (server.isLoaded(o.pos) && server.getBlockEntity(o.pos) instanceof PedestalBlockEntity pedestal && ItemStack.matches(pedestal.item(), o.item.getCraftingRemainingItem())) pedestal.setItem(o.item.copy());
     }
 
     private void finish(ServerLevel server, RitualRecipe recipe) {
@@ -234,6 +240,7 @@ public class AltarBlockEntity extends PedestalBlockEntity {
         centre = ItemStack.EMPTY;
         offerings.clear();
         spent.clear();
+        emptied.clear();
         sync();
     }
 
@@ -300,18 +307,32 @@ public class AltarBlockEntity extends PedestalBlockEntity {
         tag.putInt("Time", time);
         tag.putInt("Drawn", drawn);
         tag.put("Centre", centre.save(registries));
-        ListTag left = new ListTag();
-        for (Offering o : offerings) {
+        tag.put("Offerings", save(offerings, registries));
+        tag.put("Emptied", save(emptied, registries));
+        ListTag gone = new ListTag();
+        for (ItemStack stack : spent) gone.add(stack.save(registries));
+        tag.put("Spent", gone);
+    }
+
+    private ListTag save(List<Offering> list, HolderLookup.Provider registries) {
+        ListTag saved = new ListTag();
+        for (Offering o : list) {
             CompoundTag entry = new CompoundTag();
             // Stored relative to the altar, so a copied or moved structure still works.
             entry.putIntArray("Offset", new int[]{o.pos.getX() - worldPosition.getX(), o.pos.getY() - worldPosition.getY(), o.pos.getZ() - worldPosition.getZ()});
             entry.put("Item", o.item.save(registries));
-            left.add(entry);
+            saved.add(entry);
         }
-        tag.put("Offerings", left);
-        ListTag gone = new ListTag();
-        for (ItemStack stack : spent) gone.add(stack.save(registries));
-        tag.put("Spent", gone);
+        return saved;
+    }
+
+    private void load(List<Offering> list, ListTag saved, HolderLookup.Provider registries) {
+        list.clear();
+        for (Tag t : saved) {
+            CompoundTag entry = (CompoundTag) t;
+            int[] offset = entry.getIntArray("Offset");
+            if (offset.length == 3) list.add(new Offering(worldPosition.offset(offset[0], offset[1], offset[2]), ItemStack.parseOptional(registries, entry.getCompound("Item"))));
+        }
     }
 
     @Override
@@ -321,13 +342,8 @@ public class AltarBlockEntity extends PedestalBlockEntity {
         time = tag.getInt("Time");
         drawn = tag.getInt("Drawn");
         centre = ItemStack.parseOptional(registries, tag.getCompound("Centre"));
-        offerings.clear();
-        for (Tag t : tag.getList("Offerings", Tag.TAG_COMPOUND)) {
-            CompoundTag entry = (CompoundTag) t;
-            int[] offset = entry.getIntArray("Offset");
-            if (offset.length == 3) offerings.add(new Offering(worldPosition.offset(offset[0], offset[1], offset[2]),
-                    ItemStack.parseOptional(registries, entry.getCompound("Item"))));
-        }
+        load(offerings, tag.getList("Offerings", Tag.TAG_COMPOUND), registries);
+        load(emptied, tag.getList("Emptied", Tag.TAG_COMPOUND), registries);
         spent.clear();
         for (Tag t : tag.getList("Spent", Tag.TAG_COMPOUND)) spent.add(ItemStack.parseOptional(registries, (CompoundTag) t));
     }

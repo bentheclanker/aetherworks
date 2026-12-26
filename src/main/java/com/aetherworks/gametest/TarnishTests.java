@@ -5,6 +5,7 @@ import com.aetherworks.compat.farwritten.RiftBook;
 import com.aetherworks.config.Knob;
 import com.aetherworks.corruption.Corruption;
 import com.aetherworks.equipment.GearSet;
+import com.aetherworks.equipment.ascendant.AscendantContent;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.node.NodeBlockEntity;
@@ -221,7 +222,8 @@ public final class TarnishTests {
 
     // ---- The rift ----
 
-    @GameTest(template = "arena_large", batch = "tarnish_ritual", timeoutTicks = 1200)
+    /** The far end is made in the background, which takes real time, while tests run many ticks in a second. So the limit is high. */
+    @GameTest(template = "arena_large", batch = "tarnish_ritual", timeoutTicks = 24_000)
     public static void ritualOpensAWayThereAndBack(GameTestHelper helper) {
         ServerLevel tarnish = tarnish(helper);
         clear(helper);
@@ -574,6 +576,10 @@ public final class TarnishTests {
         player.tickCount = 120;
         sludge.entityInside(helper.getLevel(), helper.absolutePos(at), player);
         helper.assertTrue(player.getHealth() == player.getMaxHealth(), "murksteel boots do not help");
+        player.setItemSlot(EquipmentSlot.FEET, AscendantContent.BOOTS.toStack());
+        player.tickCount = 160;
+        sludge.entityInside(helper.getLevel(), helper.absolutePos(at), player);
+        helper.assertTrue(player.getHealth() == player.getMaxHealth(), "ascendant boots do not help");
         helper.succeed();
     }
 

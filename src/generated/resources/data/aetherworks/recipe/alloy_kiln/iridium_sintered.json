@@ -1,0 +1,18 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 80,
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:dusts/iridium"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:iridium_ingot"
+    }
+  ],
+  "time": 200
+}

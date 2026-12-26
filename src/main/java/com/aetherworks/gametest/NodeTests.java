@@ -142,6 +142,20 @@ public final class NodeTests {
     }
 
     @GameTest(template = "arena", batch = "nodes", setupTicks = 20)
+    public static void nodeGivesOnlyItsStrongestEssence(GameTestHelper helper) {
+        NodeBlockEntity node = place(helper, CENTRE, NodeType.STABLE, 1000, 1000);
+        for (com.aetherworks.node.Essence e : com.aetherworks.node.Essence.values()) {
+            List<Integer> mix = new java.util.ArrayList<>(java.util.Collections.nCopies(com.aetherworks.node.Essence.values().length, 40));
+            mix.set(e.ordinal(), 41);
+            node.setContents(new NodeContents(NodeType.STABLE, mix, 1000, 1000, false));
+            helper.assertValueEqual(node.strongestEssence(), e, "the shard of " + mix);
+        }
+        helper.assertValueEqual(new NodeContents(NodeType.STABLE, List.of(0, 7, 0, 7, 0, 3), 10, 0, false).strongestEssence(), com.aetherworks.node.Essence.values()[1], "a draw");
+        helper.assertValueEqual(new NodeContents(NodeType.STABLE, List.of(0, 0, 0, 0, 0, 0), 10, 0, false).strongestEssence(), com.aetherworks.node.Essence.TERRA, "an empty mix");
+        helper.succeed();
+    }
+
+    @GameTest(template = "arena", batch = "nodes", setupTicks = 20)
     public static void jarCarriesANodeWithItsData(GameTestHelper helper) {
         NodeBlockEntity node = place(helper, CENTRE, NodeType.VOLATILE, 1000, 640);
         node.setContents(new NodeContents(NodeType.VOLATILE, MIX, 1000, 640, true));

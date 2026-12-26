@@ -1,6 +1,7 @@
 package com.aetherworks.node;
 
 import com.aetherworks.config.AetherConfig;
+import com.aetherworks.equipment.ascendant.Power;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -34,10 +35,10 @@ public final class AetherLensItem extends Item implements Equipable {
         super(properties);
     }
 
-    /** Whether this creature is looking through a lens. */
+    /** Whether this creature is looking through a lens, or through an ascendant crown. */
     public static boolean isActive(LivingEntity viewer) {
         Item lens = NodeFeatureContent.LENS.get();
-        return viewer.getMainHandItem().is(lens) || viewer.getOffhandItem().is(lens) || viewer.getItemBySlot(EquipmentSlot.HEAD).is(lens);
+        return viewer.getMainHandItem().is(lens) || viewer.getOffhandItem().is(lens) || viewer.getItemBySlot(EquipmentSlot.HEAD).is(lens) || Power.SIGHT.isActive(viewer);
     }
 
     @Override

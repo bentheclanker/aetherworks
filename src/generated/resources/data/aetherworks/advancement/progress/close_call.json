@@ -1,0 +1,30 @@
+{
+  "parent": "aetherworks:progress/controlled_burn",
+  "criteria": {
+    "close_call": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.close_call.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:quench_charge"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.close_call"
+    }
+  },
+  "requirements": [
+    [
+      "close_call"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  },
+  "sends_telemetry_event": true
+}

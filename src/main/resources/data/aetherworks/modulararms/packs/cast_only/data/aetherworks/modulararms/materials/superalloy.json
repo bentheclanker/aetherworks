@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#A39A86",
+  "durability": 1800,
+  "attack": 4.6,
+  "handle_modifier": 1.25,
+  "extra_durability": 280,
+  "mining_speed": 9.0,
+  "harvest_tier": "netherite",
+  "ingredient": {
+    "tag": "c:ingots/superalloy"
+  },
+  "trait": "modulararms:superheat",
+  "icon": "aetherworks:superalloy_ingot",
+  "sort": 127,
+  "part_builder": false,
+  "stats": {
+    "enchantability": 12
+  }
+}

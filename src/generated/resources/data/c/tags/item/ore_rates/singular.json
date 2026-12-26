@@ -34,6 +34,9 @@
     "aetherworks:tarnished_murkite_ore",
     "aetherworks:tarnished_vexalite_ore",
     "aetherworks:tarnished_hollowite_ore",
-    "aetherworks:tarnished_dusksilver_ore"
+    "aetherworks:tarnished_dusksilver_ore",
+    "aetherworks:end_iridium_ore",
+    "aetherworks:end_empyrium_ore",
+    "aetherworks:end_nullite_ore"
   ]
 }

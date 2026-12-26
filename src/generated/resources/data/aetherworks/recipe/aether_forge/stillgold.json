@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 2.0,
+  "energy": 300,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:winterbreath"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "item": "aetherworks:leygold_ingot"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:empyrium_ingot"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:nullite_crystal"
+    }
+  ],
+  "machine": "aether_forge",
+  "outputs": [
+    {
+      "count": 3,
+      "id": "aetherworks:stillgold_ingot"
+    }
+  ],
+  "time": 3000
+}

@@ -42,7 +42,6 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
     public static final int ENERGY = 200_000, MIN_TRAYS = 3, MAX_TRAYS = 12;
     /** Crude oil for each fraction tray and aether for each tray of any kind, in a tick. */
     public static final int SPEED = 5, TRAY_ENERGY = 20;
-    private static final int BATCHES_PER_TICK = 4;
     /** A cracking tray splits this much residue of a batch into as much naphtha and diesel as given next. */
     public static final int CRACKED = 5, CRACKED_INTO = 2;
     /** More washing trays than this do nothing. */
@@ -207,7 +206,8 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
         rate = SPEED * fraction * speedFactor();
         int size = recipe.input().amount() * 1000;
         work += (int) Math.round(rate * 1000);
-        for (int done = 0; done < BATCHES_PER_TICK && work >= size && batch(level, recipe, false); done++) work -= size;
+        int most = (int) Math.ceil(rate * 1000 / size) + 1;
+        for (int done = 0; done < most && work >= size && batch(level, recipe, false); done++) work -= size;
         // Nothing is saved up while the tower is held back, or it would rush through several batches later.
         work = Math.min(work, size);
         useEssence(effect -> effect == Effect.FAST || effect == Effect.CLEAN && recipe.corruption() > 0);

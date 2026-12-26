@@ -37,6 +37,22 @@
     "#c:ingots/dusksilver",
     "#c:ingots/murksteel",
     "#c:ingots/chimesilver",
-    "#c:ingots/hallowbrass"
+    "#c:ingots/hallowbrass",
+    "#c:ingots/iridium",
+    "#c:ingots/osmium",
+    "#c:ingots/thorium",
+    "#c:ingots/zirconium",
+    "#c:ingots/lithium",
+    "#c:ingots/niobium",
+    "#c:ingots/superalloy",
+    "#c:ingots/niobium_tin",
+    "#c:ingots/tungsten_carbide",
+    "#c:ingots/empyrium",
+    "#c:ingots/heavy_aetherium",
+    "#c:ingots/spent_aetherium",
+    "#c:ingots/ascendium",
+    "#c:ingots/dawnsteel",
+    "#c:ingots/stillgold",
+    "#c:ingots/mirrorsteel"
   ]
 }

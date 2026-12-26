@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 120,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:aether_plasma"
+    },
+    {
+      "amount": 500,
+      "fluid": "aetherworks:helium"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 250,
+      "id": "aetherworks:coronium"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 400
+}

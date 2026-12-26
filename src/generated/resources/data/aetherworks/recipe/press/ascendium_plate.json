@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:plate_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:ascendium_ingot"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:ascendium_plate"
+    }
+  ],
+  "time": 80
+}

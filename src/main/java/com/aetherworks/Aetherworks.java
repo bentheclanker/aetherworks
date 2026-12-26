@@ -11,11 +11,15 @@ import com.aetherworks.corruption.CorruptionContent;
 import com.aetherworks.entity.EntityContent;
 import com.aetherworks.entity.tarnish.TarnishMobContent;
 import com.aetherworks.equipment.EquipmentContent;
+import com.aetherworks.equipment.ascendant.AscendantContent;
+import com.aetherworks.everwell.EverwellContent;
+import com.aetherworks.finale.FinaleContent;
 import com.aetherworks.guide.GuideContent;
 import com.aetherworks.multiblock.ForgeContent;
 import com.aetherworks.node.NodeFeatureContent;
 import com.aetherworks.oil.OilContent;
 import com.aetherworks.plant.PlantContent;
+import com.aetherworks.reactor.ReactorContent;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.ritual.RitualContent;
 import com.aetherworks.structure.StructureContent;
@@ -60,6 +64,10 @@ public final class Aetherworks {
         ChamberContent.register(modBus);
         TarnishContent.register(modBus);
         TarnishMobContent.register(modBus);
+        ReactorContent.register(modBus);
+        FinaleContent.register(modBus);
+        AscendantContent.register(modBus);
+        EverwellContent.register(modBus);
         ModularArmsHooks.register(modBus);
         ModContent.register(modBus);
     }

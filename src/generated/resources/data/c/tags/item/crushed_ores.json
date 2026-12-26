@@ -13,6 +13,8 @@
     "#c:crushed_ores/titanium",
     "#c:crushed_ores/tungsten",
     "#c:crushed_ores/murkite",
-    "#c:crushed_ores/dusksilver"
+    "#c:crushed_ores/dusksilver",
+    "#c:crushed_ores/iridium",
+    "#c:crushed_ores/empyrium"
   ]
 }

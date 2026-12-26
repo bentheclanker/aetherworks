@@ -1,0 +1,34 @@
+{
+  "parent": "aetherworks:progress/six_motes",
+  "criteria": {
+    "quintessence_mote": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:quintessence_mote"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.quintessence.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:quintessence_mote"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.quintessence"
+    }
+  },
+  "requirements": [
+    [
+      "quintessence_mote"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

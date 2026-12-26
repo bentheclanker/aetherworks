@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 100,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:coronium"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "minecraft:clock"
+    },
+    {
+      "count": 4,
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:lumen_mote"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:horalite_crystal"
+    }
+  ],
+  "time": 600
+}

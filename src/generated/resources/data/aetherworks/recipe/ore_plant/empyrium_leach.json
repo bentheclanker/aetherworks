@@ -1,0 +1,24 @@
+{
+  "type": "aetherworks:ore_plant",
+  "acid": {
+    "amount": 200,
+    "id": "aetherworks:alkahest"
+  },
+  "corruption": 0.05,
+  "energy": 14000,
+  "ingredient": [
+    {
+      "item": "aetherworks:raw_empyrium"
+    },
+    {
+      "tag": "c:ores/empyrium"
+    }
+  ],
+  "lubricant": 2,
+  "result": {
+    "count": 4,
+    "id": "aetherworks:empyrium_dust"
+  },
+  "stage": "leach",
+  "time": 800
+}

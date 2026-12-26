@@ -166,6 +166,27 @@ public final class EssenceTests {
         });
     }
 
+    /** Before 1.0 a shard lasted 1,200 ticks in a battery. One that is partly used keeps what it has left. */
+    @GameTest(template = "arena", timeoutTicks = 100)
+    public static void olderBatteriesKeepTheirShard(GameTestHelper helper) {
+        MachineBlockEntity battery = place(helper, POS, MachineType.BATTERY, 0);
+        shards(battery, Essence.UMBRA, 1);
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(battery.essenceUses() > 0 && battery.essenceUses() < EssenceBonus.uses(MachineType.BATTERY), "a new shard has " + battery.essenceUses() + " uses left");
+            var registries = helper.getLevel().registryAccess();
+            CompoundTag tag = battery.saveWithFullMetadata(registries);
+            tag.putInt("EssenceUses", 1000);
+            battery.loadWithComponents(tag, registries);
+            battery.energy.set(0);
+        });
+        helper.runAfterDelay(25, () -> {
+            int used = 1000 - battery.essenceUses();
+            helper.assertTrue(battery.essence() == Essence.UMBRA && used >= 19 && used <= 21, "uses left: " + battery.essenceUses());
+            helper.assertValueEqual(battery.energy.stored(), used * 60, "aether from the old shard");
+            helper.succeed();
+        });
+    }
+
     /** Machines from before the essence slot keep their items and gain the slot. */
     @GameTest(template = "arena")
     public static void olderMachinesGainTheSlot(GameTestHelper helper) {

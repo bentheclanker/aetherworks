@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.1,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "minecraft:water"
+    },
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:nitrogen"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "aetherworks:nitric_acid"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "tag": "c:nuggets/platinum"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 200
+}

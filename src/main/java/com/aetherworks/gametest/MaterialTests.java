@@ -1,12 +1,17 @@
 package com.aetherworks.gametest;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.equipment.ascendant.AscendantContent;
+import com.aetherworks.equipment.ascendant.EverfullRecipe;
+import com.aetherworks.fluid.Hazards;
 import com.aetherworks.fluid.ModFluids;
+import com.aetherworks.machine.EssenceBonus;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.Leaching;
 import com.aetherworks.material.MaterialKind;
 import com.aetherworks.material.PartItems;
+import com.aetherworks.node.Essence;
 import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.recipe.RitualRecipe;
 import com.aetherworks.registry.MaterialItems;
@@ -15,6 +20,7 @@ import com.aetherworks.registry.ModItems;
 import com.aetherworks.structure.Plant;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -101,6 +107,22 @@ public final class MaterialTests {
         helper.succeed();
     }
 
+    /** The End was there in 0.1, so only the look of its ores is new: they need diamond, and their metal its acid. */
+    @GameTest(template = "arena")
+    public static void oresOfTheEnd(GameTestHelper helper) {
+        for (AetherMaterial m : List.of(AetherMaterial.IRIDIUM, AetherMaterial.EMPYRIUM, AetherMaterial.NULLITE)) {
+            var ore = MaterialItems.block(m, Form.END_ORE).defaultBlockState();
+            helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(ore), "an iron pickaxe mines " + m);
+            helper.assertTrue(new ItemStack(Items.DIAMOND_PICKAXE).isCorrectToolForDrops(ore), "a diamond pickaxe cannot mine " + m);
+            helper.assertFalse(m.furnaceSmelts(), "a furnace smelts " + m);
+        }
+        helper.assertValueEqual(Leaching.of(AetherMaterial.IRIDIUM).acid(), AetherMaterial.NITRIC_ACID, "acid for iridium");
+        helper.assertValueEqual(Leaching.of(AetherMaterial.EMPYRIUM).acid(), AetherMaterial.ALKAHEST, "acid for empyrium");
+        helper.assertTrue(EssenceBonus.shard(new ItemStack(MaterialItems.item(AetherMaterial.QUINTESSENCE, Form.MOTE))) == null, "quintessence counts as an essence");
+        for (var item : List.of(PartItems.UNFINISHED_PLATE, PartItems.GODSPARK)) helper.assertTrue(new ItemStack(item.get()).has(DataComponents.FIRE_RESISTANT), item.getId() + " burns");
+        helper.succeed();
+    }
+
     @GameTest(template = "arena")
     public static void cokeAndPyrelithBurn(GameTestHelper helper) {
         Map.of(PartItems.COKE.get(), 3200, PartItems.COKE_BLOCK.asItem(), 28_800, MaterialItems.item(AetherMaterial.PYRELITH, Form.CRYSTAL), 2400)
@@ -156,7 +178,7 @@ public final class MaterialTests {
             helper.assertTrue(new ItemStack(item).is(form.itemTag(m)) && new ItemStack(item).is(form.parentItemTag()), form.id(m) + " lacks its tag");
         });
         PartItems.parts().forEach(part -> items.add(part.get()));
-        items.addAll(List.of(PartItems.COKE.get(), PartItems.COKE_BLOCK.asItem(), PartItems.WARD_UPGRADE.get()));
+        items.addAll(List.of(PartItems.COKE.get(), PartItems.COKE_BLOCK.asItem(), PartItems.WARD_UPGRADE.get(), PartItems.CHRONAL_UPGRADE.get()));
         for (var fluid : ModFluids.all()) {
             items.add(fluid.bucket().get());
             helper.assertTrue(fluid.source().get().is(Tags.Fluids.GASEOUS) == fluid.isGas(), fluid.id() + " is wrongly tagged as a gas or liquid");
@@ -170,10 +192,11 @@ public final class MaterialTests {
 
     // ---- Recipes ----
 
-    /** How often a material is used in a way that is no recipe: engine fuel, and the Node Engineering Chamber once it exists. */
+    /** How often a material is used in a way that is no recipe: engine fuel, a bucket on the ground, and inside a chamber or reactor once that exists. */
     private static int otherUses(AetherMaterial m) {
-        if (m == AetherMaterial.PHLOGISTON) return 1;
-        boolean inChamber = m.kind == MaterialKind.ESSENCE || m == AetherMaterial.STILLWATER || m == AetherMaterial.RADIANCE;
+        if (m == AetherMaterial.PHLOGISTON || m.kind.isFluid() && Hazards.cleanses(ModFluids.of(m).source().get())) return 1;
+        if (m == AetherMaterial.DEUTERIUM || m == AetherMaterial.WINTERBREATH) return Plant.AETHER_REACTOR.block().isPresent() ? 1 : 0;
+        boolean inChamber = Stream.of(Essence.values()).anyMatch(e -> AetherMaterial.of(e) == m) || m == AetherMaterial.STILLWATER || m == AetherMaterial.RADIANCE;
         return inChamber && Plant.NODE_CHAMBER.block().isPresent() ? 1 : 0;
     }
 
@@ -195,6 +218,10 @@ public final class MaterialTests {
             } else if (recipe instanceof RitualRecipe r) {
                 Stream.concat(Stream.of(r.center()), r.pedestals().stream()).forEach(i -> Stream.of(i.getItems()).forEach(s -> in.add(s.getItem())));
                 out.add(r.result().getItem());
+            } else if (recipe instanceof EverfullRecipe) {
+                in.add(MaterialItems.item(AetherMaterial.AXIOMITE, Form.CRYSTAL));
+                AscendantContent.armour().forEach(piece -> out.add(piece.get()));
+                out.addAll(List.of(AscendantContent.STAFF.get(), AscendantContent.TOOL.get()));
             } else if (!recipe.isSpecial()) {
                 recipe.getIngredients().forEach(i -> Stream.of(i.getItems()).forEach(s -> in.add(s.getItem())));
                 out.add(recipe.getResultItem(registries).getItem());
@@ -217,7 +244,7 @@ public final class MaterialTests {
         Set<String> wrong = new TreeSet<>();
         for (AetherMaterial m : AetherMaterial.values()) {
             Set<Item> family = family(m);
-            long uses = recipes.stream().filter(r -> m.kind.isFluid() ? r.fluidsIn.contains(ModFluids.of(m).source().get())
+            long uses = recipes.stream().filter(r -> m.kind.isFluid() ? r.fluidsIn.contains(ModFluids.of(m).source().get()) || r.itemsIn.contains(ModFluids.of(m).bucket().get())
                     : r.itemsIn.stream().anyMatch(family::contains) && (r.itemsOut.isEmpty() || !family.containsAll(r.itemsOut))).count() + otherUses(m);
             if (uses < 2) wrong.add(m.id + " (" + uses + ")");
         }

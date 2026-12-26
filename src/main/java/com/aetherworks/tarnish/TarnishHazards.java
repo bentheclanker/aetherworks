@@ -3,6 +3,7 @@ package com.aetherworks.tarnish;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.config.Knob;
 import com.aetherworks.equipment.GearSet;
+import com.aetherworks.equipment.ascendant.AscendantArmorItem;
 import com.aetherworks.ritual.RitualEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -143,9 +144,9 @@ public final class TarnishHazards {
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING, player.getBlockX(), player.getBlockZ()) > player.getEyeY();
     }
 
-    /** Any two pieces of voidsteel or murksteel. */
+    /** Any two pieces of voidsteel, murksteel or ascendant armour. */
     static boolean isArmoured(LivingEntity entity) {
-        int pieces = 0;
+        int pieces = AscendantArmorItem.worn(entity);
         for (ItemStack stack : entity.getArmorSlots()) if (GearSet.VOIDSTEEL.isArmor(stack) || GearSet.MURKSTEEL.isArmor(stack)) pieces++;
         return pieces >= PIECES;
     }

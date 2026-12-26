@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 60,
+  "inputs": [
+    {
+      "count": 3,
+      "item": "aetherworks:chimesilver_ingot"
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/osmium"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:mirrorsteel_ingot"
+    }
+  ],
+  "time": 160
+}

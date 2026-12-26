@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "cracked=false": {
+      "model": "aetherworks:block/crucible_inlay"
+    },
+    "cracked=true": {
+      "model": "aetherworks:block/crucible_inlay_cracked"
+    }
+  }
+}

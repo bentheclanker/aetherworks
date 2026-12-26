@@ -1,0 +1,34 @@
+{
+  "parent": "aetherworks:progress/far_ores",
+  "criteria": {
+    "ascendium_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:ascendium_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.ascendium.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:ascendium_ingot"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.ascendium"
+    }
+  },
+  "requirements": [
+    [
+      "ascendium_ingot"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

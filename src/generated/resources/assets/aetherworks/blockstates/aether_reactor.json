@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "alert=0,facing=east,lit=false": {
+      "model": "aetherworks:block/aether_reactor",
+      "y": 90
+    },
+    "alert=0,facing=east,lit=true": {
+      "model": "aetherworks:block/aether_reactor_on",
+      "y": 90
+    },
+    "alert=0,facing=north,lit=false": {
+      "model": "aetherworks:block/aether_reactor"
+    },
+    "alert=0,facing=north,lit=true": {
+      "model": "aetherworks:block/aether_reactor_on"
+    },
+    "alert=0,facing=south,lit=false": {
+      "model": "aetherworks:block/aether_reactor",
+      "y": 180
+    },
+    "alert=0,facing=south,lit=true": {
+      "model": "aetherworks:block/aether_reactor_on",
+      "y": 180
+    },
+    "alert=0,facing=west,lit=false": {
+      "model": "aetherworks:block/aether_reactor",
+      "y": 270
+    },
+    "alert=0,facing=west,lit=true": {
+      "model": "aetherworks:block/aether_reactor_on",
+      "y": 270
+    },
+    "alert=1,facing=east,lit=false": {
+      "model": "aetherworks:block/aether_reactor_warm",
+      "y": 90
+    },
+    "alert=1,facing=east,lit=true": {
+      "model": "aetherworks:block/aether_reactor_warm",
+      "y": 90
+    },
+    "alert=1,facing=north,lit=false": {
+      "model": "aetherworks:block/aether_reactor_warm"
+    },
+    "alert=1,facing=north,lit=true": {
+      "model": "aetherworks:block/aether_reactor_warm"
+    },
+    "alert=1,facing=south,lit=false": {
+      "model": "aetherworks:block/aether_reactor_warm",
+      "y": 180
+    },
+    "alert=1,facing=south,lit=true": {
+      "model": "aetherworks:block/aether_reactor_warm",
+      "y": 180
+    },
+    "alert=1,facing=west,lit=false": {
+      "model": "aetherworks:block/aether_reactor_warm",
+      "y": 270
+    },
+    "alert=1,facing=west,lit=true": {
+      "model": "aetherworks:block/aether_reactor_warm",
+      "y": 270
+    },
+    "alert=2,facing=east,lit=false": {
+      "model": "aetherworks:block/aether_reactor_alarm",
+      "y": 90
+    },
+    "alert=2,facing=east,lit=true": {
+      "model": "aetherworks:block/aether_reactor_alarm",
+      "y": 90
+    },
+    "alert=2,facing=north,lit=false": {
+      "model": "aetherworks:block/aether_reactor_alarm"
+    },
+    "alert=2,facing=north,lit=true": {
+      "model": "aetherworks:block/aether_reactor_alarm"
+    },
+    "alert=2,facing=south,lit=false": {
+      "model": "aetherworks:block/aether_reactor_alarm",
+      "y": 180
+    },
+    "alert=2,facing=south,lit=true": {
+      "model": "aetherworks:block/aether_reactor_alarm",
+      "y": 180
+    },
+    "alert=2,facing=west,lit=false": {
+      "model": "aetherworks:block/aether_reactor_alarm",
+      "y": 270
+    },
+    "alert=2,facing=west,lit=true": {
+      "model": "aetherworks:block/aether_reactor_alarm",
+      "y": 270
+    },
+    "alert=3,facing=east,lit=false": {
+      "model": "aetherworks:block/aether_reactor_critical",
+      "y": 90
+    },
+    "alert=3,facing=east,lit=true": {
+      "model": "aetherworks:block/aether_reactor_critical",
+      "y": 90
+    },
+    "alert=3,facing=north,lit=false": {
+      "model": "aetherworks:block/aether_reactor_critical"
+    },
+    "alert=3,facing=north,lit=true": {
+      "model": "aetherworks:block/aether_reactor_critical"
+    },
+    "alert=3,facing=south,lit=false": {
+      "model": "aetherworks:block/aether_reactor_critical",
+      "y": 180
+    },
+    "alert=3,facing=south,lit=true": {
+      "model": "aetherworks:block/aether_reactor_critical",
+      "y": 180
+    },
+    "alert=3,facing=west,lit=false": {
+      "model": "aetherworks:block/aether_reactor_critical",
+      "y": 270
+    },
+    "alert=3,facing=west,lit=true": {
+      "model": "aetherworks:block/aether_reactor_critical",
+      "y": 270
+    }
+  }
+}

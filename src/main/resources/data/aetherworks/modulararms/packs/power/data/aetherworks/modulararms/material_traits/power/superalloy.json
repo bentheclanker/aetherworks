@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:superalloy",
+  "traits": {
+    "energy": "modulararms_power:stable"
+  }
+}

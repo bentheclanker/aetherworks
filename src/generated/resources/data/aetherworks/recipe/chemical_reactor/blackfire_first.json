@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 4.0,
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:miasma"
+    },
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:phlogiston"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 250,
+      "id": "aetherworks:blackfire"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:nullite_crystal"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 400
+}

@@ -528,7 +528,7 @@ Metal in is never less than metal out. Crystals and motes do not count as metal.
 | solder | 0.3 | alloy_kiln | 4 tin, 1 bismuth, 1 indium | | 6 | 240, 40, 0 |
 | chimesilver | 0.3 | alloy_kiln | 3 dusksilver, 1 bismuth, 1 gale.mote | | 4 | 160, 40, 0.2 |
 | hallowbrass | 0.3 | alloy_kiln | 4 starbrass, 1 lumen.mote | | 4 | 160, 40, 0 |
-| murksteel | 0.3 | aether_forge | 2 murkite, 2 steel, 1 ember.mote | miasma 500 | 4 | 2400, 240, 5 |
+| murksteel | 0.3 | aether_forge | 2 murkite, 2 steel, 1 ember.mote | miasma 500 | 2 | 2400, 240, 5 |
 | superalloy | 1.0 | alloy_kiln | 6 nichrome, 1 niobium, 1 thorium | | 8 | 320, 60, 0 |
 | niobium_tin | 1.0 | alloy_kiln | 3 niobium, 1 tin | | 4 | 160, 60, 0 |
 | tungsten_carbide | 1.0 | alloy_kiln | 2 tungsten, 1 graphite.dust | | 2 | 80, 60, 0 |

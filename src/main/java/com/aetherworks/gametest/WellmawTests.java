@@ -77,7 +77,7 @@ public final class WellmawTests {
     // ---- Help ----
 
     /** As GameTestHelper.makeMockServerPlayerInLevel, but other mods may send this player their packets. It can take a lot. */
-    private static ServerPlayer player(GameTestHelper helper, ServerLevel level, Vec3 at) {
+    static ServerPlayer player(GameTestHelper helper, ServerLevel level, Vec3 at) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "well-tester"), false);
         ServerPlayer player = new ServerPlayer(level.getServer(), level.getServer().overworld(), cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -118,11 +118,11 @@ public final class WellmawTests {
         @Override public void testAddedForRerun(GameTestInfo info, GameTestInfo next, GameTestRunner runner) {}
     }
 
-    private static boolean isOnline(ServerPlayer player) {
+    static boolean isOnline(ServerPlayer player) {
         return player.server.getPlayerList().getPlayer(player.getUUID()) == player;
     }
 
-    private static void leave(ServerPlayer... players) {
+    static void leave(ServerPlayer... players) {
         for (ServerPlayer player : players) player.server.getPlayerList().remove(player);
     }
 

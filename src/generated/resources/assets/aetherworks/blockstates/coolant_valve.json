@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "mode=hot": {
+      "model": "aetherworks:block/coolant_valve_hot"
+    },
+    "mode=open": {
+      "model": "aetherworks:block/coolant_valve_open"
+    },
+    "mode=shut": {
+      "model": "aetherworks:block/coolant_valve_shut"
+    }
+  }
+}

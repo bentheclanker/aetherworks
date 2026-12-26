@@ -1,6 +1,7 @@
 package com.aetherworks.gametest;
 
 import net.minecraft.world.effect.MobEffects;
+import java.util.HashMap;
 import java.util.Map;
 import com.aetherworks.fluid.OilFluids;
 import com.aetherworks.fluid.Hazards;
@@ -247,9 +248,10 @@ public final class FluidTests {
     /** Every fluid that harms the land, with its corruption for a bucket. Whatever is not here is harmless and drains freely. */
     @GameTest(template = "arena")
     public static void hazardsMatchTheirTable(GameTestHelper helper) {
-        Map<ModFluids.Entry, Float> table = Map.of(ModFluids.SLUDGE, 40f, OilFluids.BLIGHT_OIL, 40f, ModFluids.of(AetherMaterial.SULFURIC_ACID), 10f,
+        Map<ModFluids.Entry, Float> table = new HashMap<>(Map.of(ModFluids.SLUDGE, 40f, OilFluids.BLIGHT_OIL, 40f, ModFluids.of(AetherMaterial.SULFURIC_ACID), 10f,
                 ModFluids.of(AetherMaterial.AQUA_AETHERIS), 10f, OilFluids.RESIDUE, 10f, OilFluids.CRUDE_OIL, 5f,
-                ModFluids.of(AetherMaterial.ICHOR), 40f, ModFluids.of(AetherMaterial.MIASMA), 20f, ModFluids.of(AetherMaterial.HYDROCHLORIC_ACID), 10f);
+                ModFluids.of(AetherMaterial.ICHOR), 40f, ModFluids.of(AetherMaterial.MIASMA), 20f, ModFluids.of(AetherMaterial.HYDROCHLORIC_ACID), 10f));
+        table.putAll(Map.of(ModFluids.of(AetherMaterial.NITRIC_ACID), 10f, ModFluids.of(AetherMaterial.ALKAHEST), 20f, ModFluids.of(AetherMaterial.BLACKFIRE), 60f));
         BlockPos pos = new BlockPos(4, 2, 4);
         helper.setBlock(pos, ModBlocks.DRAIN.get());
         IFluidHandler drain = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(pos), Direction.UP);

@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 60,
+  "inputs": [
+    {
+      "count": 2,
+      "tag": "c:ingots/tungsten"
+    },
+    {
+      "count": 1,
+      "tag": "c:dusts/graphite"
+    }
+  ],
+  "machine": "alloy_kiln",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:tungsten_carbide_ingot"
+    }
+  ],
+  "time": 80
+}

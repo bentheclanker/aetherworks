@@ -10,6 +10,8 @@
     "#c:wires/platinum",
     "#c:wires/solder",
     "#c:wires/dusksilver",
-    "#c:wires/chimesilver"
+    "#c:wires/chimesilver",
+    "#c:wires/niobium_tin",
+    "#c:wires/stillgold"
   ]
 }

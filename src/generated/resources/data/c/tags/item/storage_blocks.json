@@ -25,6 +25,9 @@
     "#c:storage_blocks/vexalite",
     "#c:storage_blocks/hollowite",
     "#c:storage_blocks/dusksilver",
+    "#c:storage_blocks/iridium",
+    "#c:storage_blocks/empyrium",
+    "#c:storage_blocks/nullite",
     "#c:storage_blocks/coal_coke"
   ]
 }

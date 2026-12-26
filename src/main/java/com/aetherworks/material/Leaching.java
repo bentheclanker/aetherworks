@@ -27,11 +27,13 @@ public record Leaching(AetherMaterial ore, AetherMaterial acid, List<Byproduct> 
             of(TIN, SULFURIC_ACID, new Byproduct(TANTALUM, 2)),
             of(ALUMINUM, SULFURIC_ACID, new Byproduct(GALLIUM, 2)),
             of(SILVER, SULFURIC_ACID),
-            of(TITANIUM, SULFURIC_ACID),
-            of(TUNGSTEN, SULFURIC_ACID),
+            of(TITANIUM, SULFURIC_ACID, new Byproduct(ZIRCONIUM, 4)),
+            of(TUNGSTEN, SULFURIC_ACID, new Byproduct(NIOBIUM, 2)),
             of(AETHERIUM, AQUA_AETHERIS),
             of(MURKITE, AQUA_AETHERIS),
-            of(DUSKSILVER, AQUA_AETHERIS));
+            of(DUSKSILVER, AQUA_AETHERIS),
+            of(IRIDIUM, NITRIC_ACID, new Byproduct(OSMIUM, 4)),
+            of(EMPYRIUM, ALKAHEST));
 
     private static Leaching of(AetherMaterial ore, AetherMaterial acid, Byproduct... byproducts) {
         return new Leaching(ore, acid, List.of(byproducts));

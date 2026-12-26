@@ -50,6 +50,9 @@ final class ChemistryData implements FeatureData {
         kiln(out);
         infusing(out);
         rareInfusing(out);
+        farReactions(out);
+        aetherReactions(out);
+        farInfusing(out);
     }
 
     private static FluidStack fluid(AetherMaterial m, int amount) {
@@ -72,7 +75,8 @@ final class ChemistryData implements FeatureData {
             for (var byproduct : l.byproducts()) job.output(stuff(byproduct.metal(), NUGGET), byproduct.nuggets());
             job.save(out, l.ore().id);
         }
-        job(MachineType.LEACHING_VAT, 320, 40).corruption(0.2f).input(in(MONAZITE, DUST), 4).fluid(fluid(HYDROCHLORIC_ACID, 400)).output(stuff(NEODYMIUM, NUGGET), 4).save(out, "monazite");
+        job(MachineType.LEACHING_VAT, 320, 40).corruption(0.2f).input(in(MONAZITE, DUST), 4).fluid(fluid(HYDROCHLORIC_ACID, 400)).output(stuff(NEODYMIUM, NUGGET), 4)
+                .output(stuff(THORIUM, NUGGET), 2).save(out, "monazite");
         job(MachineType.LEACHING_VAT, 320, 60).corruption(1).input(in(HOLLOWITE, CRYSTAL), 2).fluid(fluid(AQUA_AETHERIS, 500)).output(fluid(ICHOR, 1000)).save(out, "ichor");
     }
 
@@ -86,7 +90,12 @@ final class ChemistryData implements FeatureData {
                 .output(stuff(CAUSTIC_SODA, DUST), 2).output(stuff(MAGNESIUM, NUGGET), 2).output(fluid(HYDROGEN, 500)).output(fluid(CHLORINE, 500)).save(out, "brine");
         job(MachineType.ELECTROLYSER, 200, 40).corruption(0.5f).catalyst(stuff(SILVER, WIRE)).fluid(fluid(ICHOR, 500)).output(fluid(MIASMA, 500)).save(out, "ichor");
 
-        job(MachineType.CENTRIFUGE, 100, 30).fluid(OilFluids.BRINE.stack(2000)).output(stuff(SALT, DUST), 3).output(stuff(MAGNESIUM, NUGGET), 1).save(out, "brine");
+        // Heavy water is rare, so it takes four buckets. Platinum tells it from the light kind.
+        job(MachineType.ELECTROLYSER, 800, 60).catalyst(stuff(PLATINUM, PLATE)).fluid(water(4000)).output(fluid(DEUTERIUM, 100)).output(fluid(OXYGEN, 2000)).save(out, "deuterium");
+
+        job(MachineType.CENTRIFUGE, 100, 30).fluid(OilFluids.BRINE.stack(2000)).output(stuff(SALT, DUST), 3).output(stuff(MAGNESIUM, NUGGET), 1)
+                .output(stuff(LITHIUM, NUGGET), 1).save(out, "brine");
+        job(MachineType.CENTRIFUGE, 200, 40).fluid(OilFluids.PETROLEUM_GAS.stack(2000)).output(fluid(HELIUM, 50)).save(out, "helium");
         job(MachineType.CENTRIFUGE, 200, 20).fluid(water(1000)).output(stuff(SALT, DUST), 1).save(out, "sea_salt");
         job(MachineType.CENTRIFUGE, 200, 40).corruption(1).fluid(OilFluids.BLIGHT_OIL.stack(1000)).output(ModItems.essenceShard(Essence.UMBRA), 1)
                 .output(OilFluids.CRUDE_OIL.stack(800)).save(out, "blight_oil");
@@ -142,6 +151,29 @@ final class ChemistryData implements FeatureData {
         reactor(200, 40, 0.5f).input(Ingredient.of(Items.SOUL_SAND), 1).fluid(water(100)).fluid(ModFluids.SLUDGE.stack(1000)).output(fluid(MIASMA, 250)).save(out, "miasma");
     }
 
+    /** The ordinary chemistry of 1.0. */
+    private static void farReactions(RecipeOutput out) {
+        reactor(200, 60, 0.1f).input(in(PLATINUM, NUGGET), 1).fluid(water(1000)).fluid(fluid(NITROGEN, 1000)).output(fluid(NITRIC_ACID, 1000)).save(out, "nitric_acid");
+        reactor(200, 40, 0).input(Ingredient.of(Items.MUD), 4).fluid(water(250)).fluid(fluid(SULFURIC_ACID, 250)).output(stuff(LITHIUM, NUGGET), 2).save(out, "lithium");
+        reactor(200, 40, 0).input(Ingredient.of(Items.CALCITE), 4).fluid(water(500)).fluid(fluid(SULFURIC_ACID, 250)).output(stuff(BORON, DUST), 1).save(out, "boron");
+        reactor(200, 40, 0).input(Ingredient.of(Items.END_STONE), 4).fluid(water(100)).output(Items.SAND, 4).output(fluid(HELIUM, 200)).save(out, "helium");
+        reactor(200, 60, 0.1f).input(in(POLYETHYLENE, SHEET), 2).fluid(fluid(ETHYLENE, 1000)).fluid(fluid(NITRIC_ACID, 250)).output(stuff(POLYIMIDE, SHEET), 2).save(out, "polyimide");
+    }
+
+    /** The magical chemistry of 1.0. */
+    private static void aetherReactions(RecipeOutput out) {
+        // Eclipsite needs blackfire and the reactor needs eclipsite, so the first blackfire must not need a reactor.
+        reactor(400, 80, 4).input(in(NULLITE, CRYSTAL), 1).fluid(fluid(MIASMA, 1000)).fluid(fluid(PHLOGISTON, 1000)).output(fluid(BLACKFIRE, 250)).save(out, "blackfire_first");
+        reactor(200, 80, 2).input(in(SPENT_AETHERIUM, INGOT), 1).fluid(fluid(MIASMA, 500)).fluid(fluid(PHLOGISTON, 500)).output(fluid(BLACKFIRE, 1000)).save(out, "blackfire");
+        reactor(400, 80, 1).input(in(NULLITE, CRYSTAL), 2).input(in(DAWNGLASS, CRYSTAL), 2).fluid(fluid(BLACKFIRE, 250)).output(stuff(ECLIPSITE, CRYSTAL), 2).save(out, "eclipsite");
+        reactor(400, 100, 1).input(in(HOLLOWITE, CRYSTAL), 1).fluid(fluid(ICHOR, 500)).fluid(fluid(NITRIC_ACID, 500)).output(fluid(ALKAHEST, 500)).save(out, "alkahest");
+        // Only a quarter comes back, so fuel never pays for itself.
+        reactor(600, 120, 2).input(in(SPENT_AETHERIUM, INGOT), 4).fluid(fluid(ALKAHEST, 500)).output(stuff(HEAVY_AETHERIUM, INGOT), 1).save(out, "heavy_aetherium_recovered");
+        reactor(400, 100, 0).input(in(QUINTESSENCE, MOTE), 1).input(in(AETHER_SALT, DUST), 4).fluid(fluid(STILLWATER, 1000)).output(fluid(PANACEA, 1000)).save(out, "panacea");
+        reactor(200, 80, 0).fluid(fluid(STILLWATER, 500)).fluid(fluid(HELIUM, 500)).output(fluid(WINTERBREATH, 1000)).save(out, "winterbreath");
+        reactor(400, 120, 0).fluid(fluid(AETHER_PLASMA, 500)).fluid(fluid(HELIUM, 500)).output(fluid(CORONIUM, 250)).save(out, "coronium");
+    }
+
     private static Job reactor(int time, int energy, float corruption) {
         return job(MachineType.CHEMICAL_REACTOR, time, energy).corruption(corruption);
     }
@@ -151,6 +183,7 @@ final class ChemistryData implements FeatureData {
         job(MachineType.ALLOY_KILN, 160, 20).input(in(SULFUR, DUST), 1).input(Ingredient.of(Items.SLIME_BALL), 4).output(stuff(RUBBER, SHEET), 2).save(out, "rubber_from_slime");
         job(MachineType.ALLOY_KILN, 200, 30).input(Ingredient.of(Tags.Items.GEMS_QUARTZ), 2).input(Ingredient.of(ItemTags.COALS), 1).output(stuff(SILICON, CRYSTAL), 2).save(out, "silicon");
         job(MachineType.ALLOY_KILN, 100, 20).input(Ingredient.of(ItemTags.COALS), 2).output(PartItems.COKE, 1).save(out, "coke");
+        job(MachineType.ALLOY_KILN, 300, 80).input(in(SILICON, CRYSTAL), 1).input(in(GRAPHITE, DUST), 1).output(stuff(SILICON_CARBIDE, CRYSTAL), 1).save(out, "silicon_carbide");
     }
 
     private static void infusing(RecipeOutput out) {
@@ -186,6 +219,22 @@ final class ChemistryData implements FeatureData {
                 .output(PartItems.DATA_MATRIX, 1).save(out, "data_matrix");
     }
 
+    private static void farInfusing(RecipeOutput out) {
+        job(MachineType.INFUSER, 400, 80).corruption(0.5f).input(in(AETHERWEAVE, FIBER), 4).input(in(POLYIMIDE, SHEET), 2).input(in(EMPYRIUM, INGOT), 1)
+                .fluid(ModFluids.LIQUID_AETHER.stack(500)).output(stuff(STARWEAVE, FIBER), 4).save(out, "starweave");
+        job(MachineType.INFUSER, 400, 100).corruption(0.5f).input(in(ZEPHYRITE, CRYSTAL), 4).input(in(NULLITE, CRYSTAL), 1).input(in(GALE, MOTE), 1)
+                .fluid(fluid(RADIANCE, 500)).output(stuff(SOARSTONE, CRYSTAL), 2).save(out, "soarstone");
+        job(MachineType.INFUSER, 600, 100).corruption(0.5f).input(Ingredient.of(Items.CLOCK), 1).input(Ingredient.of(Items.AMETHYST_SHARD), 4).input(in(LUMEN, MOTE), 1)
+                .fluid(fluid(CORONIUM, 250)).output(stuff(HORALITE, CRYSTAL), 2).save(out, "horalite");
+        job(MachineType.INFUSER, 400, 100).input(in(NIOBIUM_TIN, WIRE), 8).input(in(POLYIMIDE, SHEET), 2).input(in(MIRRORSTEEL, PLATE), 1)
+                .fluid(fluid(WINTERBREATH, 500)).output(PartItems.SUPERCONDUCTING_COIL, 2).save(out, "superconducting_coil");
+        job(MachineType.INFUSER, 400, 100).corruption(0.5f).input(in(HORALITE, CRYSTAL), 1).input(Ingredient.of(ModItems.SPEED_UPGRADE), 2).input(in(STILLGOLD, WIRE), 2)
+                .fluid(ModFluids.LIQUID_AETHER.stack(1000)).output(PartItems.CHRONAL_UPGRADE, 1).save(out, "chronal_upgrade");
+        job(MachineType.INFUSER, 400, 80).input(Ingredient.of(Items.GOLDEN_APPLE), 1).fluid(fluid(PANACEA, 1000)).output(Items.ENCHANTED_GOLDEN_APPLE, 1).save(out, "enchanted_golden_apple");
+        job(MachineType.INFUSER, 600, 100).corruption(0.5f).input(Ingredient.of(Items.PHANTOM_MEMBRANE), 2).input(in(STARWEAVE, FIBER), 2).input(in(SOARSTONE, CRYSTAL), 1)
+                .fluid(ModFluids.LIQUID_AETHER.stack(1000)).output(Items.ELYTRA, 1).save(out, "elytra");
+    }
+
     /** For worlds whose explored land has none of this crystal. */
     private static void grow(RecipeOutput out, AetherMaterial crystal, Essence essence) {
         infusion(100).corruption(0.2f).input(Ingredient.of(Items.AMETHYST_SHARD), 4).input(shard(essence), 1).output(stuff(crystal, CRYSTAL), 2).save(out, crystal.id);
@@ -200,8 +249,11 @@ final class ChemistryData implements FeatureData {
         var byproduct = item(save, acid, "byproduct", stuff(CHROMIUM, NUGGET), AdvancementType.TASK);
         var stainless = item(save, byproduct, "stainless", stuff(STAINLESS_STEEL, INGOT), AdvancementType.TASK);
         item(save, byproduct, "rare_earth", stuff(NEODYMIUM, NUGGET), AdvancementType.TASK);
-        all(save, reactor, "six_motes", stuff(LUMEN, MOTE), AdvancementType.GOAL, 50, Stream.of(Essence.values()).map(e -> stuff(AetherMaterial.of(e), MOTE)).toArray(Item[]::new));
-        item(save, stainless, "titanium", stuff(TITANIUM, INGOT), AdvancementType.GOAL);
+        var motes = all(save, reactor, "six_motes", stuff(LUMEN, MOTE), AdvancementType.GOAL, 50, Stream.of(Essence.values()).map(e -> stuff(AetherMaterial.of(e), MOTE)).toArray(Item[]::new));
+        var titanium = item(save, stainless, "titanium", stuff(TITANIUM, INGOT), AdvancementType.GOAL);
+        var far = any(save, titanium, "far_ores", stuff(EMPYRIUM, RAW), AdvancementType.TASK, stuff(IRIDIUM, RAW), stuff(EMPYRIUM, RAW), stuff(NULLITE, CRYSTAL));
+        item(save, far, "ascendium", stuff(ASCENDIUM, INGOT), AdvancementType.CHALLENGE);
+        item(save, motes, "quintessence", stuff(QUINTESSENCE, MOTE), AdvancementType.GOAL);
         // The refinery and what leads to it belong to other packages.
         item(save, step("refinery"), "plastic", stuff(POLYETHYLENE, SHEET), AdvancementType.TASK);
         var engine = item(save, step("refinery"), "engine", machine(MachineType.FUEL_ENGINE), AdvancementType.TASK);
@@ -219,6 +271,9 @@ final class ChemistryData implements FeatureData {
         advancement(add, "six_motes", "Six in Hand", "Make a mote of every essence");
         advancement(add, "stainless", "Spotless", "Make stainless steel");
         advancement(add, "titanium", "Light and Strong", "Make titanium, which no furnace can");
+        advancement(add, "far_ores", "Beyond the Dragon", "Mine iridium, empyrium or nullite in the outer islands of the End");
+        advancement(add, "quintessence", "The Fifth Element", "Bind a mote of every essence into quintessence");
+        advancement(add, "ascendium", "Ascendant", "Make ascendium, which needs plasma from an Aether Reactor");
         advancement(add, "plastic", "Noble Plastic", "Make polyethylene from oil");
         advancement(add, "engine", "Internal Combustion", "Build a Fuel Engine");
         advancement(add, "phlogiston", "Fire Without Smoke", "Fill a canister with phlogiston, the cleanest fuel");
@@ -283,8 +338,29 @@ final class ChemistryData implements FeatureData {
         t.accept("murkite", "No furnace can melt murkite dust, but the Alloy Kiln can. The Aether Forge makes murksteel from it, with miasma.");
         t.accept("nodeglass", "Radiance is light held in argon. It turns dawnglass and a little hollowite into nodeglass.");
 
+        t.accept("far", "Ores of the End");
+        t.accept("far_text", "Iridium, empyrium and nullite lie in the outer islands of the End, and only in land that nobody has visited before. Neither metal melts in a furnace. Turn the ore into dust with the slurry machines or acid, then sinter it in the Alloy Kiln.");
+        t.accept("nitric", "Nitric acid dissolves crushed iridium and leaves osmium behind. It uses up a little platinum.");
+        t.accept("alkahest", "Empyrium gives in to nothing but alkahest, which is made from hollowite and ichor. Until you have it, crush the ore and send it through the slurry machines like any other.");
+        t.accept("light", "Light and rare");
+        t.accept("light_text", "End stone holds helium, and so does petroleum gas. A platinum plate in the Electrolyser finds a little deuterium in a lot of water.");
+        t.accept("mud", "Sulphuric acid gets lithium out of mud and boron out of calcite. Lithium makes more storage cells and duralumin, and boron makes more magnets.");
+        t.accept("strong", "Hard and cold");
+        t.accept("strong_text", "Superalloy and tungsten carbide are hard enough to work inside a reactor, and polyimide stays supple in any cold. Carbide also makes several drill heads at once.");
+        t.accept("winter", "Winterbreath is the coldest of all liquids. In it, wire of niobium and tin carries power without loss.");
+        t.accept("dark", "Towards the reactor");
+        t.accept("dark_text", "Eclipsite stops what would leak out of a reactor. It needs blackfire, and the first of that comes from nullite. It is wasteful and corrupts the land, but you need only a little.");
+        t.accept("dawnsteel", "Dawnsteel holds the heat, and heavy aetherium is the fuel. Both come from the Aether Forge.");
+        t.accept("after", "What a reactor gives");
+        t.accept("plasma", "A working Aether Reactor gives this gas. No other machine can make it.");
+        t.accept("spent", "What is left of a fuel cell. It makes far more blackfire than nullite does, and alkahest turns some of it back into fuel.");
+        t.accept("after_text", "Plasma goes into ascendium, the best metal there is, and into coronium. Coronium stops time in a clock, which makes horalite.");
+        t.accept("stillgold", "Stillgold and starweave need no plasma, but most of what they are for does.");
+        t.accept("quintessence", "Six in one");
+        t.accept("quintessence_text", "The altar binds a mote of every essence into quintessence. Panacea, made from it, cures the land: use a bucket of it on the ground.");
+        t.accept("axiomite", "With coronium, nullite and a Godspark, the Aether Forge makes axiomite from it. No material is harder to come by.");
         t.accept("useful", "Also useful");
-        t.accept("useful_text", "Fertiliser, paper, silicon from sand, glowstone, diamonds from graphite, and aluminium for those who live far from any ore.");
+        t.accept("useful_text", "Fertiliser, paper, silicon from sand, glowstone, diamonds from graphite, and aluminium for those who live far from any ore. Much later also golden apples and elytra.");
 
         t.accept("engine", "Fuel Engine");
         t.accept("engine_text", "The Fuel Engine burns liquid and gas fuels, listed here from the richest. It stops while it is full, so no fuel is lost.");

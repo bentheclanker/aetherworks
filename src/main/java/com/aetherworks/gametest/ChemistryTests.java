@@ -42,6 +42,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -442,7 +443,9 @@ public final class ChemistryTests {
         Progress progress = reach(helper, r -> true);
         Set<AetherMaterial> missing = EnumSet.noneOf(AetherMaterial.class);
         for (AetherMaterial m : AetherMaterial.values()) if (!m.isFirstVersion() && !reached(progress, m)) missing.add(m);
-        helper.assertValueEqual(missing, EnumSet.of(ETHYLENE, POLYETHYLENE, GLOAM_RESIN, POLYVINYL, EPOXY, AETHERWEAVE), "materials that need oil");
+        // The last six need a reactor, and so parts made of plastic.
+        helper.assertValueEqual(missing, EnumSet.of(ETHYLENE, POLYETHYLENE, GLOAM_RESIN, POLYVINYL, EPOXY, AETHERWEAVE, POLYIMIDE, STARWEAVE,
+                AETHER_PLASMA, SPENT_AETHERIUM, ASCENDIUM, CORONIUM, HORALITE, AXIOMITE), "materials that need oil");
 
         Set<String> gone = new TreeSet<>(), early = new TreeSet<>();
         MaterialItems.forEachItem((m, form) -> {
@@ -463,10 +466,13 @@ public final class ChemistryTests {
     /** Takes one machine away at a time. What it is meant to unlock must then be out of reach. */
     @GameTest(template = "arena", timeoutTicks = 200)
     public static void everyChemicalMachineIsNeeded(GameTestHelper helper) {
-        checkWithout(helper, MachineType.ELECTROLYSER, TITANIUM, TUNGSTEN, HUSHSTEEL, DURALUMIN, HYDROGEN, CHLORINE, PHLOGISTON);
+        checkWithout(helper, MachineType.ELECTROLYSER, TITANIUM, TUNGSTEN, HUSHSTEEL, MAGNESIUM, HYDROGEN, CHLORINE, PHLOGISTON, DEUTERIUM, HEAVY_AETHERIUM, BLACKFIRE);
+        // Lithium from mud is a second way to duralumin since 1.0. The first one still needs the magnesium.
+        Progress noLithium = reach(helper, r -> !r.id().getPath().equals("alloy_kiln/duralumin_lithium") && !(r.value() instanceof MachineRecipe job && job.machine().equals(MachineType.ELECTROLYSER.id)));
+        helper.assertFalse(noLithium.items.contains(item(DURALUMIN, INGOT)), "duralumin needs neither the Electrolyser nor lithium");
         checkWithout(helper, MachineType.CHEMICAL_REACTOR, TUNGSTEN, HUSHSTEEL, SULFURIC_ACID, STAINLESS_STEEL, NICHROME, PHLOGISTON, AQUA_AETHERIS);
-        checkWithout(helper, MachineType.LEACHING_VAT, CHROMIUM, MANGANESE, STAINLESS_STEEL, NICHROME, COBALT, PLATINUM, SOLDER, NEODYMIUM, ICHOR);
-        checkWithout(helper, MachineType.AIR_SEPARATOR, NITROGEN, RESONANT_SILICON, GALLIUM_NITRIDE, GRAPHITE, ARGON, NODEGLASS);
+        checkWithout(helper, MachineType.LEACHING_VAT, CHROMIUM, MANGANESE, STAINLESS_STEEL, NICHROME, COBALT, PLATINUM, SOLDER, NEODYMIUM, ICHOR, OSMIUM, THORIUM, ZIRCONIUM, NIOBIUM);
+        checkWithout(helper, MachineType.AIR_SEPARATOR, NITROGEN, RESONANT_SILICON, GALLIUM_NITRIDE, GRAPHITE, ARGON, NODEGLASS, NITRIC_ACID, OSMIUM, ALKAHEST);
         helper.succeed();
     }
 
@@ -475,6 +481,79 @@ public final class ChemistryTests {
         Progress progress = reach(helper, r -> !(r.value() instanceof MachineRecipe job && job.machine().equals(type.id)));
         for (AetherMaterial m : blocked)
             helper.assertFalse(m.has(INGOT) ? progress.items.contains(item(m, INGOT)) : reached(progress, m), m + " can be made without the " + type.displayName);
+    }
+
+    /** Stands for the Aether Reactor, so that the order below does not depend on how it is built: all that its blocks and its fuel are made of. */
+    private static void reactor(Progress progress) {
+        List<ItemLike> parts = List.of(PartItems.FUEL_CELL, PartItems.CONTROL_ROD, PartItems.SUPERCONDUCTING_COIL, PartItems.LOGIC_CORE, PartItems.DISPLAY_PANEL, PartItems.RESONANT_CIRCUIT,
+                StructureContent.AETHERGLASS, item(DAWNSTEEL, PLATE), item(SUPERALLOY, PLATE), item(ECLIPSITE, CRYSTAL), item(MIRRORSTEEL, PLATE), item(NIOBIUM_TIN, WIRE));
+        if (!parts.stream().allMatch(progress::has)) return;
+        progress.fluids.add(ModFluids.of(AETHER_PLASMA).source().get());
+        progress.items.add(item(SPENT_AETHERIUM, INGOT));
+    }
+
+    /** Stands for the last boss: its key, and the offerings that open the way. */
+    private static void unfinished(Progress progress) {
+        List<ItemLike> needed = List.of(ModFluids.of(BLACKFIRE).bucket(), ModItems.HOLLOW_CORE, item(MIRRORSTEEL, PLATE), item(QUINTESSENCE, MOTE), item(ASCENDIUM, PLATE), item(ECLIPSITE, CRYSTAL),
+                item(MURKSTEEL, PLATE));
+        if (needed.stream().allMatch(progress::has)) progress.items.addAll(List.of(PartItems.GODSPARK.get(), PartItems.UNFINISHED_PLATE.get()));
+    }
+
+    private static void checkMissing(GameTestHelper helper, String when, Predicate<AetherMaterial> mined, Predicate<RecipeHolder<?>> recipes, List<ProgressRule> more, Set<AetherMaterial> materials, Set<Item> parts) {
+        List<ProgressRule> rules = new ArrayList<>(List.of(new OilProgress(), new PlantProgress(), new TarnishProgress(), new WellmawProgress()));
+        rules.addAll(more);
+        Progress progress = new Progress(rules);
+        Stream.of(AetherMaterial.values()).filter(AetherMaterial::hasOreBlock).filter(mined).forEach(m -> progress.items.add(item(m, m.oreDrop())));
+        progress.fluids.addAll(List.of(Fluids.WATER, Fluids.LAVA));
+        var level = helper.getLevel();
+        List<RecipeHolder<?>> allowed = level.getRecipeManager().getRecipes().stream().filter(recipes).toList();
+        while (progress.step(allowed, level.registryAccess())) {}
+        Set<AetherMaterial> missing = EnumSet.noneOf(AetherMaterial.class);
+        // All forms, as an ore without its metal would not help.
+        for (AetherMaterial m : AetherMaterial.values())
+            if (m.kind.isFluid() ? !reached(progress, m) : Stream.of(Form.values()).anyMatch(f -> !f.isOreBlock() && m.has(f) && !progress.has(item(m, f)))) missing.add(m);
+        helper.assertValueEqual(missing, materials, "materials out of reach " + when);
+        Set<Item> missingParts = new HashSet<>();
+        Stream.concat(PartItems.parts().stream(), Stream.of(PartItems.CHRONAL_UPGRADE)).forEach(part -> {
+            if (!progress.has(part)) missingParts.add(part.get());
+        });
+        helper.assertValueEqual(missingParts, parts, "parts out of reach " + when);
+    }
+
+    /** The End, then the reactor, then the last boss: each step opens exactly what it should, and nothing needs what comes after it. */
+    @GameTest(template = "arena", timeoutTicks = 400)
+    public static void ascendanceHasItsOrder(GameTestHelper helper) {
+        ProgressRule reactor = ChemistryTests::reactor, boss = ChemistryTests::unfinished;
+        Set<AetherMaterial> last = EnumSet.of(AXIOMITE), plasma = EnumSet.of(AETHER_PLASMA, SPENT_AETHERIUM, ASCENDIUM, CORONIUM, HORALITE, AXIOMITE), end = EnumSet.copyOf(plasma);
+        end.addAll(EnumSet.of(IRIDIUM, OSMIUM, EMPYRIUM, NULLITE, QUINTESSENCE, PANACEA, STARWEAVE, STILLGOLD, SOARSTONE, ECLIPSITE, MIRRORSTEEL, BLACKFIRE));
+        Set<Item> late = Set.of(PartItems.ASCENDANT_CORE.get(), PartItems.CHRONAL_UPGRADE.get());
+        checkMissing(helper, "without the End", m -> !m.has(END_ORE), r -> true, List.of(reactor, boss), end,
+                Set.of(PartItems.ASCENDANT_CORE.get(), PartItems.CHRONAL_UPGRADE.get(), PartItems.CONTROL_ROD.get(), PartItems.SUPERCONDUCTING_COIL.get(), PartItems.FLIGHT_CORE.get()));
+        checkMissing(helper, "without a reactor", m -> true, r -> true, List.of(boss), plasma, late);
+        checkMissing(helper, "before the last boss", m -> true, r -> true, List.of(reactor), last, Set.of());
+        checkMissing(helper, "in the end", m -> true, r -> true, List.of(reactor, boss), Set.of(), Set.of());
+
+        // Without the first blackfire from nullite, reactor and eclipsite would wait for each other.
+        Set<AetherMaterial> circle = EnumSet.copyOf(plasma);
+        circle.addAll(EnumSet.of(BLACKFIRE, ECLIPSITE));
+        checkMissing(helper, "without the first blackfire", m -> true, r -> !r.id().getPath().equals("chemical_reactor/blackfire_first"), List.of(reactor, boss), circle,
+                Set.of(PartItems.ASCENDANT_CORE.get(), PartItems.CHRONAL_UPGRADE.get(), PartItems.CONTROL_ROD.get()));
+        helper.succeed();
+    }
+
+    /** What nine fuel cells leave must not make nine new ones, with or without essences. */
+    @GameTest(template = "arena")
+    public static void spentFuelNeverPaysForItself(GameTestHelper helper) {
+        for (var holder : jobs(helper)) {
+            MachineRecipe r = holder.value();
+            int spent = r.inputs().stream().filter(i -> i.ingredient().test(new ItemStack(item(SPENT_AETHERIUM, INGOT)))).mapToInt(i -> i.count()).sum();
+            int fresh = r.outputs().stream().filter(o -> o.is(item(HEAVY_AETHERIUM, INGOT))).mapToInt(ItemStack::getCount).sum();
+            if (spent > 0) helper.assertTrue(fresh * 4 <= spent, holder.id() + " turns " + spent + " spent aetherium into " + fresh + " heavy aetherium");
+        }
+        // A cell takes as much heavy aetherium as it leaves spent, so nothing may give a cell for less.
+        var cell = helper.getLevel().getRecipeManager().byKey(Aetherworks.id("fuel_cell")).orElseThrow().value();
+        helper.assertValueEqual(cell.getIngredients().stream().filter(i -> i.test(new ItemStack(item(HEAVY_AETHERIUM, ROD)))).count(), 4L, "rods in a fuel cell");
+        helper.succeed();
     }
 
     private ChemistryTests() {}

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "C": {
+      "tag": "c:ingots/cobalt"
+    },
+    "G": {
+      "tag": "c:dusts/graphite"
+    },
+    "L": {
+      "tag": "c:ingots/lithium"
+    },
+    "M": {
+      "item": "aetherworks:membrane"
+    },
+    "S": {
+      "item": "aetherworks:aether_salt_dust"
+    },
+    "W": {
+      "item": "aetherworks:leygold_wire"
+    }
+  },
+  "pattern": [
+    "SWS",
+    "LMC",
+    "AGA"
+  ],
+  "result": {
+    "count": 6,
+    "id": "aetherworks:storage_cell"
+  }
+}

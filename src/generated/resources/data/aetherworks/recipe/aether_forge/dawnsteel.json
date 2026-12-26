@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 2.0,
+  "energy": 300,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "tag": "c:ingots/stainless_steel"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:hallowbrass_ingot"
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/zirconium"
+    }
+  ],
+  "machine": "aether_forge",
+  "outputs": [
+    {
+      "count": 6,
+      "id": "aetherworks:dawnsteel_ingot"
+    }
+  ],
+  "time": 2400
+}

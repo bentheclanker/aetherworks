@@ -15,6 +15,11 @@
     "aetherworks:data_matrix",
     "aetherworks:display_panel",
     "aetherworks:strong_magnet",
-    "aetherworks:focus_lens"
+    "aetherworks:focus_lens",
+    "aetherworks:superconducting_coil",
+    "aetherworks:fuel_cell",
+    "aetherworks:control_rod",
+    "aetherworks:flight_core",
+    "aetherworks:ascendant_core"
   ]
 }

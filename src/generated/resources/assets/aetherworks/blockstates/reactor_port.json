@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "aetherworks:block/reactor_port"
+    },
+    "lit=true": {
+      "model": "aetherworks:block/reactor_port_on"
+    }
+  }
+}

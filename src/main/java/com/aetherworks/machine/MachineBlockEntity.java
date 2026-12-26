@@ -309,7 +309,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         if (energyRoom) energy.add(perAether * drawn, false);
         if (fluidRoom) tanks[0].fill(ModFluids.LIQUID_AETHER.stack(bonus == Effect.MORE_LIQUID ? 15 * drawn / 2 : 5 * drawn), IFluidHandler.FluidAction.EXECUTE);
         if (level.random.nextInt(60) == 0) {
-            insertOutput(new ItemStack(ModItems.essenceShard(node.pickEssence(level.random))));
+            insertOutput(new ItemStack(ModItems.essenceShard(node.strongestEssence())));
         }
         return drawn > 0;
     }
@@ -573,11 +573,11 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     }
 
     private int duration(MachineRecipe recipe) {
-        return Math.max(1, (int) Math.round(recipe.time() / Upgrades.speedFactor(upgrades(ModItems.SPEED_UPGRADE.get()), bonus == Effect.FAST)));
+        return Math.max(1, (int) Math.round(recipe.time() / Upgrades.speedFactor(items, type.firstUpgrade(), bonus == Effect.FAST)));
     }
 
     private int energyCost(MachineRecipe recipe) {
-        double factor = Upgrades.energyFactor(upgrades(ModItems.SPEED_UPGRADE.get()), upgrades(ModItems.EFFICIENCY_UPGRADE.get()), bonus == Effect.THRIFTY);
+        double factor = Upgrades.energyFactor(items, type.firstUpgrade(), bonus == Effect.THRIFTY);
         return recipe.energy() == 0 ? 0 : Math.max(1, (int) Math.round(recipe.energy() * factor));
     }
 
@@ -606,6 +606,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             if (stack.is(ModItems.CONDUIT_UPGRADE.get()) || stack.is(ModItems.PRESERVATION_UPGRADE.get())) return type.kind == MachineType.Kind.TAP;
             if (stack.is(ModItems.SIPHON_UPGRADE.get())) return !type.isSource();
             if (stack.is(PartItems.WARD_UPGRADE.get())) return type.kind == MachineType.Kind.RECIPE || type.kind == MachineType.Kind.GENERATOR || type.kind == MachineType.Kind.ENGINE;
+            if (Upgrades.isChronal(stack)) return type.kind == MachineType.Kind.RECIPE && Upgrades.chronalFits(items, type.firstUpgrade(), slot);
             return type.kind != MachineType.Kind.ENGINE && (stack.is(ModItems.SPEED_UPGRADE.get()) || stack.is(ModItems.EFFICIENCY_UPGRADE.get()));
         }
         if (slot >= type.itemsIn) return false;

@@ -1,0 +1,26 @@
+{
+  "parent": "aetherworks:progress/controlled_burn",
+  "criteria": {
+    "load_bearing": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.load_bearing.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:ruined_core"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.load_bearing"
+    }
+  },
+  "requirements": [
+    [
+      "load_bearing"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

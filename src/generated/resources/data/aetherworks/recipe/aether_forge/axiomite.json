@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 10.0,
+  "energy": 400,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:coronium"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:quintessence_mote"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:godspark"
+    },
+    {
+      "count": 4,
+      "item": "aetherworks:nullite_crystal"
+    }
+  ],
+  "machine": "aether_forge",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:axiomite_crystal"
+    }
+  ],
+  "time": 4800
+}

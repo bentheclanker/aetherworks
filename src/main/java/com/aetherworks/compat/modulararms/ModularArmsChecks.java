@@ -51,6 +51,14 @@ public final class ModularArmsChecks {
             helper.assertTrue(Materials.get("aetherworks:" + tougher).durability() > steel.durability(), tougher + " should last longer than steel");
         for (String softer : List.of("titanium", "starbrass", "emberbronze"))
             helper.assertTrue(Materials.get("aetherworks:" + softer).durability() < steel.durability(), softer + " should not last as long as steel");
+        WeaponMaterial ascendium = Materials.get("aetherworks:ascendium");
+        for (AetherMaterial metal : ModularArmsHooks.PART_MATERIALS) {
+            WeaponMaterial other = Materials.get(id(metal));
+            helper.assertTrue(other == ascendium || other.durability() < ascendium.durability() && other.attack() < ascendium.attack(), metal + " is as strong as ascendium");
+            if (metal.isAscendanceAge()) helper.assertValueEqual(other.harvestTier(), MiningTier.NETHERITE, metal + " harvest tier");
+        }
+        for (String tougher : List.of("iridium", "superalloy", "dawnsteel"))
+            helper.assertTrue(Materials.get("aetherworks:" + tougher).durability() > Materials.get("aetherworks:murksteel").durability(), tougher + " should last longer than murksteel");
         int aetherium = Materials.get("aetherworks:aetherium").durability();
         helper.assertTrue(aetherium > Materials.get("iron").durability() && aetherium < Materials.get("diamond").durability(),
                 "aetherium should last longer than iron but not as long as diamond");

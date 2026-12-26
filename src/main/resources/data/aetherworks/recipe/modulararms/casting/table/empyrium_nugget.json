@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:casting_table",
+  "cast": "nugget",
+  "fluid": {
+    "fluid": "aetherworks:molten_empyrium"
+  },
+  "amount": 16,
+  "result": {
+    "id": "aetherworks:empyrium_nugget"
+  },
+  "cooling": 15
+}

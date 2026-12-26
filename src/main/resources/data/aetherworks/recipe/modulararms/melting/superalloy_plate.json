@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:plates/superalloy"
+  },
+  "result": {
+    "id": "aetherworks:molten_superalloy",
+    "amount": 144
+  },
+  "temperature": 1380,
+  "time": 60
+}

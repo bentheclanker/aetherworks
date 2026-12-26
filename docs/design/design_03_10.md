@@ -255,7 +255,7 @@ Id `aetherworks:tarnish`. Type: height 0-256, `has_skylight` true, `ambient_ligh
 |---|---|---|
 | Rust Flats | Plates of rust and ash, half-buried gears | Rust storms: every 10-20 min for 60-90 s; outside players without a roof get Slowness I and 1 damage per 4 s unless wearing any two pieces of voidsteel or murksteel |
 | Weeping Spires | Tall pillars, crystal clusters, updraughts | Falling crystal: 1 s of dust, then 6 damage in a 1-block radius |
-| Drowned Works | Flooded halls, sludge pools | `tarn_sludge` fluid block: slows, 1 damage per 2 s; murksteel boots prevent it. It is a block of this feature, not the fluid Aether Sludge, and pumps get nothing from it |
+| Drowned Works | Flooded halls, sludge pools | `tarn_sludge` fluid block: slows, 1 damage per 2 s; murksteel and ascendant boots prevent it. It is a block of this feature, not the fluid Aether Sludge, and pumps get nothing from it |
 | Quiet Wood | Pale trees, no sound | Sound damping (client); no lamps burn above light 9; mobs notice at half distance unless you sprint |
 
 Blocks: tarnstone set (raw, polished, bricks, stairs, slab, wall), deep_tarnstone, rust_plate, ash_soil, hushwood set (log, stripped, planks, stairs, slab, door, trapdoor, leaves, sapling), vexalite_cluster (Spires, drops 1 vexalite), sludge_ice, dead_conduit (decoration, drops 2 iron nuggets).
@@ -426,7 +426,7 @@ Base health 1,000 (`MobScaling.applyBoss`), damage 16.
 
 - Every attack has at least 0.7 s warning. No attack kills a player with full health and murksteel armour in one hit on Challenging.
 - **Death there:** switch `KEEP_ITEMS_IN_CRUCIBLE` (default on): drops are kept in `CrucibleData` and given back after respawn (inventory first, rest dropped at the player). Handled at lowest priority in `LivingDropsEvent`; if a grave mod already cancelled the event, do nothing. The player may not go back into the same fight.
-- **Leaving:** all dead or gone for 200 ticks: the fight ends, slot cleared, everyone and every loose item goes back to the altar. Logging out: on next login the player is returned to the altar if the slot is over. Server restart in a fight: the boss is saved in the slot and continues if a player is there, else ends.
+- **Leaving:** all dead or gone for 200 ticks: the fight ends, slot cleared, everyone and every loose item goes back to the altar. Logging out: on next login the player is returned to the altar if the slot is over. Server restart in a fight: the boss is saved in the slot and continues when a player comes back. If nobody does within 5 minutes, it ends and the key goes back to the altar.
 - Return point saved per player: altar position, then own spawn if not safe.
 - Win: a chest per player that took part (6 unfinished_plate, 1 godspark, trophy); a rift back opens. Can be repeated with a new key.
 
@@ -482,7 +482,7 @@ Target times for one player on Challenging, 0.1 to the end (T): first Archive 10
 
 Method, in this order:
 1. `tools/balance.py` (new, reads generated recipes): for every item, raw cost, aether, machine time, sludge and corruption per preset. Fails on: loops that gain material or energy, an item costing less at a higher tier, a material without a use, a recipe that needs its own result.
-2. Table of energy made against energy needed for each tier; a new tier's power source should pay back in 30-90 minutes.
+2. Table of energy made against energy needed for each tier; for a new tier's power source, the source before it needs 30 to 90 minutes to make its aether.
 3. Play each stage in the sandbox client with `/give` start kits: three runs, one per preset, noting deaths, waiting times and boss length (target 3-6 min Wellmaw, 6-10 min Unfinished).
 4. Change numbers only in data or knobs, then repeat 1.
 5. Load worlds from 0.1, 0.2 and 0.3.

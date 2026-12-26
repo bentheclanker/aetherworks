@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 1.0,
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "aetherworks:blackfire"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "item": "aetherworks:nullite_crystal"
+    },
+    {
+      "count": 2,
+      "item": "aetherworks:dawnglass_crystal"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:eclipsite_crystal"
+    }
+  ],
+  "time": 400
+}

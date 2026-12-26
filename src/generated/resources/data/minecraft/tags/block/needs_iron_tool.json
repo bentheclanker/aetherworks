@@ -65,6 +65,13 @@
     "aetherworks:node_chamber",
     "aetherworks:chamber_casing",
     "aetherworks:chamber_focus",
-    "aetherworks:chamber_port"
+    "aetherworks:chamber_port",
+    "aetherworks:aether_reactor",
+    "aetherworks:reactor_casing",
+    "aetherworks:reactor_core",
+    "aetherworks:reactor_coil",
+    "aetherworks:reactor_vent",
+    "aetherworks:reactor_port",
+    "aetherworks:ruined_core"
   ]
 }

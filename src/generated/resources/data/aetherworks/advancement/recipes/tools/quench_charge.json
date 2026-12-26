@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:quench_charge"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_winterbreath_bucket": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:winterbreath_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_winterbreath_bucket"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:quench_charge"
+    ]
+  }
+}

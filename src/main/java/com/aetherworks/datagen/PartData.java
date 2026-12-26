@@ -59,6 +59,15 @@ final class PartData implements FeatureData {
                 .define('E', PartItems.ETCHED_CIRCUIT).define('S', in(SOLDER, WIRE)).define('W', in(SILVER, WIRE)), MaterialItems.item(GALLIUM_NITRIDE, CRYSTAL));
         save(out, shaped(PartItems.FOCUS_LENS, 1, "MVM", "HGH", " N ").define('M', in(NEODYMIUM, NUGGET)).define('V', in(VEXALITE, CRYSTAL)).define('H', in(HALLOWBRASS, PLATE))
                 .define('G', in(NODEGLASS, CRYSTAL)).define('N', in(GALLIUM_NITRIDE, CRYSTAL)), MaterialItems.item(NODEGLASS, CRYSTAL));
+
+        save(out, shaped(PartItems.FUEL_CELL, 1, "RZR", "RSR").define('R', in(HEAVY_AETHERIUM, ROD)).define('Z', in(ZIRCONIUM, PLATE)).define('S', in(SILICON_CARBIDE, CRYSTAL)),
+                MaterialItems.item(HEAVY_AETHERIUM, INGOT));
+        save(out, shaped(PartItems.CONTROL_ROD, 2, "ZRZ", "BIB", "ERE").define('Z', in(ZIRCONIUM, PLATE)).define('R', in(DAWNSTEEL, ROD)).define('B', in(BORON, DUST))
+                .define('I', in(IRIDIUM, INGOT)).define('E', in(ECLIPSITE, CRYSTAL)), MaterialItems.item(ECLIPSITE, CRYSTAL));
+        save(out, shaped(PartItems.FLIGHT_CORE, 1, "SCS", "POP", "WCW").define('S', in(SOARSTONE, CRYSTAL)).define('C', PartItems.SUPERCONDUCTING_COIL).define('P', in(SUPERALLOY, PLATE))
+                .define('O', in(OSMIUM, INGOT)).define('W', in(STARWEAVE, FIBER)), MaterialItems.item(SOARSTONE, CRYSTAL));
+        save(out, shaped(PartItems.ASCENDANT_CORE, 1, "PHP", "WCW", "TAT").define('P', in(ASCENDIUM, PLATE)).define('H', in(HORALITE, CRYSTAL)).define('W', in(STILLGOLD, WIRE))
+                .define('C', ModItems.AETHER_CORE).define('T', in(TUNGSTEN_CARBIDE, PLATE)).define('A', in(HEAVY_AETHERIUM, INGOT)), MaterialItems.item(ASCENDIUM, INGOT));
     }
 
     /** Better ways to make what earlier recipes make already. */
@@ -71,6 +80,10 @@ final class PartData implements FeatureData {
                 MaterialItems.item(AETHERWEAVE, FIBER), "pipe_filter_weave");
         saveAs(out, shaped(ModBlocks.CONDUIT, 16, "CCC", "PRP", "CCC").define('C', in(COPPER, WIRE)).define('P', in(POLYVINYL, SHEET)).define('R', Tags.Items.DUSTS_REDSTONE),
                 MaterialItems.item(POLYVINYL, SHEET), "aether_conduit_polyvinyl");
+        saveAs(out, shaped(PartItems.STORAGE_CELL, 6, "SWS", "LMC", "AGA").define('S', in(AETHER_SALT, DUST)).define('W', in(LEYGOLD, WIRE)).define('L', in(LITHIUM, INGOT))
+                .define('M', PartItems.MEMBRANE).define('C', in(COBALT, INGOT)).define('A', in(ALUMINUM, PLATE)).define('G', in(GRAPHITE, DUST)), MaterialItems.item(LITHIUM, INGOT), "storage_cell_lithium");
+        saveAs(out, shaped(PartItems.DRILL_HEAD, 4, "SRS", "TPT").define('S', in(SILICON_CARBIDE, CRYSTAL)).define('R', in(TITANIUM, ROD)).define('T', in(TUNGSTEN_CARBIDE, INGOT))
+                .define('P', in(STAINLESS_STEEL, PLATE)), MaterialItems.item(TUNGSTEN_CARBIDE, INGOT), "drill_head_carbide");
     }
 
     private static void saveAs(RecipeOutput out, ShapedRecipeBuilder builder, ItemLike unlock, String name) {

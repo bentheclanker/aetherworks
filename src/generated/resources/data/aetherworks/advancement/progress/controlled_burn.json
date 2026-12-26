@@ -1,0 +1,30 @@
+{
+  "parent": "aetherworks:progress/far_ores",
+  "criteria": {
+    "controlled_burn": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.controlled_burn.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:aether_reactor"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.controlled_burn"
+    }
+  },
+  "requirements": [
+    [
+      "controlled_burn"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  },
+  "sends_telemetry_event": true
+}

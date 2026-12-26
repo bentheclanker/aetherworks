@@ -1,0 +1,32 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 700,
+  "center": {
+    "item": "aetherworks:nullite_crystal"
+  },
+  "effect": "craft",
+  "pedestals": [
+    {
+      "item": "aetherworks:ember_mote"
+    },
+    {
+      "item": "aetherworks:tide_mote"
+    },
+    {
+      "item": "aetherworks:terra_mote"
+    },
+    {
+      "item": "aetherworks:gale_mote"
+    },
+    {
+      "item": "aetherworks:lumen_mote"
+    },
+    {
+      "item": "aetherworks:umbra_mote"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:quintessence_mote"
+  }
+}

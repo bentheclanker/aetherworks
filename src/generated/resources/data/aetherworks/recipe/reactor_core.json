@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "D": {
+      "item": "aetherworks:dawnsteel_plate"
+    },
+    "I": {
+      "item": "aetherworks:resonant_circuit"
+    },
+    "M": {
+      "item": "aetherworks:mirrorsteel_plate"
+    },
+    "R": {
+      "item": "aetherworks:control_rod"
+    }
+  },
+  "pattern": [
+    "MRM",
+    "DCD",
+    "MIM"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:reactor_core"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    {
+      "tag": "c:dusts/boron"
+    },
+    {
+      "tag": "c:dusts/boron"
+    },
+    {
+      "item": "aetherworks:winterbreath_bucket"
+    },
+    {
+      "item": "minecraft:tnt"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:quench_charge"
+  }
+}

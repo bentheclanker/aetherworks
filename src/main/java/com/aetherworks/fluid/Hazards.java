@@ -24,6 +24,9 @@ import java.util.Map;
 public final class Hazards {
     /** Reach and time of a cloud of poisonous gas. */
     private static final int CLOUD_RANGE = 3, CLOUD_TICKS = 100;
+    /** A bucket of Panacea removes this much corruption from its own chunk and from those within this many chunks. */
+    public static final float CLEANSE_AMOUNT = 500;
+    public static final int CLEANSE_RADIUS = 1;
 
     private record Hazard(ModFluids.Entry fluid, float corruption, boolean blocked, boolean poisonous) {}
 
@@ -39,6 +42,9 @@ public final class Hazards {
         add(ModFluids.of(AetherMaterial.ICHOR), 40, true);
         add(ModFluids.of(AetherMaterial.MIASMA), 20, true);
         add(ModFluids.of(AetherMaterial.HYDROCHLORIC_ACID), 10, true);
+        add(ModFluids.of(AetherMaterial.NITRIC_ACID), 10, true);
+        add(ModFluids.of(AetherMaterial.ALKAHEST), 20, true);
+        add(ModFluids.of(AetherMaterial.BLACKFIRE), 60, true);
     }
 
     /**
@@ -82,6 +88,20 @@ public final class Hazards {
         if (hazard == null) return;
         Corruption.add(level, pos, hazard.corruption * fluid.getAmount() / 1000f);
         if (hazard.poisonous && AetherConfig.GAS_HAZARDS.get()) poison(level, pos, hazard.fluid.color());
+    }
+
+    /** Whether a bucket of it cleanses the land. Only the bucket does: in a Fluid Drain it is simply lost. */
+    public static boolean cleanses(Fluid fluid) {
+        return fluid == ModFluids.of(AetherMaterial.PANACEA).source().get();
+    }
+
+    /** What a bucket of Panacea does. Returns false and changes nothing if the land around pos is as clean as it can be. */
+    public static boolean cleanse(ServerLevel level, BlockPos pos) {
+        boolean dirty = false;
+        for (int x = -CLEANSE_RADIUS; x <= CLEANSE_RADIUS; x++)
+            for (int z = -CLEANSE_RADIUS; z <= CLEANSE_RADIUS; z++) dirty |= Corruption.canCleanse(level, pos.offset(x * 16, 0, z * 16));
+        if (dirty) Corruption.cleanse(level, pos, CLEANSE_RADIUS, CLEANSE_AMOUNT);
+        return dirty;
     }
 
     private static void poison(ServerLevel level, BlockPos pos, int color) {

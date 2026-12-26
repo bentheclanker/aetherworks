@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 2.0,
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:miasma"
+    },
+    {
+      "amount": 500,
+      "fluid": "aetherworks:phlogiston"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "aetherworks:blackfire"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:spent_aetherium_ingot"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 200
+}

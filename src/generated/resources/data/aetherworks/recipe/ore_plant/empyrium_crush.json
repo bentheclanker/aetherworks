@@ -1,0 +1,19 @@
+{
+  "type": "aetherworks:ore_plant",
+  "energy": 1200,
+  "ingredient": [
+    {
+      "item": "aetherworks:raw_empyrium"
+    },
+    {
+      "tag": "c:ores/empyrium"
+    }
+  ],
+  "lubricant": 1,
+  "result": {
+    "count": 2,
+    "id": "aetherworks:crushed_empyrium_ore"
+  },
+  "stage": "crush",
+  "time": 200
+}

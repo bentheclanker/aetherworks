@@ -31,6 +31,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 
 /**
@@ -55,6 +56,8 @@ final class TestPlant extends PlantBlockEntity {
 
     final List<FluidTank> tanks = Stream.generate(() -> new FluidTank(16_000)).limit(3).toList();
     int worked;
+    /** Done instead of nothing. Whether it works is what it answers. */
+    BooleanSupplier job = () -> false;
 
     TestPlant(BlockPos pos, BlockState state) {
         super(type, pos, state, Plant.REFINERY, 100_000, 1);
@@ -81,7 +84,7 @@ final class TestPlant extends PlantBlockEntity {
     @Override
     protected boolean work(ServerLevel level) {
         worked++;
-        return false;
+        return job.getAsBoolean();
     }
 
     @Override

@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "minecraft:water"
+    },
+    {
+      "amount": 250,
+      "fluid": "aetherworks:sulfuric_acid"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "item": "minecraft:calcite"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:boron_dust"
+    }
+  ],
+  "time": 200
+}

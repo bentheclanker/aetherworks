@@ -1,0 +1,13 @@
+{
+  "type": "aetherworks:crucible",
+  "generator": {
+    "type": "minecraft:flat",
+    "settings": {
+      "biome": "aetherworks:crucible",
+      "features": false,
+      "lakes": false,
+      "layers": [],
+      "structure_overrides": []
+    }
+  }
+}

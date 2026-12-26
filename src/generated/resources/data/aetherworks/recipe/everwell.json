@@ -1,0 +1,40 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 700,
+  "center": {
+    "item": "aetherworks:axiomite_crystal"
+  },
+  "effect": "everwell",
+  "pedestals": [
+    {
+      "type": "aetherworks:everwell_node",
+      "capacity": 12000,
+      "node": "bright"
+    },
+    {
+      "item": "aetherworks:ascendant_core"
+    },
+    {
+      "item": "aetherworks:coronium_bucket"
+    },
+    {
+      "item": "aetherworks:superconducting_coil"
+    },
+    {
+      "item": "aetherworks:stillgold_wire"
+    },
+    {
+      "item": "aetherworks:horalite_crystal"
+    },
+    {
+      "item": "aetherworks:coronium_bucket"
+    },
+    {
+      "item": "aetherworks:ascendant_core"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:everwell"
+  }
+}

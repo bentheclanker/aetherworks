@@ -1,0 +1,22 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:stillwater"
+    },
+    {
+      "amount": 500,
+      "fluid": "aetherworks:helium"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 1000,
+      "id": "aetherworks:winterbreath"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 200
+}

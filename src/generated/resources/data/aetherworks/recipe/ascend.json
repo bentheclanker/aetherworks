@@ -1,0 +1,34 @@
+{
+  "type": "aetherworks:ritual",
+  "aether": 700,
+  "center": {
+    "item": "aetherworks:crucible_key"
+  },
+  "effect": "ascend",
+  "pedestals": [
+    {
+      "item": "aetherworks:ascendium_plate"
+    },
+    {
+      "item": "aetherworks:eclipsite_crystal"
+    },
+    {
+      "item": "aetherworks:ascendium_plate"
+    },
+    {
+      "item": "aetherworks:murksteel_plate"
+    },
+    {
+      "item": "aetherworks:ascendium_plate"
+    },
+    {
+      "item": "aetherworks:eclipsite_crystal"
+    },
+    {
+      "item": "aetherworks:ascendium_plate"
+    },
+    {
+      "item": "aetherworks:murksteel_plate"
+    }
+  ]
+}

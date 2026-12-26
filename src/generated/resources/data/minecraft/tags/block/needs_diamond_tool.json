@@ -8,6 +8,12 @@
     "aetherworks:hollowite_block",
     "aetherworks:tarnished_hollowite_ore",
     "aetherworks:dusksilver_block",
-    "aetherworks:tarnished_dusksilver_ore"
+    "aetherworks:tarnished_dusksilver_ore",
+    "aetherworks:iridium_block",
+    "aetherworks:end_iridium_ore",
+    "aetherworks:empyrium_block",
+    "aetherworks:end_empyrium_ore",
+    "aetherworks:nullite_block",
+    "aetherworks:end_nullite_ore"
   ]
 }

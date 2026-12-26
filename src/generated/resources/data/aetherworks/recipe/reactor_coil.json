@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:superconducting_coil"
+    },
+    "P": {
+      "tag": "c:plates/superalloy"
+    },
+    "W": {
+      "tag": "c:wires/niobium_tin"
+    }
+  },
+  "pattern": [
+    "WPW",
+    "WCW",
+    "WPW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:reactor_coil"
+  }
+}

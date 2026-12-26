@@ -1,0 +1,29 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 1.0,
+  "energy": 100,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:ichor"
+    },
+    {
+      "amount": 500,
+      "fluid": "aetherworks:nitric_acid"
+    }
+  ],
+  "fluid_outputs": [
+    {
+      "amount": 500,
+      "id": "aetherworks:alkahest"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:hollowite_crystal"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "time": 400
+}

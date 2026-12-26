@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#C2E8C8",
+  "durability": 1900,
+  "attack": 4.8,
+  "handle_modifier": 1.0,
+  "extra_durability": 340,
+  "mining_speed": 8.0,
+  "harvest_tier": "netherite",
+  "ingredient": {
+    "tag": "c:ingots/iridium"
+  },
+  "trait": "modulararms:dense",
+  "icon": "aetherworks:iridium_ingot",
+  "sort": 128,
+  "part_builder": false,
+  "stats": {
+    "enchantability": 12
+  }
+}

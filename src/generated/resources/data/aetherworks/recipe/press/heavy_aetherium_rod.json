@@ -1,0 +1,21 @@
+{
+  "type": "aetherworks:machine",
+  "catalyst": {
+    "item": "aetherworks:rod_die"
+  },
+  "energy": 20,
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:heavy_aetherium_ingot"
+    }
+  ],
+  "machine": "press",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:heavy_aetherium_rod"
+    }
+  ],
+  "time": 80
+}

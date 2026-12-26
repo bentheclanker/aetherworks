@@ -10,6 +10,8 @@
     "#c:raw_materials/titanium",
     "#c:raw_materials/tungsten",
     "#c:raw_materials/murkite",
-    "#c:raw_materials/dusksilver"
+    "#c:raw_materials/dusksilver",
+    "#c:raw_materials/iridium",
+    "#c:raw_materials/empyrium"
   ]
 }

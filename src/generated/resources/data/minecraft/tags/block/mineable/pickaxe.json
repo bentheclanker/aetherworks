@@ -60,6 +60,12 @@
     "aetherworks:tarnished_hollowite_ore",
     "aetherworks:dusksilver_block",
     "aetherworks:tarnished_dusksilver_ore",
+    "aetherworks:iridium_block",
+    "aetherworks:end_iridium_ore",
+    "aetherworks:empyrium_block",
+    "aetherworks:end_empyrium_ore",
+    "aetherworks:nullite_block",
+    "aetherworks:end_nullite_ore",
     "aetherworks:coke_block",
     "aetherworks:aether_burner",
     "aetherworks:crusher",
@@ -158,6 +164,16 @@
     "aetherworks:vexalite_cluster",
     "aetherworks:dead_conduit",
     "aetherworks:quiet_lantern",
-    "aetherworks:wellmaw_trophy"
+    "aetherworks:wellmaw_trophy",
+    "aetherworks:aether_reactor",
+    "aetherworks:reactor_casing",
+    "aetherworks:reactor_core",
+    "aetherworks:reactor_coil",
+    "aetherworks:reactor_vent",
+    "aetherworks:reactor_port",
+    "aetherworks:ruined_core",
+    "aetherworks:reactor_window",
+    "aetherworks:unfinished_trophy",
+    "aetherworks:everwell"
   ]
 }

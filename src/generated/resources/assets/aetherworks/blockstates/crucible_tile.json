@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "cracked=false": {
+      "model": "aetherworks:block/crucible_tile"
+    },
+    "cracked=true": {
+      "model": "aetherworks:block/crucible_tile_cracked"
+    }
+  }
+}

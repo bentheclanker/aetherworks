@@ -1,7 +1,9 @@
 package com.aetherworks.guide;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.machine.MachineType;
+import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.Leaching;
 import com.aetherworks.material.PartItems;
@@ -49,10 +51,12 @@ final class ChemistryChapter {
                 .heading("tarnish").text("tarnish_text").job(MachineType.CHEMICAL_REACTOR, "miasma").job(MachineType.CHEMICAL_REACTOR, "vexalite").job(MachineType.INFUSER, "mnemosite")
                 .text("hollowite").job(MachineType.LEACHING_VAT, "ichor").job(MachineType.ELECTROLYSER, "ichor")
                 .text("murkite").job(MachineType.ALLOY_KILN, "murkite_sintered").job(MachineType.AETHER_FORGE, "murksteel").job(MachineType.ALLOY_KILN, "chimesilver")
-                .text("nodeglass").job(MachineType.AIR_SEPARATOR, "argon").job(MachineType.CHEMICAL_REACTOR, "radiance").job(MachineType.CHEMICAL_REACTOR, "nodeglass").craft(PartItems.FOCUS_LENS)
-                .heading("useful").text("useful_text").job(MachineType.CHEMICAL_REACTOR, "bone_meal").job(MachineType.CHEMICAL_REACTOR, "paper")
+                .text("nodeglass").job(MachineType.AIR_SEPARATOR, "argon").job(MachineType.CHEMICAL_REACTOR, "radiance").job(MachineType.CHEMICAL_REACTOR, "nodeglass").craft(PartItems.FOCUS_LENS);
+        ascendance(w);
+        w.heading("useful").text("useful_text").job(MachineType.CHEMICAL_REACTOR, "bone_meal").job(MachineType.CHEMICAL_REACTOR, "paper")
                 .job(MachineType.CHEMICAL_REACTOR, "aluminum_from_clay").job(MachineType.CHEMICAL_REACTOR, "silicon_from_sand").job(MachineType.CHEMICAL_REACTOR, "graphite")
-                .job(MachineType.AETHER_FORGE, "diamond").job(MachineType.INFUSER, "glowstone_dust");
+                .job(MachineType.AETHER_FORGE, "diamond").job(MachineType.INFUSER, "glowstone_dust")
+                .job(MachineType.INFUSER, "enchanted_golden_apple").job(MachineType.INFUSER, "elytra");
 
         w.heading("engine").text("engine_text").craft(machine(MachineType.FUEL_ENGINE));
         for (EngineFuels.Fuel fuel : EngineFuels.all()) {
@@ -63,6 +67,28 @@ final class ChemistryChapter {
         return w.job(MachineType.CHEMICAL_REACTOR, "phlogiston").text("no_water_power").text("steel")
                 .job(MachineType.AETHER_FORGE, "steel_phlogiston").job(MachineType.AETHER_FORGE, "steel_coke")
                 .bind(machine(MachineType.CHEMICAL_REACTOR));
+    }
+
+    /** The chemistry of 1.0, in the order in which it can be done. */
+    private static void ascendance(Writer w) {
+        w.heading("far").text("far_text").job(MachineType.ALLOY_KILN, "iridium_sintered").job(MachineType.ALLOY_KILN, "empyrium_sintered")
+                .text("nitric").job(MachineType.CHEMICAL_REACTOR, "nitric_acid").job(MachineType.LEACHING_VAT, "iridium")
+                .text("alkahest").job(MachineType.CHEMICAL_REACTOR, "alkahest").job(MachineType.LEACHING_VAT, "empyrium")
+                .heading("light").text("light_text").job(MachineType.CHEMICAL_REACTOR, "helium").job(MachineType.CENTRIFUGE, "helium").job(MachineType.ELECTROLYSER, "deuterium")
+                .text("mud").job(MachineType.CHEMICAL_REACTOR, "lithium").job(MachineType.CHEMICAL_REACTOR, "boron").craft(Aetherworks.id("storage_cell_lithium"))
+                .job(MachineType.ALLOY_KILN, "duralumin_lithium").job(MachineType.ALLOY_KILN, "strong_magnet_boron")
+                .heading("strong").text("strong_text").job(MachineType.ALLOY_KILN, "superalloy").job(MachineType.ALLOY_KILN, "tungsten_carbide").job(MachineType.ALLOY_KILN, "silicon_carbide")
+                .craft(Aetherworks.id("drill_head_carbide")).job(MachineType.CHEMICAL_REACTOR, "polyimide")
+                .text("winter").job(MachineType.CHEMICAL_REACTOR, "winterbreath").job(MachineType.ALLOY_KILN, "niobium_tin").job(MachineType.ALLOY_KILN, "mirrorsteel")
+                .job(MachineType.INFUSER, "superconducting_coil")
+                .heading("dark").text("dark_text").job(MachineType.CHEMICAL_REACTOR, "blackfire_first").job(MachineType.CHEMICAL_REACTOR, "eclipsite")
+                .text("dawnsteel").job(MachineType.AETHER_FORGE, "dawnsteel").job(MachineType.AETHER_FORGE, "heavy_aetherium").craft(PartItems.FUEL_CELL, PartItems.CONTROL_ROD)
+                .heading("after").entry(ModFluids.of(AetherMaterial.AETHER_PLASMA).bucket(), "plasma").entry(metal(AetherMaterial.SPENT_AETHERIUM, Form.INGOT), "spent")
+                .job(MachineType.CHEMICAL_REACTOR, "blackfire").job(MachineType.CHEMICAL_REACTOR, "heavy_aetherium_recovered")
+                .text("after_text").job(MachineType.AETHER_FORGE, "ascendium").job(MachineType.CHEMICAL_REACTOR, "coronium").job(MachineType.INFUSER, "horalite")
+                .text("stillgold").job(MachineType.AETHER_FORGE, "stillgold").job(MachineType.INFUSER, "starweave").job(MachineType.INFUSER, "soarstone")
+                .craft(PartItems.FLIGHT_CORE, PartItems.ASCENDANT_CORE).job(MachineType.INFUSER, "chronal_upgrade")
+                .heading("quintessence").text("quintessence_text").job(MachineType.CHEMICAL_REACTOR, "panacea").text("axiomite").job(MachineType.AETHER_FORGE, "axiomite");
     }
 
     private ChemistryChapter() {}

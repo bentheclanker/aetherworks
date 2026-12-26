@@ -43,7 +43,8 @@ import java.util.Map;
 @JeiPlugin
 public final class AetherJeiPlugin implements IModPlugin {
     static final List<JeiFeature> FEATURES = List.of(new EngineJei(), new OilJei(), new PlantJei(), new BeltJei(),
-            new ArchiveTransfer(), new ChamberJei(), new TarnishJei(), new WellmawJei());
+            new ArchiveTransfer(), new ChamberJei(), new TarnishJei(), new WellmawJei(),
+            new ReactorJei(), new FinaleJei(), new AscendantJei(), new EverwellJei());
     /** Every machine that runs recipes. */
     static final Map<MachineType, RecipeType<RecipeHolder<MachineRecipe>>> MACHINES = new EnumMap<>(MachineType.class);
     static final RecipeType<RecipeHolder<RitualRecipe>> RITUAL = RecipeType.createRecipeHolderType(Aetherworks.id("ritual"));

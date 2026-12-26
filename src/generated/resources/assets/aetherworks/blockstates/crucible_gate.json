@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "aetherworks:block/crucible_gate_shut"
+    },
+    "open=true": {
+      "model": "aetherworks:block/crucible_gate_open"
+    }
+  }
+}

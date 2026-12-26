@@ -23,6 +23,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -260,6 +261,8 @@ public final class RitualTests {
                     helper.assertFalse(scene.altar().isActive(), "the ritual goes on without aether");
                     helper.assertTrue(scene.recipe.center().test(scene.altar().item()), "the altar's item was lost");
                     helper.assertTrue(scene.offeringsLeft() > 0 && scene.offeringsLeft() < total, scene.offeringsLeft() + " of " + total + " offerings are left");
+                    int dropped = helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(ALTAR)).inflate(3)).stream().mapToInt(e -> e.getItem().getCount()).sum();
+                    helper.assertValueEqual(dropped, total - scene.offeringsLeft(), "offerings given back");
                     helper.assertTrue(Corruption.get(helper.getLevel(), helper.absolutePos(ALTAR)) > 0, "a failed ritual should release corruption");
                 }).thenSucceed();
     }

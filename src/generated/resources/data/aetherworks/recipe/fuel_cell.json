@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": {
+      "item": "aetherworks:heavy_aetherium_rod"
+    },
+    "S": {
+      "tag": "c:gems/silicon_carbide"
+    },
+    "Z": {
+      "tag": "c:plates/zirconium"
+    }
+  },
+  "pattern": [
+    "RZR",
+    "RSR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:fuel_cell"
+  }
+}

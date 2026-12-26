@@ -1,0 +1,25 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 2.0,
+  "energy": 120,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:alkahest"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "item": "aetherworks:spent_aetherium_ingot"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:heavy_aetherium_ingot"
+    }
+  ],
+  "time": 600
+}

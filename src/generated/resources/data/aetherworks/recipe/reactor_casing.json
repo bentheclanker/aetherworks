@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": {
+      "item": "aetherworks:dawnsteel_plate"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "S": {
+      "tag": "c:plates/superalloy"
+    },
+    "T": {
+      "tag": "c:plates/stainless_steel"
+    }
+  },
+  "pattern": [
+    "DSD",
+    "TFT",
+    "DSD"
+  ],
+  "result": {
+    "count": 4,
+    "id": "aetherworks:reactor_casing"
+  }
+}

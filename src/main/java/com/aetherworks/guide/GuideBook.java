@@ -20,6 +20,7 @@ import com.aetherworks.fluid.TankBlockEntity;
 import com.aetherworks.machine.EssenceBonus;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineType;
+import com.aetherworks.machine.Upgrades;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.PartItems;
@@ -205,7 +206,8 @@ public final class GuideBook {
         List<Chapter> book = new ArrayList<>(List.of(start(recipes), materials(recipes), machines(recipes), fluids(recipes),
                 ChemistryChapter.build(recipes), OilChapter.build(recipes), PlantChapter.build(recipes), VaultChapter.build(recipes), BeltChapter.build(recipes),
                 pipes(recipes), ArchiveChapter.build(recipes), CraftChapter.build(recipes), nodes(recipes), corruption(recipes), forge(recipes),
-                rituals(new Writer("rituals", recipes)), equipment(recipes), ChamberChapter.build(recipes), TarnishChapter.build(recipes), WellmawChapter.build(recipes), settings(recipes)));
+                rituals(new Writer("rituals", recipes)), equipment(recipes), ChamberChapter.build(recipes), TarnishChapter.build(recipes), WellmawChapter.build(recipes),
+                ReactorChapter.build(recipes), FinaleChapter.build(recipes), AscendantChapter.build(recipes), EverwellChapter.build(recipes), settings(recipes)));
         // A chapter that nobody has written yet.
         book.removeIf(chapter -> chapter.elements().isEmpty());
         if (ModularArmsCondition.module(ModularArmsHooks.CORE).test()) book.add(modularArms(recipes));
@@ -231,7 +233,7 @@ public final class GuideBook {
                 .heading("first").text("ores").text("bronze").craft(Aetherworks.id("bronze_dust_by_hand"))
                 .text("frame").craft(ModBlocks.MACHINE_FRAME, machine(MachineType.AETHER_BURNER), machine(MachineType.CRUSHER), machine(MachineType.ALLOY_KILN), machine(MachineType.PRESS))
                 .text("power").text("dies").craft(ModItems.PLATE_DIE, ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE)
-                .heading("next").text("step1").text("step2").text("step3").text("step4").text("step5").text("step6").text("step7").text("step8")
+                .heading("next").text("step1").text("step2").text("step3").text("step4").text("step5").text("step6").text("step7").text("step8").text("step9").text("step10").text("step11")
                 .text("lost").craft(GuideContent.GUIDE)
                 .bind(GuideContent.GUIDE);
     }
@@ -292,13 +294,13 @@ public final class GuideBook {
                 .heading("infusing").jobs(MachineType.INFUSER)
                 .heading("upgrades").text("slots", MachineType.UPGRADES).entry(ModItems.SPEED_UPGRADE, "speed").entry(ModItems.EFFICIENCY_UPGRADE, "efficiency").entry(ModItems.CONDUIT_UPGRADE, "conduit_upgrade")
                 .entry(ModItems.PRESERVATION_UPGRADE, "preservation_upgrade").entry(ModItems.SIPHON_UPGRADE, "siphon_upgrade", MachineBlockEntity.TAP_RANGE)
-                .entry(PartItems.WARD_UPGRADE, "ward_upgrade")
+                .entry(PartItems.WARD_UPGRADE, "ward_upgrade").entry(PartItems.CHRONAL_UPGRADE, "chronal_upgrade", Math.round(100 * Upgrades.CHRONAL))
                 .heading("essence").text("essence_text");
         for (MachineType type : MachineType.values()) {
             var bonuses = EssenceBonus.of(type);
             w.entry(machine(type), "essence_line", bonuses.get(0).name(), bonuses.get(0).text(), bonuses.get(1).name(), bonuses.get(1).text());
         }
-        for (Plant plant : Plant.values()) plant.block().ifPresent(block ->
+        for (Plant plant : Plant.values()) if (!plant.bonuses.isEmpty()) plant.block().ifPresent(block ->
             w.entry(block, "essence_line", plant.bonuses.get(0).name(), plant.bonuses.get(0).text(), plant.bonuses.get(1).name(), plant.bonuses.get(1).text()));
         return w.bind(ModBlocks.MACHINE_FRAME);
     }

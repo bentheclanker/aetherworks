@@ -1,0 +1,55 @@
+{
+  "parent": "aetherworks:progress/titanium",
+  "criteria": {
+    "nullite_crystal": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:nullite_crystal"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "raw_empyrium": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:raw_empyrium"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "raw_iridium": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:raw_iridium"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancement.aetherworks.far_ores.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "aetherworks:raw_empyrium"
+    },
+    "title": {
+      "translate": "advancement.aetherworks.far_ores"
+    }
+  },
+  "requirements": [
+    [
+      "raw_iridium",
+      "raw_empyrium",
+      "nullite_crystal"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

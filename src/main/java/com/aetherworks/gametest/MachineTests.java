@@ -1,14 +1,18 @@
 package com.aetherworks.gametest;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.config.Knob;
+import com.aetherworks.config.Preset;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineMenu;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.machine.SideMode;
+import com.aetherworks.machine.Upgrades;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.Leaching;
+import com.aetherworks.material.PartItems;
 import com.aetherworks.node.Essence;
 import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.registry.MaterialItems;
@@ -372,6 +376,46 @@ public final class MachineTests {
         helper.succeed();
     }
 
+    /** One Chronal Upgrade makes a job take 1 / 2.5 of its time for 2.5 times the aether in each tick. A second one never fits, by hand or by pipe. */
+    @GameTest(template = "arena", timeoutTicks = 100)
+    public static void chronalUpgradeFitsOnce(GameTestHelper helper) {
+        ItemStack chronal = new ItemStack(PartItems.CHRONAL_UPGRADE.get());
+        MachineBlockEntity crusher = place(helper, MachineType.CRUSHER);
+        int slot = crusher.type.firstUpgrade();
+        helper.assertTrue(crusher.items.insertItem(slot + 1, chronal.copyWithCount(2), false).getCount() == 1, "two went in one slot");
+        helper.assertFalse(crusher.items.insertItem(slot, chronal, false).isEmpty(), "a second one went in the other slot");
+        helper.assertTrue(crusher.acceptsItem(slot + 1, chronal), "its own slot no longer takes it, so a click could not swap it");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        MachineMenu menu = new MachineMenu(1, player.getInventory(), crusher);
+        int hotbar = menu.slots.size() - 9;
+        player.getInventory().setItem(0, chronal.copy());
+        menu.quickMoveStack(player, hotbar);
+        helper.assertValueEqual(player.getInventory().countItem(PartItems.CHRONAL_UPGRADE.get()), 1, "upgrades left after a shift-click");
+        helper.assertTrue(crusher.items.getStackInSlot(slot).isEmpty(), "a shift-click put a second one in");
+
+        put(crusher, 0, Items.RAW_IRON, 1);
+        int before = crusher.energy.stored(), ticks = 0;
+        var pos = crusher.getBlockPos();
+        while (crusher.items.getStackInSlot(1).isEmpty() && ticks++ < 200) MachineBlockEntity.serverTick(helper.getLevel(), pos, helper.getLevel().getBlockState(pos), crusher);
+        expect(helper, crusher, 1, metal(IRON, Form.CRUSHED), 2);
+        helper.assertValueEqual(ticks, 48, "ticks for a job of 120");
+        helper.assertValueEqual(before - crusher.energy.stored(), 48 * 50, "aether for a job of 20 each tick");
+
+        // It adds to speed upgrades and is refused where nothing gets faster.
+        helper.assertTrue(Math.abs(Upgrades.speedFactor(2, true, false) - 3.5 * Knob.MACHINE_SPEED.get()) < 1e-9, "speed with two speed upgrades");
+        helper.assertTrue(Math.abs(Upgrades.energyFactor(2, true, 0, false) - 3.9 * Knob.ENERGY_USE.get()) < 1e-9, "aether with two speed upgrades");
+        BlockPos other = new BlockPos(1, 2, 1);
+        for (MachineType type : MachineType.values()) {
+            MachineBlockEntity machine = place(helper, other, type);
+            helper.assertValueEqual(machine.acceptsItem(type.firstUpgrade(), chronal), type.kind == MachineType.Kind.RECIPE, "chronal in " + type.id);
+        }
+        // With all upgrades the dearest job must still fit the buffer.
+        for (var holder : helper.getLevel().getRecipeManager().getAllRecipesFor(ModContent.MACHINE_RECIPE.get()))
+            for (MachineType type : MachineType.values()) if (type.id.equals(holder.value().machine()))
+                helper.assertTrue(holder.value().energy() * 3.9 * Knob.ENERGY_USE.forPreset(Preset.HARDCORE) <= type.energy, holder.id() + " needs more in a tick than " + type.id + " holds");
+        helper.succeed();
+    }
+
     @GameTest(template = "arena", timeoutTicks = 250)
     public static void shiftClickMovesItemsBothWays(GameTestHelper helper) {
         MachineBlockEntity press = place(helper, MachineType.PRESS);
@@ -437,7 +481,7 @@ public final class MachineTests {
     }
 
     /** Every "kind name" of 0.2, with those of attachments, components, menus and the like, because all of them are in saves or packets. */
-    static final Set<String> IDS_0_2 = ids("0_2");
+    static final Set<String> IDS_0_2 = ids("0_2"), IDS_0_3 = ids("0_3");
 
     private static Set<String> ids(String version) {
         try (var in = MachineTests.class.getResourceAsStream("/data/aetherworks/ids_" + version + ".txt")) {
@@ -457,6 +501,12 @@ public final class MachineTests {
     public static void everyIdOfTheSecondVersionExists(GameTestHelper helper) {
         helper.assertTrue(IDS_0_2.size() > 500, "only " + IDS_0_2.size() + " ids are listed");
         checkIds(helper, "0.2", IDS_0_2);
+    }
+
+    @GameTest(template = "arena")
+    public static void everyIdOfTheThirdVersionExists(GameTestHelper helper) {
+        helper.assertTrue(IDS_0_3.size() > 850 && IDS_0_3.containsAll(IDS_0_2), "only " + IDS_0_3.size() + " ids are listed, or some of 0.2 are not");
+        checkIds(helper, "0.3", IDS_0_3);
     }
 
     private static void checkIds(GameTestHelper helper, String version, Set<String> ids) {
@@ -520,7 +570,7 @@ public final class MachineTests {
 
     /** Recipes that take a metal out of something that is not metal. Each is a source, like an ore. */
     private static final Set<String> METAL_SOURCES = Set.of("chemical_reactor/aluminum_from_clay", "chemical_reactor/sludge_recovery",
-            "centrifuge/brine", "electrolyser/brine", "leaching_vat/monazite");
+            "centrifuge/brine", "electrolyser/brine", "leaching_vat/monazite", "chemical_reactor/lithium");
 
     /** Whether the other metals in this ore come out with this output of this recipe. */
     private static boolean isByproduct(String recipe, ItemStack output) {

@@ -111,7 +111,45 @@ public enum AetherMaterial {
     HALLOWBRASS("Hallowbrass", 0xFFF0B0, 4, null, 1150, blend(), PLATE),
     AETHERWEAVE("Aetherweave", 0x5FD9C4, 4, null, 400, polymer(), FIBER),
     STILLWATER("Stillwater", 0x9BE8F0, 4, null, -120, liquid()),
-    RADIANCE("Radiance", 0xFFF6CC, 4, null, -250, gas());
+    RADIANCE("Radiance", 0xFFF6CC, 4, null, -250, gas()),
+    // ---- 1.0, real ----
+    IRIDIUM("Iridium", 0xC2E8C8, 4, BlockTags.NEEDS_DIAMOND_TOOL, 2446, farOre(), END_ORE),
+    OSMIUM("Osmium", 0x6E93B5, 4, null, 3033, metal()),
+    THORIUM("Thorium", 0x3E7A52, 4, null, 1750, metal()),
+    ZIRCONIUM("Zirconium", 0xC9B7A4, 4, null, 1855, metal(), PLATE),
+    BORON("Boron", 0x6A4B3A, 4, null, 2076, mineral()),
+    LITHIUM("Lithium", 0xF0D3D3, 4, null, 180, metal()),
+    NIOBIUM("Niobium", 0x86A6A0, 4, null, 2477, metal()),
+    HELIUM("Helium", 0xFFE9A8, 4, null, -272, gas()),
+    DEUTERIUM("Deuterium", 0xFF9FC0, 4, null, -254, gas()),
+    NITRIC_ACID("Nitric Acid", 0xF0B45A, 4, null, -42, liquid()),
+    POLYIMIDE("Polyimide", 0xC77A1E, 4, null, 520, polymer(), SHEET),
+    SILICON_CARBIDE("Silicon Carbide", 0x355E5A, 4, null, 2730, crystal()),
+    SUPERALLOY("Superalloy", 0xA39A86, 4, null, 1380, blend(), PLATE),
+    NIOBIUM_TIN("Niobium-Tin", 0x9FC2BC, 4, null, 2130, blend(), WIRE),
+    TUNGSTEN_CARBIDE("Tungsten Carbide", 0x4B5468, 4, null, 2870, blend(), PLATE),
+    // ---- 1.0, magical ----
+    EMPYRIUM("Empyrium", 0xFFB6E6, 5, BlockTags.NEEDS_DIAMOND_TOOL, 2600, farOre(), END_ORE),
+    NULLITE("Nullite", 0x241A3D, 5, BlockTags.NEEDS_DIAMOND_TOOL, 3200, crystal(), END_ORE, BLOCK),
+    HEAVY_AETHERIUM("Heavy Aetherium", 0x1F9E94, 5, null, 1500, blend(), ROD),
+    SPENT_AETHERIUM("Spent Aetherium", 0x5B6E6B, 5, null, 1100, blend()),
+    AETHER_PLASMA("Aether Plasma", 0xB0FFFA, 5, null, -270, gas()),
+    /** All six essences at once. It is no {@link Essence} and fits no essence slot. */
+    QUINTESSENCE("Quintessence", 0xF2C8FF, 5, null, 4000, mote()),
+    ASCENDIUM("Ascendium", 0xFFF3D6, 5, null, 3000, blend(), PLATE, ROD),
+    DAWNSTEEL("Dawnsteel", 0xE8A15C, 5, null, 2100, blend(), PLATE, ROD),
+    STARWEAVE("Starweave", 0x4E5FD9, 5, null, 900, polymer(), FIBER),
+    ECLIPSITE("Eclipsite", 0x7A2A12, 5, null, 3100, crystal()),
+    HORALITE("Horalite", 0xC9A2FF, 5, null, 1600, crystal()),
+    ALKAHEST("Alkahest", 0x14C46A, 5, null, -150, liquid()),
+    PANACEA("Panacea", 0xFFD35C, 5, null, -10, liquid()),
+    STILLGOLD("Stillgold", 0xD9A800, 5, null, 1800, blend(), WIRE),
+    SOARSTONE("Soarstone", 0xBFE9FF, 5, null, 1000, crystal()),
+    AXIOMITE("Axiomite", 0xFF4FA3, 5, null, 5000, crystal()),
+    BLACKFIRE("Blackfire", 0x2E0F2B, 5, null, -90, gas()),
+    MIRRORSTEEL("Mirrorsteel", 0xFFE6F0, 5, null, 1750, blend(), PLATE),
+    CORONIUM("Coronium", 0xFFFBE8, 5, null, -268, gas()),
+    WINTERBREATH("Winterbreath", 0xCFF7FF, 5, null, -240, liquid());
 
     public final String id;
     public final String displayName;
@@ -191,6 +229,11 @@ public enum AetherMaterial {
         return ordinal() > LEYGOLD.ordinal();
     }
 
+    /** Whether it came with 1.0. */
+    public boolean isAscendanceAge() {
+        return ordinal() > RADIANCE.ordinal();
+    }
+
     /** The material whose motes hold that essence. */
     public static AetherMaterial of(Essence essence) {
         return switch (essence) {
@@ -210,13 +253,15 @@ public enum AetherMaterial {
     /** Kept apart because an enum cannot use a static set of its own values while they are being made. */
     private static final class Groups {
         /** Metals added after 0.1 that make Modular Arms parts. */
-        static final Set<AetherMaterial> CAST = EnumSet.of(TITANIUM, TUNGSTEN, STAINLESS_STEEL, HUSHSTEEL, STARBRASS, EMBERBRONZE, COBALT, MURKITE, DUSKSILVER, MURKSTEEL, HALLOWBRASS);
+        static final Set<AetherMaterial> CAST = EnumSet.of(TITANIUM, TUNGSTEN, STAINLESS_STEEL, HUSHSTEEL, STARBRASS, EMBERBRONZE, COBALT, MURKITE, DUSKSILVER, MURKSTEEL, HALLOWBRASS,
+                IRIDIUM, SUPERALLOY, EMPYRIUM, ASCENDIUM, DAWNSTEEL);
         /** The metals of the Aether Forge and every magical material added after 0.1. */
         static final Set<AetherMaterial> EXACT = EnumSet.of(STEEL, VOIDSTEEL);
 
         static {
             EXACT.addAll(EnumSet.range(PYRELITH, LEYGOLD));
             EXACT.addAll(EnumSet.range(EMBER, RADIANCE));
+            EXACT.addAll(EnumSet.range(EMPYRIUM, WINTERBREATH));
         }
     }
 
@@ -226,7 +271,7 @@ public enum AetherMaterial {
         return new Base(MaterialKind.METAL, EnumSet.of(ORE, DEEPSLATE_ORE, BLOCK, RAW, CRUSHED, INGOT, NUGGET, DUST), Map.of());
     }
 
-    /** A metal of the Tarnish. The row names the rock it lies in. */
+    /** A metal of the Tarnish or the End. The row names the rock it lies in. */
     private static Base farOre() {
         return new Base(MaterialKind.METAL, EnumSet.of(BLOCK, RAW, CRUSHED, INGOT, NUGGET, DUST), Map.of());
     }

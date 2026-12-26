@@ -53,6 +53,9 @@ final class MaterialData implements FeatureData {
         PartItems.parts().forEach(part -> p.basicItem(part.get()));
         p.basicItem(PartItems.COKE.get());
         p.basicItem(PartItems.WARD_UPGRADE.get());
+        p.basicItem(PartItems.CHRONAL_UPGRADE.get());
+        p.basicItem(PartItems.UNFINISHED_PLATE.get());
+        p.basicItem(PartItems.GODSPARK.get());
     }
 
     @Override
@@ -65,6 +68,12 @@ final class MaterialData implements FeatureData {
         add.accept("block.aetherworks.coke_block", "Block of Coke");
         add.accept("item.aetherworks.ward_upgrade", "Ward Upgrade");
         add.accept("item.aetherworks.ward_upgrade.tooltip", "Machine causes 40%% less corruption.");
+        add.accept("item.aetherworks.chronal_upgrade", "Chronal Upgrade");
+        add.accept("item.aetherworks.chronal_upgrade.tooltip", "Machine works %1$s%% faster and uses %1$s%% more aether. Only one fits.");
+        add.accept("item.aetherworks.unfinished_plate", "Unfinished Plate");
+        add.accept("item.aetherworks.unfinished_plate.tooltip", "Part of a god that was never completed.");
+        add.accept("item.aetherworks.godspark", "Godspark");
+        add.accept("item.aetherworks.godspark.tooltip", "It was meant to start something much larger.");
     }
 
     @Override
@@ -97,7 +106,7 @@ final class MaterialData implements FeatureData {
 
         tags.item(PartItems.PART_TAG, PartItems.parts().toArray(ItemLike[]::new));
         tags.item(PartItems.UPGRADE_TAG, ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE,
-                ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE, PartItems.WARD_UPGRADE);
+                ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE, PartItems.WARD_UPGRADE, PartItems.CHRONAL_UPGRADE);
         // Not in minecraft:coals, or coke would match the ordinary steel recipe.
         tags.item(common("coal_coke"), PartItems.COKE);
         tags.item(common("storage_blocks/coal_coke"), PartItems.COKE_BLOCK);

@@ -130,7 +130,7 @@ public final class OilTests {
         try {
             for (Preset each : List.of(Preset.RELAXED, Preset.CHALLENGING, Preset.HARDCORE)) {
                 AetherConfig.PRESET.set(each);
-                double flow = 7 * Knob.OIL_FLOW.forPreset(each) * Upgrades.speedFactor(0, false);
+                double flow = 7 * Knob.OIL_FLOW.forPreset(each) * Upgrades.speedFactor(0, false, false);
                 near(helper, LeySounderItem.survey(level, Vec3.atCenterOf(helper.absolutePos(POS))).fields().getFirst().flow(), flow, 0.051, "flow with the preset " + each);
             }
         } finally {
@@ -760,6 +760,39 @@ public final class OilTests {
             helper.setBlock(POS, Blocks.AIR);
         });
         sequence.thenSucceed();
+    }
+
+    /** Fast enough for more than four batches in a tick. In a batch of its own, because the setting applies to the whole server. */
+    @GameTest(template = "arena_tall", batch = "oil_refinery_speed", timeoutTicks = 200)
+    public static void fastRefineriesReachTheirRate(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        refinery(helper, Direction.NORTH, true, tower(12));
+        helper.runAfterDelay(3, () -> {
+            RefineryBlockEntity tower = helper.getBlockEntity(POS);
+            empty(tower);
+            tower.items.setStackInSlot(tower.firstUpgrade(), new ItemStack(PartItems.CHRONAL_UPGRADE.get()));
+            tower.items.setStackInSlot(tower.firstUpgrade() + 1, new ItemStack(ModItems.SPEED_UPGRADE.get(), 2));
+            tower.items.setStackInSlot(tower.essenceSlot(), new ItemStack(ModItems.essenceShard(Essence.EMBER), 16));
+            Preset before = AetherConfig.PRESET.get();
+            try {
+                AetherConfig.PRESET.set(Preset.RELAXED);
+                tower.crude.fill(OilFluids.CRUDE_OIL.stack(40_000), FluidAction.EXECUTE);
+                // The first tick takes the shard.
+                tower.energy.set(RefineryBlockEntity.ENERGY);
+                tower.work(level);
+                int full = tower.crude.getFluidAmount();
+                double rate = RefineryBlockEntity.SPEED * 12 * tower.speedFactor();
+                helper.assertTrue(rate > 450, "a rate of only " + rate);
+                for (int i = 0; i < 50; i++) {
+                    tower.energy.set(RefineryBlockEntity.ENERGY);
+                    helper.assertTrue(tower.work(level), "stopped: " + tower.status());
+                }
+                near(helper, full - tower.crude.getFluidAmount(), 50 * rate, 100, "crude oil in 50 ticks");
+            } finally {
+                AetherConfig.PRESET.set(before);
+            }
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "arena_tall", timeoutTicks = 200)

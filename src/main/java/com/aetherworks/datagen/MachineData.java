@@ -123,7 +123,7 @@ final class MachineData implements FeatureData {
         item(add, "preservation_upgrade", "Preservation Upgrade", "Fits a Node Tap. Its node never degrades, but below 10%% it is drawn at half speed.");
         item(add, "siphon_upgrade", "Siphon Upgrade", "Lets a machine power itself from a node within 4 blocks. Never takes the last 10%%.");
         essences(add);
-        add.accept("gui.aetherworks.upgrade_slot.hint", "Holds up to 2 speed, efficiency, siphon or ward upgrades");
+        add.accept("gui.aetherworks.upgrade_slot.hint", "Holds up to 2 speed, efficiency, siphon or ward upgrades, or one chronal upgrade");
         add.accept("gui.aetherworks.upgrade_slot.hint.burner", "Holds up to 2 ward upgrades. Others do not help here");
         add.accept("gui.aetherworks.incomplete", "Structure incomplete");
         add.accept("gui.aetherworks.incomplete.hint", "Finish the Aether Forge around this controller");
@@ -171,6 +171,9 @@ final class MachineData implements FeatureData {
         option(add, "gasHazards", "Gas hazards", "Chlorine that gets out poisons nearby creatures.");
         option(add, "beltsMoveCreatures", "Belts move creatures", "Conveyor belts carry players and creatures.");
         option(add, "rustlingsEatMetal", "Rustlings eat metal", "Rustlings in the Tarnish eat metal items that lie on the ground.");
+        option(add, "reactorMeltdown", "Reactor meltdowns", "An Aether Reactor that overheats explodes. When this is off, it only ruins its core.");
+        option(add, "reactorBlockDamage", "Meltdowns break blocks", "The blasts of a meltdown break blocks. When this is off, they only hurt creatures.");
+        option(add, "keepItemsInCrucible", "Keep items in the Crucible", "Players who die in the Crucible get their items back.");
         option(add, "maxVaultSize", "Largest tank or battery", "Longest side of a giant tank or battery in blocks, walls included.");
         option(add, "beltItemDistance", "Belt item distance", "Items on belts are drawn up to this many blocks away. 0 hides them.");
         option(add, "beltModelDistance", "Belt model distance", "Up to this many blocks away, items on belts are drawn as full models. Farther ones are flat pictures.");
@@ -184,6 +187,8 @@ final class MachineData implements FeatureData {
         section(add, "combat", "Combat", "Strength of mutated mobs and bosses.");
         section(add, "archive", "Archive", "Aether use of archives and the speed of autocrafting.");
         section(add, "tarnish", "The Tarnish", "Dangers of the corrupted dimension.");
+        section(add, "reactor", "Aether Reactor", "Output, heat and meltdowns of the Aether Reactor.");
+        section(add, "equipment", "Equipment", "What the powers of ascendant gear cost.");
         section(add, "worldgen", "World generation", "Ores, nodes and oil. Mostly affects new chunks.");
         section(add, "modularArms", "Modular Arms", "Connection to the Modular Arms mod.");
 

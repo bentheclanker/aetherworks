@@ -16,6 +16,8 @@
     "aetherworks:titanium_block",
     "aetherworks:tungsten_block",
     "aetherworks:murkite_block",
-    "aetherworks:dusksilver_block"
+    "aetherworks:dusksilver_block",
+    "aetherworks:iridium_block",
+    "aetherworks:empyrium_block"
   ]
 }

@@ -27,6 +27,13 @@
     "#c:nuggets/bismuth",
     "#c:nuggets/tantalum",
     "#c:nuggets/murkite",
-    "#c:nuggets/dusksilver"
+    "#c:nuggets/dusksilver",
+    "#c:nuggets/iridium",
+    "#c:nuggets/osmium",
+    "#c:nuggets/thorium",
+    "#c:nuggets/zirconium",
+    "#c:nuggets/lithium",
+    "#c:nuggets/niobium",
+    "#c:nuggets/empyrium"
   ]
 }

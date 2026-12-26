@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 100,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:radiance"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "item": "aetherworks:zephyrite_crystal"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:nullite_crystal"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:gale_mote"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:soarstone_crystal"
+    }
+  ],
+  "time": 400
+}

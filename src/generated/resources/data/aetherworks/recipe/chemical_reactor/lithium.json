@@ -1,0 +1,28 @@
+{
+  "type": "aetherworks:machine",
+  "energy": 40,
+  "fluid_inputs": [
+    {
+      "amount": 250,
+      "fluid": "minecraft:water"
+    },
+    {
+      "amount": 250,
+      "fluid": "aetherworks:sulfuric_acid"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 4,
+      "item": "minecraft:mud"
+    }
+  ],
+  "machine": "chemical_reactor",
+  "outputs": [
+    {
+      "count": 2,
+      "id": "aetherworks:lithium_nugget"
+    }
+  ],
+  "time": 200
+}

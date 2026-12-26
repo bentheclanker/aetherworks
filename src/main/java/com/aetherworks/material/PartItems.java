@@ -43,6 +43,13 @@ public final class PartItems {
     public static final DeferredItem<Item> DISPLAY_PANEL = part("display_panel");
     public static final DeferredItem<Item> STRONG_MAGNET = part("strong_magnet");
     public static final DeferredItem<Item> FOCUS_LENS = part("focus_lens");
+    // ---- 1.0 ----
+    public static final DeferredItem<Item> SUPERCONDUCTING_COIL = part("superconducting_coil");
+    /** Fuel of the Aether Reactor. */
+    public static final DeferredItem<Item> FUEL_CELL = part("fuel_cell");
+    public static final DeferredItem<Item> CONTROL_ROD = part("control_rod");
+    public static final DeferredItem<Item> FLIGHT_CORE = part("flight_core");
+    public static final DeferredItem<Item> ASCENDANT_CORE = part("ascendant_core");
 
     /** Fuel. Its burning times are in data/neoforge/data_maps/item/furnace_fuels.json. */
     public static final DeferredItem<Item> COKE = ModItems.ITEMS.registerSimpleItem("coke");
@@ -50,6 +57,12 @@ public final class PartItems {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(5f, 6f).sound(SoundType.STONE).requiresCorrectToolForDrops());
     /** Makes a machine corrupt the land less. */
     public static final DeferredItem<Item> WARD_UPGRADE = ModItems.ITEMS.registerSimpleItem("ward_upgrade");
+    /** Makes a machine much faster. One fits each machine, so they do not stack either. */
+    public static final DeferredItem<Item> CHRONAL_UPGRADE = ModItems.ITEMS.registerSimpleItem("chronal_upgrade", new Item.Properties().stacksTo(1));
+    /** Dropped by the Unfinished; makes the ascendant gear. */
+    public static final DeferredItem<Item> UNFINISHED_PLATE = ModItems.ITEMS.registerSimpleItem("unfinished_plate", new Item.Properties().fireResistant());
+    /** Dropped by the Unfinished; makes axiomite. */
+    public static final DeferredItem<Item> GODSPARK = ModItems.ITEMS.registerSimpleItem("godspark", new Item.Properties().fireResistant());
 
     private static DeferredItem<Item> part(String id) {
         DeferredItem<Item> item = ModItems.ITEMS.registerSimpleItem(id);

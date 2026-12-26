@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:dawnsteel",
+  "traits": {
+    "energy": "modulararms_power:conductive"
+  }
+}

@@ -10,6 +10,7 @@ import com.aetherworks.archive.craft.BlueprintData;
 import com.aetherworks.archive.craft.CraftContent;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.fluid.ModFluids;
+import com.aetherworks.recipe.RitualRecipe;
 import com.aetherworks.structure.Plant;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.Unpooled;
@@ -34,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** What all parts of the archive share: keys, blueprints and the rules that {@link TestArchive} keeps. */
 @GameTestHolder(Aetherworks.MODID)
@@ -199,6 +201,11 @@ public final class NetworkTests {
     @GameTest(template = "arena")
     public static void newRowsComeLast(GameTestHelper helper) {
         helper.assertTrue(Plant.ORE_PLANT.ordinal() < Plant.NODE_CHAMBER.ordinal(), "the chamber moved the older plants");
+        helper.assertTrue(Plant.NODE_CHAMBER.ordinal() < Plant.AETHER_REACTOR.ordinal(), "the reactor moved the older plants");
+        List<String> effects = Stream.of(RitualRecipe.Effect.values()).map(RitualRecipe.Effect::getSerializedName).toList();
+        helper.assertValueEqual(effects, List.of("craft", "stabilise", "cleanse", "summon", "open_rift", "ascend", "everwell"), "effects of rituals, whose position is sent");
+        for (AetherMaterial m : AetherMaterial.values()) helper.assertValueEqual(m.isAscendanceAge(), m.ordinal() >= AetherMaterial.IRIDIUM.ordinal(), "whether " + m + " is of 1.0");
+        helper.assertValueEqual(AetherMaterial.values().length, 120, "materials");
         boolean later = false;
         for (AetherMaterial m : AetherMaterial.values()) {
             helper.assertTrue(m.isNetworkAge() || !later, m + " of 0.2 comes after a material of 0.3");

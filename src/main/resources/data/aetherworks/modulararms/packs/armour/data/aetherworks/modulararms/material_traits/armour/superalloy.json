@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:superalloy",
+  "traits": {
+    "armor": "modulararms_armour:flameproof"
+  }
+}

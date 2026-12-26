@@ -18,6 +18,16 @@
     "aetherworks:flowing_miasma",
     "aetherworks:radiance",
     "aetherworks:flowing_radiance",
+    "aetherworks:helium",
+    "aetherworks:flowing_helium",
+    "aetherworks:deuterium",
+    "aetherworks:flowing_deuterium",
+    "aetherworks:aether_plasma",
+    "aetherworks:flowing_aether_plasma",
+    "aetherworks:blackfire",
+    "aetherworks:flowing_blackfire",
+    "aetherworks:coronium",
+    "aetherworks:flowing_coronium",
     "aetherworks:petroleum_gas",
     "aetherworks:flowing_petroleum_gas"
   ]

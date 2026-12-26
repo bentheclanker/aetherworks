@@ -1,6 +1,7 @@
 {
   "values": [
     "aetherworks:aetherglass",
-    "aetherworks:chamber_window"
+    "aetherworks:chamber_window",
+    "aetherworks:reactor_window"
   ]
 }

@@ -1,4 +1,5 @@
 """Items and blocks for every material. The list is read from the Java source, so new materials need no change here."""
+import math
 import random
 import materials_java
 from texlib import bevel, draw, mix, new, noise, paste, ramp, ramp_palette, rgb, save, shade
@@ -446,6 +447,35 @@ def tarnstone():
     return img
 
 
+def end_stone():
+    """Pale lumps that lie close together, with sandy hollows between them."""
+    r, img = random.Random('aetherworks end stone'), noise(0xD9DBA0, 'aetherworks end stone', 0.035)
+    for _ in range(9):
+        x, y, w, h = r.randrange(16), r.randrange(16), r.randint(3, 5), r.randint(2, 3)
+        for j in range(h + 1):
+            for i in range(w + 1):
+                if (i in (0, w)) and (j in (0, h)): continue
+                f = 1.12 if j == 0 or i == 0 else 0.78 if j == h or i == w else 1.03
+                p = ((x + i) % 16, (y + j) % 16); img.putpixel(p, shade(img.getpixel(p)[:3], f) + (255,))
+    return img
+
+
+# Quintessence is all six essences at once, one in each sixth of the drop.
+ESSENCES = (0xFF6A2B, 0xF4F1A6, 0x6FBF3A, 0x3C8CFF, 0x7A3FB5, 0xFFFFFF)
+
+
+def quintessence():
+    img = new()
+    for y, row in enumerate(SHAPES['MOTE']):
+        for x, ch in enumerate(row):
+            if ch == '.': continue
+            turn = (math.atan2(y - 8.5, x - 6.5) / math.tau + 0.25) % 1
+            c = ramp(ESSENCES[int(turn * 6)])
+            # Light at the heart, clear colours around it
+            img.putpixel((x, y), tuple(mix(c[3], (255, 255, 255), 0.75) if ch == '4' else mix(c[3], (255, 255, 255), 0.35) if ch == '1' else c[0] if ch == '0' else c[4] if ch == '3' else c[3]) + (255,))
+    return img
+
+
 def ore(background, rows, color):
     palette = {str(i): c for i, c in enumerate(ramp(color))}
     # Deposits sit in the rock: a dark rim below and to the right, taken from the rock itself.
@@ -513,7 +543,7 @@ def mineral_block(color, seed):
 
 def generate():
     patterns, index = {form: v['pattern'] for form, v in materials_java.forms().items()}, {}
-    rocks = {'ORE': stone(), 'DEEPSLATE_ORE': deepslate(), 'NETHER_ORE': netherrack(), 'TARN_ORE': tarnstone()}
+    rocks = {'ORE': stone(), 'DEEPSLATE_ORE': deepslate(), 'NETHER_ORE': netherrack(), 'TARN_ORE': tarnstone(), 'END_ORE': end_stone()}
     for m in materials_java.materials():
         name, color, kind, forms = m['id'], m['color'], m['kind'], m['forms']
         # A look is chosen by position among those of the same group. A new row at the end therefore changes no older one.
@@ -526,6 +556,7 @@ def generate():
             elif form == 'BLOCK' and kind == 'CRYSTAL': save(crystal_block(color, file), 'block/' + file)
             elif form == 'BLOCK' and kind == 'MINERAL': save(mineral_block(color, file), 'block/' + file)
             elif form == 'BLOCK': save(block(color, kind == 'ALLOY', file), 'block/' + file)
+            elif name == 'quintessence': save(quintessence(), 'item/' + file)
             elif form == 'GEAR': save(gear(color), 'item/' + file)
             elif form == 'CRYSTAL': save(draw(GEMS[n % len(GEMS)], ramp_palette(color)), 'item/' + file)
             else: save(draw(SHAPES[form], ramp_palette(color)), 'item/' + file)

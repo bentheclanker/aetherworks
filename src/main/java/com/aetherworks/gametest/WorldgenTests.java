@@ -12,6 +12,7 @@ import com.aetherworks.worldgen.VeinFeature;
 import com.aetherworks.worldgen.VeinFrequency;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.placement.OrePlacements;
@@ -31,10 +32,13 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -134,12 +138,18 @@ public final class WorldgenTests {
                 "tideglass_vein", List.of(Biomes.WARM_OCEAN, Biomes.RIVER, Biomes.SWAMP),
                 "zephyrite_vein", List.of(Biomes.JAGGED_PEAKS, Biomes.MEADOW)));
         places.put("monazite_vein", List.of(Biomes.FOREST, Biomes.DARK_FOREST, Biomes.PLAINS, Biomes.SUNFLOWER_PLAINS));
+        places.put("nullite_vein", List.of(Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS));
+        places.put("iridium_vein", List.of(Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS));
+        places.put("empyrium_vein", List.of(Biomes.END_HIGHLANDS));
         places.forEach((id, biomes) -> {
             for (var biome : biomes) helper.assertTrue(generates(helper, biome, vein(id)), biome.location() + " has no " + id);
             for (var biome : List.of(Biomes.PLAINS, Biomes.THE_END, Biomes.THE_VOID)) if (!biomes.contains(biome)) helper.assertFalse(generates(helper, biome, vein(id)), biome.location() + " has " + id);
         });
         helper.assertFalse(generates(helper, Biomes.DESERT, vein("sulfur_vein_nether")), "nether sulphur is in the desert");
         helper.assertFalse(generates(helper, Biomes.DESERT, vein("monazite_vein")), "monazite is in the desert");
+
+        for (var biome : List.of(Biomes.END_BARRENS, Biomes.SMALL_END_ISLANDS)) helper.assertFalse(generates(helper, biome, vein("nullite_vein")), "nullite is in the " + biome.location());
+        helper.assertFalse(generates(helper, Biomes.END_MIDLANDS, vein("empyrium_vein")), "empyrium is in the midlands");
 
         // The ores of the Tarnish are in all of its lands and nowhere else.
         List<String> tarnished = List.of("tarnished_murkite_vein", "tarnished_dusksilver_vein", "tarnished_vexalite_vein", "tarnished_hollowite_vein");
@@ -175,12 +185,13 @@ public final class WorldgenTests {
     @GameTest(template = "arena_large", timeoutTicks = 200)
     public static void regionalVeinsKeepToTheirRock(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        Block[] rocks = {Blocks.STONE, Blocks.DEEPSLATE, Blocks.NETHERRACK, Blocks.BASALT, Blocks.DIRT};
+        Block[] rocks = {Blocks.STONE, Blocks.DEEPSLATE, Blocks.NETHERRACK, Blocks.BASALT, Blocks.END_STONE, Blocks.DIRT};
         Map<String, List<Block>> hosts = new HashMap<>(Map.of("aluminum_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "titanium_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE),
                 "tungsten_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "sulfur_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "sulfur_vein_nether", List.of(Blocks.NETHERRACK),
                 "salt_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "fluorite_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE), "tideglass_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE),
                 "pyrelith_vein", List.of(Blocks.NETHERRACK, Blocks.BASALT), "zephyrite_vein", List.of(Blocks.STONE)));
         hosts.put("monazite_vein", List.of(Blocks.STONE, Blocks.DEEPSLATE));
+        for (String id : List.of("nullite_vein", "iridium_vein", "empyrium_vein")) hosts.put(id, List.of(Blocks.END_STONE));
         var veins = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
         hosts.forEach((id, allowed) -> {
             Set<Block> replaced = new HashSet<>();
@@ -193,12 +204,50 @@ public final class WorldgenTests {
                     if (now == rock) continue;
                     replaced.add(rock);
                     AetherMaterial material = Stream.of(AetherMaterial.values()).filter(m -> id.startsWith(m.id + "_vein")).findFirst().orElseThrow();
-                    Form form = rock == Blocks.STONE ? Form.ORE : rock == Blocks.DEEPSLATE ? Form.DEEPSLATE_ORE : Form.NETHER_ORE;
+                    Form form = rock == Blocks.STONE ? Form.ORE : rock == Blocks.DEEPSLATE ? Form.DEEPSLATE_ORE : rock == Blocks.END_STONE ? Form.END_ORE : Form.NETHER_ORE;
                     helper.assertTrue(allowed.contains(rock) && now == MaterialItems.block(material, form), id + " turned " + rock + " into " + now);
                 }
             }
             helper.assertValueEqual(replaced, Set.copyOf(allowed), "rocks replaced by " + id);
         });
+        helper.succeed();
+    }
+
+    /** Makes real land of the outer End. Its islands are thin, so a wrong height would leave most veins in the air. */
+    @GameTest(template = "arena", batch = "end_ores", timeoutTicks = 400)
+    public static void outerEndHoldsItsOres(GameTestHelper helper) {
+        ServerLevel end = helper.getLevel().getServer().getLevel(Level.END);
+        helper.assertTrue(end != null, "there is no End");
+        // Somewhere else each time, as the world of the tests may be kept and the veins below stay in it.
+        var random = RandomSource.create();
+        ChunkPos middle = null;
+        // The middle of a large island, not its shore.
+        for (int i = 0; i < 20_000 && middle == null; i++) {
+            ChunkPos at = new ChunkPos(random.nextIntBetweenInclusive(250, 2500), random.nextIntBetweenInclusive(250, 2500));
+            if (ChunkPos.rangeClosed(at, 1).allMatch(c -> end.getUncachedNoiseBiome(QuartPos.fromBlock(c.getMiddleBlockX()), QuartPos.fromBlock(60), QuartPos.fromBlock(c.getMiddleBlockZ())).is(Biomes.END_HIGHLANDS))) middle = at;
+        }
+        helper.assertTrue(middle != null, "no island of the End has nine chunks of highlands");
+        Map<Block, Integer> ores = new HashMap<>();
+        for (ChunkPos chunk : ChunkPos.rangeClosed(middle, 5).toList()) {
+            LevelChunk made = end.getChunk(chunk.x, chunk.z);
+            for (BlockPos pos : BlockPos.betweenClosed(chunk.getMinBlockX(), 0, chunk.getMinBlockZ(), chunk.getMaxBlockX(), 90, chunk.getMaxBlockZ()))
+                if (!made.getBlockState(pos).isAir()) ores.merge(made.getBlockState(pos).getBlock(), 1, Integer::sum);
+        }
+        int stone = ores.getOrDefault(Blocks.END_STONE, 0);
+        Map<AetherMaterial, Integer> veins = new HashMap<>();
+        for (AetherMaterial m : List.of(AetherMaterial.NULLITE, AetherMaterial.IRIDIUM, AetherMaterial.EMPYRIUM)) {
+            var feature = end.registryAccess().registryOrThrow(Registries.PLACED_FEATURE).getOrThrow(vein(m.id + "_vein"));
+            for (int i = 0; i < 40; i++)
+                for (ChunkPos chunk : ChunkPos.rangeClosed(middle, 2).toList())
+                    if (feature.placeWithBiomeCheck(end, end.getChunkSource().getGenerator(), random, chunk.getWorldPosition())) veins.merge(m, 1, Integer::sum);
+        }
+        Aetherworks.LOGGER.info("Outer End around {}: {} end stone, natural ores {}, veins in 1,000 chunks {}", middle, stone,
+                ores.entrySet().stream().filter(e -> BuiltInRegistries.BLOCK.getKey(e.getKey()).getPath().endsWith("_ore")).toList(), veins);
+        helper.assertTrue(stone > 10_000, "only " + stone + " end stone");
+        for (AetherMaterial m : List.of(AetherMaterial.NULLITE, AetherMaterial.IRIDIUM, AetherMaterial.EMPYRIUM))
+            helper.assertTrue(veins.getOrDefault(m, 0) >= 10, "1,000 chunks hold " + veins.getOrDefault(m, 0) + " veins of " + m);
+        helper.assertTrue(ores.keySet().stream().anyMatch(b -> b == MaterialItems.block(AetherMaterial.NULLITE, Form.END_ORE) || b == MaterialItems.block(AetherMaterial.IRIDIUM, Form.END_ORE)
+                || b == MaterialItems.block(AetherMaterial.EMPYRIUM, Form.END_ORE)), "new land of the End has no ores");
         helper.succeed();
     }
 

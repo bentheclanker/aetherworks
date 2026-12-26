@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms"
+    }
+  ],
+  "color": "#FFF3D6",
+  "durability": 2600,
+  "attack": 6.5,
+  "handle_modifier": 1.3,
+  "extra_durability": 420,
+  "mining_speed": 12.0,
+  "harvest_tier": "netherite",
+  "ingredient": {
+    "item": "aetherworks:ascendium_ingot"
+  },
+  "trait": "aetherworks:voidbound",
+  "icon": "aetherworks:ascendium_ingot",
+  "sort": 140,
+  "part_builder": true,
+  "stats": {
+    "enchantability": 25
+  }
+}

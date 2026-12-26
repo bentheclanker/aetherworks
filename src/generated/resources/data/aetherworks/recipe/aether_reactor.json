@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:aether_core"
+    },
+    "D": {
+      "item": "aetherworks:dawnsteel_plate"
+    },
+    "F": {
+      "item": "aetherworks:machine_frame"
+    },
+    "L": {
+      "item": "aetherworks:logic_core"
+    },
+    "P": {
+      "item": "aetherworks:display_panel"
+    },
+    "R": {
+      "item": "aetherworks:control_rod"
+    }
+  },
+  "pattern": [
+    "DPD",
+    "LFL",
+    "RCR"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:aether_reactor"
+  }
+}

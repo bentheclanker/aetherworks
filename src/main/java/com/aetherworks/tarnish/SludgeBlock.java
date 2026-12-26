@@ -1,11 +1,13 @@
 package com.aetherworks.tarnish;
 
 import com.aetherworks.equipment.GearSet;
+import com.aetherworks.equipment.ascendant.AscendantContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HalfTransparentBlock;
@@ -42,9 +44,10 @@ public class SludgeBlock extends HalfTransparentBlock {
         if (living instanceof Player) living.hurt(level.damageSources().source(TarnishHazards.SLUDGE_DAMAGE), DAMAGE);
     }
 
-    /** Murksteel boots keep the sludge off. */
+    /** Boots of murksteel keep the sludge off, and so do ascendant ones, charged or not. */
     public static boolean isProtected(LivingEntity entity) {
-        return GearSet.MURKSTEEL.isArmor(entity.getItemBySlot(EquipmentSlot.FEET));
+        ItemStack boots = entity.getItemBySlot(EquipmentSlot.FEET);
+        return GearSet.MURKSTEEL.isArmor(boots) || boots.is(AscendantContent.BOOTS);
     }
 
     @Override

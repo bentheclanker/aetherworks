@@ -262,9 +262,9 @@ public final class JobData extends SavedData implements JobBoard {
     private void finish(CraftJob job) {
         jobs.remove(job);
         setDirty();
-        var player = job.owner == null || job.cancelled ? null : server.getPlayerList().getPlayer(job.owner);
+        var player = job.owner == null || job.cancelled || job.done <= 0 ? null : server.getPlayerList().getPlayer(job.owner);
         if (player == null) return;
-        player.displayClientMessage(Component.translatable("message.aetherworks.craft.finished", amount(job.key, job.amount)), false);
+        player.displayClientMessage(Component.translatable("message.aetherworks.craft.finished", amount(job.key, Math.min(job.done, job.amount))), false);
         var advancement = server.getAdvancements().get(Aetherworks.id("progress/" + CraftContent.DELEGATION));
         if (advancement != null) player.getAdvancements().award(advancement, CraftContent.DELEGATION);
     }
@@ -567,7 +567,20 @@ public final class JobData extends SavedData implements JobBoard {
             takeBack(job, run);
             return;
         }
+        if (machine != null && work == null && !complete && run.quiet >= LATE_RESULTS && !machine.hasWork()) {
+            // The recipe gives less than when the blueprint was written, or is gone. What has not come by now never will.
+            run.sets = (int) unsent(run);
+            takeBack(job, run);
+            return;
+        }
         run.waiting = run.quiet >= SILENCE ? text("silent", where(run)) : run.quiet < STILL || machine == null ? null : text("still", where(run));
+    }
+
+    /** Sets of which something never went into the machine. */
+    private static long unsent(Run run) {
+        long sets = 0;
+        for (Amount input : run.step.actual.inputs()) sets = Math.max(sets, Math.ceilDiv(run.held.getOrDefault(input.key(), 0L), input.amount()));
+        return Math.min(run.sets, sets);
     }
 
     /**

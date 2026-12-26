@@ -12,6 +12,7 @@ import com.aetherworks.corruption.CorruptionContent;
 import com.aetherworks.corruption.CorruptionTicker;
 import com.aetherworks.fluid.AetherBucketItem;
 import com.aetherworks.fluid.ModFluids;
+import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
@@ -200,6 +202,30 @@ public final class CorruptionTests {
             var harmless = (AetherBucketItem) ModFluids.LIQUID_AETHER.bucket().get();
             helper.assertFalse(harmless.emptyContents(null, level, pos, null, new ItemStack(harmless)), "liquid aether was poured out");
             assertNear(helper, Corruption.get(level, pos), gain(Corruption.PER_SLUDGE_BUCKET), "corruption after liquid aether");
+        });
+    }
+
+    /** 500 from each of nine chunks, and only for a bucket that is used. A drain gets nothing from it, and clean land costs nothing. */
+    @GameTest(template = "arena", batch = BATCH)
+    public static void panaceaCleansesNineChunks(GameTestHelper helper) {
+        helper.setBlock(CENTRE, ModBlocks.DRAIN.get());
+        run(helper, (level, pos) -> {
+            var panacea = ModFluids.of(AetherMaterial.PANACEA);
+            Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+            player.setPos(pos.above().getCenter());
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(panacea.bucket().get()));
+            helper.assertTrue(player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND).getObject().is(panacea.bucket().get()), "used up on clean land");
+
+            for (int x = -2; x <= 2; x++) Corruption.set(level, pos.offset(x * 16, 0, 16), 800);
+            Corruption.set(level, pos, 300);
+            IFluidHandler drain = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, Direction.UP);
+            helper.assertValueEqual(drain.fill(panacea.stack(1000), IFluidHandler.FluidAction.EXECUTE), 1000, "panacea in a drain");
+            assertNear(helper, Corruption.get(level, pos), 300, "corruption after draining panacea");
+
+            var result = player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(result.getResult().consumesAction() && result.getObject().is(Items.BUCKET), "left in the hand: " + result.getObject());
+            assertNear(helper, Corruption.get(level, pos), 0, "its own chunk");
+            for (int x = -2; x <= 2; x++) assertNear(helper, Corruption.get(level, pos.offset(x * 16, 0, 16)), Math.abs(x) <= 1 ? 300 : 800, "the chunk " + x + " beside");
         });
     }
 

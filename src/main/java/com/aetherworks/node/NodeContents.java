@@ -8,7 +8,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.RandomSource;
 
 import java.util.List;
 
@@ -83,14 +82,15 @@ public record NodeContents(NodeType type, List<Integer> essences, int capacity, 
         return Component.translatable("tooltip.aetherworks.node.degraded", Math.round(DEGRADED_REGENERATION * 100));
     }
 
-    public Essence pickEssence(RandomSource random) {
-        int total = essences.stream().mapToInt(Integer::intValue).sum();
-        int roll = total <= 0 ? 0 : random.nextInt(total);
-        for (Essence e : Essence.values()) {
-            roll -= essence(e);
-            if (roll < 0) return e;
+    /** The essence a node gives as shards: the one it holds most of. The first in the list wins a draw, and an empty mix gives Terra. */
+    public Essence strongestEssence() {
+        Essence best = Essence.TERRA;
+        int most = 0;
+        for (Essence e : Essence.values()) if (essence(e) > most) {
+            best = e;
+            most = essence(e);
         }
-        return Essence.TERRA;
+        return best;
     }
 
     /** Average colour of the mix. Squared weights keep the strongest essence recognisable. */

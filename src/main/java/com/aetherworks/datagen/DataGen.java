@@ -19,6 +19,7 @@ import net.minecraft.data.tags.IntrinsicHolderTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Item;
@@ -50,7 +51,8 @@ public final class DataGen {
     static final List<FeatureData> FEATURES = List.of(new MaterialData(), new MachineData(), new FluidData(), new NodeData(),
             new CorruptionData(), new ForgeData(), new RitualData(), new EquipmentData(), new EntityData(), new WorldgenData(),
             new ModularArmsData(), new ChemistryData(), new AlloyData(), new PartData(), new StructureData(), new OilData(), new PlantData(),
-            new VaultData(), new BeltData(), new ArchiveData(), new CraftData(), new DeskData(), new ChamberData(), new TarnishData(), new TarnishMobData(), new GuideData());
+            new VaultData(), new BeltData(), new ArchiveData(), new CraftData(), new DeskData(), new ChamberData(), new TarnishData(), new TarnishMobData(),
+            new ReactorData(), new FinaleData(), new AscendantData(), new EverwellData(), new GuideData());
 
     @SubscribeEvent
     static void gather(GatherDataEvent event) {
@@ -137,6 +139,16 @@ public final class DataGen {
             }
         });
 
+        gen.addProvider(event.includeServer(), new TagsProvider<DamageType>(out, Registries.DAMAGE_TYPE, lookup, Aetherworks.MODID, files) {
+            @Override
+            protected void addTags(HolderLookup.Provider provider) {
+                FEATURES.forEach(f -> f.tags(new Sink() {
+                    // Optional, as they always were, so that a data pack may remove a damage type.
+                    @Override public void damageType(TagKey<DamageType> tag, List<ResourceKey<DamageType>> types) { types.forEach(type -> tag(tag).addOptional(type.location())); }
+                }));
+            }
+        });
+
         gen.addProvider(event.includeServer(), new LootTableProvider(out, Set.of(), List.of(
                 new LootTableProvider.SubProviderEntry(Blocks::new, LootContextParamSets.BLOCK),
                 new LootTableProvider.SubProviderEntry(registries -> consumer -> FEATURES.forEach(f ->
@@ -155,6 +167,7 @@ public final class DataGen {
         @Override public void biome(TagKey<Biome> tag, List<ResourceKey<Biome>> biomes) {}
         @Override public void biomeTag(TagKey<Biome> tag, TagKey<Biome> child) {}
         @Override public void structure(TagKey<Structure> tag, List<ResourceKey<Structure>> structures) {}
+        @Override public void damageType(TagKey<DamageType> tag, List<ResourceKey<DamageType>> types) {}
     }
 
     private static final class Blocks extends BlockLootSubProvider implements FeatureData.BlockLoot {

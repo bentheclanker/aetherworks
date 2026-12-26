@@ -6,23 +6,19 @@ import com.aetherworks.corruption.CorruptionStage;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageScaling;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.Items;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 
+import java.util.List;
 import java.util.function.BiConsumer;
 
 final class CorruptionData implements FeatureData {
@@ -74,29 +70,13 @@ final class CorruptionData implements FeatureData {
     }
 
     @Override
+    public void tags(TagSink tags) {
+        tags.damageType(DamageTypeTags.BYPASSES_ARMOR, List.of(CorruptionContent.DAMAGE));
+    }
+
+    @Override
     public void damageTypes(BootstrapContext<DamageType> c) {
         // Difficulty is already applied by Knob.CORRUPTION_DAMAGE.
         c.register(CorruptionContent.DAMAGE, new DamageType("aetherworks.corruption", DamageScaling.NEVER, 0.1f));
-    }
-
-    /** FeatureData has no hook for damage type tags, so this feature adds its own provider. */
-    @EventBusSubscriber(modid = Aetherworks.MODID)
-    static final class DamageTags {
-        @SubscribeEvent
-        static void gather(GatherDataEvent event) {
-            event.getGenerator().addProvider(event.includeServer(), new TagsProvider<DamageType>(event.getGenerator().getPackOutput(),
-                    Registries.DAMAGE_TYPE, event.getLookupProvider(), Aetherworks.MODID, event.getExistingFileHelper()) {
-                @Override
-                protected void addTags(HolderLookup.Provider provider) {
-                    // Optional, because this lookup does not contain damage types made in the same run.
-                    tag(DamageTypeTags.BYPASSES_ARMOR).addOptional(CorruptionContent.DAMAGE.location());
-                }
-
-                @Override
-                public String getName() {
-                    return "Aetherworks corruption damage tags";
-                }
-            });
-        }
     }
 }

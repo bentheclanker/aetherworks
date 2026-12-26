@@ -16,6 +16,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.VerticalAnchor;
@@ -76,10 +77,15 @@ final class WorldgenData implements FeatureData {
             new Spread(AETHERIUM, "", 0.08f, -60, -16));
 
     /** The rock a vein lies in, which also decides which of its ore blocks are used. */
-    private enum Host { ROCK, NETHERRACK, NETHERRACK_AND_BASALT }
+    private enum Host { ROCK, NETHERRACK, NETHERRACK_AND_BASALT, END_STONE }
 
     /** A vein that belongs to certain biomes. Each has a biome modifier of its own. */
-    private record Regional(AetherMaterial material, String suffix, float perChunk, float radius, float height, float density, int minY, int maxY, Host host, List<TagKey<Biome>> biomes) {
+    private record Regional(AetherMaterial material, String suffix, float perChunk, float radius, float height, float density, int minY, int maxY, Host host, List<TagKey<Biome>> biomes,
+                            List<ResourceKey<Biome>> lands) {
+        Regional(AetherMaterial material, String suffix, float perChunk, float radius, float height, float density, int minY, int maxY, Host host, List<TagKey<Biome>> biomes) {
+            this(material, suffix, perChunk, radius, height, density, minY, maxY, host, biomes, List.of());
+        }
+
         String id() {
             return material.id + "_vein" + suffix;
         }
@@ -97,7 +103,8 @@ final class WorldgenData implements FeatureData {
             if (host == Host.ROCK) {
                 targets.add(target(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), Form.ORE));
                 if (material.has(Form.DEEPSLATE_ORE)) targets.add(target(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), Form.DEEPSLATE_ORE));
-            } else {
+            } else if (host == Host.END_STONE) targets.add(target(new BlockMatchTest(Blocks.END_STONE), Form.END_ORE));
+            else {
                 targets.add(target(new BlockMatchTest(Blocks.NETHERRACK), Form.NETHER_ORE));
                 if (host == Host.NETHERRACK_AND_BASALT) targets.add(target(new BlockMatchTest(Blocks.BASALT), Form.NETHER_ORE));
             }
@@ -122,7 +129,11 @@ final class WorldgenData implements FeatureData {
             new Regional(TIDEGLASS, "", 0.08f, 4, 3, 0.4f, -20, 50, Host.ROCK, List.of(BiomeTags.IS_OCEAN, BiomeTags.IS_RIVER, Tags.Biomes.IS_SWAMP)),
             // Most of this range is open air, so far fewer are found.
             new Regional(ZEPHYRITE, "", 0.20f, 4, 3, 0.4f, 90, 220, Host.ROCK, List.of(BiomeTags.IS_MOUNTAIN)),
-            new Regional(MONAZITE, "", 0.06f, 5, 3, 0.45f, -60, 0, Host.ROCK, List.of(BiomeTags.IS_FOREST, Tags.Biomes.IS_PLAINS)));
+            new Regional(MONAZITE, "", 0.06f, 5, 3, 0.45f, -60, 0, Host.ROCK, List.of(BiomeTags.IS_FOREST, Tags.Biomes.IS_PLAINS)),
+            // The outer islands only. The island of the dragon has none.
+            new Regional(NULLITE, "", 0.10f, 4, 3, 0.4f, 10, 60, Host.END_STONE, List.of(), List.of(Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS)),
+            new Regional(IRIDIUM, "", 0.05f, 4, 3, 0.4f, 10, 60, Host.END_STONE, List.of(), List.of(Biomes.END_HIGHLANDS, Biomes.END_MIDLANDS)),
+            new Regional(EMPYRIUM, "", 0.06f, 4, 3, 0.35f, 10, 60, Host.END_STONE, List.of(), List.of(Biomes.END_HIGHLANDS)));
 
     private static List<PlacementModifier> placement(float perChunk, int minY, int maxY) {
         return List.of(new VeinFrequency(perChunk), InSquarePlacement.spread(),
@@ -162,7 +173,8 @@ final class WorldgenData implements FeatureData {
                 features(c, SPREADS.stream().map(Spread::key)), GenerationStep.Decoration.UNDERGROUND_ORES));
         var biomes = c.lookup(Registries.BIOME);
         for (Regional r : REGIONAL) {
-            List<HolderSet<Biome>> places = r.biomes.stream().<HolderSet<Biome>>map(biomes::getOrThrow).toList();
+            List<HolderSet<Biome>> places = r.lands.isEmpty() ? r.biomes.stream().<HolderSet<Biome>>map(biomes::getOrThrow).toList()
+                    : List.of(HolderSet.direct(r.lands.stream().<Holder<Biome>>map(biomes::getOrThrow).toList()));
             c.register(modifier("add_" + r.id()), new BiomeModifiers.AddFeaturesBiomeModifier(places.size() == 1 ? places.getFirst() : new OrHolderSet<>(places),
                     features(c, Stream.of(r.placed())), GenerationStep.Decoration.UNDERGROUND_ORES));
         }

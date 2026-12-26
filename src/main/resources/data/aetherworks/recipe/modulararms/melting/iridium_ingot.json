@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "aetherworks:modular_arms",
+      "module": "modulararms_smeltery"
+    }
+  ],
+  "type": "modulararms_smeltery:melting",
+  "ingredient": {
+    "tag": "c:ingots/iridium"
+  },
+  "result": {
+    "id": "aetherworks:molten_iridium",
+    "amount": 144
+  },
+  "temperature": 1800,
+  "time": 60
+}

@@ -3,6 +3,7 @@ package com.aetherworks.client;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.machine.EssenceBonus;
 import com.aetherworks.machine.MachineType;
+import com.aetherworks.machine.Upgrades;
 import com.aetherworks.material.PartItems;
 import com.aetherworks.node.Essence;
 import com.aetherworks.registry.ModBlocks;
@@ -39,9 +40,12 @@ final class MachineClient {
     @SubscribeEvent
     static void tooltips(ItemTooltipEvent event) {
         for (var item : new DeferredItem<?>[]{ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE, ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE, PartItems.WARD_UPGRADE,
+                PartItems.UNFINISHED_PLATE, PartItems.GODSPARK,
                 ModItems.PLATE_DIE, ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE, ModItems.WRENCH, ModItems.PIPE_FILTER, ModItems.HOLLOW_CORE})
             if (event.getItemStack().is(item.get()))
                 event.getToolTip().add(Component.translatable(item.get().getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
+        if (Upgrades.isChronal(event.getItemStack()))
+            event.getToolTip().add(Component.translatable("item.aetherworks.chronal_upgrade.tooltip", Math.round(100 * Upgrades.CHRONAL)).withStyle(ChatFormatting.GRAY));
     }
 
     /** Tells which machines and plants a shard is good for. */

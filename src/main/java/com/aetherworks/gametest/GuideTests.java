@@ -3,6 +3,8 @@ package com.aetherworks.gametest;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.compat.modulararms.ModularArmsHooks;
 import com.aetherworks.equipment.GearSet;
+import com.aetherworks.equipment.ascendant.AscendantContent;
+import com.aetherworks.everwell.EverwellContent;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.guide.GuideBook;
 import com.aetherworks.guide.GuideContent;
@@ -262,13 +264,17 @@ public final class GuideTests {
         helper.assertValueEqual(path, List.of("root", "bronze", "machine_frame", "kiln", "alloys", "lens", "aetherium", "core", "forge", "steel", "voidsteel", "altar", "hollow_engineer"),
                 "the way to the boss");
         helper.assertTrue(names.size() > path.size(), "the tree has no side branches");
+        // The last boss leaves what these are made of.
+        for (String late : List.of(EverwellContent.ADVANCEMENT, AscendantContent.OFF_THE_GROUND))
+            helper.assertValueEqual(manager.get(Aetherworks.id("progress/" + late)).value().parent().orElseThrow(), Aetherworks.id("progress/unfinished"), "what comes before " + late);
         helper.succeed();
     }
 
     // ---- Progression ----
 
     /** Each feature that makes things in its own way has a rule here. */
-    private static final List<ProgressRule> PROGRESS_RULES = List.of(new OilProgress(), new PlantProgress(), new TarnishProgress(), new WellmawProgress());
+    private static final List<ProgressRule> PROGRESS_RULES = List.of(new OilProgress(), new PlantProgress(), new TarnishProgress(), new WellmawProgress(),
+            new ReactorProgress(), new FinaleProgress(), new AscendantProgress(), new EverwellProgress());
 
     /**
      * Starts with vanilla items and what can be mined, then uses every recipe whose ingredients and machine are at hand
@@ -304,12 +310,14 @@ public final class GuideTests {
             if (!found && !m.vanillaForms.containsKey(Form.INGOT)) missing.add(m);
         }
         helper.assertValueEqual(missing, EnumSet.of(AetherMaterial.MURKITE, AetherMaterial.HOLLOWITE, AetherMaterial.DUSKSILVER, AetherMaterial.ICHOR, AetherMaterial.MURKSTEEL,
-                AetherMaterial.CHIMESILVER, AetherMaterial.NODEGLASS), "materials that need the Tarnish");
+                AetherMaterial.CHIMESILVER, AetherMaterial.NODEGLASS, AetherMaterial.ALKAHEST, AetherMaterial.MIRRORSTEEL,
+                // These also need a reactor, which needs mirrorsteel.
+                AetherMaterial.AETHER_PLASMA, AetherMaterial.SPENT_AETHERIUM, AetherMaterial.ASCENDIUM, AetherMaterial.CORONIUM, AetherMaterial.HORALITE, AetherMaterial.AXIOMITE), "materials that need the Tarnish");
         Set<Item> parts = new HashSet<>();
         PartItems.parts().forEach(part -> {
             if (!progress.has(part)) parts.add(part.get());
         });
-        helper.assertValueEqual(parts, Set.of(PartItems.DATA_MATRIX.get(), PartItems.FOCUS_LENS.get()), "parts that need the Tarnish");
+        helper.assertValueEqual(parts, Set.of(PartItems.DATA_MATRIX.get(), PartItems.FOCUS_LENS.get(), PartItems.SUPERCONDUCTING_COIL.get(), PartItems.FLIGHT_CORE.get(), PartItems.ASCENDANT_CORE.get()), "parts that need the Tarnish");
         helper.succeed();
     }
 
@@ -335,8 +343,12 @@ public final class GuideTests {
         Set<Fluid> fluids = new HashSet<>();
         var recipes = helper.getLevel().getRecipeManager();
         for (var chapter : chapters(helper)) for (var element : chapter.elements()) {
-            if (element instanceof GuideBook.Entry entry) items.add(entry.icon().getItem());
+            if (element instanceof GuideBook.Entry entry) {
+                items.add(entry.icon().getItem());
+                if (entry.icon().getItem() instanceof BucketItem bucket) fluids.add(bucket.content);
+            }
             if (element instanceof GuideBook.Crafting crafting) crafting.recipes().forEach(id -> recipes.byKey(id).ifPresent(h -> items.add(h.value().getResultItem(helper.getLevel().registryAccess()).getItem())));
+            if (element instanceof GuideBook.Ritual ritual) items.add(ritual.recipe().result().getItem());
             if (element instanceof GuideBook.Job job) {
                 job.recipe().outputs().forEach(stack -> items.add(stack.getItem()));
                 job.recipe().fluidOutputs().forEach(stack -> fluids.add(stack.getFluid()));
@@ -355,7 +367,7 @@ public final class GuideTests {
         helper.succeed();
     }
 
-    /** What came with 0.3, apart from materials and parts, which have a test of their own. Stairs and the like go without saying. */
+    /** What came with 0.3 and later, apart from materials and parts, which have a test of their own. Stairs and the like go without saying. */
     @GameTest(template = "arena")
     public static void everythingOfTheNetworkIsInTheGuide(GameTestHelper helper) {
         Set<Item> skipped = new HashSet<>();

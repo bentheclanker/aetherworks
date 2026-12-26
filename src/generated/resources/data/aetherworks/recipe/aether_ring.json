@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "aetherworks:aether_core"
+    },
+    "I": {
+      "tag": "c:ingots/ascendium"
+    },
+    "M": {
+      "item": "aetherworks:strong_magnet"
+    }
+  },
+  "pattern": [
+    " A ",
+    "I I",
+    "M M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:aether_ring"
+  }
+}

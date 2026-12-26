@@ -7,6 +7,14 @@
     {
       "id": "aetherworks:rust_storm",
       "required": false
+    },
+    {
+      "id": "aetherworks:reactor_steam",
+      "required": false
+    },
+    {
+      "id": "aetherworks:crucible_fall",
+      "required": false
     }
   ]
 }

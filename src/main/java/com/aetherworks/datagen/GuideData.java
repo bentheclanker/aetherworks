@@ -194,7 +194,7 @@ final class GuideData implements FeatureData {
         add.accept("jei.aetherworks.rituals", "Rituals");
         add.accept("jei.aetherworks.not_used", "Not used up");
         add.accept("jei.aetherworks.corrupts", "Causes a little corruption");
-        add.accept("jei.aetherworks.shard", "Sometimes made by a Node Tap on a node that contains %s. Mutated monsters can also drop it.");
+        add.accept("jei.aetherworks.shard", "Sometimes made by a Node Tap on a node whose strongest essence is %s. Mutated monsters can also drop it.");
         add.accept("jei.aetherworks.aetherium_dust", "The Purifier sometimes makes this from Aether Sludge.");
         add.accept("jei.aetherworks.hollow_core", "Dropped by the Hollow Engineer.");
         add.accept("jei.aetherworks.altar", "Place the main item on the altar and the offerings on pedestals around it, then use an Aether Wrench on the altar.");
@@ -218,6 +218,9 @@ final class GuideData implements FeatureData {
                 .put("step6", "6. Raise a Ritual Altar and learn its rituals.")
                 .put("step7", "7. Summon the Hollow Engineer when you are ready, and defeat it.")
                 .put("step8", "8. Its Hollow Core opens a rift to the Tarnish, where the best metals lie. An Archive for all your goods can be built before that.")
+                .put("step9", "9. With the metals of the Tarnish, look for iridium, empyrium and nullite in the outer islands of the End.")
+                .put("step10", "10. Build the Aether Reactor. It gives far more aether than anything before it, and plasma to forge ascendium.")
+                .put("step11", "11. With the reactor at full power, a ritual leads to the last boss, the Unfinished. What it leaves is needed for the ascendant gear and for the Everwell, which gives aether for ever.")
                 .put("lost", "Lost this book? Make another one.");
     }
 
@@ -249,9 +252,12 @@ final class GuideData implements FeatureData {
                 .put("vexalite", "In the Tarnish. Needs a diamond pickaxe. Used for memory crystals and in the Node Engineering Chamber.")
                 .put("hollowite", "In the Tarnish, below height 40, and rare. Needs a diamond pickaxe. Holds ichor.")
                 .put("dusksilver", "In the Tarnish, below height 100. Needs a diamond pickaxe. Used for wire in the finer machines.")
+                .put("iridium", "In the outer islands of the End, between heights 10 and 60, and rare. Needs a diamond pickaxe. Used for control rods and ascendium.")
+                .put("empyrium", "In the highlands of the outer End, between heights 10 and 60, and rare. Needs a diamond pickaxe. Used for ascendium, stillgold and starweave.")
+                .put("nullite", "In the outer islands of the End, between heights 10 and 60. Needs a diamond pickaxe. Used for eclipsite, quintessence and the first blackfire.")
                 .put("alloys", "Alloys")
                 .put("kiln", "The Alloy Kiln melts things together. Most metals can go in as ingots or dusts:")
-                .put("forged", "Steel, voidsteel, hushsteel and murksteel can only be made in the Aether Forge.")
+                .put("forged", "Steel, voidsteel, hushsteel, murksteel, dawnsteel, heavy aetherium, stillgold and ascendium can only be made in the Aether Forge.")
                 .put("shapes", "Shapes")
                 .put("press", "The Press shapes ingots with a die. Some examples:")
                 .put("vanilla", "Vanilla recipes")
@@ -291,6 +297,7 @@ final class GuideData implements FeatureData {
                 .put("preservation_upgrade", "Only fits a Node Tap. A redstone signal still makes the tap use the last tenth of a node, at half speed, but the node never degrades. The land is still corrupted.")
                 .put("siphon_upgrade", "Fits every machine except burners, engines and taps. The machine fills itself from a node within %s blocks, as fast as a Node Tap for each upgrade. It never takes the last tenth.")
                 .put("ward_upgrade", "Fits every machine that runs recipes or burns fuel. It causes 40%% less corruption, and two cause 64%% less.")
+                .put("chronal_upgrade", "Fits every machine and plant that speed upgrades help. It works %s%% faster and uses as much more aether. Only one fits in each, and a speed upgrade can go beside it.")
                 .put("essence", "Essences")
                 .put("essence_text", "The lowest slot in the tab takes essence shards. Each shard gives a bonus for a number of jobs, or for some time. Every machine and plant can use two of the six essences, and item pipes can bring them.")
                 .put("essence_line", "%s: %s. %s: %s.")
@@ -359,7 +366,7 @@ final class GuideData implements FeatureData {
                 .put("type.ravenous", "%s: pulls creatures in and hurts them. Stay behind a wall.")
                 .put("troubled", "The last four are troubled. The Node Stabilising ritual makes them stable.")
                 .put("essences", "Essences")
-                .put("essence_use", "Each node holds a mix of six essences, set by its surroundings. A Node Tap makes shards to match.")
+                .put("essence_use", "Each node holds a mix of six essences, set by its surroundings. A Node Tap only makes shards of the strongest one. The Node Engineering Chamber can change which that is.")
                 .put("essence.ember", "Most common in the Nether, badlands and hot lands.")
                 .put("essence.tide", "Most common in oceans, rivers, beaches and swamps.")
                 .put("essence.terra", "Most common in forests, jungles and taiga.")
@@ -402,7 +409,7 @@ final class GuideData implements FeatureData {
                 .put("intro", "Rituals use the aether of nearby nodes to do what machines cannot.")
                 .put("setup", "Place the main item on a Ritual Altar and each offering on its own pedestal. Pedestals must be within %s blocks of the altar and no more than one higher or lower. Up to %s are used.")
                 .put("begin", "Use an Aether Wrench on the altar to begin. Nodes within %s blocks must hold enough aether between them.")
-                .put("fail", "Do not touch anything until it ends. A failed ritual corrupts the land, but keeps the offerings it has not used yet.")
+                .put("fail", "Do not touch anything until it ends, or the offerings it has already used are lost. A failed ritual corrupts the land.")
                 .put("list", "Known rituals")
                 .put("cost", "Uses %s aether. %s");
     }
@@ -442,19 +449,19 @@ final class GuideData implements FeatureData {
                 .put("preset.hardcore.text", "%s: slow machines, strong monsters and fast corruption. As the shared preset: rare veins.")
                 .put("preset.custom.text", "%s: uses the numbers you set yourself.")
                 .put("where", "Two sets of settings")
-                .put("world", "World settings belong to one world. They cover machines, fluids, nodes, archives, corruption, combat and the Tarnish, and most changes work at once.")
+                .put("world", "World settings belong to one world. They cover machines, fluids, nodes, archives, corruption, combat, the Tarnish, the reactor and equipment, and most changes work at once.")
                 .put("shared", "Shared settings have their own preset, called World generation preset. They cover ores, nodes in new land, vanilla recipes and Modular Arms. Changes to them need a restart, and only new chunks get different ores.")
-                .put("switches", "You can also turn off corruption, node damage, mutated monsters and ravenous nodes completely.");
+                .put("switches", "You can also turn off corruption, node damage, mutated monsters, ravenous nodes, and reactor meltdowns or their block damage completely.");
     }
 
     private static void modularArms(Text t) {
         t.put("title", "Modular Arms")
                 .put("intro", "Modular Arms is installed, so the two mods work together. The Weaponsmith's Manual has a chapter with the details.")
-                .put("parts", "Lead, bronze, nickel, brass, silver, invar, electrum, aetherium, titanium, tungsten, steel, stainless steel, voidsteel, hushsteel, starbrass, emberbronze, cobalt, murkite, dusksilver, murksteel and hallowbrass all make tool parts.")
-                .put("traits", "Aetherium parts repair themselves near a node. Voidsteel and murksteel parts hit corrupted creatures harder.")
+                .put("parts", "Lead, bronze, nickel, brass, silver, invar, electrum, aetherium, titanium, tungsten, steel, stainless steel, voidsteel, hushsteel, starbrass, emberbronze, cobalt, murkite, dusksilver, murksteel, hallowbrass, iridium, superalloy, dawnsteel, empyrium and ascendium all make tool parts.")
+                .put("traits", "Aetherium, starbrass and empyrium parts repair themselves near a node. Voidsteel, murksteel and ascendium parts hit corrupted creatures harder.")
                 .put("smeltery", "Smeltery")
-                .put("melting", "Every metal that makes tool parts can be melted and cast. Titanium, tungsten and murkite melt as ingots, not as ore or dust. The Smeltery can also make bronze, brass, invar and electrum.")
-                .put("forged", "It cannot make steel, voidsteel, hushsteel or murksteel, which need the Aether Forge, or the newer alloys, which need the Alloy Kiln.")
+                .put("melting", "Every metal that makes tool parts can be melted and cast. Titanium, tungsten, murkite, iridium and empyrium melt as ingots, not as ore or dust. The Smeltery can also make bronze, brass, invar and electrum.")
+                .put("forged", "It cannot make steel, voidsteel, hushsteel, murksteel, dawnsteel or ascendium, which need the Aether Forge, or the newer alloys, which need the Alloy Kiln.")
                 .put("fuel", "Liquid Aether is a hot, long-lasting fuel.")
                 .put("cast_only", "Parts of aetherium, steel, voidsteel and the newer metals must be cast.")
                 .put("power", "Power")

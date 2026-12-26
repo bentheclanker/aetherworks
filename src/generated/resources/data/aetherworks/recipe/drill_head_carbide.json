@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": {
+      "tag": "c:plates/stainless_steel"
+    },
+    "R": {
+      "tag": "c:rods/titanium"
+    },
+    "S": {
+      "tag": "c:gems/silicon_carbide"
+    },
+    "T": {
+      "tag": "c:ingots/tungsten_carbide"
+    }
+  },
+  "pattern": [
+    "SRS",
+    "TPT"
+  ],
+  "result": {
+    "count": 4,
+    "id": "aetherworks:drill_head"
+  }
+}

@@ -43,7 +43,7 @@ ALLOYS = {
     "invar": ({"iron": 2, "nickel": 1}, 3),
     "electrum": ({"gold": 1, "silver": 1}, 2),
 }
-FORGE_ONLY = {"steel", "voidsteel", "hushsteel", "murksteel"}
+FORGE_ONLY = {"steel", "voidsteel", "hushsteel", "murksteel", "dawnsteel", "ascendium"}
 # How hot Liquid Aether burns. It must be able to melt everything.
 HOTTEST = 1800
 
@@ -72,6 +72,11 @@ TOOLS = {
     "dusksilver":      (700, 4.0, 1.0, 120, 9.5, "netherite", 24, 119, "modulararms:insightful"),
     "murksteel":       (1700, 5.0, 1.1, 300, 8.5, "netherite", 12, 126, "aetherworks:voidbound"),
     "hallowbrass":     (900, 4.0, 1.2, 160, 10.0, "netherite", 26, 121, "modulararms:holy"),
+    "iridium":         (1900, 4.8, 1.0, 340, 8.0, "netherite", 12, 128, "modulararms:dense"),
+    "superalloy":      (1800, 4.6, 1.25, 280, 9.0, "netherite", 12, 127, "modulararms:superheat"),
+    "dawnsteel":       (2000, 5.2, 1.2, 320, 9.5, "netherite", 18, 130, "modulararms:holy"),
+    "empyrium":        (1500, 5.5, 1.1, 240, 12.0, "netherite", 28, 131, "aetherworks:aetheric"),
+    "ascendium":       (2600, 6.5, 1.3, 420, 12.0, "netherite", 25, 140, "aetherworks:voidbound"),
 }
 # Module stats that should differ from the formula Modular Arms uses when they are missing.
 STATS = {
@@ -86,22 +91,26 @@ TRAITS = {
         "lead": "unyielding", "bronze": "reinforced", "nickel": "stalwart", "brass": "tidebound", "silver": "skeletal",
         "invar": "flameproof", "electrum": "studious", "aetherium": "aetherworks:aetheric", "steel": "resilient", "voidsteel": "unyielding",
         "titanium": "tidebound", "tungsten": "unyielding", "stainless_steel": "reinforced", "hushsteel": "resilient", "starbrass": "aetherworks:aetheric", "emberbronze": "flameproof",
-        "cobalt": "stalwart", "murkite": "unyielding", "dusksilver": "studious", "murksteel": "resilient", "hallowbrass": "aetherworks:aetheric"}),
+        "cobalt": "stalwart", "murkite": "unyielding", "dusksilver": "studious", "murksteel": "resilient", "hallowbrass": "aetherworks:aetheric",
+        "iridium": "unyielding", "superalloy": "flameproof", "dawnsteel": "resilient", "empyrium": "aetherworks:aetheric", "ascendium": "unyielding"}),
     "power": ("modulararms_power", "energy", {
         "lead": "dense", "bronze": "stable", "nickel": "inductive", "brass": "sparking", "silver": "conductive",
         "invar": "stable", "electrum": "efficient", "aetherium": "crystalline", "steel": "stable", "voidsteel": "superconductor",
         "titanium": "stable", "tungsten": "dense", "stainless_steel": "stable", "hushsteel": "inductive", "starbrass": "crystalline", "emberbronze": "sparking",
-        "cobalt": "inductive", "murkite": "dense", "dusksilver": "conductive", "murksteel": "superconductor", "hallowbrass": "crystalline"}),
+        "cobalt": "inductive", "murkite": "dense", "dusksilver": "conductive", "murksteel": "superconductor", "hallowbrass": "crystalline",
+        "iridium": "dense", "superalloy": "stable", "dawnsteel": "conductive", "empyrium": "crystalline", "ascendium": "superconductor"}),
     "arcana": ("modulararms_arcana", "arcane", {
         "lead": "grounded", "bronze": "steadfast", "nickel": "grounded", "brass": "crackling", "silver": "radiant",
         "invar": "pyromantic", "electrum": "arcane_conductive", "aetherium": "arcane_brilliant", "steel": "steadfast", "voidsteel": "void_touched",
         "titanium": "grounded", "tungsten": "steadfast", "stainless_steel": "grounded", "hushsteel": "void_touched", "starbrass": "arcane_brilliant", "emberbronze": "pyromantic",
-        "cobalt": "crackling", "murkite": "grounded", "dusksilver": "arcane_conductive", "murksteel": "void_touched", "hallowbrass": "radiant"}),
+        "cobalt": "crackling", "murkite": "grounded", "dusksilver": "arcane_conductive", "murksteel": "void_touched", "hallowbrass": "radiant",
+        "iridium": "steadfast", "superalloy": "pyromantic", "dawnsteel": "radiant", "empyrium": "arcane_brilliant", "ascendium": "void_touched"}),
     "trinkets": ("modulararms_trinkets", "trinket", {
         "lead": "steadfast", "bronze": "sturdy", "nickel": "ironclad", "brass": "tidal", "silver": "natural",
         "invar": "heatproof", "electrum": "conductive", "aetherium": "brilliant", "steel": "ironclad", "voidsteel": "infernal",
         "titanium": "tidal", "tungsten": "steadfast", "stainless_steel": "ironclad", "hushsteel": "sturdy", "starbrass": "brilliant", "emberbronze": "heatproof",
-        "cobalt": "ironclad", "murkite": "sturdy", "dusksilver": "conductive", "murksteel": "infernal", "hallowbrass": "brilliant"}),
+        "cobalt": "ironclad", "murkite": "sturdy", "dusksilver": "conductive", "murksteel": "infernal", "hallowbrass": "brilliant",
+        "iridium": "ironclad", "superalloy": "heatproof", "dawnsteel": "natural", "empyrium": "brilliant", "ascendium": "infernal"}),
 }
 
 

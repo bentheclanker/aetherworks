@@ -19,7 +19,9 @@ public enum Plant {
     PUMPJACK("pumpjack", 16, EssenceBonus.two(TERRA, Effect.SPARING_FIELD, GALE, Effect.FAST)),
     REFINERY("refinery", 16, EssenceBonus.two(LUMEN, Effect.CLEAN, EMBER, Effect.FAST)),
     ORE_PLANT("ore_plant", 4, EssenceBonus.two(TERRA, Effect.RICH_LOAD, LUMEN, Effect.THRIFTY)),
-    NODE_CHAMBER("node_chamber", 2, EssenceBonus.two(LUMEN, Effect.SAFER, UMBRA, Effect.CHEAP_RISK));
+    NODE_CHAMBER("node_chamber", 2, EssenceBonus.two(LUMEN, Effect.SAFER, UMBRA, Effect.CHEAP_RISK)),
+    /** No essence helps a reactor. */
+    AETHER_REACTOR("aether_reactor", 1, List.of());
 
     public final String id;
     public final List<EssenceBonus> bonuses;

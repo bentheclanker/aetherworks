@@ -69,7 +69,7 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
             @Override protected void onContentsChanged(int slot) { contentsChanged(); }
             @Override public boolean isItemValid(int slot, ItemStack stack) { return acceptsItem(slot, stack); }
             // Here rather than in each plant's menu, so that none can forget it.
-            @Override public int getSlotLimit(int slot) { return slot >= firstUpgrade() && slot < essenceSlot() ? Upgrades.PER_SLOT : super.getSlotLimit(slot); }
+            @Override public int getSlotLimit(int slot) { return slot >= firstUpgrade() && slot < essenceSlot() ? Upgrades.PER_SLOT : slot < ownSlots ? ownLimit(slot) : super.getSlotLimit(slot); }
         };
         essence = new EssenceCharge(plant, items, essenceSlot(), this::setChanged);
     }
@@ -81,8 +81,16 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
     /** Work of one tick. Only called while the structure is whole and loaded. Returns whether it did something, which lights the front. */
     protected abstract boolean work(ServerLevel level);
 
+    /** Called each tick instead of {@link #work} while the shape is loaded but not whole. */
+    protected void workBroken(ServerLevel level) {}
+
     /** Whether an item may go into one of the plant's own slots. */
     protected abstract boolean acceptsOwn(int slot, ItemStack stack);
+
+    /** How many items fit in one of the plant's own slots, if they stack that far. */
+    protected int ownLimit(int slot) {
+        return Item.ABSOLUTE_MAX_STACK_SIZE;
+    }
 
     /** All tanks, always in the same order. They are saved, and spilled when the controller is broken. */
     protected List<FluidTank> tanks() {
@@ -193,7 +201,10 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
     static void serverTick(Level level, BlockPos pos, BlockState state, PlantBlockEntity plant) {
         // The parts are counted before the first work after loading, however long the index takes to come round.
         if (plant.formed && !plant.checked && StructureIndex.isReady(level, plant.area())) plant.check();
-        boolean active = plant.formed && StructureIndex.isReady(level, plant.area()) && plant.work((ServerLevel) level);
+        boolean ready = StructureIndex.isReady(level, plant.area()), active = plant.formed && ready && plant.work((ServerLevel) level);
+        if (!plant.formed && ready) plant.workBroken((ServerLevel) level);
+        // Its own work, such as an explosion, may have taken the controller away. Lighting the front would put it back.
+        if (plant.isRemoved()) return;
         // Short pauses, such as waiting one tick for power, should not make the front flicker.
         plant.stalled = active ? 0 : Math.min(plant.stalled + 1, 20);
         boolean lit = active || plant.formed && state.getValue(PlantControllerBlock.LIT) && plant.stalled < 20;
@@ -224,7 +235,12 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
     public boolean acceptsItem(int slot, ItemStack stack) {
         if (slot < ownSlots) return acceptsOwn(slot, stack);
         if (slot == essenceSlot()) return essence.accepts(stack);
-        return stack.is(ModItems.SPEED_UPGRADE.get()) || stack.is(ModItems.EFFICIENCY_UPGRADE.get()) || stack.is(PartItems.WARD_UPGRADE.get());
+        return acceptsUpgrade(stack) && (!Upgrades.isChronal(stack) || Upgrades.chronalFits(items, firstUpgrade(), slot));
+    }
+
+    /** Whether an upgrade is of any use here. */
+    protected boolean acceptsUpgrade(ItemStack stack) {
+        return stack.is(ModItems.SPEED_UPGRADE.get()) || stack.is(ModItems.EFFICIENCY_UPGRADE.get()) || stack.is(PartItems.WARD_UPGRADE.get()) || Upgrades.isChronal(stack);
     }
 
     public int upgrades(Item upgrade) {
@@ -233,12 +249,12 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
 
     /** Speed from the world's settings, upgrades and essence. */
     public double speedFactor() {
-        return Upgrades.speedFactor(upgrades(ModItems.SPEED_UPGRADE.get()), essence.has(Effect.FAST));
+        return Upgrades.speedFactor(items, firstUpgrade(), essence.has(Effect.FAST));
     }
 
     /** Aether use from the world's settings, upgrades and essence. */
     public double energyFactor() {
-        return Upgrades.energyFactor(upgrades(ModItems.SPEED_UPGRADE.get()), upgrades(ModItems.EFFICIENCY_UPGRADE.get()), essence.has(Effect.THRIFTY));
+        return Upgrades.energyFactor(items, firstUpgrade(), essence.has(Effect.THRIFTY));
     }
 
     /** What is left of that much corruption after essence and Ward Upgrades. */

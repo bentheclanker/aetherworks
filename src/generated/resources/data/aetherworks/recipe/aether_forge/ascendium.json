@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 8.0,
+  "energy": 400,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:aether_plasma"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 2,
+      "item": "aetherworks:voidsteel_ingot"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:empyrium_ingot"
+    },
+    {
+      "count": 1,
+      "tag": "c:ingots/iridium"
+    }
+  ],
+  "machine": "aether_forge",
+  "outputs": [
+    {
+      "count": 4,
+      "id": "aetherworks:ascendium_ingot"
+    }
+  ],
+  "time": 4800
+}

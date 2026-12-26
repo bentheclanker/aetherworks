@@ -1,0 +1,6 @@
+{
+  "material": "aetherworks:iridium",
+  "traits": {
+    "energy": "modulararms_power:dense"
+  }
+}

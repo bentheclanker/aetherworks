@@ -6,6 +6,9 @@
     "#c:rods/titanium",
     "#c:rods/emberbronze",
     "#c:rods/graphite",
-    "#c:rods/murksteel"
+    "#c:rods/murksteel",
+    "#c:rods/heavy_aetherium",
+    "#c:rods/ascendium",
+    "#c:rods/dawnsteel"
   ]
 }

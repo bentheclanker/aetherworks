@@ -1,8 +1,10 @@
 package com.aetherworks.gametest;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.config.Knob;
 import com.aetherworks.fluid.TankBlockEntity;
 import com.aetherworks.machine.EssenceBonus.Effect;
+import com.aetherworks.material.PartItems;
 import com.aetherworks.network.Conduit;
 import com.aetherworks.network.PipeBlockEntity;
 import com.aetherworks.network.SideSettings.Mode;
@@ -124,6 +126,22 @@ public final class StructureTests {
                 .thenExecute(() -> helper.setBlock(core, Blocks.STONE))
                 .thenWaitUntil(() -> helper.assertFalse(plant.formed(), "a blocked core went unnoticed"))
                 .thenSucceed();
+    }
+
+    /** The work of a reactor can end in an explosion. */
+    @GameTest(template = "arena_large")
+    public static void plantsThatDestroyThemselvesStayGone(GameTestHelper helper) {
+        TestPlant plant = build(helper, POS, Direction.EAST, 1);
+        plant.items.setStackInSlot(0, new ItemStack(Items.DIAMOND));
+        plant.job = () -> {
+            helper.setBlock(POS, Blocks.AIR);
+            return true;
+        };
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(plant.isRemoved(), "still there"))
+                .thenExecuteAfter(2, () -> {
+                    helper.assertBlockPresent(Blocks.AIR, POS);
+                    helper.assertItemEntityCountIs(Items.DIAMOND, POS, 3, 1);
+                }).thenSucceed();
     }
 
     @GameTest(template = "arena_large")
@@ -353,6 +371,17 @@ public final class StructureTests {
         helper.assertValueEqual(plant.items.insertItem(plant.firstUpgrade(), many, false).getCount(), 8, "upgrades left over");
         helper.assertValueEqual(plant.items.insertItem(0, many, false).getCount(), 0, "left over from an ordinary slot");
         helper.assertValueEqual(plant.upgrades(ModItems.SPEED_UPGRADE.get()), 2, "upgrades counted");
+        helper.succeed();
+    }
+
+    @GameTest(template = "arena_large")
+    public static void plantsTakeOneChronalUpgrade(GameTestHelper helper) {
+        TestPlant plant = controller(helper, POS, Direction.NORTH);
+        ItemStack chronal = new ItemStack(PartItems.CHRONAL_UPGRADE.get());
+        helper.assertTrue(plant.items.insertItem(plant.firstUpgrade(), chronal, false).isEmpty(), "refused");
+        helper.assertFalse(plant.items.insertItem(plant.firstUpgrade() + 1, chronal, false).isEmpty(), "took a second one");
+        helper.assertTrue(Math.abs(plant.speedFactor() - 2.5 * Knob.MACHINE_SPEED.get()) < 1e-6 && Math.abs(plant.energyFactor() - 2.5 * Knob.ENERGY_USE.get()) < 1e-6,
+                "factors " + plant.speedFactor() + " and " + plant.energyFactor());
         helper.succeed();
     }
 

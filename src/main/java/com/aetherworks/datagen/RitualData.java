@@ -69,6 +69,7 @@ final class RitualData implements FeatureData {
         ritual(add, "node_stabilising", "Node Stabilising");
         ritual(add, "land_cleansing", "Land Cleansing");
         ritual(add, "hollow_summoning", "Summoning of the Hollow Engineer");
+        ritual(add, "quintessence", "Binding of the Six");
 
         message(add, "started", "%s has begun");
         message(add, "done", "%s is complete");
@@ -140,6 +141,8 @@ final class RitualData implements FeatureData {
         Ingredient voidsteel = Ingredient.of(MaterialItems.item(AetherMaterial.VOIDSTEEL, Form.INGOT));
         save(out, "hollow_summoning", core, 700, Effect.SUMMON, ItemStack.EMPTY,
                 Stream.concat(Stream.of(Essence.values()).map(RitualData::shard), Stream.of(voidsteel, voidsteel)).toArray(Ingredient[]::new));
+        save(out, "quintessence", Ingredient.of(MaterialItems.item(AetherMaterial.NULLITE, Form.CRYSTAL)), 700, Effect.CRAFT, new ItemStack(MaterialItems.item(AetherMaterial.QUINTESSENCE, Form.MOTE)),
+                Stream.of(Essence.values()).map(e -> Ingredient.of(MaterialItems.item(AetherMaterial.of(e), Form.MOTE))).toArray(Ingredient[]::new));
     }
 
     private static Ingredient shard(Essence essence) {
