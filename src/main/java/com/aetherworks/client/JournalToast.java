@@ -4,12 +4,14 @@ import com.aetherworks.client.book.BookPages;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.guide.GuideContent;
 import com.aetherworks.research.Entry;
+import com.aetherworks.ritual.RitualContent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastComponent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
@@ -43,7 +45,12 @@ public final class JournalToast implements Toast {
         }
         for (Entry entry : finished)
             toasts.addToast(new JournalToast(entry.icon(), Component.translatable("gui.aetherworks.journal.toast"), entry.title(),
-                    entry.unlocks().stream().map(BookPages::result).filter(stack -> !stack.isEmpty()).limit(ICONS).toList()));
+                    LockClient.isOff() ? List.of() : entry.unlocks().stream().map(JournalToast::picture).filter(stack -> !stack.isEmpty()).limit(ICONS).toList()));
+    }
+
+    /** The altar stands for a ritual that makes nothing. What lies on it was no secret before. */
+    private static ItemStack picture(ResourceLocation unlock) {
+        return BookPages.isBareRitual(unlock) ? new ItemStack(RitualContent.ALTAR.get()) : BookPages.result(unlock);
     }
 
     @Override

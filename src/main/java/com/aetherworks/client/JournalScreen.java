@@ -6,7 +6,6 @@ import com.aetherworks.client.book.BookPages.Block;
 import com.aetherworks.client.book.BookRibbon;
 import com.aetherworks.client.book.BookSign;
 import com.aetherworks.client.book.BookTab;
-import com.aetherworks.config.AetherConfig;
 import com.aetherworks.guide.GuideBook;
 import com.aetherworks.guide.GuideLinks;
 import com.aetherworks.guide.PageFlow;
@@ -20,6 +19,7 @@ import com.aetherworks.research.Goal;
 import com.aetherworks.research.Journal;
 import com.aetherworks.research.JournalView;
 import com.aetherworks.research.JournalView.Mark;
+import com.aetherworks.ritual.RitualContent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.ComponentPath;
@@ -51,6 +51,7 @@ import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import static com.aetherworks.client.book.BookPages.*;
@@ -437,14 +438,20 @@ public final class JournalScreen extends Screen {
     /** The items alone at first, and the whole recipes once the player may use them. */
     private void addUnlocks(List<Block> out, List<ResourceLocation> unlocks, boolean done) {
         // Without locks the same recipes are merely useful now.
-        heading(out, AetherConfig.SERVER_SPEC.isLoaded() && !AetherConfig.RESEARCH_LOCKS.get() ? "recipes" : "unlocks");
+        heading(out, LockClient.isOff() ? "recipes" : "unlocks");
         if (!done) {
             int perRow = Math.max(1, pageWidth / SLOT);
             for (int i = 0; i < unlocks.size(); i += perRow) {
-                List<ItemStack> row = unlocks.subList(i, Math.min(unlocks.size(), i + perRow)).stream().map(BookPages::result).toList();
+                List<ResourceLocation> ids = unlocks.subList(i, Math.min(unlocks.size(), i + perRow));
+                List<ItemStack> row = ids.stream().map(BookPages::result).toList();
+                // The name of a ritual says more than that of the item on its altar.
+                List<Optional<Component>> rituals = ids.stream().map(id -> BookPages.isBareRitual(id) ? Optional.of(RitualContent.ritualName(id)) : Optional.<Component>empty()).toList();
                 out.add(new Block(SLOT, 4, false, (g, x, y, mx, my) -> {
-                    int at = x;
-                    for (ItemStack stack : row) at = drawing.slot(g, at, y, stack, mx, my);
+                    for (int n = 0; n < row.size(); n++) {
+                        int at = x + n * SLOT;
+                        drawing.slot(g, at, y, row.get(n), mx, my);
+                        rituals.get(n).ifPresent(name -> drawing.hover(at, y, SLOT, SLOT, mx, my, name));
+                    }
                 }));
             }
             return;

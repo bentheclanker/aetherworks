@@ -176,7 +176,7 @@ final class JournalEntries {
 
         chapter = Chapter.EVERWELL;
         main("axiomite", "unfinished", "horalite").items("axiomite_crystal").gives(60);
-        main("great_node", "safe_hands", "axiomite").items("node_jar").goals(greatNode()).gives(60).unlocks("everwell");
+        main("great_node", "safe_hands", "axiomite").items("node_jar").goals(any(greatNode(), ritual("everwell"), item("everwell"))).gives(60).unlocks("everwell");
         main("everwell_offerings", "great_node", "ascendant_core").goals(any(ritual("everwell"), item("everwell"))).gives(60);
         main("everwell", "everwell_offerings").milestone().goals(any(advancement("nothing_left_to_prove", "everwell"), item("everwell"))).gives(100).proof("nothing_left_to_prove");
         side("everfull", "everwell").goals(event(Facts.EVERFULL, "axiomite_crystal")).gives(50);

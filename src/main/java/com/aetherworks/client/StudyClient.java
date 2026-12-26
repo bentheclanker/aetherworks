@@ -42,7 +42,7 @@ import java.util.Set;
 /** Holding a key to study what the player looks at through a lens. */
 @EventBusSubscriber(modid = Aetherworks.MODID, value = Dist.CLIENT)
 final class StudyClient {
-    static final KeyMapping STUDY = new KeyMapping("key.aetherworks.study", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "itemGroup.aetherworks");
+    static final KeyMapping STUDY = new KeyMapping("key.aetherworks.study", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, "itemGroup.aetherworks");
     private static final int RING_DOTS = 24, RING_RADIUS = 9, PROMPT_Y = 18;
     private static final int TEAL = 0xFF4FE3D0, TROUGH = 0xA026323A, TEXT = 0xFFE4EEF0, KNOWN = 0xFF7FD67F;
 

@@ -47,6 +47,11 @@ public final class LockClient {
         return lock != null && isMissing(lock, Minecraft.getInstance().player) ? lock : null;
     }
 
+    /** Whether this world has no locks. The entries then unlock nothing. */
+    static boolean isOff() {
+        return AetherConfig.SERVER_SPEC.isLoaded() && !AetherConfig.RESEARCH_LOCKS.get();
+    }
+
     private static boolean isMissing(Entry lock, @Nullable Player player) {
         return player != null && !player.isCreative() && AetherConfig.SERVER_SPEC.isLoaded() && AetherConfig.RESEARCH_LOCKS.get() && !ClientResearch.book.done().contains(lock.id());
     }

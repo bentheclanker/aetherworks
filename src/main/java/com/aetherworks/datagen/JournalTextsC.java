@@ -67,7 +67,7 @@ final class JournalTextsC {
                 "Melt 4 starbrass and a Lumen Mote in the Alloy Kiln to get 4 hallowbrass, and press it into plates. Starbrass is 3 brass and 1 aetherium. Lumen is strongest in plains, deserts, snow and flower fields.",
                 "The Node Engineering Chamber takes about 75 hallowbrass plates in all, and so about 19 Lumen Motes. Leave a tap on a lumen node from now on.");
         entry(add, "rare_earth", "Rare Earth",
-                "Monazite lies under forests and plains, below height 0. Study it, then crush it and put the dust in the Leaching Vat with hydrochloric acid. The Chemical Reactor makes that acid from Rock Salt Dust, water and sulphuric acid. Sulphuric acid itself does not work here.",
+                "Monazite lies under forests and plains, below height 0. Study it, then mine it and put the dust that it drops in the Leaching Vat with hydrochloric acid. The Chemical Reactor makes that acid from Rock Salt Dust, water and sulphuric acid. Sulphuric acid itself does not work here. With Silk Touch you get the block itself, and the Crusher makes 3 dust of it.",
                 "Neodymium goes into lenses and strong magnets. The thorium that comes with it looks useless now, but keep every nugget: the Aether Reactor needs it for its walls and for its fuel.");
         entry(add, "optics", "A Clear View",
                 "A Focus Lens takes a nodeglass crystal, a vexalite crystal, 2 neodymium nuggets, 2 hallowbrass plates and a gallium nitride crystal. Gallium comes from crushed aluminium ore in the Leaching Vat, and the Chemical Reactor joins it with nitrogen and hydrogen. "
@@ -209,7 +209,7 @@ final class JournalTextsC {
                 "Do not spend this crystal on your gear, even though you could. It is the heart of the Everwell, and there is only one godspark in every share.");
         entry(add, "great_node", "A Very Great Node",
                 "The Everwell needs a Bright node with a capacity of at least %s, and only the Node Engineering Chamber can make one. Keep adding nodes to your largest one: each time it gains %s percent of the smaller. Grow adds %s more for a vexalite crystal and a Terra Mote. "
-                        + "At the end, Reshape makes it Bright for 2 Lumen Motes. Leave it in its Node Jar, hold the jar in your other hand and study it.",
+                        + "At the end, Reshape makes it Bright for 2 Lumen Motes and %s mB of radiance, which you pipe into the chamber. Leave it in its Node Jar, hold the jar in your other hand and study it.",
                 "Do not let this node out. Each time you catch it again it loses a little of its capacity, and then it may be too small. A few hundred to spare do no harm.");
         entry(add, "everwell_offerings", "All Set",
                 "Put the axiomite crystal on an altar with eight pedestals, within %s blocks of your reactor. On the pedestals go the jar with your great node, 2 Ascendant Cores, 2 canisters of coronium, a superconducting coil, a stillgold wire and a horalite crystal. "

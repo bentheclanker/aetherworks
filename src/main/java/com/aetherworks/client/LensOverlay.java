@@ -19,7 +19,7 @@ import java.util.List;
 
 /** Panel beside the crosshair that describes the node being looked at through a lens. */
 final class LensOverlay {
-    private static final int PADDING = 5, LINE = 10, BAR_WIDTH = 42, MIN_WIDTH = 104, MAX_TEXT = 170;
+    private static final int PADDING = 5, LINE = 10, BAR_WIDTH = 42, MIN_WIDTH = 104, MAX_TEXT = 170, ASIDE = 14, MARGIN = 4;
     private static final int BACKGROUND = 0xC0101820, BRASS = 0xFFC79A45, BRASS_DARK = 0xFF6E5122, TEXT = 0xFFE4EEF0, TROUGH = 0xFF26323A, TEAL = 0xFF4FE3D0;
 
     static void render(GuiGraphics graphics, DeltaTracker delta) {
@@ -36,7 +36,7 @@ final class LensOverlay {
         if (!node.links().isEmpty()) lines.add(Component.translatable("hud.aetherworks.links", node.links().size()).getVisualOrderText());
         if (contents.degraded()) lines.add(NodeContents.degradedText().withColor(0xFF6A5A).getVisualOrderText());
         AuraLevel level = NodeAuras.active(contents.type());
-        if (level != AuraLevel.NONE) lines.addAll(font.split(effect(contents, level), MAX_TEXT));
+        if (level != AuraLevel.NONE) lines.addAll(font.split(effect(contents, level), textWidth(graphics)));
 
         int nameWidth = 0, strongest = 1;
         for (Essence e : Essence.values()) {
@@ -46,7 +46,7 @@ final class LensOverlay {
         int inner = Math.max(MIN_WIDTH, nameWidth + BAR_WIDTH + 24);
         for (FormattedCharSequence line : lines) inner = Math.max(inner, font.width(line));
         int height = PADDING * 2 + lines.size() * LINE + 7 + Essence.values().length * LINE - 2;
-        int left = Math.min(graphics.guiWidth() / 2 + 14, graphics.guiWidth() - inner - PADDING * 2 - 4);
+        int left = Math.min(graphics.guiWidth() / 2 + ASIDE, graphics.guiWidth() - inner - PADDING * 2 - MARGIN);
         int top = Math.max(4, (graphics.guiHeight() - height) / 2);
         int right = left + inner + PADDING * 2;
 
@@ -73,6 +73,11 @@ final class LensOverlay {
             graphics.drawString(font, Integer.toString(amount), x + nameWidth + BAR_WIDTH + 9, y, TEXT);
             y += LINE;
         }
+    }
+
+    /** Narrow enough in a small window for the panel to stay beside the crosshair. */
+    private static int textWidth(GuiGraphics graphics) {
+        return Math.clamp(graphics.guiWidth() / 2 - ASIDE - 2 * PADDING - MARGIN, MIN_WIDTH, MAX_TEXT);
     }
 
     /** What the node does to those near it. */

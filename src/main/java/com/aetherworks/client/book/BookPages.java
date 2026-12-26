@@ -329,6 +329,12 @@ public final class BookPages {
         }).orElse(ItemStack.EMPTY);
     }
 
+    /** Whether this is a ritual that makes nothing, so that {@link #result} is only one of its offerings. */
+    public static boolean isBareRitual(ResourceLocation id) {
+        var level = Minecraft.getInstance().level;
+        return level != null && level.getRecipeManager().byKey(id).map(holder -> holder.value() instanceof RitualRecipe ritual && ritual.result().isEmpty()).orElse(false);
+    }
+
     /** A padlock, if the player cannot make this yet. */
     private void lock(GuiGraphics g, int x, int y, ResourceLocation recipe, int mouseX, int mouseY) {
         Entry entry = LockClient.missing(recipe);

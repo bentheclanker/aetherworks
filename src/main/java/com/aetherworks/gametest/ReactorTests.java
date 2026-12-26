@@ -235,6 +235,31 @@ public final class ReactorTests {
 
     // ---- Finding reactors ----
 
+    /** The Controlled Burn is also for those who were not there when the reactor had run for long enough. */
+    @GameTest(template = "arena_large", batch = "reactor_late", timeoutTicks = 100)
+    public static void whoComesLaterGetsTheControlledBurn(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ReactorBlockEntity reactor = reactor(helper);
+        ServerPlayer[] late = {null};
+        helper.startSequence().thenExecuteAfter(2, () -> {
+            fuel(reactor, CELLS);
+            coolant(reactor);
+            reactor.model.setSetting(100);
+            run(reactor, 700);
+            helper.assertTrue(reactor.isRunning(), "it does not run steadily: " + reactor.steadyTicks());
+            helper.setBlock(MIDDLE.offset(0, -3, -6), Blocks.OBSIDIAN);
+            late[0] = WellmawTests.player(helper, level, Vec3.atBottomCenterOf(helper.absolutePos(MIDDLE.offset(0, -2, -6))));
+            helper.assertFalse(has(late[0], ReactorContent.CONTROLLED_BURN), "it was there from the start");
+            coolant(reactor);
+        }).thenExecuteAfter(25, () -> {
+            helper.assertTrue(reactor.isRunning(), "it stopped: " + reactor.steadyTicks() + ", " + reactor.status());
+            helper.assertTrue(has(late[0], ReactorContent.CONTROLLED_BURN), "nothing for a player who came later");
+            helper.setBlock(MIDDLE.offset(0, -3, -6), Blocks.AIR);
+            WellmawTests.leave(late[0]);
+            clear(helper, MIDDLE, 3);
+        }).thenSucceed();
+    }
+
     /** Has a batch of its own, because reactors are found from far away. */
     @GameTest(template = "arena", batch = "reactor_access")
     public static void runningReactorsAreFound(GameTestHelper helper) {

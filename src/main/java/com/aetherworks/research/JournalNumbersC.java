@@ -2,6 +2,7 @@ package com.aetherworks.research;
 
 import com.aetherworks.chamber.ChamberContent;
 import com.aetherworks.chamber.NodeChamberBlockEntity;
+import com.aetherworks.chamber.Operation;
 import com.aetherworks.chamber.Order;
 import com.aetherworks.corruption.CleansingSaltItem;
 import com.aetherworks.corruption.Corruption;
@@ -44,7 +45,7 @@ final class JournalNumbersC {
             case "crucible_offerings" -> of(AscendRitual.REACTOR_RANGE, ReactorAccess.STEADY_TICKS / 20, number(AscendRitual.ENERGY));
             case "crucible" -> of(Crucible.ASK_RANGE, Crucible.ASK_TICKS / 20);
             case "unfinished" -> of(Math.round(100 * Unfinished.SECOND));
-            case "great_node" -> of(number(EverwellContent.NODE_CAPACITY), Order.MERGE_PERCENT, Order.GROWTH);
+            case "great_node" -> of(number(EverwellContent.NODE_CAPACITY), Order.MERGE_PERCENT, Order.GROWTH, number(Operation.RESHAPE.radiance));
             case "everwell_offerings" -> of(EverwellContent.REACTOR_RANGE, ReactorAccess.STEADY_TICKS / 20);
             case "gauge" -> of(number((int) Corruption.MAX), (int) CleansingSaltItem.AMOUNT);
             case "side_effects" -> of((int) Corruption.MUTATION);

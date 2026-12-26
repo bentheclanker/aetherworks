@@ -64,12 +64,14 @@ final class AuraOverlay {
         if (state.equals(AuraState.EMPTY) || !AetherConfig.NODE_EFFECT_ICONS.get() || minecraft.options.hideGui || minecraft.getDebugOverlay().showDebugScreen()) return;
 
         Font font = minecraft.font;
+        // In a small window the text must end before the crosshair and the ring around it.
+        int textWidth = Math.min(TEXT_WIDTH, graphics.guiWidth() / 2 - 30);
         List<Row> rows = new ArrayList<>();
         int height = 0;
         for (Essence essence : Essence.values()) {
             AuraLevel level = state.level(essence);
             if (level == AuraLevel.NONE) continue;
-            Row row = new Row(essence, level, now - CHANGED[essence.ordinal()] < TEXT_MILLIS ? font.split(text(essence, level), TEXT_WIDTH) : List.of());
+            Row row = new Row(essence, level, now - CHANGED[essence.ordinal()] < TEXT_MILLIS ? font.split(text(essence, level), textWidth) : List.of());
             rows.add(row);
             height += row.height();
         }

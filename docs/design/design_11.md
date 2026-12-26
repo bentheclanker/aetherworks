@@ -12,7 +12,7 @@ Mod: `E:/Minecraft Mods/Aetherworks`, package `com.aetherworks`, NeoForge 1.21.1
 
 **Not checked.** Nothing was compiled or run. Performance figures are estimates.
 
-**Own choices, easy to change:** the numbers in A, nearest node wins, no node effects near bosses, no new journal item, the keys R and J, the Crafter rule in C3.
+**Own choices, easy to change:** the numbers in A, nearest node wins, no node effects near bosses, no new journal item, the keys H and J, the Crafter rule in C3.
 
 **One question for the user before package 8:** the FTB book had 21 quests for Modular Arms and Farwritten. This design does not replace them (see E7).
 
@@ -75,7 +75,7 @@ Vanilla effects are given ambient, without particles or icon. All percentages ar
 ## A5. How players see it
 - **Screen:** one 6x6 essence gem (`GuiParts.gem`) per active effect at the left edge, half height. Bright for help, dim for weak, red outline for harm. The name and effect show beside it for 4 seconds after a change.
 - **Message:** the first contact with a harmful effect gives one action bar line that names node type, essence and effect. At most once a minute per essence.
-- **Lens panel:** one more line, for example "Nearby: crops grow faster (12 blocks)". While a node is looked at, a ring of coloured particles shows its range (client only).
+- **Lens panel:** one more line, for example "Nearby: crops grow faster (12 blocks)". While a node is looked at, a ring of coloured particles shows its range (client only). In a small window the line wraps earlier, so the panel stays beside the crosshair. The text beside the gems does the same.
 - **Guide:** new section in the Nodes chapter with all 18 cells, numbers from code.
 
 ## A6. Settings
@@ -229,7 +229,7 @@ Lists used below:
 - `reactor_plan` Control < walls, coil, logic : control_rod, display_panel -> 40 xp. **U** reactor_core, aether_reactor
 - `reactor` In Charge < reactor_plan : aether_reactor, reactor_core, reactor_coil, reactor_vent -> 40 xp
 - `heavy_fuel` Heavy Fuel < reactor : heavy_aetherium_ingot, fuel_cell -> 40 xp
-- `burn` Controlled Burn < heavy_fuel : adv:controlled_burn -> 100 xp
+- `burn` Controlled Burn < heavy_fuel : adv:controlled_burn -> 100 xp. The advancement goes to everyone near a reactor that runs steadily, once a second, so also to those who come later
 - `ascendium` Ascendant < burn : study:aether_plasma_bucket, ascendium_ingot -> 50 xp. **U** aether_ring
 - `ring` (s) Come to Me < ascendium : aether_ring -> 30 xp
 - `quench` (s) Just in Case < heavy_fuel : quench_charge -> 20 xp
@@ -251,7 +251,7 @@ Lists used below:
 
 **13. everwell**
 - `axiomite` Self-Evident < unfinished, horalite : axiomite_crystal -> 60 xp
-- `great_node` A Very Great Node < safe_hands, axiomite : node_jar, scan:great_node (Bright, capacity 12,000 or more, placed or in a jar in the other hand) -> 60 xp. **U** ritual everwell
+- `great_node` A Very Great Node < safe_hands, axiomite : node_jar, scan:great_node|ritual:everwell|everwell (the node is Bright, capacity 12,000 or more, placed or in a jar in the other hand; the ritual uses it up, so having seen the ritual or holding the Everwell counts too) -> 60 xp. **U** ritual everwell
 - `everwell_offerings` All Set < great_node, ascendant_core : ritual:everwell|everwell -> 60 xp. The text gives the full list (axiomite on the altar; the great node in its jar, 2 ascendant cores, 2 coronium buckets, superconducting coil, stillgold wire, horalite crystal) and the reactor rule from `EverwellContent`.
 - `everwell` Nothing Left to Prove < everwell_offerings : adv:nothing_left_to_prove|everwell -> 100 xp
 - `everfull` (s) Always Full < everwell : event:everfull -> 50 xp
@@ -299,13 +299,13 @@ The attribute bonuses follow the rules of A4: compare with the `AttributeInstanc
 
 ## C1. Studying
 **The present use stays exactly as it is:** use points to the nearest node, sneak and use wears the lens.
-- Studying has its own key: **hold R** ("Study", rebindable) for 1 second while a lens is active, meaning in either hand, on the head or through the ascendant crown (`AetherLensItem.isActive`). One way works for all cases and never opens a machine window by accident.
+- Studying has its own key: **hold H** ("Study", rebindable; not R, which opens the spell wheel of Iron's Spells) for 1 second while a lens is active, meaning in either hand, on the head or through the ascendant crown (`AetherLensItem.isActive`). One way works for all cases and never opens a machine window by accident.
 - What is studied, first match wins, unknown things before known ones:
   1. the node looked at (24 blocks, existing `NodeClient.target`)
   2. the creature looked at (16 blocks)
   3. the block looked at (16 blocks)
   4. the item in the other hand; a filled node jar counts as its node
-- Prompt under the crosshair: "Hold R to study". Then a filling ring. Known things show a tick. Things the journal does not know show nothing.
+- Prompt under the crosshair: "Hold H to study". Then a filling ring. Known things show a tick. Things the journal does not know show nothing.
 - The client sends `StudyPayload(target)` when the ring is full. The server checks: alive, not spectator, lens active, target exists, distance (24 or 16, plus 1), one line-of-sight clip (none for the hand), at least 8 ticks since the last study. Failures are ignored silently.
 - Facts:
   - node: `scan:node`, `scan:type/<type>`, `scan:essence/<strongest>` and, if it fits, `scan:great_node`
@@ -363,13 +363,14 @@ A check every 2 seconds alone would miss things that are crafted and used at onc
 - **Leaving, renaming or deleting a team:** nothing is lost, each player keeps their copy.
 - **Names:** teams list names, not UUIDs, so each book stores the last player name. When a player logs in, that name is cleared from every other book. Looking up a name takes the online player first, then the one book that still holds it. So a rename can never send research to a stranger.
 - A member who has never joined this server gets everything at the first login.
+- At a login the other members are united first, and then the one who comes. So what they finish together is new for them, whoever logs in first.
 - Team lookup: `server.getScoreboard().getPlayersTeam(player.getScoreboardName())`.
 - Accepted: whoever joins a team for a moment keeps its research. Only operators can use `/team`.
 
 ## D2. Rewards
 - Claimed by button in the journal, one by one or all at once.
 - `claimed` is stored per player UUID and entry and is never reset by team changes. Each player can claim each entry once, including entries that teammates finished in 1.1.
-- **Credited entries** (D3) give no reward to anyone. When books are united and a member gets an entry that is credited in the other book and was not finished in their own, it becomes credited and claimed for them too.
+- **Credited entries** (D3) give no reward to anyone. When books are united and a member gets an entry that is credited in the other book and was not finished in their own, it becomes credited and claimed for them too. The same goes for entries that only the books together finish, if the member who comes brings old facts at the first login. A new player without any brings nothing old.
 - Full inventory: the item drops at the feet.
 - The rule from `quests/build.py` becomes a test: no forbidden item, at most 100 xp, at most 16 of an item, never something a later entry asks for.
 
@@ -383,7 +384,8 @@ Once per player, at the first login with 1.1 (`credited` flag), in this order:
 4. **Ancestors** of a credited entry are credited too, so nobody gets stuck behind a study. Exception: **milestones** are `hollow_engineer`, `other_side`, `wellmaw`, `safe_hands`, `burn`, `unfinished`, `everwell`. A milestone is credited only by its own proof advancement or if facts meet its own goals. An ancestor that lies behind an unproven milestone is not credited either. So an old autocrafting setup never claims that the player has beaten a boss.
 5. Run the normal completion pass once.
 6. Mark **every** entry that is now finished as credited and claimed. This includes entries that finished only through statistics.
-7. Then unite with the team (D1). One chat line: "Your journal already knows N things."
+7. Then unite with the team (D1). One chat line: "Your journal already knows N things.", with the number of credited entries.
+8. Entries that an operator **granted before the first login** are left out of steps 3 to 6 and added afterwards. They keep their reward, unless the player had really done them. What old facts finish on top of a grant is credited.
 
 **Loot is never a proof.** An advancement may be a proof only if at least one item that it requires is in no loot table of a chest or creature, or if it is about a kill, a dimension or an action. One chest in a Tarnish ruin can hold blueprints and stainless steel.
 
@@ -425,7 +427,7 @@ Same book look and size as the guide (at most 304x232, plain `Screen`, does not 
 - **Right:** the page of the entry: title, how-to text, goals with ticks and "2 of 3", reward with button, "Unlocks" with item icons, the bonus, and after completion the **notes** (lore and useful facts). Unlocked recipes are drawn as in the guide. "More in the guide" opens the matching chapter. A goal "n of a list" shows a counter and small icons of what was found.
 - **Bottom:** "Next step", which jumps to the first open main entry, and "Claim all".
 - Below 260 px width the list and page are shown one at a time.
-- A toast when an entry is finished (client switch `journalToasts`), with the unlocked items. A list, not a drawn tree: simpler and readable at every size.
+- A toast when an entry is finished (client switch `journalToasts`), then "Unlocked" with the unlocked items. A ritual that makes nothing is shown by the Ritual Altar. Without locks there is no second part. A list, not a drawn tree: simpler and readable at every size.
 
 ## E3. Reuse of the guide
 - Move `Block`, `Painter`, the `add...` methods and the slot, fluid, arrow and crafting helpers out of `GuideScreen` into `client/book/BookPages`. Both screens use it. `PageFlow` and `GuideBook.Element` stay.
@@ -441,7 +443,7 @@ The quest texts are a good source but must be edited: no "this quest", no tick b
 Server: `nodeEffects`, `harmfulNodeEffects`, `researchLocks`, `sharedResearch`, Knob `NODE_HARM`. Client: `nodeEffectIcons`, `journalToasts`. Texts in `MachineData.configLang`.
 
 ## E6. Commands (operators)
-`/aetherworks research list <player>`, `grant <players> <entry|all>` (grants the parents too), `reset <players>` (empties the book, keeps the `Credited` flag). No "revoke", because an entry would complete again from its facts.
+`/aetherworks research list <player>`, `grant <players> <entry|all>` (grants the parents too), `reset <players>` (empties the book, keeps the `Credited` flag). A reset includes everyone in the player's current team, online or not, because members always know the same and would give it back with all rewards. To be reset alone, a player must leave the team first. No "revoke", because an entry would complete again from its facts.
 
 ## E7. What the journal does not replace
 - **Modular Arms (11 quests) and Farwritten (10 quests).** Aetherworks must not need another mod, and those mods have books of their own: the Manual and the Scribe's Companion. In 1.1 those books take over. Say so in the release notes, and **ask the user** before the FTB mods are removed. If they want more, the clean way is optional side chapters that appear only when the mod is loaded, with no locks and nothing on the main path.
@@ -564,9 +566,9 @@ Mixin note: these are the mod's first mixins. Put them in the common `mixins` li
 18. Rewards follow the rule in D2. Every text exists and has the right number of arguments.
 19. Facts before their entry count later. Finished entries stay finished. "n of" goals count each thing once.
 20. **Craft and place a machine within 5 ticks:** the entry completes. A result that goes straight into the next recipe counts too.
-21. Team: join, leave, change, rename, delete, offline member, sharing off and on again (books unite), two books with the same last name. A reward is given once per player, also after team changes.
+21. Team: join, leave, change, rename, delete, offline member, sharing off and on again (books unite), two books with the same last name. A reward is given once per player, also after team changes. An offline member and a brand-new third player who logs in first: all three get the reward. A reset empties the whole team and lasts after a new login.
 22. Save and load, unknown strings kept, broken record skipped, renamed id applied.
-23. Old world: advancement only, statistics only, item in the ender chest; parents credited; **no reward to claim, also for entries finished only by statistics and for a teammate with less progress**; runs once. A looted blueprint credits nothing. The `delegation` advancement does not credit the Hollow Engineer, `other_side` or anything behind them.
+23. Old world: advancement only, statistics only, item in the ender chest; parents credited; **no reward to claim, also for entries finished only by statistics and for a teammate with less progress**; runs once. Old facts that finish an entry only together with a teammate give no reward. A grant before the first login keeps its reward. A looted blueprint credits nothing. The `delegation` advancement does not credit the Hollow Engineer, `other_side` or anything behind them.
 
 **StudyTests**
 
@@ -581,9 +583,14 @@ Mixin note: these are the mod's first mixins. Put them in the common `mixins` li
 29. Ritual refused with nothing used up; a running ritual is not interrupted; `start()` without a player works. `ritual:ascend` is noted even when the reactor is missing.
 30. Locks off, creative player, both `rift_anchor` recipes.
 
+**ReactorTests, EverwellTests**
+
+31. A player who comes near a reactor that already runs steadily gets the Controlled Burn within a second or so.
+32. A witness of the Everwell ritual, or whoever holds an Everwell, finishes `great_node` without having studied one.
+
 **Existing tests to watch:** `GuideTests` (keep the advancement path unchanged), `MachineTests` id lists, `NodeTests`, `EssenceTests`, `TarnishTests` (real players near a Tainted Ember node; harmless, because Ember harm needs fire). Tests in which a survival player crafts a locked recipe (`DeskTests`, `CraftTests`) must grant the research first. Run `none`, `core` and `all`, then start a dedicated server once, and look at the guide and journal by eye at small and large window sizes, since no test draws screens.
 
-**Biggest risks:** the first mixins; the `GuideScreen` split, which has no drawing test; writing about 350 journal texts (118 entries with title, text and notes); the keys R and J clashing with other mods in the instance (rebindable, check there).
+**Biggest risks:** the first mixins; the `GuideScreen` split, which has no drawing test; writing about 350 journal texts (118 entries with title, text and notes); the keys H and J clashing with other mods in the instance (rebindable; neither is used in the instance's `options.txt`).
 
 ---
 

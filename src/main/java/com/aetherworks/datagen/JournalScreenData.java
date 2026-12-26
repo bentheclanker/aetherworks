@@ -45,7 +45,7 @@ final class JournalScreenData implements FeatureData {
 
         text(add, "toast", "Journal entry finished");
         text(add, "toast.many", "%s entries finished");
-        text(add, "toast.unlocks", "You can now make");
+        text(add, "toast.unlocks", "Unlocked");
     }
 
     private static void text(BiConsumer<String, String> add, String key, String text) {

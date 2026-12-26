@@ -293,7 +293,8 @@ public class ReactorBlockEntity extends PlantBlockEntity implements ReactorAcces
         energy.add(made.energy(), false);
         wearOut(working, made.wear());
         if (level.getGameTime() % SECOND == 0) markCells();
-        if (steady < STEADY_TICKS && model.steadyTicks() >= STEADY_TICKS) ReactorAlarm.award(level, worldPosition, ReactorAlarm.SIREN, ReactorContent.CONTROLLED_BURN);
+        // Again every second, for whoever comes later.
+        if (model.steadyTicks() >= STEADY_TICKS && (steady < STEADY_TICKS || level.getGameTime() % SECOND == 0)) ReactorAlarm.award(level, worldPosition, ReactorAlarm.SIREN, ReactorContent.CONTROLLED_BURN);
         after(level, before, made.meltdown());
         if (!model.isCold()) setChanged();
         return made.energy() > 0;

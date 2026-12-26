@@ -23,6 +23,10 @@ import com.aetherworks.recipe.RitualRecipe;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
+import com.aetherworks.research.Facts;
+import com.aetherworks.research.Journal;
+import com.aetherworks.research.PlayerBook;
+import com.aetherworks.research.Research;
 import com.aetherworks.ritual.AltarBlockEntity;
 import com.aetherworks.ritual.PedestalBlockEntity;
 import com.aetherworks.ritual.RitualContent;
@@ -34,6 +38,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -57,6 +62,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 /** Tests of the Everwell. Those that need a reactor or change the settings have a batch of their own. */
 @GameTestHolder(Aetherworks.MODID)
@@ -155,6 +161,41 @@ public final class EverwellTests {
             helper.assertTrue(left.size() == 2 && left.stream().allMatch(s -> s.is(Items.BUCKET)), "on the pedestals: " + left);
             clearNodes(helper);
         }).thenSucceed();
+    }
+
+    /** The ritual uses up the great node, so whoever saw the ritual or holds the Everwell need not study one of their own. */
+    @GameTest(template = "arena", batch = "everwell_witness", timeoutTicks = 100)
+    public static void aWitnessNeedsNoGreatNodeOfTheirOwn(GameTestHelper helper) {
+        AltarBlockEntity altar = scene(helper);
+        ServerPlayer host = ResearchTests.join(helper), guest = ResearchTests.join(helper);
+        String jar = Facts.item(NodeFeatureContent.JAR.getId().toString());
+        Research.grant(host.server, host.getUUID(), "great_node");
+        for (String entry : List.of("safe_hands", "axiomite", "ascendant_core")) Research.grant(guest.server, guest.getUUID(), entry);
+        Research.note(guest, List.of(jar));
+        helper.assertFalse(Research.book(guest).done().contains("great_node"), "finished before the ritual");
+        helper.runAfterDelay(5, () -> {
+            try (FakeReactor reactor = new FakeReactor(helper, ALTAR.east(EverwellContent.REACTOR_RANGE - 1), 5)) {
+                String answer = altar.start(host).getString();
+                helper.assertTrue(altar.isActive() && reactor.energy == 5, "the ritual did not start: " + answer);
+            }
+            helper.assertFalse(Research.book(guest).facts().contains(Facts.GREAT_NODE), "the guest has studied the node");
+            for (String entry : List.of("great_node", "everwell_offerings")) helper.assertTrue(Research.book(guest).done().contains(entry), entry + " is not finished for a witness");
+
+            PlayerBook owner = new PlayerBook(UUID.randomUUID());
+            owner.done.addAll(Journal.withParents("safe_hands"));
+            owner.done.addAll(Journal.withParents("axiomite"));
+            owner.facts.add(jar);
+            owner.complete();
+            helper.assertFalse(owner.done.contains("great_node"), "finished with an empty jar");
+            owner.facts.add(Facts.item(EverwellContent.ITEM.getId().toString()));
+            owner.complete();
+            helper.assertTrue(owner.done.contains("great_node"), "the Everwell itself is not enough");
+
+            helper.setBlock(ALTAR, Blocks.AIR);
+            clearNodes(helper);
+            ResearchTests.leave(host, guest);
+            helper.succeed();
+        });
     }
 
     /** The nodes give out when everything is used up, after a restart. All of it comes back, but no bucket for one that was taken meanwhile. */

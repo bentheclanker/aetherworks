@@ -682,6 +682,63 @@ public final class ResearchTests {
         }).thenSucceed();
     }
 
+    /** What two members finish together is new, even if one is away and somebody without any past is the first to bring it together. */
+    @GameTest(template = "arena", batch = "research_teams", timeoutTicks = 200)
+    public static void aNewPlayerCostsNobodyAReward(GameTestHelper helper) {
+        ServerPlayer a = join(helper), c = join(helper);
+        String newcomer = name();
+        Scoreboard board = a.server.getScoreboard();
+        PlayerTeam team = board.addPlayerTeam(name());
+        Research.note(a, List.of(item("minecraft:raw_copper"), item("raw_tin")));
+        Research.note(c, List.of(item("minecraft:raw_iron")));
+        board.addPlayerToTeam(a.getScoreboardName(), team);
+        helper.startSequence().thenIdle(SETTLE).thenExecute(() -> {
+            leave(c);
+            board.addPlayerToTeam(c.getScoreboardName(), team);
+            board.addPlayerToTeam(newcomer, team);
+        }).thenIdle(SETTLE).thenExecute(() -> {
+            helper.assertFalse(book(a).done.contains("ores"), "united before anybody came");
+            ServerPlayer d = join(helper, UUID.randomUUID(), newcomer, p -> {});
+            ServerPlayer back = join(helper, c.getUUID(), c.getScoreboardName(), p -> {});
+            for (ServerPlayer player : List.of(a, back, d)) {
+                helper.assertTrue(book(player).done.contains("ores"), "the books were not united");
+                helper.assertTrue(book(player).old.isEmpty(), "something new counts as old: " + book(player).old);
+                helper.assertTrue(Research.claim(player, "ores"), "no reward");
+            }
+            board.removePlayerTeam(team);
+            leave(a, back, d);
+        }).thenSucceed();
+    }
+
+    /** Members know the same, so one of them cannot be emptied alone. Otherwise the others would give everything back, with all rewards. */
+    @GameTest(template = "arena", batch = "research_teams", timeoutTicks = 200)
+    public static void aResetTakesTheWholeTeam(GameTestHelper helper) {
+        ServerPlayer a = join(helper), b = join(helper);
+        Scoreboard board = a.server.getScoreboard();
+        PlayerTeam team = board.addPlayerTeam(name());
+        board.addPlayerToTeam(a.getScoreboardName(), team);
+        board.addPlayerToTeam(b.getScoreboardName(), team);
+        List<String> ores = List.of(item("minecraft:raw_copper"), item("raw_tin"), item("minecraft:raw_iron"));
+        helper.startSequence().thenIdle(SETTLE).thenExecute(() -> {
+            Research.note(a, ores);
+            for (ServerPlayer player : List.of(a, b)) helper.assertTrue(Research.claim(player, "ores"), "no reward");
+            Research.reset(a.server, a.getUUID());
+            leave(a);
+            ServerPlayer again = join(helper, a.getUUID(), a.getScoreboardName(), p -> {});
+            for (ServerPlayer player : List.of(again, b)) {
+                helper.assertTrue(book(player).done.isEmpty() && book(player).facts.isEmpty(), "still there after the reset: " + book(player).done + book(player).facts);
+                expectNoRewards(helper, player);
+            }
+            // Outside the team it is the player's own matter.
+            Research.note(again, ores);
+            board.removePlayerFromTeam(b.getScoreboardName());
+            Research.reset(b.server, b.getUUID());
+            helper.assertTrue(book(b).done.isEmpty() && book(again).done.contains("ores"), "a reset after leaving the team took the wrong books");
+            board.removePlayerTeam(team);
+            leave(again, b);
+        }).thenSucceed();
+    }
+
     /** Somebody else has taken the old name of a player who has not been back since. */
     @GameTest(template = "arena", batch = "research_teams", timeoutTicks = 100)
     public static void anOldNameLeadsToNoStranger(GameTestHelper helper) {
@@ -819,6 +876,52 @@ public final class ResearchTests {
         expectNoRewards(helper, old);
         board.removePlayerTeam(team);
         leave(young, old);
+        helper.succeed();
+    }
+
+    /** Old things that finish nothing alone, but do together with what a member knows. */
+    @GameTest(template = "arena", batch = "research_old", timeoutTicks = 100)
+    public static void oldThingsGiveNoRewardTogetherEither(GameTestHelper helper) {
+        String veteran = name();
+        ServerPlayer young = join(helper);
+        Scoreboard board = young.server.getScoreboard();
+        PlayerTeam team = board.addPlayerTeam(name());
+        board.addPlayerToTeam(young.getScoreboardName(), team);
+        board.addPlayerToTeam(veteran, team);
+        Research.note(young, List.of(item("minecraft:raw_copper"), item("raw_tin")));
+        ServerPlayer old = join(helper, UUID.randomUUID(), veteran, p -> p.getStats().setValue(p, Stats.ITEM_PICKED_UP.get(Items.RAW_IRON), 1));
+        for (ServerPlayer player : List.of(young, old)) {
+            helper.assertTrue(book(player).done.contains("ores"), "the books were not united");
+            expectNoRewards(helper, player);
+        }
+        board.removePlayerTeam(team);
+        leave(young, old);
+        helper.succeed();
+    }
+
+    /** An operator may grant something to a player who has not been here since the journal came. */
+    @GameTest(template = "arena", batch = "research_old", timeoutTicks = 100)
+    public static void whatWasGrantedBeforeTheFirstLoginHasItsReward(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        UUID fresh = UUID.randomUUID(), veteran = UUID.randomUUID(), maker = UUID.randomUUID();
+        Research.grant(server, fresh, "bronze");
+        ServerPlayer one = join(helper, fresh, name(), p -> {});
+        helper.assertValueEqual(book(one).done, Set.of("ores", "bronze"), "finished entries");
+        for (String entry : List.of("ores", "bronze")) helper.assertTrue(Research.claim(one, entry), "no reward for the granted entry " + entry);
+
+        // What the player had really done stays without a reward.
+        Research.grant(server, veteran, "bronze");
+        ServerPlayer two = join(helper, veteran, name(), p -> {
+            for (Item item : List.of(Items.RAW_COPPER, Items.RAW_IRON, get("raw_tin"))) p.getStats().setValue(p, Stats.ITEM_PICKED_UP.get(item), 1);
+        });
+        helper.assertTrue(!Research.claim(two, "ores") && Research.claim(two, "bronze"), "the wrong reward");
+
+        // So does what an old thing finishes on top of a grant.
+        Research.grant(server, maker, "ores");
+        ServerPlayer three = join(helper, maker, name(), p -> p.getStats().setValue(p, Stats.ITEM_PICKED_UP.get(get("bronze_ingot")), 1));
+        helper.assertTrue(book(three).done.contains("bronze"), "a grant and an old thing do not add up");
+        helper.assertTrue(Research.claim(three, "ores") && !Research.claim(three, "bronze"), "the wrong reward on top of a grant");
+        leave(one, two, three);
         helper.succeed();
     }
 

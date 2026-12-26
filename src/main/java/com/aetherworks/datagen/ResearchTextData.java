@@ -13,7 +13,7 @@ final class ResearchTextData implements FeatureData {
         message(add, "no_entry", "There is no such entry in the journal");
         message(add, "granted", "Finished %s and everything before it for %s players");
         message(add, "granted_all", "Finished the whole journal for %s players");
-        message(add, "reset", "Emptied the journal of %s players. Members of a team get back what the others know when they log in.");
+        message(add, "reset", "Emptied the journal of %s players and of everyone in a team with them. To reset only one member, take that player out of the team first.");
 
         goal(add, "study", "Study: %s");
         goal(add, "node", "Study any aether node");

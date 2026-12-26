@@ -58,13 +58,18 @@ public final class Research {
         unite(server, sharing(server, book), false);
     }
 
-    /** Empties the book. What the player did before there was a journal is not read again. */
+    /**
+     * Empties the book, and those of everyone in the player's team, because members always know the same and would give it all
+     * back. What they did before there was a journal is not read again.
+     */
     public static void reset(MinecraftServer server, UUID player) {
-        PlayerBook book = ResearchData.of(server).get(player);
-        if (book == null) return;
-        book.clear();
-        book.unlocked = true;
-        changed(server, book, List.of());
+        PlayerBook own = ResearchData.of(server).get(player);
+        if (own == null) return;
+        for (PlayerBook book : sharing(server, own)) {
+            book.clear();
+            book.unlocked = true;
+            changed(server, book, List.of());
+        }
     }
 
     /** Gives the reward. Returns false if the entry is not finished or the reward was taken before. */
@@ -104,10 +109,16 @@ public final class Research {
             Crediting.credit(player, book);
             book.credited = true;
         }
-        int known = book.done.size();
+        // A new player has nothing old, not even something that finishes no entry alone.
+        boolean old = first && !book.facts.isEmpty();
+        int known = book.old.size();
         book.team = team(player);
         changed(player.server, book, book.complete());
-        unite(player.server, sharing(player.server, book), first);
+        // The others first. What they finish together is new, even if one of them was away until now.
+        Set<PlayerBook> all = sharing(player.server, book), others = new LinkedHashSet<>(all);
+        others.remove(book);
+        unite(player.server, others, false);
+        unite(player.server, all, old);
         note(player, Crediting.advancements(player));
         ResearchTicker.look(player);
         send(player, book);

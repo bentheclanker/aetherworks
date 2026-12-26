@@ -24,8 +24,13 @@ import java.util.Set;
 
 /** Finds out what a player had already done when the journal came, once for each player. */
 public final class Crediting {
-    /** Every entry that is finished afterwards counts as done long ago, so there is no flood of rewards. */
+    /**
+     * Every entry that is finished by what the player did counts as done long ago, so there is no flood of rewards. Entries
+     * that an operator granted before the first login keep theirs, unless the player had really done them.
+     */
     public static void credit(ServerPlayer player, PlayerBook book) {
+        Set<String> granted = Set.copyOf(book.done);
+        book.done.clear();
         Set<Item> held = held(player);
         book.facts.addAll(advancements(player));
         book.facts.addAll(facts(player, held));
@@ -39,6 +44,8 @@ public final class Crediting {
         }
         book.complete();
         book.credit(Set.copyOf(book.done));
+        book.done.addAll(granted);
+        book.credit(book.complete().stream().map(Entry::id).toList());
     }
 
     /** Facts from the advancements that the player has now, and from where they are. */
