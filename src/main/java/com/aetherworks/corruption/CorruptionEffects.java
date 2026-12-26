@@ -3,6 +3,8 @@ package com.aetherworks.corruption;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.config.Knob;
+import com.aetherworks.research.Perk;
+import com.aetherworks.research.Research;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -85,7 +87,8 @@ public final class CorruptionEffects {
     /** Hurts the player if the value is high enough. Returns whether any damage was dealt. */
     public static boolean hurt(Player player, float value) {
         if (value < Corruption.DAMAGE || player.isCreative() || player.isSpectator() || !player.isAlive()) return false;
-        return player.hurt(player.damageSources().source(CorruptionContent.DAMAGE), damage(value));
+        double spared = player instanceof ServerPlayer server && Research.hasPerk(server, Perk.CLEAN_LUNGS) ? Perk.CLEAN_LUNGS.value : 0;
+        return player.hurt(player.damageSources().source(CorruptionContent.DAMAGE), damage(value) * (float) (1 - spared));
     }
 
     /** From one point at the threshold to four at full corruption, before the difficulty setting. */

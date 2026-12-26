@@ -6,6 +6,8 @@ import com.aetherworks.archive.ArchiveKey;
 import com.aetherworks.archive.ArchiveKey.ItemKey;
 import com.aetherworks.archive.craft.BlueprintData;
 import com.aetherworks.archive.craft.CraftContent;
+import com.aetherworks.research.Entry;
+import com.aetherworks.research.ResearchLocks;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -141,6 +143,12 @@ public class CraftingDeskMenu extends TerminalMenu {
             if (assembled.isItemEnabled(level.enabledFeatures())) made = assembled;
         }
         result.setItem(0, made);
+    }
+
+    /** Works out the result again although the grid is the same, because the player has learned something. */
+    public void recheck() {
+        seen = -1;
+        refresh();
     }
 
     /** The grid is filled again after each craft. The client leaves all of this to the server. */
@@ -376,6 +384,11 @@ public class CraftingDeskMenu extends TerminalMenu {
         BlueprintData data = wish instanceof BlueprintData.Crafting crafting ? recipe(player.level(), crafting.grid(), crafting.substitutes()) : wish;
         if (data == null || data.problem() != null) {
             tell("no_recipe");
+            return;
+        }
+        Entry missing = data instanceof BlueprintData.Crafting crafting && player instanceof ServerPlayer server ? ResearchLocks.missing(server, crafting.recipe()) : null;
+        if (missing != null) {
+            tell("needs_research", missing.title());
             return;
         }
         ItemStack old = blueprints.getItem(CraftingDeskBlockEntity.WRITTEN), blank = blueprints.getItem(CraftingDeskBlockEntity.BLANK);

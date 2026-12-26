@@ -3,6 +3,7 @@ package com.aetherworks.ritual;
 import com.aetherworks.registry.ModItems;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -54,7 +55,7 @@ public class AltarBlock extends PedestalBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         if (stack.is(ModItems.WRENCH.get()) && level.getBlockEntity(pos) instanceof AltarBlockEntity altar) {
-            if (!level.isClientSide) player.displayClientMessage(altar.start(), true);
+            if (!level.isClientSide) player.displayClientMessage(altar.start(player instanceof ServerPlayer server ? server : null), true);
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);

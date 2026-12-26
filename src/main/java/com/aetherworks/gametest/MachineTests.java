@@ -481,7 +481,7 @@ public final class MachineTests {
     }
 
     /** Every "kind name" of 0.2, with those of attachments, components, menus and the like, because all of them are in saves or packets. */
-    static final Set<String> IDS_0_2 = ids("0_2"), IDS_0_3 = ids("0_3");
+    static final Set<String> IDS_0_2 = ids("0_2"), IDS_0_3 = ids("0_3"), IDS_1_0 = ids("1_0");
 
     private static Set<String> ids(String version) {
         try (var in = MachineTests.class.getResourceAsStream("/data/aetherworks/ids_" + version + ".txt")) {
@@ -507,6 +507,12 @@ public final class MachineTests {
     public static void everyIdOfTheThirdVersionExists(GameTestHelper helper) {
         helper.assertTrue(IDS_0_3.size() > 850 && IDS_0_3.containsAll(IDS_0_2), "only " + IDS_0_3.size() + " ids are listed, or some of 0.2 are not");
         checkIds(helper, "0.3", IDS_0_3);
+    }
+
+    @GameTest(template = "arena")
+    public static void everyIdOfTheFourthVersionExists(GameTestHelper helper) {
+        helper.assertTrue(IDS_1_0.size() > 1000 && IDS_1_0.containsAll(IDS_0_3), "only " + IDS_1_0.size() + " ids are listed, or some of 0.3 are not");
+        checkIds(helper, "1.0", IDS_1_0);
     }
 
     private static void checkIds(GameTestHelper helper, String version, Set<String> ids) {

@@ -1,11 +1,14 @@
 package com.aetherworks.node;
 
 import com.aetherworks.config.Knob;
+import com.aetherworks.research.Perk;
+import com.aetherworks.research.Research;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -60,7 +63,8 @@ public final class NodeJarItem extends Item {
         if (!(level.getBlockEntity(pos) instanceof NodeBlockEntity node) || !mayChange(context, player, pos)) return InteractionResult.PASS;
         if (!level.isClientSide) {
             NodeContents taken = node.contents();
-            int lost = Math.max(1, (int) Math.round(taken.capacity() * CAPACITY_LOSS * Knob.NODE_DEGRADATION.get()));
+            double share = player instanceof ServerPlayer server && Research.hasPerk(server, Perk.GENTLE_HANDS) ? Perk.GENTLE_HANDS.value : CAPACITY_LOSS;
+            int lost = Math.max(1, (int) Math.round(taken.capacity() * share * Knob.NODE_DEGRADATION.get()));
             ItemStack filled = filled(taken.withLessCapacity(lost));
             // The node's own fluid state leaves water behind when it was under water.
             level.setBlock(pos, level.getFluidState(pos).createLegacyBlock(), Block.UPDATE_ALL);

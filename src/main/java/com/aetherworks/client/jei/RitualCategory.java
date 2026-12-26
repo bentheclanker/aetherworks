@@ -1,7 +1,11 @@
 package com.aetherworks.client.jei;
 
+import com.aetherworks.client.GuiParts;
+import com.aetherworks.client.LockClient;
 import com.aetherworks.guide.GuideBook;
 import com.aetherworks.recipe.RitualRecipe;
+import com.aetherworks.research.Entry;
+import com.aetherworks.research.ResearchLocks;
 import com.aetherworks.ritual.RitualContent;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -19,7 +23,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 /** The altar's item in the middle, with its offerings in a ring as they stand in the world. */
 final class RitualCategory implements IRecipeCategory<RecipeHolder<RitualRecipe>> {
-    private static final int WIDTH = 160, RING = 94, HEIGHT = 12 + RING + 32;
+    private static final int WIDTH = 160, RING = 94, COST_Y = 12 + RING + 2, LOCK_Y = COST_Y + 30, HEIGHT = LOCK_Y + 20;
     private static final int CENTRE_X = 48, CENTRE_Y = 12 + RING / 2, RADIUS = 37;
     private static final int TITLE = 0xFF14716B, TEXT = 0xFF505050;
 
@@ -55,7 +59,9 @@ final class RitualCategory implements IRecipeCategory<RecipeHolder<RitualRecipe>
         RitualRecipe recipe = holder.value();
         lines(g, RitualContent.ritualName(holder.id()), 0, 1, TITLE);
         if (!recipe.result().isEmpty()) arrow.draw(g, 98, CENTRE_Y - arrow.getHeight() / 2);
-        lines(g, Component.translatable("guide.aetherworks.rituals.cost", recipe.aether(), GuideBook.ritualEffect(recipe)), 12 + RING + 2, 3, TEXT);
+        lines(g, Component.translatable("guide.aetherworks.rituals.cost", recipe.aether(), GuideBook.ritualEffect(recipe)), COST_Y, 3, TEXT);
+        Entry missing = LockClient.missing(holder.id());
+        if (missing != null) lines(g, ResearchLocks.text(missing), LOCK_Y, 2, GuiParts.WARNING);
     }
 
     private static void lines(GuiGraphics g, Component text, int y, int most, int color) {

@@ -14,7 +14,7 @@ final class FinaleProgress implements ProgressRule {
     @Override
     public void apply(Progress progress) {
         if (!progress.has(RitualContent.ALTAR) || !progress.has(RitualContent.PEDESTAL)) return;
-        boolean open = GuideBook.rituals(ServerLifecycleHooks.getCurrentServer().getRecipeManager()).stream().map(r -> r.value()).filter(r -> r.effect() == RitualRecipe.Effect.ASCEND)
+        boolean open = GuideBook.rituals(ServerLifecycleHooks.getCurrentServer().getRecipeManager()).stream().filter(r -> progress.allowed.test(r.id())).map(r -> r.value()).filter(r -> r.effect() == RitualRecipe.Effect.ASCEND)
                 .anyMatch(r -> progress.has(r.center()) && r.pedestals().stream().allMatch(progress::has));
         if (open) progress.items.addAll(List.of(PartItems.UNFINISHED_PLATE.get(), PartItems.GODSPARK.get(), FinaleContent.UNFINISHED_TROPHY.asItem()));
     }

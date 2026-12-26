@@ -13,10 +13,10 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/** Opens the guide screen. */
+/** Opens the guide screen, or the journal for a sneaking player. */
 public final class GuideItem extends Item {
     /** Set by the client, so that this class never touches screen code on a server. */
-    public static Runnable openScreen = () -> {};
+    public static Runnable openScreen = () -> {}, openJournal = () -> {};
 
     public GuideItem(Properties properties) {
         super(properties);
@@ -24,7 +24,7 @@ public final class GuideItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (level.isClientSide) openScreen.run();
+        if (level.isClientSide) (player.isSecondaryUseActive() ? openJournal : openScreen).run();
         player.awardStat(Stats.ITEM_USED.get(this));
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
     }
@@ -32,5 +32,6 @@ public final class GuideItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.aetherworks.aether_guide").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.aetherworks.aether_guide.journal").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

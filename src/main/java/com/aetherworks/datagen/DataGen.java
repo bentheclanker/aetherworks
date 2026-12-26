@@ -52,7 +52,8 @@ public final class DataGen {
             new CorruptionData(), new ForgeData(), new RitualData(), new EquipmentData(), new EntityData(), new WorldgenData(),
             new ModularArmsData(), new ChemistryData(), new AlloyData(), new PartData(), new StructureData(), new OilData(), new PlantData(),
             new VaultData(), new BeltData(), new ArchiveData(), new CraftData(), new DeskData(), new ChamberData(), new TarnishData(), new TarnishMobData(),
-            new ReactorData(), new FinaleData(), new AscendantData(), new EverwellData(), new GuideData());
+            new ReactorData(), new FinaleData(), new AscendantData(), new EverwellData(), new AuraData(), new AuraHudData(),
+            new ResearchTextData(), new StudyData(), new LockData(), new JournalScreenData(), new JournalData(), new GuideData());
 
     @SubscribeEvent
     static void gather(GatherDataEvent event) {

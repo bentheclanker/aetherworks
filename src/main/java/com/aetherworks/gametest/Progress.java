@@ -10,6 +10,7 @@ import com.aetherworks.registry.ModItems;
 import com.aetherworks.ritual.RitualContent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.material.Fluid;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /** Everything that can be had in a survival world, worked out one step at a time. */
@@ -29,9 +31,16 @@ final class Progress {
     final Set<Item> items = new HashSet<>();
     final Set<Fluid> fluids = new HashSet<>();
     private final List<ProgressRule> rules;
+    /** Which recipes and rituals may be used. Those that wait for research can be left out. */
+    final Predicate<ResourceLocation> allowed;
 
     Progress(List<ProgressRule> rules) {
+        this(rules, id -> true);
+    }
+
+    Progress(List<ProgressRule> rules, Predicate<ResourceLocation> allowed) {
         this.rules = rules;
+        this.allowed = allowed;
     }
 
     /** Returns whether anything new was reached. */
@@ -39,6 +48,7 @@ final class Progress {
         int before = items.size() + fluids.size();
         for (RecipeHolder<?> holder : recipes) {
             Recipe<?> recipe = holder.value();
+            if (!allowed.test(holder.id())) continue;
             if (recipe instanceof MachineRecipe job) machine(job);
             else if (recipe instanceof RitualRecipe ritual) ritual(ritual);
             else if (!recipe.isSpecial() && !recipe.getIngredients().isEmpty() && recipe.getIngredients().stream().allMatch(this::has)) add(recipe.getResultItem(registries));

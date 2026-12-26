@@ -19,6 +19,7 @@ public enum Knob {
     NODE_REGEN("nodes", 1.5, 1.0, 0.7, "How fast nodes regain aether."),
     NODE_DEGRADATION("nodes", 0.4, 1.0, 2.0, "How likely an over-drained node is to degrade."),
     CHAMBER_RISK("nodes", 0.5, 1.0, 1.5, "How often work on a node goes wrong in the Node Engineering Chamber."),
+    NODE_HARM("nodes", 0.5, 1.0, 1.5, "How strongly troubled nodes hinder players nearby."),
     CORRUPTION_GAIN("corruption", 0.5, 1.0, 1.6, "How much corruption is produced."),
     CORRUPTION_SPREAD("corruption", 0.5, 1.0, 1.5, "How fast corruption spreads to nearby chunks."),
     CORRUPTION_DECAY("corruption", 1.5, 1.0, 0.6, "How fast corruption fades naturally."),

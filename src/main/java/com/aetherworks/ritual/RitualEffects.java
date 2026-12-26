@@ -5,6 +5,8 @@ import com.aetherworks.corruption.Corruption;
 import com.aetherworks.node.NodeBlockEntity;
 import com.aetherworks.node.NodeIndex;
 import com.aetherworks.recipe.RitualRecipe;
+import com.aetherworks.research.Facts;
+import com.aetherworks.research.Research;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -54,6 +56,8 @@ public final class RitualEffects {
         }
     }
 
+    /** Players this close to the altar learn from what happens there, in blocks. */
+    public static final int WITNESS_RANGE = 16;
     private static final int CLEANSE_RADIUS = 2;
     private static final float CLEANSE_AMOUNT = 400f;
     private static final int BOSS_SPACING = 64;
@@ -104,7 +108,9 @@ public final class RitualEffects {
             /** The nearest node that needs it; the others answer false. */
             @Override
             public Component perform(ServerLevel level, BlockPos altar, RitualRecipe recipe) {
-                return nodes(level, altar).stream().noneMatch(NodeBlockEntity::stabilise) ? message("ritual_node_stable") : null;
+                if (nodes(level, altar).stream().noneMatch(NodeBlockEntity::stabilise)) return message("ritual_node_stable");
+                Research.noteNear(level, altar, WITNESS_RANGE, Facts.STABILISED);
+                return null;
             }
         });
         register(RitualRecipe.Effect.CLEANSE, new RitualEffect() {
@@ -119,6 +125,7 @@ public final class RitualEffects {
             @Override
             public Component perform(ServerLevel level, BlockPos altar, RitualRecipe recipe) {
                 Corruption.cleanse(level, altar, CLEANSE_RADIUS, CLEANSE_AMOUNT);
+                Research.noteNear(level, altar, WITNESS_RANGE, Facts.CLEANSED);
                 return null;
             }
         });

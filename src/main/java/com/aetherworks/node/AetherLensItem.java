@@ -2,6 +2,8 @@ package com.aetherworks.node;
 
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.equipment.ascendant.Power;
+import com.aetherworks.research.Perk;
+import com.aetherworks.research.Research;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,6 +29,7 @@ import java.util.List;
 
 /** Reveals nodes and ley lines while held or worn. Using it points to the nearest natural node; sneak-using puts it on. */
 public final class AetherLensItem extends Item implements Equipable {
+    /** How far a scan reaches. {@link Perk#FAR_SIGHT} holds the longer range. */
     public static final double SEARCH_RANGE = 64;
     /** Clockwise from south, matching Minecraft's yaw. */
     public static final String[] DIRECTIONS = {"south", "south_west", "west", "north_west", "north", "north_east", "east", "south_east"};
@@ -58,14 +61,20 @@ public final class AetherLensItem extends Item implements Equipable {
     /** What a scan from here finds: natural nodes only, unless the settings say otherwise. */
     @Nullable
     public static NodeBlockEntity findFor(ServerLevel level, BlockPos from) {
+        return findFor(level, from, SEARCH_RANGE);
+    }
+
+    @Nullable
+    private static NodeBlockEntity findFor(ServerLevel level, BlockPos from, double range) {
         boolean all = AetherConfig.LENS_FINDS_PLACED.get();
-        return NodeIndex.nearest(level, from, SEARCH_RANGE, node -> all || !node.isPlaced());
+        return NodeIndex.nearest(level, from, range, node -> all || !node.isPlaced());
     }
 
     private static void pointToNearest(ServerPlayer player) {
-        NodeBlockEntity node = findFor(player.serverLevel(), player.blockPosition());
+        double range = Research.hasPerk(player, Perk.FAR_SIGHT) ? Perk.FAR_SIGHT.value : SEARCH_RANGE;
+        NodeBlockEntity node = findFor(player.serverLevel(), player.blockPosition(), range);
         if (node == null) {
-            player.displayClientMessage(Component.translatable(AetherConfig.LENS_FINDS_PLACED.get() ? "message.aetherworks.lens.none" : "message.aetherworks.lens.none_natural", (int) SEARCH_RANGE).withStyle(ChatFormatting.GRAY), true);
+            player.displayClientMessage(Component.translatable(AetherConfig.LENS_FINDS_PLACED.get() ? "message.aetherworks.lens.none" : "message.aetherworks.lens.none_natural", (int) range).withStyle(ChatFormatting.GRAY), true);
             return;
         }
         player.displayClientMessage(describe(player.blockPosition(), node.getBlockPos()), true);

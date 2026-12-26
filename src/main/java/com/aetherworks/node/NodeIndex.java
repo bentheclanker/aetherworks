@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /** Finds loaded nodes without scanning blocks, and joins them with ley lines. Used on the server thread only. */
@@ -64,6 +65,12 @@ public final class NodeIndex {
         if (loaded == null) return List.of();
         return loaded.nodes.values().stream().filter(n -> n.getBlockPos().distSqr(pos) <= range * range)
                 .sorted(Comparator.comparingDouble(n -> n.getBlockPos().distSqr(pos))).toList();
+    }
+
+    /** Every loaded node, in no order. Costs nothing but the walk, so it suits checks that run all the time. The action must not add or remove nodes. */
+    public static void forEach(ServerLevel level, Consumer<NodeBlockEntity> action) {
+        LevelNodes loaded = LEVELS.get(level);
+        if (loaded != null) loaded.nodes.values().forEach(action);
     }
 
     static void add(ServerLevel level, NodeBlockEntity node) {

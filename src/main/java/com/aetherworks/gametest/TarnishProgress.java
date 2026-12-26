@@ -19,7 +19,7 @@ final class TarnishProgress implements ProgressRule {
     /** Whether the way there can be opened with what was reached so far. */
     static boolean isOpen(Progress progress) {
         if (!progress.has(RitualContent.ALTAR) || !progress.has(RitualContent.PEDESTAL)) return false;
-        return GuideBook.rituals(ServerLifecycleHooks.getCurrentServer().getRecipeManager()).stream().map(r -> r.value()).filter(r -> r.effect() == RitualRecipe.Effect.OPEN_RIFT)
+        return GuideBook.rituals(ServerLifecycleHooks.getCurrentServer().getRecipeManager()).stream().filter(r -> progress.allowed.test(r.id())).map(r -> r.value()).filter(r -> r.effect() == RitualRecipe.Effect.OPEN_RIFT)
                 .anyMatch(r -> progress.has(r.center()) && r.pedestals().stream().allMatch(progress::has));
     }
 

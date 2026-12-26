@@ -13,6 +13,7 @@ final class GuideClient {
     @SubscribeEvent
     static void setup(FMLClientSetupEvent event) {
         GuideItem.openScreen = () -> Minecraft.getInstance().setScreen(new GuideScreen());
+        GuideItem.openJournal = () -> Minecraft.getInstance().setScreen(new JournalScreen());
     }
 
     private GuideClient() {}

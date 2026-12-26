@@ -203,6 +203,7 @@ final class GuideData implements FeatureData {
     private static void start(Text t) {
         t.put("title", "Getting started")
                 .put("intro", "Aether is a natural energy. It gathers in nodes, sleeps in crystals and drives machines. This guide covers all of Aetherworks in the order you will need it.")
+                .put("journal", "Not sure what to do next? The journal takes you through the mod one step at a time. Press %s, sneak and use this book, or follow the bookmark.")
                 .put("first", "First steps")
                 .put("ores", "Find copper, tin and iron. Most metals now form large veins that are further apart than usual, so take plenty when you find one.")
                 .put("bronze", "Mix raw copper and raw tin by hand to make bronze dust, then smelt the dust into ingots. It wastes metal, but the Alloy Kiln does it better.")
@@ -221,6 +222,13 @@ final class GuideData implements FeatureData {
                 .put("step9", "9. With the metals of the Tarnish, look for iridium, empyrium and nullite in the outer islands of the End.")
                 .put("step10", "10. Build the Aether Reactor. It gives far more aether than anything before it, and plasma to forge ascendium.")
                 .put("step11", "11. With the reactor at full power, a ritual leads to the last boss, the Unfinished. What it leaves is needed for the ascendant gear and for the Everwell, which gives aether for ever.")
+                .put("research", "Research")
+                .put("research_text", "The journal fills itself. It notices what you have made or held once, what you have done and what you have studied. Things that go straight into a chest or an archive only count once you take them out.")
+                .put("study", "To study something, hold or wear an Aether Lens, look at it and hold %s until the ring is full. This works on nodes, ores, creatures and a few other things. You can also study what is in your other hand, even a node in its jar.")
+                .put("locks", "Some recipes and rituals need an entry of the journal first. A padlock then shows on the empty result, and names the entry. Nothing is used up, and what you have already built goes on working.")
+                .put("locks_off", "In this world no recipe is locked, so you can use the journal just as a guide.")
+                .put("found", "Finished entries give a reward, which you collect in the journal, and some give a small lasting bonus. Afterwards they also show a few notes.")
+                .put("teams", "Players in the same team share what they learn, even while some of them are away. Each of them still gets every reward.")
                 .put("lost", "Lost this book? Make another one.");
     }
 
@@ -365,6 +373,15 @@ final class GuideData implements FeatureData {
                 .put("type.tainted", "%s: slowly corrupts the land.")
                 .put("type.ravenous", "%s: pulls creatures in and hurts them. Stay behind a wall.")
                 .put("troubled", "The last four are troubled. The Node Stabilising ritual makes them stable.")
+                .put("effects", "What nodes do to you")
+                .put("effects_text", "A node also affects the players and crops around it, by its strongest essence and its type. It costs the node nothing.")
+                .put("effects_range", "Its effect reaches %s to %s blocks, and further the larger the node is. Bright nodes reach %s blocks further, but not beyond that limit.")
+                .put("effect", "Stable or bright: %s.\nFading: %s.\nTroubled: %s.")
+                .put("effect_harmless", "Stable or bright: %s.\nFading: %s.")
+                .put("effects_off", "In this world nodes have no effect on those near them.")
+                .put("effects_nearest", "Several nodes of the same essence do not add up. The nearest one decides, so a calm node placed closer helps against a bad one. Different essences work side by side.")
+                .put("effects_cure", "Troubled means volatile, tainted or ravenous here. Their effects begin after a few seconds and end when you walk away. To be rid of them, move the node in a jar, or make it stable with the Node Stabilising ritual.")
+                .put("effects_limits", "Walls do not stop these effects. Animals, villagers and machines feel nothing of them, and within %s blocks of a boss nobody does.")
                 .put("essences", "Essences")
                 .put("essence_use", "Each node holds a mix of six essences, set by its surroundings. A Node Tap only makes shards of the strongest one. The Node Engineering Chamber can change which that is.")
                 .put("essence.ember", "Most common in the Nether, badlands and hot lands.")
@@ -451,7 +468,7 @@ final class GuideData implements FeatureData {
                 .put("where", "Two sets of settings")
                 .put("world", "World settings belong to one world. They cover machines, fluids, nodes, archives, corruption, combat, the Tarnish, the reactor and equipment, and most changes work at once.")
                 .put("shared", "Shared settings have their own preset, called World generation preset. They cover ores, nodes in new land, vanilla recipes and Modular Arms. Changes to them need a restart, and only new chunks get different ores.")
-                .put("switches", "You can also turn off corruption, node damage, mutated monsters, ravenous nodes, and reactor meltdowns or their block damage completely.");
+                .put("switches", "You can also turn off node effects or only the harmful ones, locked recipes, shared research, corruption, node damage, mutated monsters, ravenous nodes, and reactor meltdowns or their block damage completely.");
     }
 
     private static void modularArms(Text t) {

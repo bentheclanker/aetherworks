@@ -6,12 +6,17 @@ import com.aetherworks.node.NodeBlockEntity;
 import com.aetherworks.node.NodeContents;
 import com.aetherworks.node.NodeFeatureContent;
 import com.aetherworks.node.NodeJarItem;
+import com.aetherworks.node.aura.AuraLevel;
+import com.aetherworks.node.aura.NodeAuras;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -34,6 +39,8 @@ public final class NodeClient {
     private static final double LOOK_RANGE = 24;
     /** How far the crosshair may miss the centre of a node, in blocks. */
     private static final double LOOK_SLACK = 0.8;
+    /** Particles each tick in the ring that shows how far a node's effects reach. */
+    private static final int RING_PARTICLES = 6;
 
     private static float clarity, lastClarity;
     @Nullable private static NodeBlockEntity target;
@@ -57,6 +64,27 @@ public final class NodeClient {
         lastClarity = clarity;
         clarity = Mth.clamp(clarity + (active ? 0.15f : -0.15f), 0, 1);
         target = active ? findTarget(player) : null;
+        if (target != null && !minecraft.isPaused()) showRange(player, target);
+    }
+
+    /** A ring where the effects of the node end, at the height of the player's feet, because that is where it is crossed. */
+    private static void showRange(LocalPlayer player, NodeBlockEntity node) {
+        NodeContents contents = node.contents();
+        if (NodeAuras.active(contents.type()) == AuraLevel.NONE) return;
+        double range = NodeAuras.range(contents), up = player.blockPosition().getY() - node.getBlockPos().getY();
+        // From too far above or below, the widest part of the sphere has to do.
+        if (Math.abs(up) >= range) up = 0;
+        double radius = Math.sqrt(range * range - up * up);
+        Vec3 centre = Vec3.atCenterOf(node.getBlockPos());
+        DustParticleOptions dust = new DustParticleOptions(Vec3.fromRGB24(contents.strongestEssence().color).toVector3f(), 1.2f);
+        RandomSource random = player.getRandom();
+        for (int i = 0; i < RING_PARTICLES; i++) {
+            double angle = random.nextDouble() * Mth.TWO_PI, x = centre.x + Math.cos(angle) * radius, z = centre.z + Math.sin(angle) * radius;
+            double y = centre.y + up - 0.2;
+            // On a slope the ring climbs a little rather than hide in the ground.
+            for (int step = 0; step < 3 && player.level().getBlockState(BlockPos.containing(x, y, z)).isSolidRender(player.level(), BlockPos.containing(x, y, z)); step++) y++;
+            player.level().addParticle(dust, x, y, z, 0, 0.01, 0);
+        }
     }
 
     /** Nodes have a small outline that is hard to hit from afar, so this picks the node closest to the line of sight. */

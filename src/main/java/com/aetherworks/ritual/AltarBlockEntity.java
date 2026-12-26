@@ -4,6 +4,10 @@ import com.aetherworks.corruption.Corruption;
 import com.aetherworks.node.NodeBlockEntity;
 import com.aetherworks.recipe.RitualRecipe;
 import com.aetherworks.registry.ModContent;
+import com.aetherworks.research.Entry;
+import com.aetherworks.research.Facts;
+import com.aetherworks.research.Research;
+import com.aetherworks.research.ResearchLocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -66,14 +70,25 @@ public class AltarBlockEntity extends PedestalBlockEntity {
 
     // ---- Starting ----
 
-    /** Begins the ritual that fits the offerings, if there is one. Returns what to tell the player either way. */
+    /** As if nobody had asked for it: no research is needed or gained. */
     public Component start() {
+        return start(null);
+    }
+
+    /** Begins the ritual that fits the offerings, if there is one. Returns what to tell the player either way. */
+    public Component start(@Nullable ServerPlayer player) {
         ServerLevel server = (ServerLevel) level;
         if (isActive()) return message("ritual_busy");
         List<Offering> found = findOfferings(server);
         if (item().isEmpty() || found.isEmpty()) return message("ritual_empty");
         RecipeHolder<RitualRecipe> match = findRitual(server, found);
         if (match == null) return message("ritual_unknown");
+        if (player != null) {
+            Entry missing = ResearchLocks.missing(player, match.id());
+            if (missing != null) return ResearchLocks.text(missing);
+            // Everything lies as it should, even if something else is still in the way.
+            Research.noteNear(server, worldPosition, RitualEffects.WITNESS_RANGE, Facts.ritual(match.id().getPath()));
+        }
         RitualRecipe recipe = match.value();
         Component obstacle = RitualEffects.obstacle(server, worldPosition, recipe);
         if (obstacle != null) return obstacle;

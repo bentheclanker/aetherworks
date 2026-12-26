@@ -273,7 +273,7 @@ public final class GuideTests {
     // ---- Progression ----
 
     /** Each feature that makes things in its own way has a rule here. */
-    private static final List<ProgressRule> PROGRESS_RULES = List.of(new OilProgress(), new PlantProgress(), new TarnishProgress(), new WellmawProgress(),
+    static final List<ProgressRule> PROGRESS_RULES = List.of(new OilProgress(), new PlantProgress(), new TarnishProgress(), new WellmawProgress(),
             new ReactorProgress(), new FinaleProgress(), new AscendantProgress(), new EverwellProgress());
 
     /**
@@ -477,7 +477,7 @@ public final class GuideTests {
     }
 
     /** The server does not always load a mod's language file, so it is read from the mod itself. */
-    private static JsonObject lang() {
+    static JsonObject lang() {
         var path = ModList.get().getModFileById(Aetherworks.MODID).getFile().findResource("assets", Aetherworks.MODID, "lang", "en_us.json");
         try (Reader reader = Files.newBufferedReader(path)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
@@ -487,7 +487,7 @@ public final class GuideTests {
     }
 
     /** Notes a key that has no text, or whose text does not use every value it is given. Vanilla's own keys are left alone. */
-    private static void checkText(JsonObject lang, Component text, Set<String> wrong) {
+    static void checkText(JsonObject lang, Component text, Set<String> wrong) {
         if (text.getContents() instanceof TranslatableContents contents) {
             String key = contents.getKey();
             if (key.contains(Aetherworks.MODID)) {

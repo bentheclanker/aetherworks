@@ -4,6 +4,7 @@ import com.aetherworks.config.AetherConfig;
 import com.aetherworks.config.Knob;
 import com.aetherworks.corruption.Corruption;
 import com.aetherworks.machine.MachineBlockEntity;
+import com.aetherworks.node.aura.NodeAuras;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -205,6 +206,7 @@ public class NodeBlockEntity extends BlockEntity {
             case RAVENOUS -> biteEntities(level);
             default -> {}
         }
+        NodeAuras.tend(level, this);
         // Clients only draw the level and mix, so once a second is often enough.
         if (unsynced) {
             unsynced = false;

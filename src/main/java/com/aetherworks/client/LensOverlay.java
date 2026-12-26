@@ -3,18 +3,23 @@ package com.aetherworks.client;
 import com.aetherworks.node.Essence;
 import com.aetherworks.node.NodeBlockEntity;
 import com.aetherworks.node.NodeContents;
+import com.aetherworks.node.aura.AuraLevel;
+import com.aetherworks.node.aura.NodeAuras;
+import com.aetherworks.research.ClientResearch;
+import com.aetherworks.research.Perk;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /** Panel beside the crosshair that describes the node being looked at through a lens. */
 final class LensOverlay {
-    private static final int PADDING = 5, LINE = 10, BAR_WIDTH = 42, MIN_WIDTH = 104;
+    private static final int PADDING = 5, LINE = 10, BAR_WIDTH = 42, MIN_WIDTH = 104, MAX_TEXT = 170;
     private static final int BACKGROUND = 0xC0101820, BRASS = 0xFFC79A45, BRASS_DARK = 0xFF6E5122, TEXT = 0xFFE4EEF0, TROUGH = 0xFF26323A, TEAL = 0xFF4FE3D0;
 
     static void render(GuiGraphics graphics, DeltaTracker delta) {
@@ -25,11 +30,13 @@ final class LensOverlay {
         Font font = minecraft.font;
         NodeContents contents = node.contents();
 
-        List<Component> lines = new ArrayList<>();
-        lines.add(Component.translatable("hud.aetherworks.node", contents.type().label()));
-        lines.add(Component.translatable("tooltip.aetherworks.node.aether", contents.aether(), contents.capacity()));
-        if (!node.links().isEmpty()) lines.add(Component.translatable("hud.aetherworks.links", node.links().size()));
-        if (contents.degraded()) lines.add(NodeContents.degradedText().withColor(0xFF6A5A));
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        lines.add(Component.translatable("hud.aetherworks.node", contents.type().label()).getVisualOrderText());
+        lines.add(Component.translatable("tooltip.aetherworks.node.aether", contents.aether(), contents.capacity()).getVisualOrderText());
+        if (!node.links().isEmpty()) lines.add(Component.translatable("hud.aetherworks.links", node.links().size()).getVisualOrderText());
+        if (contents.degraded()) lines.add(NodeContents.degradedText().withColor(0xFF6A5A).getVisualOrderText());
+        AuraLevel level = NodeAuras.active(contents.type());
+        if (level != AuraLevel.NONE) lines.addAll(font.split(effect(contents, level), MAX_TEXT));
 
         int nameWidth = 0, strongest = 1;
         for (Essence e : Essence.values()) {
@@ -37,7 +44,7 @@ final class LensOverlay {
             strongest = Math.max(strongest, contents.essence(e));
         }
         int inner = Math.max(MIN_WIDTH, nameWidth + BAR_WIDTH + 24);
-        for (Component line : lines) inner = Math.max(inner, font.width(line));
+        for (FormattedCharSequence line : lines) inner = Math.max(inner, font.width(line));
         int height = PADDING * 2 + lines.size() * LINE + 7 + Essence.values().length * LINE - 2;
         int left = Math.min(graphics.guiWidth() / 2 + 14, graphics.guiWidth() - inner - PADDING * 2 - 4);
         int top = Math.max(4, (graphics.guiHeight() - height) / 2);
@@ -49,7 +56,7 @@ final class LensOverlay {
         for (int cx : new int[]{left, right - 3}) for (int cy : new int[]{top, top + height - 3}) graphics.fill(cx, cy, cx + 3, cy + 3, BRASS);
 
         int x = left + PADDING, y = top + PADDING;
-        for (Component line : lines) {
+        for (FormattedCharSequence line : lines) {
             graphics.drawString(font, line, x, y, TEXT);
             y += LINE;
         }
@@ -66,6 +73,13 @@ final class LensOverlay {
             graphics.drawString(font, Integer.toString(amount), x + nameWidth + BAR_WIDTH + 9, y, TEXT);
             y += LINE;
         }
+    }
+
+    /** What the node does to those near it. */
+    private static Component effect(NodeContents contents, AuraLevel level) {
+        double strength = NodeAuras.harmStrength(ClientResearch.hasPerk(Perk.THICK_SKIN));
+        return Component.translatable("hud.aetherworks.node_effect.nearby", NodeAuras.describe(contents.strongestEssence(), level, strength), (int) NodeAuras.range(contents))
+                .withColor(level == AuraLevel.HARM ? 0xFF6A5A : level == AuraLevel.WEAK ? 0xA9B4B8 : 0x9AF5E8);
     }
 
     private static Component name(Essence essence) {

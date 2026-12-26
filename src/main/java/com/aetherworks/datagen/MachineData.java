@@ -174,15 +174,21 @@ final class MachineData implements FeatureData {
         option(add, "reactorMeltdown", "Reactor meltdowns", "An Aether Reactor that overheats explodes. When this is off, it only ruins its core.");
         option(add, "reactorBlockDamage", "Meltdowns break blocks", "The blasts of a meltdown break blocks. When this is off, they only hurt creatures.");
         option(add, "keepItemsInCrucible", "Keep items in the Crucible", "Players who die in the Crucible get their items back.");
+        option(add, "nodeEffects", "Node effects", "Nodes affect the players and crops near them.");
+        option(add, "harmfulNodeEffects", "Harmful node effects", "Volatile, tainted and ravenous nodes hinder players near them.");
+        option(add, "researchLocks", "Research locks", "Some recipes and rituals need an entry of the journal first. When this is off, everything can be made at once and the journal is only a guide.");
+        option(add, "sharedResearch", "Shared research", "Members of a team share what they learn. Each player still gets every reward once.");
         option(add, "maxVaultSize", "Largest tank or battery", "Longest side of a giant tank or battery in blocks, walls included.");
         option(add, "beltItemDistance", "Belt item distance", "Items on belts are drawn up to this many blocks away. 0 hides them.");
         option(add, "beltModelDistance", "Belt model distance", "Up to this many blocks away, items on belts are drawn as full models. Farther ones are flat pictures.");
         option(add, "beltItemLimit", "Belt item limit", "Most items on belts drawn at once, nearest first.");
+        option(add, "nodeEffectIcons", "Node effect icons", "Shows the node effects you are under at the edge of the screen.");
+        option(add, "journalToasts", "Journal notes", "Shows a note when an entry of the journal is finished.");
 
         section(add, "features", "Features", "Turn whole features on or off.");
         section(add, "machines", "Machines", "Machine speed, aether use and generator output.");
         section(add, "fluids", "Fluids and pipes", "Slurry yields, pipes, pumps and oil.");
-        section(add, "nodes", "Nodes", "How nodes recover and wear out.");
+        section(add, "nodes", "Nodes", "How nodes recover, wear out and hinder players.");
         section(add, "corruption", "Corruption", "How corruption builds, spreads and fades.");
         section(add, "combat", "Combat", "Strength of mutated mobs and bosses.");
         section(add, "archive", "Archive", "Aether use of archives and the speed of autocrafting.");

@@ -32,6 +32,9 @@ import com.aetherworks.node.NodeContents;
 import com.aetherworks.node.NodeFeatureContent;
 import com.aetherworks.node.NodeIndex;
 import com.aetherworks.node.NodeType;
+import com.aetherworks.node.aura.AuraLevel;
+import com.aetherworks.node.aura.AuraRules;
+import com.aetherworks.node.aura.NodeAuras;
 import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.recipe.RitualRecipe;
 import com.aetherworks.registry.MaterialItems;
@@ -227,14 +230,17 @@ public final class GuideBook {
     }
 
     private static Chapter start(RecipeManager recipes) {
-        return new Writer("start", recipes)
+        Writer w = new Writer("start", recipes)
                 .picture("logo", 146, 85)
-                .text("intro")
+                .text("intro").text("journal", Component.keybind("key.aetherworks.journal"))
                 .heading("first").text("ores").text("bronze").craft(Aetherworks.id("bronze_dust_by_hand"))
                 .text("frame").craft(ModBlocks.MACHINE_FRAME, machine(MachineType.AETHER_BURNER), machine(MachineType.CRUSHER), machine(MachineType.ALLOY_KILN), machine(MachineType.PRESS))
                 .text("power").text("dies").craft(ModItems.PLATE_DIE, ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE)
                 .heading("next").text("step1").text("step2").text("step3").text("step4").text("step5").text("step6").text("step7").text("step8").text("step9").text("step10").text("step11")
-                .text("lost").craft(GuideContent.GUIDE)
+                .heading("research").text("research_text").text("study", Component.keybind("key.aetherworks.study"));
+        w.text(AetherConfig.RESEARCH_LOCKS.get() ? "locks" : "locks_off").text("found");
+        if (AetherConfig.SHARED_RESEARCH.get()) w.text("teams");
+        return w.text("lost").craft(GuideContent.GUIDE)
                 .bind(GuideContent.GUIDE);
     }
 
@@ -348,9 +354,30 @@ public final class GuideBook {
                 .heading("types");
         for (NodeType type : NodeType.values())
             w.elements.add(new Text(w.say("type." + type.id, Component.translatable(type.translationKey()).withStyle(s -> s.withBold(true)))));
-        w.text("troubled").heading("essences").text("essence_use");
+        w.text("troubled");
+        effects(w);
+        w.heading("essences").text("essence_use");
         for (Essence essence : Essence.values()) w.entry(ModItems.essenceShard(essence), "essence." + essence.id);
         return w.bind(NodeFeatureContent.LENS);
+    }
+
+    /** What nodes do to those nearby, as {@link NodeAuras} applies it. */
+    private static void effects(Writer w) {
+        w.heading("effects");
+        if (!AetherConfig.NODE_EFFECTS.get()) {
+            w.text("effects_off");
+            return;
+        }
+        boolean harm = AetherConfig.HARMFUL_NODE_EFFECTS.get();
+        w.text("effects_text").text("effects_range", (int) NodeAuras.MIN_RANGE, (int) NodeAuras.MAX_RANGE, (int) NodeAuras.BRIGHT_BONUS);
+        for (Essence essence : Essence.values()) {
+            Component help = NodeAuras.describe(essence, AuraLevel.HELP), weak = NodeAuras.describe(essence, AuraLevel.WEAK);
+            Component text = harm ? w.say("effect", help, weak, NodeAuras.describe(essence, AuraLevel.HARM)) : w.say("effect_harmless", help, weak);
+            w.elements.add(new Entry(new ItemStack(ModItems.essenceShard(essence)), Component.translatable("essence.aetherworks." + essence.id), text));
+        }
+        w.text("effects_nearest");
+        if (harm) w.text("effects_cure");
+        w.text("effects_limits", (int) AuraRules.BOSS_RANGE);
     }
 
     static String percent(float share) {

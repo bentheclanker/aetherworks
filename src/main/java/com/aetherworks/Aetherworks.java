@@ -17,10 +17,12 @@ import com.aetherworks.finale.FinaleContent;
 import com.aetherworks.guide.GuideContent;
 import com.aetherworks.multiblock.ForgeContent;
 import com.aetherworks.node.NodeFeatureContent;
+import com.aetherworks.node.aura.AuraContent;
 import com.aetherworks.oil.OilContent;
 import com.aetherworks.plant.PlantContent;
 import com.aetherworks.reactor.ReactorContent;
 import com.aetherworks.registry.ModContent;
+import com.aetherworks.research.ResearchContent;
 import com.aetherworks.ritual.RitualContent;
 import com.aetherworks.structure.StructureContent;
 import com.aetherworks.tarnish.TarnishContent;
@@ -68,6 +70,8 @@ public final class Aetherworks {
         FinaleContent.register(modBus);
         AscendantContent.register(modBus);
         EverwellContent.register(modBus);
+        AuraContent.register(modBus);
+        ResearchContent.register(modBus);
         ModularArmsHooks.register(modBus);
         ModContent.register(modBus);
     }

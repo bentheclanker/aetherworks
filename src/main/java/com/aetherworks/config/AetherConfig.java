@@ -30,6 +30,10 @@ public final class AetherConfig {
     public static final ModConfigSpec.BooleanValue REACTOR_MELTDOWN;
     public static final ModConfigSpec.BooleanValue REACTOR_BLOCK_DAMAGE;
     public static final ModConfigSpec.BooleanValue KEEP_ITEMS_IN_CRUCIBLE;
+    public static final ModConfigSpec.BooleanValue NODE_EFFECTS;
+    public static final ModConfigSpec.BooleanValue HARMFUL_NODE_EFFECTS;
+    public static final ModConfigSpec.BooleanValue RESEARCH_LOCKS;
+    public static final ModConfigSpec.BooleanValue SHARED_RESEARCH;
     /** Longest side of a giant tank or battery, walls included. Never more than {@link #VAULT_LIMIT}. */
     public static final ModConfigSpec.IntValue MAX_VAULT_SIZE;
     /** 30 x 30 x 30 inner blocks of 64,000 mB still fit an int. */
@@ -39,6 +43,8 @@ public final class AetherConfig {
     public static final ModConfigSpec.IntValue BELT_ITEM_DISTANCE;
     public static final ModConfigSpec.IntValue BELT_MODEL_DISTANCE;
     public static final ModConfigSpec.IntValue BELT_ITEM_LIMIT;
+    public static final ModConfigSpec.BooleanValue NODE_EFFECT_ICONS;
+    public static final ModConfigSpec.BooleanValue JOURNAL_TOASTS;
 
     static {
         var c = new ModConfigSpec.Builder();
@@ -75,6 +81,10 @@ public final class AetherConfig {
         REACTOR_MELTDOWN = s.comment("An Aether Reactor that overheats explodes. Otherwise it only ruins its core.").translation(key("reactorMeltdown")).define("reactorMeltdown", true);
         REACTOR_BLOCK_DAMAGE = s.comment("The blasts of a meltdown break blocks.").translation(key("reactorBlockDamage")).define("reactorBlockDamage", true);
         KEEP_ITEMS_IN_CRUCIBLE = s.comment("Players who die in the Crucible get their items back.").translation(key("keepItemsInCrucible")).define("keepItemsInCrucible", true);
+        NODE_EFFECTS = s.comment("Nodes affect the players and crops near them.").translation(key("nodeEffects")).define("nodeEffects", true);
+        HARMFUL_NODE_EFFECTS = s.comment("Volatile, tainted and ravenous nodes hinder players near them.").translation(key("harmfulNodeEffects")).define("harmfulNodeEffects", true);
+        RESEARCH_LOCKS = s.comment("Some recipes and rituals need an entry of the journal first.").translation(key("researchLocks")).define("researchLocks", true);
+        SHARED_RESEARCH = s.comment("Members of a team share what they learn.").translation(key("sharedResearch")).define("sharedResearch", true);
         MAX_VAULT_SIZE = s.comment("Longest side of a giant tank or battery, walls included.").translation(key("maxVaultSize")).defineInRange("maxVaultSize", 24, 5, VAULT_LIMIT);
         s.pop();
         for (String section : new String[]{"machines", "fluids", "nodes", "corruption", "combat", "archive", "tarnish", "reactor", "equipment"}) {
@@ -91,6 +101,8 @@ public final class AetherConfig {
                 .translation(key("beltModelDistance")).defineInRange("beltModelDistance", 12, 0, 48);
         BELT_ITEM_LIMIT = d.comment("Most items on belts drawn at once, nearest first.")
                 .translation(key("beltItemLimit")).defineInRange("beltItemLimit", 4096, 256, 16384);
+        NODE_EFFECT_ICONS = d.comment("Shows the node effects you are under at the edge of the screen.").translation(key("nodeEffectIcons")).define("nodeEffectIcons", true);
+        JOURNAL_TOASTS = d.comment("Shows a note when an entry of the journal is finished.").translation(key("journalToasts")).define("journalToasts", true);
         CLIENT_SPEC = d.build();
     }
 
