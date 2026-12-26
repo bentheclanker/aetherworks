@@ -2,6 +2,7 @@ package com.aetherworks.structure;
 
 import com.aetherworks.network.PipeNetworks;
 import com.aetherworks.network.SharedBlock;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
@@ -115,7 +115,7 @@ public class PortBlockEntity extends BlockEntity implements SharedBlock {
     }
 
     @Nullable
-    public IEnergyStorage energy(@Nullable Direction side) {
+    public EnergyPort energy(@Nullable Direction side) {
         PortMode mode = mode();
         StructureController controller = controller();
         return controller == null || !mode.energy() ? null : StructureAccess.energy(controller, controller.energy(mode, side));

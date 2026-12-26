@@ -289,12 +289,12 @@ public final class MachineTests {
         helper.assertTrue(crusher.cycleSide(side) == SideMode.INPUT, "expected input");
         helper.assertTrue(crusher.itemView(side).insertItem(0, ore, true).isEmpty(), "input side refused ore");
         helper.assertTrue(crusher.itemView(side).extractItem(1, 1, true).isEmpty(), "input side gave items");
-        helper.assertTrue(crusher.energyView(side).receiveEnergy(10, true) == 10, "input side refused aether");
+        helper.assertTrue(crusher.energyView(side).insert(10, true) == 10, "input side refused aether");
 
         helper.assertTrue(crusher.cycleSide(side) == SideMode.OUTPUT, "expected output");
         helper.assertTrue(crusher.itemView(side).insertItem(0, ore, true).getCount() == 1, "output side took ore");
         helper.assertTrue(crusher.itemView(side).extractItem(1, 1, true).is(Items.SAND), "output side kept its product");
-        helper.assertTrue(crusher.energyView(side).receiveEnergy(10, true) == 0, "output side took aether");
+        helper.assertTrue(crusher.energyView(side).insert(10, true) == 0, "output side took aether");
 
         helper.assertTrue(crusher.cycleSide(side) == SideMode.OFF, "expected closed");
         helper.assertTrue(crusher.itemView(side) == null && crusher.energyView(side) == null, "closed side is still open");

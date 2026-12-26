@@ -4,6 +4,7 @@ import com.aetherworks.Aetherworks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.config.Knob;
 import com.aetherworks.config.Preset;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.entity.AetherBolt;
 import com.aetherworks.entity.AetherThrall;
 import com.aetherworks.entity.EntityContent;
@@ -32,7 +33,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -111,15 +111,15 @@ public final class CombatTests {
         player.setPos(at.x, at.y, at.z);
         player.setItemInHand(InteractionHand.MAIN_HAND, staff);
 
-        var energy = staff.getCapability(Capabilities.EnergyStorage.ITEM);
+        var energy = staff.getCapability(CoreEnergy.ITEM);
         helper.assertTrue(energy != null, "the staff has no energy storage");
-        energy.receiveEnergy(AetherStaffItem.COST - 1, false);
+        energy.insert(AetherStaffItem.COST - 1, false);
         var refused = staff.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(refused.getResult() == InteractionResult.FAIL, "fired without enough aether");
         helper.assertTrue(AetherStaffItem.stored(staff) == AetherStaffItem.COST - 1, "a refused shot used aether");
         helper.assertEntityNotPresent(EntityContent.AETHER_BOLT.get());
 
-        energy.receiveEnergy(1, false);
+        energy.insert(1, false);
         var fired = staff.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
         helper.assertTrue(fired.getResult().consumesAction(), "did not fire with exactly enough aether");
         helper.assertTrue(AetherStaffItem.stored(staff) == 0, "aether left: " + AetherStaffItem.stored(staff));

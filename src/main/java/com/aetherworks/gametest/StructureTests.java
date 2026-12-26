@@ -2,6 +2,7 @@ package com.aetherworks.gametest;
 
 import com.aetherworks.Aetherworks;
 import com.aetherworks.config.Knob;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.fluid.TankBlockEntity;
 import com.aetherworks.machine.EssenceBonus.Effect;
 import com.aetherworks.material.PartItems;
@@ -242,11 +243,11 @@ public final class StructureTests {
             var energy = port.energy(Direction.UP);
             helper.assertTrue(items != null && fluids != null && energy != null, "the port gives nothing");
             helper.assertValueEqual(items.extractItem(0, 5, true).getCount(), 5, "items offered");
-            helper.assertValueEqual(energy.receiveEnergy(100, false), 100, "aether accepted");
+            helper.assertValueEqual(energy.insert(100, false), 100L, "aether accepted");
             helper.setBlock(POS, Blocks.AIR);
             helper.assertTrue(items.extractItem(0, 5, false).isEmpty() && items.insertItem(0, new ItemStack(Items.DIRT), false).getCount() == 1, "items can still be reached");
             helper.assertTrue(fluids.drain(1000, FluidAction.EXECUTE).isEmpty() && fluids.fill(plant.tanks.get(1).getFluid().copyWithAmount(5), FluidAction.EXECUTE) == 0, "fluids can still be reached");
-            helper.assertValueEqual(energy.receiveEnergy(100, false), 0, "aether accepted by a structure that is gone");
+            helper.assertValueEqual(energy.insert(100, false), 0L, "aether accepted by a structure that is gone");
             helper.assertTrue(port.items(Direction.UP) == null && port.owner() == null, "the port still knows its controller");
             helper.assertItemEntityCountIs(Items.DIRT, POS, 3, 5);
             helper.killAllEntities();
@@ -295,7 +296,7 @@ public final class StructureTests {
         helper.startSequence().thenExecuteAfter(3, () -> {
             helper.assertTrue(plant.formed(), "did not form");
             helper.assertTrue(helper.absolutePos(pos).equals(port.owner()), "the port found " + port.owner());
-            helper.assertTrue(helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(at), Direction.EAST) != null, "the port gives nothing");
+            helper.assertTrue(helper.getLevel().getCapability(CoreEnergy.BLOCK, helper.absolutePos(at), Direction.EAST) != null, "the port gives nothing");
         }).thenSucceed();
     }
 

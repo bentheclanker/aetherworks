@@ -111,7 +111,7 @@ Found while writing and put right in the lists below. Keys and tasks are unchang
 |---|---|---|---|---|---|
 | `mm_smeltery` | The Smeltery | `item('modulararms_smeltery:smeltery_controller'), item('modulararms_smeltery:seared_tank')` | `ma_stations` | `gift('minecraft:clay_ball', 8)` | Grout to seared bricks; controller, tank with lava, drain. The controller says what is missing. |
 | `mm_casting` | Casting | `item('modulararms_smeltery:casting_table'), item('modulararms_smeltery:seared_faucet')` | `mm_smeltery` | `gift('minecraft:gold_nugget', 9)` | Casts of gold can be used again, clay ones break. Aetherium, steel and other strong Aetherworks metals must be cast. |
-| `mm_power` | Batteries | `item('modulararms_power:generator')` | `ma_stations` | `gift('minecraft:coal', 8)` | Needs the Power module. Generator, batteries of three parts, installed in a tool at the Tool Station. Aether and FE are the same. |
+| `mm_power` | Batteries | `item('modulararms_power:generator')` | `ma_stations` | `gift('minecraft:coal', 8)` | Needs the Power module. Generator, batteries of three parts, installed in a tool at the Tool Station. 1 FE is worth 1 aether. |
 | `mm_armour` | Armour | `item('modulararms_armour:armour_station')` | `ma_stations` | `gift('minecraft:leather', 4)` | Needs the Armour module. Core, plates and trim. |
 | `mm_vault` | The Vault | `item('modulararms_vault:vault_controller')` | `ma_stations` | `gift('minecraft:redstone', 8)` | Needs the Vault module. One controller, storage blocks touching it in any shape. (It is not the giant tank of Aetherworks.) |
 

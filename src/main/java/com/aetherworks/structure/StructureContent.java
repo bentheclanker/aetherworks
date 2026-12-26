@@ -1,5 +1,6 @@
 package com.aetherworks.structure;
 
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import net.minecraft.world.level.block.SoundType;
@@ -41,7 +42,7 @@ public final class StructureContent {
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, PORT_BE.get(), PortBlockEntity::items);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PORT_BE.get(), PortBlockEntity::fluids);
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PORT_BE.get(), PortBlockEntity::energy);
+        event.registerBlockEntity(CoreEnergy.BLOCK, PORT_BE.get(), PortBlockEntity::energy);
     }
 
     private StructureContent() {}

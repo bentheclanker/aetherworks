@@ -56,8 +56,8 @@ import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import com.aetherworks.config.Preset;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.network.PipeNetworks;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -193,8 +193,8 @@ public final class OilTests {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, sounder);
         helper.assertFalse(sounder.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction(), "an empty sounder works");
-        var energy = sounder.getCapability(Capabilities.EnergyStorage.ITEM);
-        for (int i = 0; i < 3; i++) helper.assertValueEqual(energy.receiveEnergy(1_000_000, false), LeySounderItem.CHARGE_RATE, "aether taken at once");
+        var energy = sounder.getCapability(CoreEnergy.ITEM);
+        for (int i = 0; i < 3; i++) helper.assertValueEqual(energy.insert(1_000_000, false), (long) LeySounderItem.CHARGE_RATE, "aether taken at once");
         helper.assertTrue(sounder.use(helper.getLevel(), player, InteractionHand.MAIN_HAND).getResult().consumesAction() && player.isUsingItem(), "a charged sounder does not work");
         helper.succeed();
     }

@@ -30,6 +30,8 @@ public final class AetherConfig {
     public static final ModConfigSpec.BooleanValue REACTOR_MELTDOWN;
     public static final ModConfigSpec.BooleanValue REACTOR_BLOCK_DAMAGE;
     public static final ModConfigSpec.BooleanValue KEEP_ITEMS_IN_CRUCIBLE;
+    /** Asked at every transfer between aether and FE, so the flow changes at once. Conduits only look connected or not after the world is opened again. */
+    public static final ModConfigSpec.BooleanValue FE_BRIDGE;
     /** Longest side of a giant tank or battery, walls included. Never more than {@link #VAULT_LIMIT}. */
     public static final ModConfigSpec.IntValue MAX_VAULT_SIZE;
     /** 30 x 30 x 30 inner blocks of 64,000 mB still fit an int. */
@@ -75,6 +77,7 @@ public final class AetherConfig {
         REACTOR_MELTDOWN = s.comment("An Aether Reactor that overheats explodes. Otherwise it only ruins its core.").translation(key("reactorMeltdown")).define("reactorMeltdown", true);
         REACTOR_BLOCK_DAMAGE = s.comment("The blasts of a meltdown break blocks.").translation(key("reactorBlockDamage")).define("reactorBlockDamage", true);
         KEEP_ITEMS_IN_CRUCIBLE = s.comment("Players who die in the Crucible get their items back.").translation(key("keepItemsInCrucible")).define("keepItemsInCrucible", true);
+        FE_BRIDGE = s.comment("Machines, batteries and items of other mods that use FE can trade it with aether, one for one.").translation(key("feBridge")).define("feBridge", true);
         MAX_VAULT_SIZE = s.comment("Longest side of a giant tank or battery, walls included.").translation(key("maxVaultSize")).defineInRange("maxVaultSize", 24, 5, VAULT_LIMIT);
         s.pop();
         for (String section : new String[]{"machines", "fluids", "nodes", "corruption", "combat", "archive", "tarnish", "reactor", "equipment"}) {

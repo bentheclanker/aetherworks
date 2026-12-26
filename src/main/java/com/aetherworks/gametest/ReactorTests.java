@@ -3,6 +3,7 @@ package com.aetherworks.gametest;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.corruption.Corruption;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.guide.GuideBook;
 import com.aetherworks.material.AetherMaterial;
@@ -468,7 +469,7 @@ public final class ReactorTests {
                 port.setMode(mode);
                 var items = level.getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(at), Direction.UP);
                 var fluids = level.getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(at), Direction.UP);
-                var energy = level.getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(at), Direction.UP);
+                var energy = level.getCapability(CoreEnergy.BLOCK, helper.absolutePos(at), Direction.UP);
                 boolean all = mode == PortMode.ALL;
                 helper.assertTrue((items != null) == (all || mode == ITEMS) && (fluids != null) == (all || mode == FLUIDS) && (energy != null) == (all || mode == AETHER), "what " + mode.id() + " lets through");
                 if (items != null) {
@@ -491,7 +492,7 @@ public final class ReactorTests {
                 }
                 if (energy != null) {
                     reactor.energy.set(5000);
-                    helper.assertTrue(energy.receiveEnergy(100, false) == 0 && energy.extractEnergy(3000, false) == 3000 && reactor.energy.stored() == 2000, "aether");
+                    helper.assertTrue(energy.insert(100, false) == 0 && energy.extract(3000, false) == 3000 && reactor.energy.stored() == 2000, "aether");
                 }
             }
             done(helper);

@@ -1,6 +1,7 @@
 package com.aetherworks.registry;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.fluid.DrainHandler;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.fluid.OilFluids;
@@ -89,15 +90,15 @@ public final class ModContent {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, MACHINE_BE.get(), MachineBlockEntity::energyView);
+        event.registerBlockEntity(CoreEnergy.BLOCK, MACHINE_BE.get(), MachineBlockEntity::energyView);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MACHINE_BE.get(), MachineBlockEntity::itemView);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, MACHINE_BE.get(), MachineBlockEntity::fluidView);
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PIPE_BE.get(), PipeBlockEntity::energyView);
+        event.registerBlockEntity(CoreEnergy.BLOCK, PIPE_BE.get(), PipeBlockEntity::energyView);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, PIPE_BE.get(), PipeBlockEntity::itemView);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PIPE_BE.get(), PipeBlockEntity::fluidView);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, TANK_BE.get(), (be, side) -> be.tank);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PUMP_BE.get(), (be, side) -> be.tank);
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PUMP_BE.get(), (be, side) -> be.energy.view(true, false));
+        event.registerBlockEntity(CoreEnergy.BLOCK, PUMP_BE.get(), (be, side) -> be.energy.view(true, false));
         event.registerBlock(Capabilities.FluidHandler.BLOCK, (level, pos, state, be, side) -> new DrainHandler(level, pos), ModBlocks.DRAIN.get());
         for (var fluid : ModFluids.all())
             event.registerItem(Capabilities.FluidHandler.ITEM, (stack, context) -> new FluidBucketWrapper(stack), fluid.bucket().get());

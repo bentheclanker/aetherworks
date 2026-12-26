@@ -1,10 +1,13 @@
 package com.aetherworks.everwell;
 
 import com.aetherworks.config.Knob;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.network.ConduitTier;
 import com.aetherworks.network.PipeNetworks;
 import com.aetherworks.registry.ModContent;
+import com.coreenergy.EnergyPort;
+import com.coreenergy.TickLimit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -22,8 +25,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -51,9 +52,8 @@ public class EverwellBlockEntity extends BlockEntity implements MenuProvider {
 
     private int output = 100;
     private int stored;
-    private final int[] used = new int[6];
+    private final TickLimit[] used = new TickLimit[6];
     private final long[] pausedUntil = new long[6];
-    private long usedAt = -1;
     /** Aether given in this second and the one before. */
     private long giving, given;
     private int glow;
@@ -87,6 +87,7 @@ public class EverwellBlockEntity extends BlockEntity implements MenuProvider {
 
     public EverwellBlockEntity(BlockPos pos, BlockState state) {
         super(EverwellContent.EVERWELL_BE.get(), pos, state);
+        Arrays.setAll(used, side -> new TickLimit());
     }
 
     /** What one side gives in a tick with the slider at 100, at the current settings. */
@@ -141,48 +142,43 @@ public class EverwellBlockEntity extends BlockEntity implements MenuProvider {
     }
 
     private void push(Direction side, long time) {
-        int offered = left(side);
+        long offered = left(side);
         // Someone has taken all of it already.
         if (offered <= 0) return;
         BlockPos next = worldPosition.relative(side);
-        IEnergyStorage target = PipeNetworks.isReady(level, next) ? level.getCapability(Capabilities.EnergyStorage.BLOCK, next, side.getOpposite()) : null;
-        int moved = target == null || !target.canReceive() ? 0 : target.receiveEnergy(offered, false);
+        EnergyPort target = PipeNetworks.isReady(level, next) ? level.getCapability(CoreEnergy.BLOCK, next, side.getOpposite()) : null;
+        long moved = target == null || !target.canInsert() ? 0 : target.insert(offered, false);
         if (moved > 0) use(side, moved);
         else pausedUntil[side.ordinal()] = time + PAUSE;
     }
 
-    private int left(Direction side) {
-        long time = level.getGameTime();
-        if (usedAt != time) {
-            usedAt = time;
-            Arrays.fill(used, 0);
-        }
-        return Math.max(0, rate() - used[side.ordinal()]);
+    private long left(Direction side) {
+        return used[side.ordinal()].left(level.getGameTime(), rate());
     }
 
-    private void use(Direction side, int amount) {
-        used[side.ordinal()] += amount;
+    private void use(Direction side, long amount) {
+        used[side.ordinal()].use(level.getGameTime(), amount);
         giving += amount;
     }
 
     /** What a neighbour sees. Whoever asks without a side shares the allowance of the lower one. */
-    public IEnergyStorage energy(@Nullable Direction from) {
+    public EnergyPort energy(@Nullable Direction from) {
         Direction side = from == null ? Direction.DOWN : from;
-        return new IEnergyStorage() {
-            @Override public int receiveEnergy(int max, boolean simulate) { return 0; }
+        return new EnergyPort() {
+            @Override public long insert(long amount, boolean simulate) { return 0; }
 
             @Override
-            public int extractEnergy(int max, boolean simulate) {
-                if (isRemoved() || max <= 0) return 0;
-                int moved = Math.min(max, left(side));
+            public long extract(long amount, boolean simulate) {
+                if (isRemoved() || amount <= 0) return 0;
+                long moved = Math.min(amount, left(side));
                 if (!simulate) use(side, moved);
                 return moved;
             }
 
-            @Override public int getEnergyStored() { return left(side); }
-            @Override public int getMaxEnergyStored() { return rate(); }
+            @Override public long stored() { return left(side); }
+            @Override public long capacity() { return rate(); }
             @Override public boolean canExtract() { return true; }
-            @Override public boolean canReceive() { return false; }
+            @Override public boolean canInsert() { return false; }
         };
     }
 

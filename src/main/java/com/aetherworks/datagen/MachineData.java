@@ -174,6 +174,7 @@ final class MachineData implements FeatureData {
         option(add, "reactorMeltdown", "Reactor meltdowns", "An Aether Reactor that overheats explodes. When this is off, it only ruins its core.");
         option(add, "reactorBlockDamage", "Meltdowns break blocks", "The blasts of a meltdown break blocks. When this is off, they only hurt creatures.");
         option(add, "keepItemsInCrucible", "Keep items in the Crucible", "Players who die in the Crucible get their items back.");
+        option(add, "feBridge", "Connect to FE machines", "Machines, batteries and items of other mods that use FE can trade it with aether, one for one. After changing this, open the world again.");
         option(add, "maxVaultSize", "Largest tank or battery", "Longest side of a giant tank or battery in blocks, walls included.");
         option(add, "beltItemDistance", "Belt item distance", "Items on belts are drawn up to this many blocks away. 0 hides them.");
         option(add, "beltModelDistance", "Belt model distance", "Up to this many blocks away, items on belts are drawn as full models. Farther ones are flat pictures.");

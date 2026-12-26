@@ -2,9 +2,11 @@ package com.aetherworks.network;
 
 import com.aetherworks.api.ConduitLinks.Place;
 import com.aetherworks.config.Knob;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.network.SideSettings.Control;
 import com.aetherworks.network.SideSettings.Mode;
 import com.aetherworks.registry.ModBlocks;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -14,7 +16,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
@@ -192,12 +193,12 @@ public final class Conduit implements NetworkNode {
     }
 
     private void extractPower(Direction side, Place from) {
-        IEnergyStorage source = from.level().getCapability(Capabilities.EnergyStorage.BLOCK, from.pos(), from.face());
+        EnergyPort source = from.level().getCapability(CoreEnergy.BLOCK, from.pos(), from.face());
         if (source == null || !source.canExtract()) return;
-        int offered = source.extractEnergy(PipeNetworks.powerLimit(this), true);
+        long offered = source.extract(PipeNetworks.powerLimit(this), true);
         // Insert first, then remove exactly what was accepted, so nothing is lost or copied.
-        int moved = PipeNetworks.insertEnergy(this, offered, from, channel(side), false);
-        if (moved > 0) source.extractEnergy(moved, false);
+        long moved = PipeNetworks.insertEnergy(this, offered, from, channel(side), false);
+        if (moved > 0) source.extract(moved, false);
     }
 
     private void extractItems(Direction side, Place from) {
@@ -321,15 +322,15 @@ public final class Conduit implements NetworkNode {
     }
 
     @Nullable
-    public IEnergyStorage energyView(@Nullable Direction side) {
+    public EnergyPort energyView(@Nullable Direction side) {
         if (kind != PipeKind.POWER || side != null && !joins(side)) return null;
-        return new IEnergyStorage() {
-            @Override public int receiveEnergy(int max, boolean simulate) { return open(side) ? PipeNetworks.insertEnergy(Conduit.this, max, PipeNetworks.neighbour(Conduit.this, side), colour(side), simulate) : 0; }
-            @Override public int extractEnergy(int max, boolean simulate) { return 0; }
-            @Override public int getEnergyStored() { return 0; }
-            @Override public int getMaxEnergyStored() { return PipeNetworks.CONDUIT_LIMIT * tier.speed; }
+        return new EnergyPort() {
+            @Override public long insert(long amount, boolean simulate) { return open(side) ? PipeNetworks.insertEnergy(Conduit.this, amount, PipeNetworks.neighbour(Conduit.this, side), colour(side), simulate) : 0; }
+            @Override public long extract(long amount, boolean simulate) { return 0; }
+            @Override public long stored() { return 0; }
+            @Override public long capacity() { return (long) PipeNetworks.CONDUIT_LIMIT * tier.speed; }
+            @Override public boolean canInsert() { return true; }
             @Override public boolean canExtract() { return false; }
-            @Override public boolean canReceive() { return true; }
         };
     }
 

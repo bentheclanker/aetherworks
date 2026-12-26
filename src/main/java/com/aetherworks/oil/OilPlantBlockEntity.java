@@ -5,6 +5,7 @@ import com.aetherworks.machine.EssenceBonus.Effect;
 import com.aetherworks.structure.Plant;
 import com.aetherworks.structure.PlantBlockEntity;
 import com.aetherworks.structure.PortMode;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -14,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 
@@ -103,7 +103,7 @@ public abstract class OilPlantBlockEntity extends PlantBlockEntity {
     }
 
     @Override
-    public IEnergyStorage energy(PortMode mode, Direction side) {
+    public EnergyPort energy(PortMode mode, Direction side) {
         return energy.view(true, false);
     }
 

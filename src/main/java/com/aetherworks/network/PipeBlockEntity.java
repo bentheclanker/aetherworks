@@ -5,6 +5,7 @@ import com.aetherworks.network.SideSettings.Mode;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -29,7 +30,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
 import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -365,7 +365,7 @@ public class PipeBlockEntity extends BlockEntity {
     // ---- Capabilities ----
 
     @Nullable
-    public IEnergyStorage energyView(@Nullable Direction side) {
+    public EnergyPort energyView(@Nullable Direction side) {
         Conduit conduit = conduit(PipeKind.POWER);
         return conduit == null ? null : conduit.energyView(side);
     }

@@ -33,6 +33,7 @@ import com.aetherworks.archive.block.ShelfBlock;
 import com.aetherworks.archive.block.ShelfBlockEntity;
 import com.aetherworks.archive.block.ShelfMenu;
 import com.aetherworks.config.Knob;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.fluid.TankBlockEntity;
 import com.aetherworks.network.PipeBlockEntity;
 import com.aetherworks.network.PipeKind;
@@ -122,7 +123,7 @@ public final class ArchiveTests {
     }
 
     private static void charge(HeartBlockEntity heart) {
-        heart.energy().receiveEnergy(HeartBlockEntity.CAPACITY, false);
+        heart.energy().insert(HeartBlockEntity.CAPACITY, false);
     }
 
     private static ShelfBlockEntity shelf(GameTestHelper helper, BlockPos pos, ItemStack... crystals) {
@@ -629,15 +630,15 @@ public final class ArchiveTests {
         helper.startSequence().thenIdle(START).thenExecute(() -> {
             helper.assertValueEqual(heart.state(), State.NO_POWER, "state without aether");
             for (ArchiveBlockEntity device : List.of(shelf, annex)) {
-                var energy = helper.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.EnergyStorage.BLOCK, device.getBlockPos(), Direction.UP);
-                helper.assertTrue(energy != null && energy.receiveEnergy(1000, false) == 0, "a device takes aether");
+                var energy = helper.getLevel().getCapability(CoreEnergy.BLOCK, device.getBlockPos(), Direction.UP);
+                helper.assertTrue(energy != null && energy.insert(1000, false) == 0, "a device takes aether");
             }
             helper.assertValueEqual(heart.cost(), cost, "aether a tick");
-            helper.assertValueEqual(wire.energyView(null).receiveEnergy(cost * 40 - 1, false), cost * 40 - 1, "aether over a conduit");
+            helper.assertValueEqual(wire.energyView(null).insert(cost * 40 - 1, false), cost * 40L - 1, "aether over a conduit");
         }).thenIdle(3).thenExecute(() -> {
             helper.assertValueEqual(heart.state(), State.NO_POWER, "state with too little to start");
-            helper.assertValueEqual(heart.energy().getEnergyStored(), cost * 40 - 1, "aether that it kept");
-            wire.energyView(null).receiveEnergy(1, false);
+            helper.assertValueEqual(heart.energy().stored(), cost * 40L - 1, "aether that it kept");
+            wire.energyView(null).insert(1, false);
         }).thenIdle(3).thenExecute(() -> {
             running(helper, heart);
             helper.assertValueEqual(heart.insert(key(Items.DIRT), 100, false), 100L, "dirt stored");
@@ -650,8 +651,8 @@ public final class ArchiveTests {
             running(helper, heart);
             helper.assertTrue(helper.getBlockState(new BlockPos(4, 2, 4)).getValue(HeartBlock.LIT), "not lit");
             helper.assertValueEqual(heart.amount(key(Items.DIRT)), 100L, "dirt afterwards");
-            int before = heart.energy().getEnergyStored();
-            helper.assertTrue(heart.usePower(500) && heart.energy().getEnergyStored() == before - 500 && !heart.usePower(HeartBlockEntity.CAPACITY), "wrong aether for work");
+            long before = heart.energy().stored();
+            helper.assertTrue(heart.usePower(500) && heart.energy().stored() == before - 500 && !heart.usePower(HeartBlockEntity.CAPACITY), "wrong aether for work");
         }).thenSucceed();
     }
 
@@ -673,7 +674,7 @@ public final class ArchiveTests {
         }).thenIdle(2).thenExecute(() -> {
             HeartBlockEntity moved = helper.getBlockEntity(next);
             helper.assertValueEqual(moved.id(), id[0], "id of the moved Heart");
-            helper.assertTrue(moved.energy().getEnergyStored() > 90_000, "aether of the moved Heart");
+            helper.assertTrue(moved.energy().stored() > 90_000, "aether of the moved Heart");
             ItemStack copy = new ItemStack(ArchiveContent.HEART_ITEM.get());
             copy.applyComponents(moved.collectComponents());
             placeAsPlayer(helper, copy, copied);

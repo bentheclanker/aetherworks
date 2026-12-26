@@ -2,6 +2,7 @@ package com.aetherworks.equipment.ascendant;
 
 import com.aetherworks.Aetherworks;
 import com.aetherworks.compat.curios.CuriosHooks;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.registry.ModContent;
@@ -28,7 +29,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -95,7 +95,7 @@ public final class AscendantContent {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) -> new Charge.Storage(stack, CHARGE_RATE), CROWN, PLATE, GREAVES, BOOTS, STAFF, TOOL);
+        event.registerItem(CoreEnergy.ITEM, (stack, context) -> new Charge.Storage(stack, CHARGE_RATE), CROWN, PLATE, GREAVES, BOOTS, STAFF, TOOL);
     }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {

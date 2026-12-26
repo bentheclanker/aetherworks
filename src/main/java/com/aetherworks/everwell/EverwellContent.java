@@ -1,6 +1,7 @@
 package com.aetherworks.everwell;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.node.NodeType;
 import com.aetherworks.reactor.ReactorAccess;
 import com.aetherworks.recipe.RitualRecipe;
@@ -69,7 +70,7 @@ public final class EverwellContent {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, EVERWELL_BE.get(), EverwellBlockEntity::energy);
+        event.registerBlockEntity(CoreEnergy.BLOCK, EVERWELL_BE.get(), EverwellBlockEntity::energy);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, EVERWELL_BE.get(), (well, side) -> well.fluid);
     }
 

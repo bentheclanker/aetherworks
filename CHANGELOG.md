@@ -1,5 +1,14 @@
 # Aetherworks
 
+## 1.1.0
+
+### Changed
+- Aether now runs on Core Energy, a power system of its own that is made to be shared with Farwritten. It comes with the mod, so there is nothing else to install. All amounts and speeds are the same as before, and your worlds keep their aether
+- Machines, batteries and items of other mods that use FE still work with yours: 1 FE is worth 1 aether, both ways
+
+### New
+- Server setting "Connect to FE machines", on by default. Turn it off to keep aether apart from the FE of other mods. This also cuts off the generators, solar panels and batteries of Modular Arms, and the portal frames of Farwritten before 0.1.2. After changing it, open the world again
+
 ## 1.0.1
 
 ### Fixed

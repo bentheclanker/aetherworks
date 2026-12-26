@@ -1,6 +1,7 @@
 package com.aetherworks.gametest;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.machine.MachineBlock;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineType;
@@ -9,6 +10,7 @@ import com.aetherworks.network.PipeKind;
 import com.aetherworks.network.PipeNetworks;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModItems;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -16,8 +18,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -58,9 +58,9 @@ public final class PowerTests {
     }
 
     /** Puts aether into the conduit west of the tap, after checking that a simulation promises the same amount. */
-    private static int send(GameTestHelper helper, int amount) {
-        IEnergyStorage conduit = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(TAP.west()), Direction.WEST);
-        int promised = conduit.receiveEnergy(amount, true), moved = conduit.receiveEnergy(amount, false);
+    private static long send(GameTestHelper helper, int amount) {
+        EnergyPort conduit = helper.getLevel().getCapability(CoreEnergy.BLOCK, helper.absolutePos(TAP.west()), Direction.WEST);
+        long promised = conduit.insert(amount, true), moved = conduit.insert(amount, false);
         helper.assertValueEqual(moved, promised, "aether moved compared with simulated");
         return moved;
     }
@@ -73,9 +73,9 @@ public final class PowerTests {
         MachineBlockEntity far = machine(helper, TAP.east(2), MachineType.BATTERY, Direction.EAST);
         MachineBlockEntity beside = machine(helper, TAP.south(), MachineType.BATTERY, Direction.SOUTH);
 
-        helper.assertValueEqual(send(helper, 1000), 0, "aether through a plain tap");
+        helper.assertValueEqual(send(helper, 1000), 0L, "aether through a plain tap");
         upgrade(tap, 1);
-        helper.assertValueEqual(send(helper, 1000), 1000, "aether through an upgraded tap");
+        helper.assertValueEqual(send(helper, 1000), 1000L, "aether through an upgraded tap");
         helper.assertTrue(far.energy.stored() == 500 && beside.energy.stored() == 500, "shared as " + far.energy.stored() + " and " + beside.energy.stored());
         helper.assertValueEqual(tap.energy.stored(), 0, "aether kept by the tap");
 
@@ -84,7 +84,7 @@ public final class PowerTests {
         for (int gain : expected) {
             SideMode mode = tap.cycleSide(Direction.EAST);
             int before = far.energy.stored();
-            helper.assertValueEqual(send(helper, 1000), 1000, "aether sent with the east side on " + mode);
+            helper.assertValueEqual(send(helper, 1000), 1000L, "aether sent with the east side on " + mode);
             helper.assertValueEqual(far.energy.stored() - before, gain, "aether past the east side on " + mode);
         }
 
@@ -95,11 +95,11 @@ public final class PowerTests {
 
         // Taking the upgrade out stops it, and so does breaking the tap.
         upgrade(tap, 0);
-        helper.assertValueEqual(send(helper, 1000), 0, "aether after removing the upgrade");
+        helper.assertValueEqual(send(helper, 1000), 0L, "aether after removing the upgrade");
         upgrade(tap, 1);
-        helper.assertValueEqual(send(helper, 900), 900, "aether after putting it back");
+        helper.assertValueEqual(send(helper, 900), 900L, "aether after putting it back");
         helper.setBlock(TAP, Blocks.AIR);
-        helper.assertValueEqual(send(helper, 1000), 0, "aether after breaking the tap");
+        helper.assertValueEqual(send(helper, 1000), 0L, "aether after breaking the tap");
         helper.succeed();
     }
 
@@ -112,17 +112,17 @@ public final class PowerTests {
         MachineBlockEntity battery = machine(helper, TAP.east(2), MachineType.BATTERY, Direction.NORTH);
         upgrade(first, 1);
         upgrade(second, 2);
-        helper.assertValueEqual(send(helper, 1000), 1000, "aether into the ring");
+        helper.assertValueEqual(send(helper, 1000), 1000L, "aether into the ring");
         helper.assertValueEqual(battery.energy.stored(), 1000, "aether in the battery");
         battery.energy.set(battery.energy.capacity - 100);
-        helper.assertValueEqual(send(helper, 1000), 100, "aether into a nearly full battery");
+        helper.assertValueEqual(send(helper, 1000), 100L, "aether into a nearly full battery");
         // One-way sides split the ring into networks that feed each other. That must end, and add up.
         first.cycleSide(Direction.EAST);
         second.cycleSide(Direction.WEST);
         second.cycleSide(Direction.WEST);
         battery.energy.set(0);
-        int moved = send(helper, 1000);
-        helper.assertValueEqual(battery.energy.stored(), moved, "aether in the battery with one-way sides");
+        long moved = send(helper, 1000);
+        helper.assertValueEqual((long) battery.energy.stored(), moved, "aether in the battery with one-way sides");
         helper.assertTrue(first.energy.stored() == 0 && second.energy.stored() == 0, "a tap kept aether");
         helper.succeed();
     }
@@ -141,14 +141,14 @@ public final class PowerTests {
         }
         MachineBlockEntity battery = machine(helper, TAP.east(2), MachineType.BATTERY, Direction.EAST);
         battery.energy.set(battery.energy.capacity - 100);
-        helper.assertValueEqual(send(helper, 1000), 100, "aether into 100 of space");
+        helper.assertValueEqual(send(helper, 1000), 100L, "aether into 100 of space");
         battery.energy.set(0);
-        helper.assertValueEqual(send(helper, 1000), 1000, "aether into an empty battery");
+        helper.assertValueEqual(send(helper, 1000), 1000L, "aether into an empty battery");
         helper.assertValueEqual(battery.energy.stored(), 1000, "aether in the battery");
         // Nothing comes back the other way.
-        IEnergyStorage behind = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(lower.east()), Direction.EAST);
+        EnergyPort behind = helper.getLevel().getCapability(CoreEnergy.BLOCK, helper.absolutePos(lower.east()), Direction.EAST);
         MachineBlockEntity front = machine(helper, TAP.west(2), MachineType.BATTERY, Direction.WEST);
-        behind.receiveEnergy(500, false);
+        behind.insert(500, false);
         helper.assertValueEqual(front.energy.stored(), 0, "aether that went backwards");
         helper.succeed();
     }
@@ -166,9 +166,9 @@ public final class PowerTests {
         for (int i = 0; i < 4; i++) networks.add(PipeNetworks.get((MachineBlockEntity) helper.getBlockEntity(TAP.east(i))));
         helper.assertValueEqual((int) networks.stream().distinct().count(), 4, "separate networks");
         MachineBlockEntity battery = machine(helper, TAP.east(4), MachineType.BATTERY, Direction.EAST);
-        helper.assertValueEqual(send(helper, 1000), 1000, "aether through the row");
+        helper.assertValueEqual(send(helper, 1000), 1000L, "aether through the row");
         battery.energy.set(battery.energy.capacity);
-        helper.assertValueEqual(send(helper, 1000), 0, "aether into a full battery");
+        helper.assertValueEqual(send(helper, 1000), 0L, "aether into a full battery");
         helper.succeed();
     }
 

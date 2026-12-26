@@ -1,7 +1,7 @@
 package com.aetherworks.structure;
 
+import com.coreenergy.EnergyPort;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -45,16 +45,16 @@ public final class StructureAccess {
     }
 
     @Nullable
-    public static IEnergyStorage energy(StructureController controller, @Nullable IEnergyStorage to) {
+    public static EnergyPort energy(StructureController controller, @Nullable EnergyPort to) {
         if (to == null) return null;
         BooleanSupplier open = open(controller);
-        return new IEnergyStorage() {
-            @Override public int receiveEnergy(int max, boolean simulate) { return open.getAsBoolean() ? to.receiveEnergy(max, simulate) : 0; }
-            @Override public int extractEnergy(int max, boolean simulate) { return open.getAsBoolean() ? to.extractEnergy(max, simulate) : 0; }
-            @Override public int getEnergyStored() { return open.getAsBoolean() ? to.getEnergyStored() : 0; }
-            @Override public int getMaxEnergyStored() { return to.getMaxEnergyStored(); }
+        return new EnergyPort() {
+            @Override public long insert(long amount, boolean simulate) { return open.getAsBoolean() ? to.insert(amount, simulate) : 0; }
+            @Override public long extract(long amount, boolean simulate) { return open.getAsBoolean() ? to.extract(amount, simulate) : 0; }
+            @Override public long stored() { return open.getAsBoolean() ? to.stored() : 0; }
+            @Override public long capacity() { return to.capacity(); }
+            @Override public boolean canInsert() { return open.getAsBoolean() && to.canInsert(); }
             @Override public boolean canExtract() { return open.getAsBoolean() && to.canExtract(); }
-            @Override public boolean canReceive() { return open.getAsBoolean() && to.canReceive(); }
         };
     }
 

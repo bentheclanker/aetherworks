@@ -1,10 +1,10 @@
 package com.aetherworks.equipment.ascendant;
 
+import com.aetherworks.energy.ItemCharge;
 import com.aetherworks.equipment.EquipmentContent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.energy.ComponentEnergyStorage;
 
 import java.util.List;
 
@@ -49,16 +49,13 @@ public final class Charge {
     }
 
     /** What chargers see. An everfull piece takes nothing and gives nothing, or it would be a source of endless aether. */
-    static final class Storage extends ComponentEnergyStorage {
-        private final ItemStack stack;
-
+    static final class Storage extends ItemCharge {
         Storage(ItemStack stack, int rate) {
-            super(stack, EquipmentContent.STORED_AETHER.get(), Charge.capacity(stack), rate, Charge.capacity(stack));
-            this.stack = stack;
+            super(stack, Charge.capacity(stack), rate);
         }
 
-        @Override public int getEnergyStored() { return stored(stack); }
-        @Override public boolean canReceive() { return !isEverfull(stack); }
+        @Override public long stored() { return Charge.stored(stack); }
+        @Override public boolean canInsert() { return !isEverfull(stack); }
         @Override public boolean canExtract() { return !isEverfull(stack); }
     }
 

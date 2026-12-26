@@ -2,6 +2,8 @@ package com.aetherworks.equipment;
 
 import com.aetherworks.Aetherworks;
 import com.aetherworks.corruption.Corruption;
+import com.aetherworks.energy.CoreEnergy;
+import com.aetherworks.energy.ItemCharge;
 import com.aetherworks.entity.EntityContent;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
@@ -21,10 +23,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.energy.ComponentEnergyStorage;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -62,8 +62,7 @@ public final class EquipmentContent {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) -> new ComponentEnergyStorage(stack, STORED_AETHER.get(),
-                AetherStaffItem.CAPACITY, AetherStaffItem.CHARGE_RATE, AetherStaffItem.CAPACITY), STAFF.get());
+        event.registerItem(CoreEnergy.ITEM, (stack, context) -> new ItemCharge(stack, AetherStaffItem.CAPACITY, AetherStaffItem.CHARGE_RATE), STAFF.get());
     }
 
     private static void adjustDamage(LivingIncomingDamageEvent event) {

@@ -1,5 +1,6 @@
 package com.aetherworks.multiblock;
 
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import net.minecraft.world.level.block.SoundType;
@@ -35,7 +36,7 @@ public final class ForgeContent {
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, PART_BE.get(), (part, side) -> part.view(m -> m.itemView(null)));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PART_BE.get(), (part, side) -> part.view(m -> m.fluidView(null)));
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PART_BE.get(), (part, side) -> part.view(m -> m.energyView(null)));
+        event.registerBlockEntity(CoreEnergy.BLOCK, PART_BE.get(), (part, side) -> part.view(m -> m.energyView(null)));
     }
 
     private ForgeContent() {}

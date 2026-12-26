@@ -16,6 +16,7 @@ import com.aetherworks.structure.Plant;
 import com.aetherworks.structure.PlantBlockEntity;
 import com.aetherworks.structure.PlantControllerBlock;
 import com.aetherworks.structure.PortMode;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -32,7 +33,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -392,7 +392,7 @@ public class NodeChamberBlockEntity extends PlantBlockEntity {
     }
 
     @Override
-    public IEnergyStorage energy(PortMode mode, @Nullable Direction side) {
+    public EnergyPort energy(PortMode mode, @Nullable Direction side) {
         return energy.view(true, false);
     }
 

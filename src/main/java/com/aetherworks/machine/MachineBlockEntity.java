@@ -1,6 +1,7 @@
 package com.aetherworks.machine;
 
 import com.aetherworks.api.ConduitLinks.Place;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.equipment.EquipmentContent;
 import net.minecraft.core.component.DataComponentMap;
 import net.neoforged.neoforge.fluids.FluidUtil;
@@ -25,6 +26,7 @@ import com.aetherworks.registry.ModItems;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.PartItems;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -51,7 +53,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -275,8 +276,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             energy.add(gain, false);
             if (bonus == Effect.DARK_CHARGE && level.getGameTime() % 200 == 0) Corruption.add(level, worldPosition, 1);
         }
-        IEnergyStorage item = items.getStackInSlot(0).getCapability(Capabilities.EnergyStorage.ITEM);
-        if (item != null && item.canReceive()) energy.take(item.receiveEnergy(Math.min(1000, energy.stored()), false), false);
+        EnergyPort item = items.getStackInSlot(0).getCapability(CoreEnergy.ITEM);
+        if (item != null) energy.give(item, 1000);
         // The face of the battery is its output; every other side charges it.
         pushEnergyTo(getBlockState().getValue(MachineBlock.FACING), 2000);
         return energy.stored() > 0;
@@ -589,13 +590,13 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
 
     private void pushEnergyTo(Direction side, int max) {
         if (energy.stored() <= 0 || !sides[side.ordinal()].output) return;
-        IEnergyStorage target;
+        EnergyPort target;
         if (conducting) {
             // An upgraded tap reaches through links, as conduits do.
             Place next = PipeNetworks.neighbour(this, side);
-            target = next == null || !PipeNetworks.isReady(next) ? null : next.level().getCapability(Capabilities.EnergyStorage.BLOCK, next.pos(), next.face());
-        } else target = level.getCapability(Capabilities.EnergyStorage.BLOCK, worldPosition.relative(side), side.getOpposite());
-        if (target != null && target.canReceive()) energy.take(target.receiveEnergy(Math.min(max, energy.stored()), false), false);
+            target = next == null || !PipeNetworks.isReady(next) ? null : next.level().getCapability(CoreEnergy.BLOCK, next.pos(), next.face());
+        } else target = level.getCapability(CoreEnergy.BLOCK, worldPosition.relative(side), side.getOpposite());
+        if (target != null) energy.give(target, max);
     }
 
     // ---- What goes where ----
@@ -612,7 +613,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         if (slot >= type.itemsIn) return false;
         return switch (type.kind) {
             case GENERATOR -> stack.getBurnTime(null) > 0;
-            case BATTERY -> stack.getCapability(Capabilities.EnergyStorage.ITEM) != null;
+            case BATTERY -> stack.getCapability(CoreEnergy.ITEM) != null;
             case RECIPE -> level == null || MachineRecipes.of(level, type).uses(stack, type.catalyst && slot == type.itemsIn - 1);
             default -> false;
         };
@@ -684,27 +685,28 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     }
 
     /** Passes aether on without storing it. Taking aether out still uses the tap's own buffer. */
-    private IEnergyStorage conductingView(@Nullable Direction side, SideMode mode) {
-        return new IEnergyStorage() {
+    private EnergyPort conductingView(@Nullable Direction side, SideMode mode) {
+        EnergyPort own = energy.view(false, mode.output);
+        return new EnergyPort() {
             @Override
-            public int receiveEnergy(int max, boolean simulate) {
+            public long insert(long amount, boolean simulate) {
                 if (!conducting || !mode.input) return 0;
-                return PipeNetworks.insertEnergy(MachineBlockEntity.this, max, PipeNetworks.neighbour(MachineBlockEntity.this, side), 0, simulate);
+                return PipeNetworks.insertEnergy(MachineBlockEntity.this, amount, PipeNetworks.neighbour(MachineBlockEntity.this, side), 0, simulate);
             }
 
-            @Override public int extractEnergy(int max, boolean simulate) { return mode.output ? energy.take(max, simulate) : 0; }
-            @Override public int getEnergyStored() { return energy.stored(); }
+            @Override public long extract(long amount, boolean simulate) { return own.extract(amount, simulate); }
+            @Override public long stored() { return own.stored(); }
             // Always shows some room, or other mods would stop sending when the tap's own buffer is full.
-            @Override public int getMaxEnergyStored() { return energy.capacity + PipeNetworks.CONDUIT_LIMIT; }
-            @Override public boolean canExtract() { return mode.output; }
-            @Override public boolean canReceive() { return conducting && mode.input; }
+            @Override public long capacity() { return own.capacity() + PipeNetworks.CONDUIT_LIMIT; }
+            @Override public boolean canExtract() { return own.canExtract(); }
+            @Override public boolean canInsert() { return conducting && mode.input; }
         };
     }
 
     // ---- Capabilities. A null side means unrestricted access. ----
 
     @Nullable
-    public IEnergyStorage energyView(@Nullable Direction side) {
+    public EnergyPort energyView(@Nullable Direction side) {
         SideMode mode = side == null ? SideMode.BOTH : sides[side.ordinal()];
         if (mode == SideMode.OFF) return null;
         if (type.kind == MachineType.Kind.BATTERY) {
@@ -766,8 +768,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     }
 
     private static boolean isFull(ItemStack stack) {
-        IEnergyStorage e = stack.getCapability(Capabilities.EnergyStorage.ITEM);
-        return e == null || e.getEnergyStored() >= e.getMaxEnergyStored();
+        EnergyPort e = stack.getCapability(CoreEnergy.ITEM);
+        return e == null || e.stored() >= e.capacity();
     }
 
     @Nullable

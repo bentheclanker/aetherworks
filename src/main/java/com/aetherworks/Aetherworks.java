@@ -5,9 +5,11 @@ import com.aetherworks.archive.craft.CraftContent;
 import com.aetherworks.archive.menu.DeskContent;
 import com.aetherworks.belt.BeltContent;
 import com.aetherworks.chamber.ChamberContent;
+import com.aetherworks.compat.fe.FeBridge;
 import com.aetherworks.compat.modulararms.ModularArmsHooks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.corruption.CorruptionContent;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.entity.EntityContent;
 import com.aetherworks.entity.tarnish.TarnishMobContent;
 import com.aetherworks.equipment.EquipmentContent;
@@ -44,6 +46,7 @@ public final class Aetherworks {
         container.registerConfig(ModConfig.Type.SERVER, AetherConfig.SERVER_SPEC);
         container.registerConfig(ModConfig.Type.CLIENT, AetherConfig.CLIENT_SPEC);
 
+        CoreEnergy.register(modBus);
         GuideContent.register(modBus);
         ModContent.init();
         NodeFeatureContent.register(modBus);
@@ -69,6 +72,7 @@ public final class Aetherworks {
         AscendantContent.register(modBus);
         EverwellContent.register(modBus);
         ModularArmsHooks.register(modBus);
+        FeBridge.register(modBus);
         ModContent.register(modBus);
     }
 

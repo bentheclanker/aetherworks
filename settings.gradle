@@ -7,3 +7,8 @@ pluginManagement {
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
+
+// The power system shared with Farwritten. Its folder must lie beside this one.
+includeBuild('../CoreEnergy') {
+    name = 'coreenergy'
+}

@@ -11,6 +11,7 @@ import com.aetherworks.chamber.Status;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.config.Preset;
 import com.aetherworks.corruption.Corruption;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.guide.GuideBook;
 import com.aetherworks.material.AetherMaterial;
@@ -659,9 +660,9 @@ public final class ChamberTests {
             for (FluidStack fluid : List.of(ModFluids.LIQUID_AETHER.stack(100), ModFluids.of(AetherMaterial.STILLWATER).stack(100), ModFluids.of(AetherMaterial.RADIANCE).stack(100)))
                 helper.assertValueEqual(fluids.fill(fluid, FluidAction.EXECUTE), 100, "filled with " + fluid);
             helper.assertTrue(fluids.fill(ModFluids.SLUDGE.stack(100), FluidAction.EXECUTE) == 0 && fluids.drain(100, FluidAction.EXECUTE).isEmpty(), "other fluids, or out again");
-            var energy = level.getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(at), Direction.UP);
+            var energy = level.getCapability(CoreEnergy.BLOCK, helper.absolutePos(at), Direction.UP);
             chamber.energy.set(0);
-            helper.assertTrue(energy.receiveEnergy(500, false) == 500 && energy.extractEnergy(500, false) == 0, "aether through a port");
+            helper.assertTrue(energy.insert(500, false) == 500 && energy.extract(500, false) == 0, "aether through a port");
             helper.assertTrue(chamber.fluids(PortMode.ALL, null).getTanks() == 3, "tanks");
             empty(chamber);
         }).thenSucceed();

@@ -1,6 +1,7 @@
 package com.aetherworks.network;
 
 import com.aetherworks.api.ConduitLinks.Place;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.fluid.ModFluids;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -16,7 +17,7 @@ import java.util.Locale;
 
 /** What a conduit carries. One block holds at most one conduit of each kind. */
 public enum PipeKind {
-    /** Aether as energy, which is the same thing as FE. */
+    /** Aether as energy, which moves through {@link CoreEnergy}. */
     POWER("power", 8, 8, 8),
     ITEM("item", 5, 14, 11),
     FLUID("fluid", 11, 2, 5),
@@ -72,7 +73,7 @@ public enum PipeKind {
         // Half of a double chest would load the other half to answer.
         if (this != REDSTONE && !PipeNetworks.isWhole(new Place(level, pos, side))) return false;
         return switch (this) {
-            case POWER -> level.getCapability(Capabilities.EnergyStorage.BLOCK, pos, side) != null;
+            case POWER -> level.getCapability(CoreEnergy.BLOCK, pos, side) != null;
             case ITEM -> level.getCapability(Capabilities.ItemHandler.BLOCK, pos, side) != null;
             case FLUID, AETHER -> level.getCapability(Capabilities.FluidHandler.BLOCK, pos, side) != null;
             case REDSTONE -> reactsToRedstone(level, pos, level.getBlockState(pos), side);

@@ -3,19 +3,18 @@ package com.aetherworks.archive.block;
 import com.aetherworks.archive.Archive;
 import com.aetherworks.archive.ArchiveDevice;
 import com.aetherworks.archive.ArchiveNet;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.energy.EnergyStorage;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 /** What all devices of an archive share. It tells the network when it comes and goes. */
 public abstract class ArchiveBlockEntity extends BlockEntity implements ArchiveDevice {
     /** Register this as the energy capability of a device, so that conduits show an arm to it. The Heart pays for its power. */
-    public static final IEnergyStorage NO_ENERGY = new EnergyStorage(0, 0, 0);
+    public static final EnergyPort NO_ENERGY = EnergyPort.NONE;
 
     @Nullable private Archive archive;
 

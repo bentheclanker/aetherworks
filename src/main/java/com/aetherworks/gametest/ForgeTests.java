@@ -1,6 +1,7 @@
 package com.aetherworks.gametest;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.machine.MachineBlock;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineType;
@@ -13,6 +14,7 @@ import com.aetherworks.recipe.MachineRecipe;
 import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -22,7 +24,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.capabilities.BlockCapabilityCache;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -127,12 +128,12 @@ public final class ForgeTests {
                 .thenExecuteAfter(2, () -> {
                     helper.assertTrue(cache.getCapability() != null, "the port did not tell its neighbours that it works now");
                     helper.assertTrue(level.getCapability(Capabilities.FluidHandler.BLOCK, port, Direction.WEST) != null, "no fluid access");
-                    helper.assertTrue(level.getCapability(Capabilities.EnergyStorage.BLOCK, port, Direction.WEST) != null, "no energy access");
+                    helper.assertTrue(level.getCapability(CoreEnergy.BLOCK, port, Direction.WEST) != null, "no energy access");
                     helper.assertBlockProperty(PORT, ForgePartBlock.LIT, true);
                     helper.assertTrue(level.getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(VENT), Direction.UP) == null, "the vent acts as a port");
                     helper.setBlock(corner, Blocks.AIR);
                     helper.assertTrue(cache.getCapability() == null, "the port still works after the forge broke");
-                    helper.assertTrue(level.getCapability(Capabilities.EnergyStorage.BLOCK, port, Direction.WEST) == null, "energy access survived the break");
+                    helper.assertTrue(level.getCapability(CoreEnergy.BLOCK, port, Direction.WEST) == null, "energy access survived the break");
                     helper.setBlock(corner, ForgeContent.CASING.get());
                     helper.setBlock(CORE, Blocks.STONE);
                 })
@@ -163,8 +164,8 @@ public final class ForgeTests {
         });
         // Registered here and not in the delayed task, because the test runner is walking its task list at that point.
         helper.onEachTick(() -> {
-            IEnergyStorage energy = level.getCapability(Capabilities.EnergyStorage.BLOCK, port, Direction.WEST);
-            if (energy != null) energy.receiveEnergy(Integer.MAX_VALUE, false);
+            EnergyPort energy = level.getCapability(CoreEnergy.BLOCK, port, Direction.WEST);
+            if (energy != null) energy.insert(Integer.MAX_VALUE, false);
             glowed[0] |= helper.getBlockState(VENT).getValue(ForgePartBlock.LIT);
         });
         helper.succeedWhen(() -> {

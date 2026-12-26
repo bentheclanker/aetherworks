@@ -1397,7 +1397,7 @@ public final class CraftTests {
         helper.setBlock(at.east(2), CraftContent.ASSEMBLER.get());
         helper.setBlock(at.east(3), CraftContent.PLANNING_CORE.get());
         HeartBlockEntity[] heart = {helper.getBlockEntity(at)};
-        heart[0].energy().receiveEnergy(HeartBlockEntity.CAPACITY, false);
+        heart[0].energy().insert(HeartBlockEntity.CAPACITY, false);
         helper.<ShelfBlockEntity>getBlockEntity(at.east()).crystals().insertItem(0, new ItemStack(ArchiveContent.CRYSTAL_4K.get()), false);
         AssemblerBlockEntity assembler = helper.getBlockEntity(at.east(2));
         assembler.items().setStackInSlot(0, Blueprints.written(planks(false)));
@@ -1419,7 +1419,7 @@ public final class CraftTests {
             helper.setBlock(next, ArchiveContent.HEART.get());
             heart[0] = helper.getBlockEntity(next);
             heart[0].applyComponentsFromItemStack(item.getItem());
-            heart[0].energy().receiveEnergy(HeartBlockEntity.CAPACITY, false);
+            heart[0].energy().insert(HeartBlockEntity.CAPACITY, false);
             item.discard();
         }).thenWaitUntil(() -> {
             helper.assertTrue(heart[0].online() && heart[0].jobs().isEmpty(), "the job is not done: " + heart[0].state() + " " + heart[0].jobs().jobs());
