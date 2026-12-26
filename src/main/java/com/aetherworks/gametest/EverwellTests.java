@@ -3,6 +3,7 @@ package com.aetherworks.gametest;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.config.AetherConfig;
 import com.aetherworks.config.Preset;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.everwell.EverwellBlockEntity;
 import com.aetherworks.everwell.EverwellContent;
 import com.aetherworks.everwell.EverwellMenu;
@@ -30,6 +31,7 @@ import com.aetherworks.research.Research;
 import com.aetherworks.ritual.AltarBlockEntity;
 import com.aetherworks.ritual.PedestalBlockEntity;
 import com.aetherworks.ritual.RitualContent;
+import com.coreenergy.EnergyPort;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,7 +53,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -250,8 +251,8 @@ public final class EverwellTests {
 
     // ---- Aether ----
 
-    private static IEnergyStorage side(GameTestHelper helper, @Nullable Direction side) {
-        return helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(WELL), side);
+    private static EnergyPort side(GameTestHelper helper, @Nullable Direction side) {
+        return helper.getLevel().getCapability(CoreEnergy.BLOCK, helper.absolutePos(WELL), side);
     }
 
     @GameTest(template = "arena")
@@ -261,31 +262,31 @@ public final class EverwellTests {
         helper.assertValueEqual(rate, EverwellBlockEntity.POWER, "aether per tick on Challenging");
         takeAll(helper, rate);
         // Nobody can put any in, not even another well.
-        for (Direction side : Direction.values()) helper.assertTrue(!side(helper, side).canReceive() && side(helper, side).receiveEnergy(1000, false) == 0, "the well took aether");
+        for (Direction side : Direction.values()) helper.assertTrue(!side(helper, side).canInsert() && side(helper, side).insert(1000, false) == 0, "the well took aether");
         // The next tick brings as much again.
         helper.runAfterDelay(1, () -> {
             takeAll(helper, rate);
             well.setOutput(50);
-            helper.assertValueEqual(side(helper, Direction.UP).extractEnergy(1000, false), 0, "aether after the slider was moved down in the same tick");
+            helper.assertValueEqual(side(helper, Direction.UP).extract(1000, false), 0L, "aether after the slider was moved down in the same tick");
         });
         helper.runAfterDelay(2, () -> takeAll(helper, rate / 2));
         helper.runAfterDelay(3, () -> {
             well.setOutput(0);
-            for (Direction side : Direction.values()) helper.assertValueEqual(side(helper, side).extractEnergy(1000, false), 0, "aether with the slider at 0");
+            for (Direction side : Direction.values()) helper.assertValueEqual(side(helper, side).extract(1000, false), 0L, "aether with the slider at 0");
             helper.succeed();
         });
     }
 
     private static void takeAll(GameTestHelper helper, int rate) {
         for (Direction side : Direction.values()) {
-            IEnergyStorage view = side(helper, side);
-            helper.assertValueEqual(view.extractEnergy(Integer.MAX_VALUE, true), rate, "aether promised on side " + side);
-            helper.assertValueEqual(view.extractEnergy(1000, false), 1000, "aether taken first on side " + side);
+            EnergyPort view = side(helper, side);
+            helper.assertValueEqual(view.extract(Integer.MAX_VALUE, true), (long) rate, "aether promised on side " + side);
+            helper.assertValueEqual(view.extract(1000, false), 1000L, "aether taken first on side " + side);
             // Asking again through a new view must not start a new allowance.
-            helper.assertValueEqual(side(helper, side).extractEnergy(Integer.MAX_VALUE, false), rate - 1000, "aether taken next on side " + side);
-            helper.assertValueEqual(view.extractEnergy(Integer.MAX_VALUE, false) + view.extractEnergy(-5, false), 0, "aether beyond the allowance on side " + side);
+            helper.assertValueEqual(side(helper, side).extract(Integer.MAX_VALUE, false), rate - 1000L, "aether taken next on side " + side);
+            helper.assertValueEqual(view.extract(Integer.MAX_VALUE, false) + view.extract(-5, false), 0L, "aether beyond the allowance on side " + side);
         }
-        helper.assertValueEqual(side(helper, null).extractEnergy(1000, false), 0, "aether without a side, after the lower side was used up");
+        helper.assertValueEqual(side(helper, null).extract(1000, false), 0L, "aether without a side, after the lower side was used up");
     }
 
     @GameTest(template = "arena", batch = "everwell_settings")
@@ -312,20 +313,20 @@ public final class EverwellTests {
         }
 
         @Override
-        public IEnergyStorage energyView(@Nullable Direction side) {
-            IEnergyStorage view = super.energyView(side);
-            return view == null ? null : new IEnergyStorage() {
+        public EnergyPort energyView(@Nullable Direction side) {
+            EnergyPort view = super.energyView(side);
+            return view == null ? null : new EnergyPort() {
                 @Override
-                public int receiveEnergy(int max, boolean simulate) {
+                public long insert(long max, boolean simulate) {
                     asked++;
-                    return view.receiveEnergy(max, simulate);
+                    return view.insert(max, simulate);
                 }
 
-                @Override public int extractEnergy(int max, boolean simulate) { return view.extractEnergy(max, simulate); }
-                @Override public int getEnergyStored() { return view.getEnergyStored(); }
-                @Override public int getMaxEnergyStored() { return view.getMaxEnergyStored(); }
+                @Override public long extract(long max, boolean simulate) { return view.extract(max, simulate); }
+                @Override public long stored() { return view.stored(); }
+                @Override public long capacity() { return view.capacity(); }
                 @Override public boolean canExtract() { return view.canExtract(); }
-                @Override public boolean canReceive() { return view.canReceive(); }
+                @Override public boolean canInsert() { return view.canInsert(); }
             };
         }
     }

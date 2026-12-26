@@ -127,7 +127,7 @@ public final class VaultTests {
     /** Charges it with more than a single call could. */
     private static void charge(BatteryVaultBlockEntity battery, long amount) {
         while (amount > 0) {
-            int moved = battery.energy(PortMode.ALL, null).receiveEnergy((int) Math.min(amount, Integer.MAX_VALUE), false);
+            long moved = battery.energy(PortMode.ALL, null).insert(Math.min(amount, Integer.MAX_VALUE), false);
             if (moved == 0) throw new IllegalStateException("no room for another " + amount);
             amount -= moved;
         }
@@ -504,26 +504,18 @@ public final class VaultTests {
         helper.startSequence().thenExecuteAfter(2, () -> {
             int limit = VaultPortBlockEntity.TERMINAL_LIMIT;
             var energy = terminal.energy(null);
-            helper.assertTrue(energy.receiveEnergy(1_000_000, true) == limit && energy.receiveEnergy(limit - 1, false) == limit - 1 && energy.receiveEnergy(100, false) == 1
-                    && terminal.energy(Direction.EAST).receiveEnergy(100, false) == 0, "the limit of a terminal does not hold");
-            helper.assertTrue(energy.extractEnergy(100, false) == 100 && battery.stored() == limit - 100, "cannot give in the same tick");
+            helper.assertTrue(energy.insert(1_000_000, true) == limit && energy.insert(limit - 1, false) == limit - 1 && energy.insert(100, false) == 1
+                    && terminal.energy(Direction.EAST).insert(100, false) == 0, "the limit of a terminal does not hold");
+            helper.assertTrue(energy.extract(100, false) == 100 && battery.stored() == limit - 100, "cannot give in the same tick");
             charge(battery, 3_000_000_000L - battery.stored());
-            helper.assertTrue(battery.stored() == 3_000_000_000L && energy.getEnergyStored() < energy.getMaxEnergyStored() && battery.signal() == 1 + (int) (14 * 3_000_000_000L / room), "shown wrongly");
+            helper.assertTrue(battery.stored() == 3_000_000_000L && energy.stored() < energy.capacity() && battery.signal() == 1 + (int) (14 * 3_000_000_000L / room), "shown wrongly");
             VaultMenu menu = new VaultMenu(0, battery);
             helper.assertTrue(menu.stored() == 3_000_000_000L && menu.capacity() == room && menu.battery && menu.fluid().isEmpty() && menu.width() == 9 && menu.height() == 10 && menu.ports() == 1, "the screen shows " + menu.stored());
             charge(battery, room - battery.stored());
-            helper.assertTrue(energy.getEnergyStored() == energy.getMaxEnergyStored() && battery.energy(PortMode.ALL, null).receiveEnergy(1, false) == 0 && battery.signal() == 15, "not full");
+            helper.assertTrue(energy.stored() == energy.capacity() && battery.energy(PortMode.ALL, null).insert(1, false) == 0 && battery.signal() == 15, "not full");
             var registries = helper.getLevel().registryAccess();
             var loaded = (BatteryVaultBlockEntity) BlockEntity.loadStatic(battery.getBlockPos(), battery.getBlockState(), battery.saveWithFullMetadata(registries), registries);
             helper.assertTrue(loaded.stored() == room && loaded.capacity() == room && loaded.formed(), "loaded with " + loaded.stored());
-
-            // What others see never goes down while it fills, and leaves as much room as there is, up to half an int.
-            int before = -1, half = Integer.MAX_VALUE / 2;
-            for (long n = 0; n <= room; n += room / 1000) {
-                int shown = BatteryVaultBlockEntity.shown(n, room);
-                helper.assertTrue(shown >= before && Integer.MAX_VALUE - (long) shown >= Math.min(half, room - n) && shown <= n && shown >= Math.min(half, n), "shows " + shown + " for " + n);
-                before = shown;
-            }
         }).thenSucceed();
     }
 

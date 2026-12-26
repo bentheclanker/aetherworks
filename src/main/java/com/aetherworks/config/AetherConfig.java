@@ -34,6 +34,8 @@ public final class AetherConfig {
     public static final ModConfigSpec.BooleanValue HARMFUL_NODE_EFFECTS;
     public static final ModConfigSpec.BooleanValue RESEARCH_LOCKS;
     public static final ModConfigSpec.BooleanValue SHARED_RESEARCH;
+    /** Asked at every transfer between aether and FE, so the flow changes at once. Conduits only look connected or not after the world is opened again. */
+    public static final ModConfigSpec.BooleanValue FE_BRIDGE;
     /** Longest side of a giant tank or battery, walls included. Never more than {@link #VAULT_LIMIT}. */
     public static final ModConfigSpec.IntValue MAX_VAULT_SIZE;
     /** 30 x 30 x 30 inner blocks of 64,000 mB still fit an int. */
@@ -85,6 +87,7 @@ public final class AetherConfig {
         HARMFUL_NODE_EFFECTS = s.comment("Volatile, tainted and ravenous nodes hinder players near them.").translation(key("harmfulNodeEffects")).define("harmfulNodeEffects", true);
         RESEARCH_LOCKS = s.comment("Some recipes and rituals need an entry of the journal first.").translation(key("researchLocks")).define("researchLocks", true);
         SHARED_RESEARCH = s.comment("Members of a team share what they learn.").translation(key("sharedResearch")).define("sharedResearch", true);
+        FE_BRIDGE = s.comment("Machines, batteries and items of other mods that use FE can trade it with aether, one for one.").translation(key("feBridge")).define("feBridge", true);
         MAX_VAULT_SIZE = s.comment("Longest side of a giant tank or battery, walls included.").translation(key("maxVaultSize")).defineInRange("maxVaultSize", 24, 5, VAULT_LIMIT);
         s.pop();
         for (String section : new String[]{"machines", "fluids", "nodes", "corruption", "combat", "archive", "tarnish", "reactor", "equipment"}) {

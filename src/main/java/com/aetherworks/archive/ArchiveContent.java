@@ -15,6 +15,7 @@ import com.aetherworks.archive.block.IntakeBlockEntity;
 import com.aetherworks.archive.block.ShelfBlock;
 import com.aetherworks.archive.block.ShelfBlockEntity;
 import com.aetherworks.archive.block.ShelfMenu;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
@@ -27,7 +28,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -99,9 +99,9 @@ public final class ArchiveContent {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, HEART_BE.get(), (heart, side) -> heart.energy());
+        event.registerBlockEntity(CoreEnergy.BLOCK, HEART_BE.get(), (heart, side) -> heart.energy());
         for (var type : List.of(SHELF_BE, INTAKE_BE, DISPATCHER_BE, ANNEX_BE))
-            event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type.get(), (device, side) -> ArchiveBlockEntity.NO_ENERGY);
+            event.registerBlockEntity(CoreEnergy.BLOCK, type.get(), (device, side) -> ArchiveBlockEntity.NO_ENERGY);
     }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {

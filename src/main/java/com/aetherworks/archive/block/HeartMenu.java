@@ -60,7 +60,7 @@ public class HeartMenu extends AbstractContainerMenu {
             }
             HeartBlockEntity other = heart.other();
             set(Figure.STATE, heart.state().ordinal());
-            set(Figure.ENERGY, heart.energy().getEnergyStored());
+            set(Figure.ENERGY, heart.energy().stored());
             set(Figure.COST, heart.cost());
             set(Figure.DEVICES, heart.deviceCount());
             set(Figure.CRYSTALS, crystals);

@@ -1,5 +1,6 @@
 package com.aetherworks.vault;
 
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
@@ -61,7 +62,7 @@ public final class VaultContent {
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, PORT_BE.get(), VaultPortBlockEntity::fluids);
-        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, PORT_BE.get(), VaultPortBlockEntity::energy);
+        event.registerBlockEntity(CoreEnergy.BLOCK, PORT_BE.get(), VaultPortBlockEntity::energy);
     }
 
     private VaultContent() {}

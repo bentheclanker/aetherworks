@@ -1,5 +1,23 @@
 # Aetherworks
 
+## 1.1.0
+
+**Back up your world before you open it with this version, and copy the whole world folder.** Worlds from 1.0 load as they were, and machines that are already built keep working. The journal looks at what you have done so far and fills in the entries for it. Those give no rewards.
+
+**Is there a Volatile, Tainted or Ravenous node at your home?** It now hinders you a little when you are near. Calm it with the Node Stabilising ritual, move it with a Node Jar, put a calm node of the same essence closer, or turn harmful node effects off in the world settings.
+
+### New
+- The research journal, part of the Aether Guide. Press J to open it. It leads from the first ores to the Everwell in 118 entries, with small rewards and a few small lasting bonuses. It takes the place of the FTB quest book, and no other mod is needed
+- Studying: hold H while you use an Aether Lens to study nodes, creatures, blocks, or the item in your other hand
+- Research: 32 recipes and 4 rituals can only be made after their entry in the journal. A padlock shows which entry is missing. Machines and archives that craft by themselves are never stopped, and a world setting turns the locks off
+- Members of the same team share what they learn. Everyone gets each reward once
+- Node effects: every node changes the area around it, depending on its strongest essence. Stable and Bright nodes help, for example with faster crops or water breathing. Fading ones help a little. Volatile, Tainted and Ravenous ones hinder you. Nodes of the same essence do not add up, and there are no effects near a boss
+- Server setting "Connect to FE machines", on by default. Turn it off to keep aether apart from the FE of other mods. This also cuts off the generators, solar panels and batteries of Modular Arms, and the portal frames of Farwritten before 0.1.2. After changing it, open the world again
+
+### Changed
+- Aether now runs on Core Energy, a system of its own that is made to be shared with Farwritten. It comes with the mod, so there is nothing else to install. All amounts and speeds are the same as before, and your worlds keep their aether
+- Machines, batteries and items of other mods that use FE still work with yours: 1 FE is worth 1 aether, both ways
+
 ## 1.0.1
 
 ### Fixed

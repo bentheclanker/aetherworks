@@ -167,7 +167,7 @@ final class FluidData implements FeatureData {
             case IMPROVED -> "Improved ";
             case ADVANCED -> "Advanced ";
         } + names.get(block.kind)));
-        add.accept(PipeKind.POWER.translationKey() + ".tooltip", "Carries aether, which is the same as FE, between machines");
+        add.accept(PipeKind.POWER.translationKey() + ".tooltip", "Carries aether between machines, and to machines of other mods that use FE");
         add.accept(PipeKind.ITEM.translationKey() + ".tooltip", "Moves items between inventories");
         add.accept(PipeKind.FLUID.translationKey() + ".tooltip", "Moves fluids between tanks and machines");
         add.accept(PipeKind.AETHER.translationKey() + ".tooltip", "Moves only Liquid Aether, apart from other fluids");

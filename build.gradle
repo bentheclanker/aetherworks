@@ -122,6 +122,16 @@ configurations {
 }
 
 dependencies {
+    // Core Energy, the power system shared with Farwritten. It is nested in the jar, never copied into it: all mods must see the same classes.
+    compileOnly 'com.coreenergy:coreenergy:1.0.0'
+    additionalRuntimeClasspath 'com.coreenergy:coreenergy:1.0.0' // for development runs
+    jarJar('com.coreenergy:coreenergy') {
+        version {
+            strictly '[1.0.0,2.0.0)'
+            prefer '1.0.0'
+        }
+    }
+
     // Optional recipe viewer: only its API is needed to compile.
     compileOnly "mezz.jei:jei-1.21.1-common-api:19.76.1.484"
     compileOnly "mezz.jei:jei-1.21.1-neoforge-api:19.76.1.484"
@@ -205,7 +215,48 @@ tasks.register('writeCheckClasspath') {
     }
 }
 
+// The tests of the library belong to the checks of this mod.
+tasks.named('check') {
+    dependsOn gradle.includedBuild('coreenergy').task(':check')
+}
+
 // The in-game tests and their arenas are only for development.
 tasks.named('jar', Jar) {
     exclude 'com/aetherworks/gametest/**', 'data/aetherworks/structure/arena*.nbt', 'data/aetherworks/ids_*.txt'
+}
+
+// Machines and items ask for Core Energy only. FE belongs in the bridge, and in the tests of the bridge.
+def checkPowerBoundary = tasks.register('checkPowerBoundary') {
+    def sources = fileTree('src/main/java') {
+        include '**/*.java'
+        exclude 'com/aetherworks/compat/fe/**', 'com/aetherworks/gametest/Fe*.java'
+    }
+    def stamp = layout.buildDirectory.file('check/power-boundary.txt')
+    inputs.files sources
+    outputs.file stamp
+    doLast {
+        def bad = sources.files.findAll { it.getText('UTF-8') =~ /net\.neoforged\.neoforge\.energy|EnergyStorage/ }
+        if (bad) throw new GradleException('FE belongs in compat/fe only: ' + bad*.name.join(', '))
+        stamp.get().asFile.text = 'ok'
+    }
+}
+tasks.named('compileJava') {
+    dependsOn checkPowerBoundary
+}
+
+// The library must lie in the finished jar as a jar of its own, once, and no test may be in there.
+def checkJar = tasks.register('checkJar') {
+    def jarFile = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def stamp = layout.buildDirectory.file('check/jar.txt')
+    inputs.file jarFile
+    outputs.file stamp
+    doLast {
+        def names = new java.util.zip.ZipFile(jarFile.get().asFile).withCloseable { z -> Collections.list(z.entries())*.name }
+        if (names.count { it ==~ /META-INF\/jarjar\/.*coreenergy.*\.jar/ } != 1) throw new GradleException('The jar must hold the library exactly once')
+        if (names.any { it.startsWith('com/coreenergy/') || it.contains('/gametest/') }) throw new GradleException('Loose library or test classes in the jar')
+        stamp.get().asFile.text = 'ok'
+    }
+}
+tasks.named('assemble') {
+    dependsOn checkJar
 }

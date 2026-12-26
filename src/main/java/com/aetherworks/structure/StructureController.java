@@ -1,12 +1,12 @@
 package com.aetherworks.structure;
 
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
@@ -70,7 +70,7 @@ public interface StructureController {
     }
 
     @Nullable
-    default IEnergyStorage energy(PortMode mode, @Nullable Direction side) {
+    default EnergyPort energy(PortMode mode, @Nullable Direction side) {
         return null;
     }
 }

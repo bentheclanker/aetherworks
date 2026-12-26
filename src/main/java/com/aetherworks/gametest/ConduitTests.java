@@ -50,6 +50,7 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Conduits that share blocks, and their colours, tiers, redstone and facades. Plain pipes are in {@link PipeTests}. */
@@ -168,12 +169,12 @@ public final class ConduitTests {
         battery(helper, at(5), Direction.EAST);
         for (int x = 2; x <= 4; x++) place(helper, at(x), ConduitTier.IMPROVED, PipeKind.POWER);
         var view = bundle(helper, at(2)).energyView(null);
-        int limit = PipeNetworks.CONDUIT_LIMIT * ConduitTier.IMPROVED.speed;
-        helper.assertValueEqual(view.receiveEnergy(200_000, false), limit, "moved by improved conduits");
-        helper.assertValueEqual(view.receiveEnergy(200_000, false), 0, "moved again in the same tick");
+        long limit = PipeNetworks.CONDUIT_LIMIT * ConduitTier.IMPROVED.speed;
+        helper.assertValueEqual(view.insert(200_000, false), limit, "moved by improved conduits");
+        helper.assertValueEqual(view.insert(200_000, false), 0L, "moved again in the same tick");
         helper.runAfterDelay(1, () -> {
             bundle(helper, at(3)).add(PipeKind.POWER, ConduitTier.BASIC);
-            helper.assertValueEqual(view.receiveEnergy(200_000, false), PipeNetworks.CONDUIT_LIMIT, "moved past a basic conduit");
+            helper.assertValueEqual(view.insert(200_000, false), (long) PipeNetworks.CONDUIT_LIMIT, "moved past a basic conduit");
             helper.succeed();
         });
     }
@@ -566,9 +567,21 @@ public final class ConduitTests {
         Conduit conduit = place(helper, at(3), ConduitTier.BASIC, PipeKind.POWER).first();
         conduit.change(Direction.SOUTH, s -> s.priority = 5);
         important.energy.set(important.energy.capacity - 600);
-        for (int i = 0; i < 2; i++) helper.assertValueEqual(conduit.energyView(null).receiveEnergy(500, false), 500, "moved");
+        for (int i = 0; i < 2; i++) helper.assertValueEqual(conduit.energyView(null).insert(500, false), 500L, "moved");
         helper.assertValueEqual(important.energy.stored(), important.energy.capacity, "aether in the battery with priority");
         helper.assertValueEqual(plain.energy.stored(), 400, "aether in the other battery");
+        helper.succeed();
+    }
+
+    /** An offer far above the limit is cut before it is shared, or the first battery would get everything. */
+    @GameTest(template = "arena")
+    public static void hugeOffersAreSharedEvenly(GameTestHelper helper) {
+        List<MachineBlockEntity> batteries = new ArrayList<>();
+        for (Direction side : Direction.Plane.HORIZONTAL) batteries.add(battery(helper, at(3).relative(side), side));
+        var view = place(helper, at(3), ConduitTier.BASIC, PipeKind.POWER).energyView(null);
+        helper.assertValueEqual(view.insert(200_000, true), (long) PipeNetworks.CONDUIT_LIMIT, "promised");
+        helper.assertValueEqual(view.insert(200_000, false), (long) PipeNetworks.CONDUIT_LIMIT, "moved");
+        for (MachineBlockEntity battery : batteries) helper.assertValueEqual(battery.energy.stored(), 2000, "aether in each battery");
         helper.succeed();
     }
 
@@ -583,9 +596,9 @@ public final class ConduitTests {
         place(helper, at(4), ConduitTier.BASIC, PipeKind.POWER);
         battery(helper, at(5), Direction.EAST);
         var fast = bundle(helper, at(2)).energyView(null);
-        helper.assertValueEqual(fast.receiveEnergy(100_000, true), PipeNetworks.CONDUIT_LIMIT, "promised");
-        helper.assertValueEqual(fast.receiveEnergy(100_000, false), PipeNetworks.CONDUIT_LIMIT, "moved");
-        helper.assertValueEqual(bundle(helper, at(4)).energyView(null).receiveEnergy(1000, false), 0, "moved by the slow half after that");
+        helper.assertValueEqual(fast.insert(100_000, true), (long) PipeNetworks.CONDUIT_LIMIT, "promised");
+        helper.assertValueEqual(fast.insert(100_000, false), (long) PipeNetworks.CONDUIT_LIMIT, "moved");
+        helper.assertValueEqual(bundle(helper, at(4)).energyView(null).insert(1000, false), 0L, "moved by the slow half after that");
         helper.succeed();
     }
 

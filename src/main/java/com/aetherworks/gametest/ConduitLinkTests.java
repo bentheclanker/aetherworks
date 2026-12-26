@@ -241,12 +241,12 @@ public final class ConduitLinkTests {
         portals.join(site, power, Direction.EAST, site, farBattery, Direction.WEST);
         portals.join(site, fluid, Direction.EAST, site, farTank, Direction.WEST);
         helper.assertTrue(item.first().connected(Direction.EAST) && energy.first().connected(Direction.EAST) && water.first().connected(Direction.EAST), "no arm to a frame");
-        helper.assertValueEqual(energy.energyView(null).receiveEnergy(500, false), 0, "aether into nothing");
+        helper.assertValueEqual(energy.energyView(null).insert(500, false), 0L, "aether into nothing");
         ChestBlockEntity chest = site.chest(farChest), home = site.chest(items.west());
         MachineBlockEntity battery = site.battery(farBattery, Direction.EAST);
         TankBlockEntity tank = site.tank(farTank);
         helper.startSequence().thenIdle(3).thenExecute(() -> {
-            helper.assertValueEqual(energy.energyView(null).receiveEnergy(500, false), 500, "aether accepted");
+            helper.assertValueEqual(energy.energyView(null).insert(500, false), 500L, "aether accepted");
             helper.assertValueEqual(battery.energy.stored(), 500, "aether delivered");
             helper.assertValueEqual(water.fluidView(null).fill(new FluidStack(Fluids.WATER, 700), FluidAction.EXECUTE), 700, "water accepted");
             helper.assertValueEqual(tank.tank.getFluidAmount(), 700, "water delivered");
@@ -306,7 +306,7 @@ public final class ConduitLinkTests {
         FluidStack much = new FluidStack(Fluids.WATER, TankBlockEntity.CAPACITY * 3);
         helper.assertValueEqual(near[0].fluidView(null).fill(much, FluidAction.SIMULATE), TankBlockEntity.CAPACITY, "water promised");
         helper.assertValueEqual(near[0].fluidView(null).fill(much, FluidAction.EXECUTE), TankBlockEntity.CAPACITY, "water accepted");
-        int first = near[0].energyView(null).receiveEnergy(5000, false), second = near[1].energyView(null).receiveEnergy(5000, false), third = far[0].energyView(null).receiveEnergy(5000, false);
+        long first = near[0].energyView(null).insert(5000, false), second = near[1].energyView(null).insert(5000, false), third = far[0].energyView(null).insert(5000, false);
         helper.assertTrue(first == 5000 && second == PipeNetworks.CONDUIT_LIMIT - 5000 && third == 0, "moved " + first + ", " + second + " and " + third);
         helper.assertValueEqual(battery.energy.stored(), PipeNetworks.CONDUIT_LIMIT, "aether delivered");
         // One lane is enough.
@@ -315,7 +315,7 @@ public final class ConduitLinkTests {
         portals.cut(site, near[1].getBlockPos(), Direction.EAST);
         helper.assertTrue(PipeNetworks.get(near[0].conduit(PipeKind.POWER)) != PipeNetworks.get(far[0].conduit(PipeKind.POWER)), "joined without a lane");
         helper.runAfterDelay(1, () -> {
-            helper.assertValueEqual(near[0].energyView(null).receiveEnergy(100, false), 0, "aether over a link that is gone");
+            helper.assertValueEqual(near[0].energyView(null).insert(100, false), 0L, "aether over a link that is gone");
             helper.succeed();
         });
     }
@@ -341,7 +341,7 @@ public final class ConduitLinkTests {
         blueFrom.setItem(0, new ItemStack(Items.LAPIS_LAZULI, 16));
         end.conduit(PipeKind.POWER).change(Direction.UP, s -> s.priority = 5);
         important.energy.set(important.energy.capacity - 600);
-        helper.assertValueEqual(start.energyView(null).receiveEnergy(1000, false), 1000, "aether moved");
+        helper.assertValueEqual(start.energyView(null).insert(1000, false), 1000L, "aether moved");
         helper.assertTrue(important.energy.stored() == important.energy.capacity && plain.energy.stored() == 400, "the far priority was ignored");
         helper.runAfterDelay(60, () -> {
             helper.assertTrue(count(Items.APPLE, red) == 16 && low.isEmpty(), "apples went elsewhere");
@@ -447,9 +447,9 @@ public final class ConduitLinkTests {
         portals.join(site, conduit, Direction.EAST, site, first, Direction.WEST);
         portals.join(site, first, Direction.EAST, site, battery, Direction.WEST);
         helper.assertTrue(PipeNetworks.get(start.first()) == PipeNetworks.get(tap), "the tap did not join");
-        helper.assertValueEqual(start.energyView(null).receiveEnergy(300, false), 0, "aether into nothing");
+        helper.assertValueEqual(start.energyView(null).insert(300, false), 0L, "aether into nothing");
         MachineBlockEntity target = site.battery(battery, Direction.EAST);
-        helper.assertValueEqual(start.energyView(null).receiveEnergy(300, false), 300, "aether through the tap");
+        helper.assertValueEqual(start.energyView(null).insert(300, false), 300L, "aether through the tap");
         helper.assertValueEqual(target.energy.stored(), 300, "aether delivered");
         tap.energy.set(700);
         helper.runAfterDelay(10, () -> {
@@ -483,7 +483,7 @@ public final class ConduitLinkTests {
             nether.set(far.below(), Blocks.REDSTONE_LAMP.defaultBlockState());
             end.conduit(PipeKind.FLUID).setMode(Direction.NORTH, Mode.OFF);
             end.conduit(PipeKind.AETHER).setMode(Direction.SOUTH, Mode.OFF);
-            int first = start.energyView(null).receiveEnergy(6000, false), second = end.energyView(null).receiveEnergy(6000, false);
+            long first = start.energyView(null).insert(6000, false), second = end.energyView(null).insert(6000, false);
             helper.assertTrue(first == 6000 && second == PipeNetworks.CONDUIT_LIMIT - 6000, "moved " + first + " and " + second + " in one tick");
             helper.assertValueEqual(nether.<MachineBlockEntity>at(far.above()).energy.stored(), PipeNetworks.CONDUIT_LIMIT, "aether delivered");
             helper.assertValueEqual(start.fluidView(null).fill(new FluidStack(Fluids.WATER, 900), FluidAction.EXECUTE), 900, "water accepted");
@@ -499,9 +499,9 @@ public final class ConduitLinkTests {
             helper.assertFalse(nether.lit(far.below()), "the lamp stayed on after the lever was removed");
             // Removing a conduit there is noticed here, and the other way round.
             nether.set(far, Blocks.AIR.defaultBlockState());
-            helper.assertValueEqual(site.<PipeBlockEntity>at(near).energyView(null).receiveEnergy(100, false), 0, "aether to a conduit that is gone");
+            helper.assertValueEqual(site.<PipeBlockEntity>at(near).energyView(null).insert(100, false), 0L, "aether to a conduit that is gone");
             nether.conduit(far, PipeKind.POWER);
-        }).thenIdle(3).thenExecute(() -> helper.assertValueEqual(site.<PipeBlockEntity>at(near).energyView(null).receiveEnergy(100, false), 100, "aether to a new conduit")).thenSucceed();
+        }).thenIdle(3).thenExecute(() -> helper.assertValueEqual(site.<PipeBlockEntity>at(near).energyView(null).insert(100, false), 100L, "aether to a new conduit")).thenSucceed();
     }
 
     /** Everything stands at the same coordinates in both levels, so whatever forgets the level mixes them up. */
@@ -530,10 +530,10 @@ public final class ConduitLinkTests {
             }
             portals.join(site, pipe, Direction.EAST, nether, pipe, Direction.EAST);
             for (PipeKind kind : kinds) helper.assertTrue(PipeNetworks.get(start.conduit(kind)) == PipeNetworks.get(end.conduit(kind)), kind + " did not join");
-            helper.assertValueEqual(start.energyView(null).receiveEnergy(1000, false), 1000, "aether moved");
+            helper.assertValueEqual(start.energyView(null).insert(1000, false), 1000L, "aether moved");
             for (Site one : List.of(site, nether)) helper.assertValueEqual(one.<MachineBlockEntity>at(battery).energy.stored(), 500, "aether in the battery of " + one.level.dimension().location());
             // From one battery into the one at the same place in the other level.
-            helper.assertValueEqual(start.energyView(Direction.NORTH).receiveEnergy(100, false), 100, "aether to the other battery");
+            helper.assertValueEqual(start.energyView(Direction.NORTH).insert(100, false), 100L, "aether to the other battery");
             helper.assertValueEqual(nether.<MachineBlockEntity>at(battery).energy.stored(), 600, "aether in the other battery");
             site.<ChestBlockEntity>at(chest).setItem(0, new ItemStack(Items.DIAMOND, 16));
             start.conduit(PipeKind.ITEM).setMode(Direction.WEST, Mode.EXTRACT);
@@ -612,12 +612,12 @@ public final class ConduitLinkTests {
             Portals.changed(one, two);
             helper.assertFalse(nether.ready(far), "making the link loaded the far chunk");
             helper.assertTrue(start.first().connected(Direction.EAST), "no arm to a frame");
-            helper.assertValueEqual(start.energyView(null).receiveEnergy(100, false), 0, "aether to a chunk that is not loaded");
+            helper.assertValueEqual(start.energyView(null).insert(100, false), 0L, "aether to a chunk that is not loaded");
             // This ticket loads the chunk but does not let it tick.
             ChunkPos chunk = new ChunkPos(far);
             nether.level.getChunkSource().addRegionTicket(LOADED, chunk, 0, chunk);
             portals.last.add(() -> nether.level.getChunkSource().removeRegionTicket(LOADED, chunk, 0, chunk));
-        }).thenWaitUntil(() -> helper.assertValueEqual(site.<PipeBlockEntity>at(near).energyView(null).receiveEnergy(100, true), 100, "aether promised"))
+        }).thenWaitUntil(() -> helper.assertValueEqual(site.<PipeBlockEntity>at(near).energyView(null).insert(100, true), 100L, "aether promised"))
                 .thenExecute(() -> helper.assertFalse(nether.level.isPositionEntityTicking(far), "the far chunk ticks")).thenSucceed();
     }
 

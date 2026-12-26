@@ -178,6 +178,7 @@ final class MachineData implements FeatureData {
         option(add, "harmfulNodeEffects", "Harmful node effects", "Volatile, tainted and ravenous nodes hinder players near them.");
         option(add, "researchLocks", "Research locks", "Some recipes and rituals need an entry of the journal first. When this is off, everything can be made at once and the journal is only a guide.");
         option(add, "sharedResearch", "Shared research", "Members of a team share what they learn. Each player still gets every reward once.");
+        option(add, "feBridge", "Connect to FE machines", "Machines, batteries and items of other mods that use FE can trade it with aether, one for one. After changing this, open the world again.");
         option(add, "maxVaultSize", "Largest tank or battery", "Longest side of a giant tank or battery in blocks, walls included.");
         option(add, "beltItemDistance", "Belt item distance", "Items on belts are drawn up to this many blocks away. 0 hides them.");
         option(add, "beltModelDistance", "Belt model distance", "Up to this many blocks away, items on belts are drawn as full models. Farther ones are flat pictures.");

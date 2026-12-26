@@ -3,7 +3,8 @@ package com.aetherworks.archive.menu;
 import com.aetherworks.Aetherworks;
 import com.aetherworks.archive.Amount;
 import com.aetherworks.archive.block.ArchiveBlockEntity;
-import com.aetherworks.equipment.EquipmentContent;
+import com.aetherworks.energy.CoreEnergy;
+import com.aetherworks.energy.ItemCharge;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
@@ -15,10 +16,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.energy.ComponentEnergyStorage;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -76,9 +75,8 @@ public final class DeskContent {
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
         for (var type : List.of(DESK_BE.get(), CRAFTING_DESK_BE.get()))
-            event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type, (desk, side) -> ArchiveBlockEntity.NO_ENERGY);
-        event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) -> new ComponentEnergyStorage(stack, EquipmentContent.STORED_AETHER.get(),
-                PocketArchiveItem.CAPACITY, PocketArchiveItem.CHARGE_RATE, PocketArchiveItem.CAPACITY), POCKET_ARCHIVE.get());
+            event.registerBlockEntity(CoreEnergy.BLOCK, type, (desk, side) -> ArchiveBlockEntity.NO_ENERGY);
+        event.registerItem(CoreEnergy.ITEM, (stack, context) -> new ItemCharge(stack, PocketArchiveItem.CAPACITY, PocketArchiveItem.CHARGE_RATE), POCKET_ARCHIVE.get());
     }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {

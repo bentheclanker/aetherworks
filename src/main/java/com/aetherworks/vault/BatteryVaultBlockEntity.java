@@ -3,6 +3,7 @@ package com.aetherworks.vault;
 import com.aetherworks.structure.Cuboid;
 import com.aetherworks.structure.PortMode;
 import com.aetherworks.structure.StructureContent;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -11,7 +12,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -70,12 +70,12 @@ public class BatteryVaultBlockEntity extends VaultBlockEntity {
 
     @Nullable
     @Override
-    public IEnergyStorage energy(PortMode mode, @Nullable Direction side) {
+    public EnergyPort energy(PortMode mode, @Nullable Direction side) {
         boolean takes = mode != OUT, gives = mode != IN;
-        return new IEnergyStorage() {
+        return new EnergyPort() {
             @Override
-            public int receiveEnergy(int max, boolean simulate) {
-                int moved = takes ? (int) Math.min(Math.max(0, max), Math.max(0, capacity() - stored)) : 0;
+            public long insert(long amount, boolean simulate) {
+                long moved = takes ? Math.clamp(amount, 0, Math.max(0, BatteryVaultBlockEntity.this.capacity() - stored)) : 0;
                 if (moved > 0 && !simulate) {
                     stored += moved;
                     moved(moved);
@@ -84,8 +84,8 @@ public class BatteryVaultBlockEntity extends VaultBlockEntity {
             }
 
             @Override
-            public int extractEnergy(int max, boolean simulate) {
-                int moved = gives ? (int) Math.min(Math.max(0, max), stored) : 0;
+            public long extract(long amount, boolean simulate) {
+                long moved = gives ? Math.clamp(amount, 0, stored) : 0;
                 if (moved > 0 && !simulate) {
                     stored -= moved;
                     moved(-moved);
@@ -93,22 +93,12 @@ public class BatteryVaultBlockEntity extends VaultBlockEntity {
                 return moved;
             }
 
-            @Override public int getEnergyStored() { return shown(stored, capacity()); }
-            @Override public int getMaxEnergyStored() { return (int) Math.min(Integer.MAX_VALUE, Math.max(capacity(), stored)); }
+            @Override public long stored() { return stored; }
+            /** A battery that lost cells may hold more than it has room for. */
+            @Override public long capacity() { return Math.max(BatteryVaultBlockEntity.this.capacity(), stored); }
+            @Override public boolean canInsert() { return takes; }
             @Override public boolean canExtract() { return gives; }
-            @Override public boolean canReceive() { return takes; }
         };
-    }
-
-    /**
-     * What to tell others, who can only count to the largest int and look at the difference to see how much room there is.
-     * Small amounts of aether and of room are exact, and anything in between is half.
-     */
-    public static int shown(long stored, long capacity) {
-        int max = Integer.MAX_VALUE, half = max / 2;
-        if (capacity <= max || stored <= half) return (int) Math.min(max, stored);
-        long room = Math.max(0, capacity - stored);
-        return room <= half ? (int) (max - room) : half;
     }
 
     // ---- Saving ----

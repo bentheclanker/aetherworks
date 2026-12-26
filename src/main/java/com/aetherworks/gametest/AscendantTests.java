@@ -1,6 +1,7 @@
 package com.aetherworks.gametest;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.equipment.EquipmentContent;
 import com.aetherworks.equipment.ascendant.AetherRingItem;
 import com.aetherworks.equipment.ascendant.AscendantArmorItem;
@@ -58,7 +59,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
@@ -516,8 +516,8 @@ public final class AscendantTests {
         for (Item item : List.of(AscendantContent.CROWN.get(), AscendantContent.PLATE.get(), AscendantContent.GREAVES.get(), AscendantContent.BOOTS.get(), AscendantContent.STAFF.get(), AscendantContent.TOOL.get())) {
             ItemStack piece = charged(item, 5);
             int capacity = Charge.capacity(piece);
-            var battery = piece.getCapability(Capabilities.EnergyStorage.ITEM);
-            helper.assertTrue(battery != null && battery.getMaxEnergyStored() == capacity && battery.receiveEnergy(100, false) == 100 && battery.extractEnergy(50, false) == 50, item + " cannot be charged");
+            var battery = piece.getCapability(CoreEnergy.ITEM);
+            helper.assertTrue(battery != null && battery.capacity() == capacity && battery.insert(100, false) == 100 && battery.extract(50, false) == 50, item + " cannot be charged");
             helper.assertValueEqual(Charge.stored(piece), 55, "charge of " + item);
             piece.enchant(enchantment(helper, Enchantments.VANISHING_CURSE), 1);
             piece.set(DataComponents.CUSTOM_NAME, Component.literal("Mine"));
@@ -526,10 +526,10 @@ public final class AscendantTests {
             helper.assertTrue(full.is(item) && Charge.isEverfull(full) && Charge.stored(full) == capacity, item + " is not everfull");
             helper.assertTrue(full.isEnchanted() && full.getHoverName().getString().equals("Mine"), item + " lost its enchantment or name");
             helper.assertTrue(craft(helper, 2, full, axiomite).isEmpty(), "axiomite can be wasted on " + item);
-            battery = full.getCapability(Capabilities.EnergyStorage.ITEM);
-            helper.assertTrue(battery.extractEnergy(1000, false) == 0 && battery.receiveEnergy(1000, false) == 0 && !battery.canExtract(), "endless aether from " + item);
+            battery = full.getCapability(CoreEnergy.ITEM);
+            helper.assertTrue(battery.extract(1000, false) == 0 && battery.insert(1000, false) == 0 && !battery.canExtract(), "endless aether from " + item);
             // This is how Farwritten knows that its portable portals may run on it.
-            helper.assertTrue(!battery.canReceive() && battery.getEnergyStored() == capacity, item + " does not look full to others");
+            helper.assertTrue(!battery.canInsert() && battery.stored() == capacity, item + " does not look full to others");
             helper.assertTrue(Charge.take(full, capacity) && Charge.stored(full) == capacity, item + " can be emptied");
         }
         helper.assertTrue(craft(helper, 2, new ItemStack(Items.IRON_SWORD), axiomite).isEmpty(), "anything can be everfull");

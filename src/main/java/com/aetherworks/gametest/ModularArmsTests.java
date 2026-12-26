@@ -4,6 +4,7 @@ import com.aetherworks.Aetherworks;
 import com.aetherworks.compat.modulararms.ModularArmsChecks;
 import com.aetherworks.compat.modulararms.ModularArmsCondition;
 import com.aetherworks.compat.modulararms.ModularArmsHooks;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.fluid.TankBlockEntity;
 import com.aetherworks.machine.MachineBlock;
@@ -249,12 +250,12 @@ public final class ModularArmsTests {
             int stored = helper.<MachineBlockEntity>getBlockEntity(battery).energy.stored();
             helper.assertTrue(stored > 0, "nothing reached the battery");
             // One piece of coal lasts 1600 / 4 ticks at 40 FE by default; allow for changed settings but not for copies.
-            var source = helper.getLevel().getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(generator), Direction.UP);
-            int kept = source.getEnergyStored();
+            var source = helper.getLevel().getCapability(CoreEnergy.BLOCK, helper.absolutePos(generator), Direction.UP);
+            long kept = source.stored();
             helper.runAfterDelay(20, () -> {
                 int later = helper.<MachineBlockEntity>getBlockEntity(battery).energy.stored();
                 helper.assertTrue(later > stored, "the battery stopped charging");
-                helper.assertTrue(kept <= source.getMaxEnergyStored() / 2, "energy is stuck in the generator");
+                helper.assertTrue(kept <= source.capacity() / 2, "energy is stuck in the generator");
                 helper.succeed();
             });
         });

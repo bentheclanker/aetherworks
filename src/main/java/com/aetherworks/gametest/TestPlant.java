@@ -9,6 +9,7 @@ import com.aetherworks.structure.PlantBlockEntity;
 import com.aetherworks.structure.PlantControllerBlock;
 import com.aetherworks.structure.PortMode;
 import com.aetherworks.structure.StructureContent;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -22,7 +23,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -78,7 +78,7 @@ final class TestPlant extends PlantBlockEntity {
     @Override protected boolean acceptsOwn(int slot, ItemStack stack) { return true; }
     @Override public List<PortMode> portModes() { return List.of(PortMode.ALL, FLUIDS); }
     @Override public IItemHandler items(PortMode mode, Direction side) { return items; }
-    @Override public IEnergyStorage energy(PortMode mode, Direction side) { return energy.view(true, false); }
+    @Override public EnergyPort energy(PortMode mode, Direction side) { return energy.view(true, false); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) { return null; }
 
     @Override

@@ -10,18 +10,13 @@ The mod works alone. It links up with Farwritten, Modular Arms, JEI and Curios w
 
 Put the jar of the latest release into the folder `mods`.
 
-## Quest book (optional)
+## Research journal
 
-`quests` holds a tutorial for FTB Quests, from the first ore to the Everwell. The finished zips are with the release. To build them yourself:
-
-```
-cd quests
-python build.py
-```
+The journal is part of the Aether Guide and leads from the first ores to the Everwell. Press J to open it, and hold H with an Aether Lens to study things. Up to 1.0 there was a quest book for FTB Quests instead; it is still with that release.
 
 ## Build
 
-Java 21 is needed.
+Java 21 is needed, and the library Core Energy in a folder `CoreEnergy` beside this one. The finished jar already contains it.
 
 | Command | What it does |
 |---|---|

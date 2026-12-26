@@ -3,6 +3,7 @@ package com.aetherworks.archive.craft;
 import com.aetherworks.archive.Archive;
 import com.aetherworks.archive.JobBoard;
 import com.aetherworks.archive.block.ArchiveBlockEntity;
+import com.aetherworks.energy.CoreEnergy;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
@@ -54,7 +55,7 @@ public final class CraftContent {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        for (var type : List.of(FOREMAN_BE, ASSEMBLER_BE, PLANNING_CORE_BE)) event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, type.get(), (device, side) -> ArchiveBlockEntity.NO_ENERGY);
+        for (var type : List.of(FOREMAN_BE, ASSEMBLER_BE, PLANNING_CORE_BE)) event.registerBlockEntity(CoreEnergy.BLOCK, type.get(), (device, side) -> ArchiveBlockEntity.NO_ENERGY);
         // Holds nothing, but conduits for items and fluids show that they are joined to it.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FOREMAN_BE.get(), (foreman, side) -> EmptyItemHandler.INSTANCE);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FOREMAN_BE.get(), (foreman, side) -> EmptyFluidHandler.INSTANCE);

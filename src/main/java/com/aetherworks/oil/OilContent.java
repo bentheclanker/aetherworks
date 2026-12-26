@@ -1,7 +1,8 @@
 package com.aetherworks.oil;
 
 import com.aetherworks.Aetherworks;
-import com.aetherworks.equipment.EquipmentContent;
+import com.aetherworks.energy.CoreEnergy;
+import com.aetherworks.energy.ItemCharge;
 import com.aetherworks.oil.refinery.FlareBlock;
 import com.aetherworks.oil.refinery.RefineryBlockEntity;
 import com.aetherworks.oil.refinery.RefineryMenu;
@@ -26,10 +27,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.energy.ComponentEnergyStorage;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -81,8 +80,7 @@ public final class OilContent {
     }
 
     private static void capabilities(RegisterCapabilitiesEvent event) {
-        event.registerItem(Capabilities.EnergyStorage.ITEM, (stack, context) -> new ComponentEnergyStorage(stack, EquipmentContent.STORED_AETHER.get(),
-                LeySounderItem.CAPACITY, LeySounderItem.CHARGE_RATE, LeySounderItem.CAPACITY), LEY_SOUNDER.get());
+        event.registerItem(CoreEnergy.ITEM, (stack, context) -> new ItemCharge(stack, LeySounderItem.CAPACITY, LeySounderItem.CHARGE_RATE), LEY_SOUNDER.get());
     }
 
     private static void payloads(RegisterPayloadHandlersEvent event) {

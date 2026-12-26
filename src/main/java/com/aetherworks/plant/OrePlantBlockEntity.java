@@ -9,6 +9,7 @@ import com.aetherworks.structure.Plant;
 import com.aetherworks.structure.PlantBlockEntity;
 import com.aetherworks.structure.PortMode;
 import com.aetherworks.structure.StructureContent;
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -25,7 +26,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
@@ -311,7 +311,7 @@ public class OrePlantBlockEntity extends PlantBlockEntity {
     }
 
     @Override
-    public IEnergyStorage energy(PortMode mode, @Nullable Direction side) {
+    public EnergyPort energy(PortMode mode, @Nullable Direction side) {
         return energy.view(true, false);
     }
 

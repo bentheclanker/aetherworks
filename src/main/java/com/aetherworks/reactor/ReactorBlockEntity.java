@@ -17,6 +17,7 @@ import com.aetherworks.structure.PlantBlockEntity;
 import com.aetherworks.structure.PortBlockEntity;
 import com.aetherworks.structure.PortMode;
 import com.aetherworks.structure.StructureIndex;
+import com.coreenergy.EnergyPort;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,7 +42,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -528,7 +528,7 @@ public class ReactorBlockEntity extends PlantBlockEntity implements ReactorAcces
     }
 
     @Override
-    public IEnergyStorage energy(PortMode mode, @Nullable Direction side) {
+    public EnergyPort energy(PortMode mode, @Nullable Direction side) {
         return energy.view(false, true);
     }
 

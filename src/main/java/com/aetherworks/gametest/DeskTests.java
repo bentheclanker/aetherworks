@@ -900,7 +900,7 @@ public final class DeskTests {
     private static HeartBlockEntity heart(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, ArchiveContent.HEART.get());
         HeartBlockEntity heart = helper.getBlockEntity(pos);
-        heart.energy().receiveEnergy(HeartBlockEntity.CAPACITY, false);
+        heart.energy().insert(HeartBlockEntity.CAPACITY, false);
         return heart;
     }
 

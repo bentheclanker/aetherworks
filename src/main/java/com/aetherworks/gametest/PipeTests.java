@@ -211,9 +211,9 @@ public final class PipeTests {
         helper.setBlock(at(4), ModBlocks.CONDUIT.get());
         MachineBlockEntity a = helper.getBlockEntity(at(2)), b = helper.getBlockEntity(END);
         var conduit = pipe(helper, 3).energyView(null);
-        helper.assertValueEqual(conduit.receiveEnergy(1000, true), 1000, "aether promised");
+        helper.assertValueEqual(conduit.insert(1000, true), 1000L, "aether promised");
         helper.assertValueEqual(a.energy.stored() + b.energy.stored(), 0, "aether moved while simulating");
-        helper.assertValueEqual(conduit.receiveEnergy(1000, false), 1000, "aether accepted");
+        helper.assertValueEqual(conduit.insert(1000, false), 1000L, "aether accepted");
         helper.assertValueEqual(a.energy.stored(), 500, "aether in the first battery");
         helper.assertValueEqual(b.energy.stored(), 500, "aether in the second battery");
         helper.succeed();

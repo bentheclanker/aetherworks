@@ -39,7 +39,7 @@ final class ModularArmsData implements FeatureData {
         add.accept("manual.aetherworks.smeltery.4", "Liquid Aether is a fuel. It lasts twice as long as lava. Fluid pipes connect to Seared Tanks and Drains; use a wrench to set a pipe to extract.");
         add.accept("manual.aetherworks.smeltery.cast_only", "Parts of aetherium, steel, voidsteel and the newer metals must be cast. The Part Builder cannot shape them.");
         add.accept("manual.aetherworks.power.title", "Sharing Power");
-        add.accept("manual.aetherworks.power.1", "Aether and FE are the same thing. Put an Aether Conduit against a Fuel Generator or Solar Panel to carry its power to your machines.");
+        add.accept("manual.aetherworks.power.1", "1 FE is worth 1 aether. Put an Aether Conduit against a Fuel Generator or Solar Panel to carry its power to your machines.");
         add.accept("manual.aetherworks.power.2", "Conduits feed anything else that runs on FE too, such as the Vault and the Void Miner.");
     }
 }

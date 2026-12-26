@@ -1,52 +1,63 @@
 package com.aetherworks.machine;
 
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import com.coreenergy.EnergyBuffer;
+import com.coreenergy.EnergyPort;
 
 /** A machine's own buffer. External access goes through {@link #view}. */
 public final class MachineEnergy {
     public final int capacity;
-    private int stored;
+    private final EnergyBuffer buffer;
     private final Runnable changed;
 
     public MachineEnergy(int capacity, Runnable changed) {
         this.capacity = capacity;
+        this.buffer = new EnergyBuffer(capacity);
         this.changed = changed;
     }
 
+    /** Never more than the capacity, so it fits an int. */
     public int stored() {
-        return stored;
+        return (int) buffer.stored();
     }
 
     public void set(int value) {
-        stored = Math.max(0, Math.min(capacity, value));
+        buffer.set(value);
     }
 
     public int add(int amount, boolean simulate) {
-        int moved = Math.max(0, Math.min(amount, capacity - stored));
-        if (!simulate && moved > 0) {
-            stored += moved;
-            changed.run();
-        }
-        return moved;
+        return (int) insert(amount, simulate);
     }
 
     public int take(int amount, boolean simulate) {
-        int moved = Math.max(0, Math.min(amount, stored));
-        if (!simulate && moved > 0) {
-            stored -= moved;
-            changed.run();
-        }
+        return (int) extract(amount, simulate);
+    }
+
+    private long insert(long amount, boolean simulate) {
+        long moved = buffer.insert(amount, simulate);
+        if (!simulate && moved > 0) changed.run();
         return moved;
     }
 
-    public IEnergyStorage view(boolean receive, boolean extract) {
-        return new IEnergyStorage() {
-            @Override public int receiveEnergy(int max, boolean simulate) { return receive ? add(max, simulate) : 0; }
-            @Override public int extractEnergy(int max, boolean simulate) { return extract ? take(max, simulate) : 0; }
-            @Override public int getEnergyStored() { return stored; }
-            @Override public int getMaxEnergyStored() { return capacity; }
+    private long extract(long amount, boolean simulate) {
+        long moved = buffer.extract(amount, simulate);
+        if (!simulate && moved > 0) changed.run();
+        return moved;
+    }
+
+    /** Hands up to max to something else, and loses only what that accepted. */
+    public void give(EnergyPort target, int max) {
+        long offered = Math.min(max, buffer.stored());
+        if (offered > 0 && target.canInsert()) extract(target.insert(offered, false), false);
+    }
+
+    public EnergyPort view(boolean receive, boolean extract) {
+        return new EnergyPort() {
+            @Override public long insert(long amount, boolean simulate) { return receive ? MachineEnergy.this.insert(amount, simulate) : 0; }
+            @Override public long extract(long amount, boolean simulate) { return extract ? MachineEnergy.this.extract(amount, simulate) : 0; }
+            @Override public long stored() { return buffer.stored(); }
+            @Override public long capacity() { return capacity; }
+            @Override public boolean canInsert() { return receive; }
             @Override public boolean canExtract() { return extract; }
-            @Override public boolean canReceive() { return receive; }
         };
     }
 }

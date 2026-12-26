@@ -20,6 +20,7 @@ import com.aetherworks.network.PipeNetworks;
 import com.aetherworks.network.PipeNetworks.Network;
 import com.aetherworks.network.PipeNetworks.Spot;
 import com.aetherworks.vault.VaultContent;
+import com.coreenergy.EnergyPort;
 import it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -33,7 +34,6 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
@@ -70,7 +70,7 @@ public class HeartBlockEntity extends ArchiveBlockEntity implements Archive {
     private static final int REMEMBERED_SIZES = 256;
 
     private final MachineEnergy energy = new MachineEnergy(CAPACITY, this::setChanged);
-    private final IEnergyStorage input = energy.view(true, false);
+    private final EnergyPort input = energy.view(true, false);
     @Nullable private UUID id;
     /** Whether it is sure that no other Heart has the same id. */
     private boolean settled;
@@ -114,7 +114,7 @@ public class HeartBlockEntity extends ArchiveBlockEntity implements Archive {
         super(ArchiveContent.HEART_BE.get(), pos, state);
     }
 
-    public IEnergyStorage energy() {
+    public EnergyPort energy() {
         return input;
     }
 

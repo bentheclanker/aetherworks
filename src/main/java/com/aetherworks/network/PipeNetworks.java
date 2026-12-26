@@ -4,6 +4,10 @@ import com.aetherworks.Aetherworks;
 import com.aetherworks.api.ConduitLinks;
 import com.aetherworks.api.ConduitLinks.Link;
 import com.aetherworks.api.ConduitLinks.Place;
+import com.aetherworks.energy.CoreEnergy;
+import com.coreenergy.EnergyPort;
+import com.coreenergy.EnergyShare;
+import com.coreenergy.TickLimit;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import net.minecraft.core.BlockPos;
@@ -20,24 +24,19 @@ import net.minecraft.world.level.block.state.properties.ChestType;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.BlockCapability;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.ICapabilityInvalidationListener;
-import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
 
 /**
  * Finds and caches connected conduits, shares out power and passes on redstone signals. A network is rebuilt only after
@@ -88,9 +87,8 @@ public final class PipeNetworks {
         boolean busy;
         /** Where the next share of aether starts. */
         int next;
-        /** Power moved in the tick at which it was last used. */
-        private int used;
-        private int usedAt = -1;
+        /** Power moved in this tick. */
+        private final TickLimit power = new TickLimit();
         /** Strongest redstone signal of each colour, or null until it is first needed. */
         @Nullable private int[] signals;
         /** The tick in which the signals were last passed on. */
@@ -105,12 +103,8 @@ public final class PipeNetworks {
             this.kind = kind;
         }
 
-        private int powerLeft(int time) {
-            if (usedAt != time) {
-                usedAt = time;
-                used = 0;
-            }
-            return CONDUIT_LIMIT * tier.speed - used;
+        private long powerLeft(int time) {
+            return power.left(time, (long) CONDUIT_LIMIT * tier.speed);
         }
     }
 
@@ -299,29 +293,13 @@ public final class PipeNetworks {
         return end.target().level().getCapability(capability, end.target().pos(), end.target().face());
     }
 
-    static int powerLimit(NetworkNode node) {
+    static long powerLimit(NetworkNode node) {
         Network network = idle(node);
         return network == null ? 0 : network.powerLeft(now(node));
     }
 
-    /** A network, the colour in which power entered it, and the one it came from. */
-    private record Reached(Network network, int channel, @Nullable Reached before) {
-        boolean same(Reached other) {
-            return network == other.network && channel == other.channel;
-        }
-    }
-
-    private record Found(IEnergyStorage storage, int priority, Reached route) {
-        /** Gives it that much, or what every network on the way still allows. */
-        int give(int amount, Map<Network, Integer> left, boolean simulate) {
-            for (Reached r = route; r != null; r = r.before) amount = Math.min(amount, left.get(r.network));
-            if (amount <= 0) return 0;
-            int moved = storage.receiveEnergy(amount, simulate);
-            Set<Network> passed = new HashSet<>();
-            for (Reached r = route; r != null; r = r.before) if (passed.add(r.network)) left.merge(r.network, -moved, Integer::sum);
-            return moved;
-        }
-    }
+    /** A network and the colour in which power entered it. Its place in the list is the number of its route. */
+    private record Reached(Network network, int channel) {}
 
     /**
      * Shares power between everything that wants it, starting with a different machine each time.
@@ -329,62 +307,62 @@ public final class PipeNetworks {
      * A tap side that only works one way leads from one network into another. All of them are searched before anything
      * moves, so a machine that can be reached in several ways is still asked, and counted, once.
      */
-    public static int insertEnergy(NetworkNode start, int amount, @Nullable Place except, int channel, boolean simulate) {
+    public static long insertEnergy(NetworkNode start, long amount, @Nullable Place except, int channel, boolean simulate) {
         Network first = idle(start);
         if (first == null || amount <= 0) return 0;
         Spot from = owner(except);
         int time = now(start);
-        int offered = Math.min(amount, first.powerLeft(time)), left = offered;
-        if (offered <= 0) return 0;
-        List<Reached> reached = new ArrayList<>(List.of(new Reached(first, channel, null)));
+        long room = first.powerLeft(time);
+        if (room <= 0) return 0;
+        // Network 0 and route 0 are where the power enters. The offer is cut to the room there.
+        var share = new EnergyShare(amount, room, first.next, simulate);
+        List<Reached> reached = new ArrayList<>(List.of(new Reached(first, channel)));
+        // By their numbers in the share, as are the ports of the targets.
+        List<Network> networks = new ArrayList<>(List.of(first));
+        List<EnergyPort> ports = new ArrayList<>();
         first.busy = true;
         try {
             // One entry for each block, so touching a machine twice does not give it two shares.
-            Map<Spot, Found> found = new LinkedHashMap<>();
+            Set<Spot> found = new HashSet<>();
             for (int n = 0; n < reached.size(); n++) {
                 Reached now = reached.get(n);
                 for (var end : now.network.endpoints) {
                     if (!end.serves(now.channel)) continue;
                     Spot owner = owner(end.target());
-                    if (found.containsKey(owner)) continue;
-                    IEnergyStorage target = handler(end, Capabilities.EnergyStorage.BLOCK, from);
-                    if (target == null || !target.canReceive()) continue;
+                    if (found.contains(owner)) continue;
+                    EnergyPort target = handler(end, CoreEnergy.BLOCK, from);
+                    if (target == null || !target.canInsert()) continue;
                     NetworkNode next = nodeAt(end.target(), PipeKind.POWER);
                     if (next == null) {
-                        found.put(owner, new Found(target, end.node().priority(end.side()), now));
+                        found.add(owner);
+                        ports.add(target);
+                        share.addTarget(end.node().priority(end.side()), n);
                         continue;
                     }
                     Direction side = end.target().face();
                     if (next.isRemoved() || !next.accepts(side) || !next.active(side)) continue;
-                    Reached further = new Reached(get(next), next.channel(side), now);
+                    Reached further = new Reached(get(next), next.channel(side));
+                    int id = networks.indexOf(further.network);
                     // Already searched in this colour, or in use by something else that is still running.
-                    if (reached.stream().anyMatch(further::same) || further.network.busy && reached.stream().noneMatch(r -> r.network == further.network)) continue;
-                    further.network.busy = true;
+                    if (reached.contains(further) || further.network.busy && id < 0) continue;
+                    if (id < 0) {
+                        id = share.addNetwork(further.network.powerLeft(time));
+                        networks.add(further.network);
+                        further.network.busy = true;
+                    }
+                    share.addRoute(id, n);
                     reached.add(further);
                 }
             }
-            if (found.isEmpty()) return 0;
-            Map<Network, Integer> allowed = new HashMap<>();
-            for (Reached r : reached) allowed.computeIfAbsent(r.network, n -> n.powerLeft(time));
-            var byPriority = new TreeMap<Integer, List<Found>>(Comparator.reverseOrder());
-            for (Found f : found.values()) byPriority.computeIfAbsent(f.priority, p -> new ArrayList<>()).add(f);
-            for (List<Found> targets : byPriority.values()) {
-                int count = targets.size(), turn = first.next % count;
-                // First pass gives everyone an equal share; second pass hands out what is left.
-                // A simulation only needs the second, and running both would count the same space twice.
-                for (int pass = simulate ? 1 : 0; pass < 2; pass++) {
-                    int share = pass == 0 ? Math.max(1, left / count) : left;
-                    for (int i = 0; i < count && left > 0; i++)
-                        left -= targets.get((turn + i) % count).give(Math.min(share, left), allowed, simulate);
-                }
-            }
+            if (ports.isEmpty()) return 0;
+            while (share.next()) share.accept(ports.get(share.target()).insert(share.amount(), simulate));
             if (!simulate) {
                 first.next = first.next == Integer.MAX_VALUE ? 0 : first.next + 1;
-                allowed.forEach((network, rest) -> network.used += network.powerLeft(time) - rest);
+                for (int i = 0; i < networks.size(); i++) networks.get(i).power.use(time, share.movedThrough(i));
             }
-            return offered - left;
+            return share.moved();
         } finally {
-            for (Reached r : reached) r.network.busy = false;
+            for (Network network : networks) network.busy = false;
         }
     }
 

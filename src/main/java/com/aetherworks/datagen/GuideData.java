@@ -334,7 +334,7 @@ final class GuideData implements FeatureData {
     private static void pipes(Text t) {
         t.put("title", "Pipes and conduits")
                 .put("intro", "Each kind connects to its own kind and to anything that can use it, including other mods' machines. Different kinds can share one block.")
-                .put("conduit", "Carries up to %s aether each tick and shares it evenly between sides of the same priority. Aether is the same as FE.")
+                .put("conduit", "Carries up to %s aether each tick and shares it evenly between sides of the same priority. Machines that use FE can be connected too: 1 aether is worth 1 FE.")
                 .put("item", "Moves items between machines and chests.")
                 .put("fluid", "Moves fluids between machines and tanks.")
                 .put("liquid_aether", "Moves only Liquid Aether, so it never mixes with other fluids.")
@@ -482,6 +482,6 @@ final class GuideData implements FeatureData {
                 .put("fuel", "Liquid Aether is a hot, long-lasting fuel.")
                 .put("cast_only", "Parts of aetherium, steel, voidsteel and the newer metals must be cast.")
                 .put("power", "Power")
-                .put("power_text", "Aether and FE are the same, so conduits connect to its generators, solar panels and batteries.");
+                .put("power_text", "Its generators, solar panels and batteries use FE. Conduits connect to them and trade 1 FE for 1 aether.");
     }
 }
