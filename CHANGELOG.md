@@ -1,5 +1,12 @@
 # Aetherworks
 
+## 1.1.1
+
+**Back up your world before you open it with this version, and copy the whole world folder.** Worlds from 1.0 and 1.1.0 load as they were.
+
+### Fixed
+- Conduits could copy items, fluids or aether out of blocks of other mods that only give fixed portions. If the portions of both ends do not fit together, nothing is moved now
+
 ## 1.1.0
 
 **Back up your world before you open it with this version, and copy the whole world folder.** Worlds from 1.0 load as they were, and machines that are already built keep working. The journal looks at what you have done so far and fills in the entries for it. Those give no rewards.

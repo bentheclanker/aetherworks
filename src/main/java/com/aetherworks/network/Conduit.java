@@ -13,6 +13,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -33,6 +34,8 @@ public final class Conduit implements NetworkNode {
     /** Largest sample that keeps its details, in bytes of memory. */
     private static final int MAX_SAMPLE_SIZE = 8192;
     public static final int ITEMS_PER_MOVE = 8, FLUID_PER_MOVE = 500;
+    /** How often source and network are asked for an amount that suits both. Nearly always the first time is enough. */
+    private static final int MAX_TRIES = 64;
 
     public final PipeBlockEntity bundle;
     public final PipeKind kind;
@@ -196,9 +199,26 @@ public final class Conduit implements NetworkNode {
         EnergyPort source = from.level().getCapability(CoreEnergy.BLOCK, from.pos(), from.face());
         if (source == null || !source.canExtract()) return;
         long offered = source.extract(PipeNetworks.powerLimit(this), true);
+        // Whatever gives any amount also gives one less. Only the rare source with fixed portions needs the longer way.
+        if (offered > 1 && source.extract(offered - 1, true) != offered - 1) offered = agreedPower(source, offered, from, channel(side));
         // Insert first, then remove exactly what was accepted, so nothing is lost or copied.
         long moved = PipeNetworks.insertEnergy(this, offered, from, channel(side), false);
-        if (moved > 0) source.extract(moved, false);
+        if (moved <= 0) return;
+        long got = source.extract(moved, false);
+        if (got >= moved) return;
+        // Taken less than promised, and the source gives no such part: take all that was offered and hand back the rest.
+        got += source.extract(offered - got, false);
+        if (got > moved) source.insert(got - moved, false);
+    }
+
+    /** The most, up to offered, that the source gives and the network takes to the last bit. */
+    private long agreedPower(EnergyPort source, long offered, Place from, int channel) {
+        for (int i = 0; i < MAX_TRIES && offered > 0; i++) {
+            long room = PipeNetworks.insertEnergy(this, offered, from, channel, true);
+            if (room == offered) return offered;
+            offered = room <= 0 ? 0 : source.extract(room, true);
+        }
+        return 0;
     }
 
     private void extractItems(Direction side, Place from) {
@@ -210,19 +230,40 @@ public final class Conduit implements NetworkNode {
         for (int slot = 0; slot < source.getSlots() && budget > 0; slot++) {
             // Fast conduits may take several stacks' worth from one large slot, but only a stack at a time.
             while (budget > 0) {
-                ItemStack offered = source.extractItem(slot, budget, true);
-                if (offered.isEmpty() || !settings.allows(offered)) break;
-                int room = offered.getCount() - insertItem(offered.copy(), from, settings.channel, true).getCount();
-                if (room <= 0) break;
-                // Ask again for exactly that much, because some inventories only give all or nothing.
-                offered = source.extractItem(slot, room, true);
+                ItemStack offered = agreedItems(source, slot, budget, from, settings);
                 if (offered.isEmpty()) break;
                 int moved = offered.getCount() - insertItem(offered.copy(), from, settings.channel, false).getCount();
                 if (moved <= 0) break;
-                source.extractItem(slot, moved, false);
+                int got = source.extractItem(slot, moved, false).getCount();
+                if (got < moved) settle(source, slot, offered, moved, got);
                 budget -= moved;
             }
         }
+    }
+
+    /**
+     * What the source gives and the network takes to the last item, or nothing. Some inventories only move fixed portions, and those
+     * of both ends may differ, so each is asked in turn until they agree.
+     */
+    private ItemStack agreedItems(IItemHandler source, int slot, int most, Place from, SideSettings settings) {
+        ItemStack offered = source.extractItem(slot, most, true);
+        for (int i = 0; i < MAX_TRIES && !offered.isEmpty() && settings.allows(offered); i++) {
+            int room = offered.getCount() - insertItem(offered.copy(), from, settings.channel, true).getCount();
+            if (room <= 0) break;
+            if (room == offered.getCount()) return offered;
+            offered = source.extractItem(slot, room, true);
+            if (offered.getCount() == room && settings.allows(offered)) return offered;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** The network took less than it promised, and the source does not give such a part. Takes all that was offered and hands back the rest, so nothing is copied. */
+    private void settle(IItemHandler source, int slot, ItemStack offered, int moved, int got) {
+        got += source.extractItem(slot, offered.getCount() - got, false).getCount();
+        if (got <= moved) return;
+        ItemStack rest = ItemHandlerHelper.insertItem(source, offered.copyWithCount(got - moved), false);
+        BlockPos pos = getBlockPos();
+        if (!rest.isEmpty()) Containers.dropItemStack(getLevel(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, rest);
     }
 
     private void extractFluid(Level level, Direction side, Place from) {
@@ -244,21 +285,34 @@ public final class Conduit implements NetworkNode {
             int tank = (first + n) % tanks;
             FluidStack held = source.getFluidInTank(tank);
             if (held.isEmpty() || !kind.carries(held) || !settings.allows(held)) continue;
-            FluidStack offered = source.drain(held.copyWithAmount(budget), IFluidHandler.FluidAction.SIMULATE);
-            if (offered.isEmpty()) continue;
-            int room = insertFluid(offered, from, settings.channel, IFluidHandler.FluidAction.SIMULATE);
-            if (room <= 0) continue;
-            // As with items: a cauldron, for example, refuses to give part of its contents.
-            offered = source.drain(offered.copyWithAmount(room), IFluidHandler.FluidAction.SIMULATE);
+            FluidStack offered = agreedFluid(source, held.copyWithAmount(budget), from, settings.channel);
             if (offered.isEmpty()) continue;
             int moved = insertFluid(offered, from, settings.channel, IFluidHandler.FluidAction.EXECUTE);
             if (moved > 0) {
-                source.drain(offered.copyWithAmount(moved), IFluidHandler.FluidAction.EXECUTE);
+                int got = source.drain(offered.copyWithAmount(moved), IFluidHandler.FluidAction.EXECUTE).getAmount();
+                if (got < moved) {
+                    // As with items. Fluid that the source does not take back is lost, which is better than copying it.
+                    got += source.drain(offered.copyWithAmount(offered.getAmount() - got), IFluidHandler.FluidAction.EXECUTE).getAmount();
+                    if (got > moved) source.fill(offered.copyWithAmount(got - moved), IFluidHandler.FluidAction.EXECUTE);
+                }
                 tankTurn[side.ordinal()] = tank + 1;
                 return true;
             }
         }
         return false;
+    }
+
+    /** As with items: a cauldron, for example, refuses to give part of its contents. */
+    private FluidStack agreedFluid(IFluidHandler source, FluidStack wanted, Place from, int channel) {
+        FluidStack offered = source.drain(wanted, IFluidHandler.FluidAction.SIMULATE);
+        for (int i = 0; i < MAX_TRIES && !offered.isEmpty(); i++) {
+            int room = insertFluid(offered, from, channel, IFluidHandler.FluidAction.SIMULATE);
+            if (room <= 0) break;
+            if (room == offered.getAmount()) return offered;
+            offered = source.drain(offered.copyWithAmount(room), IFluidHandler.FluidAction.SIMULATE);
+            if (offered.getAmount() == room) return offered;
+        }
+        return FluidStack.EMPTY;
     }
 
     // ---- Delivering to the network ----

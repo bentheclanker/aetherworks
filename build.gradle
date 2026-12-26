@@ -124,7 +124,6 @@ configurations {
 dependencies {
     // Core Energy, the power system shared with Farwritten. It is nested in the jar, never copied into it: all mods must see the same classes.
     compileOnly 'com.coreenergy:coreenergy:1.0.0'
-    additionalRuntimeClasspath 'com.coreenergy:coreenergy:1.0.0' // for development runs
     jarJar('com.coreenergy:coreenergy') {
         version {
             strictly '[1.0.0,2.0.0)'
@@ -143,6 +142,8 @@ dependencies {
     // ./gradlew runClient -PwithModularArms=core  (core module only)
     // ./gradlew runClient -PwithModularArms=all   (every module that has no third-party requirement)
     def arms = providers.gradleProperty('withModularArms').getOrElse('none')
+    // For development runs. With Modular Arms, the library comes out of its jar. Never have it twice, or the game does not start.
+    if (arms == 'none') additionalRuntimeClasspath 'com.coreenergy:coreenergy:1.0.0'
     if (arms == 'core') {
         localRuntime fileTree(dir: 'libs', include: ['modulararms-*.jar'])
     } else if (arms == 'all') {
