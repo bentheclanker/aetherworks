@@ -210,7 +210,7 @@ public final class NodeAuras {
             if (seen.warned[i] != NEVER && second >= seen.warned[i] && second - seen.warned[i] < AuraRules.WARNING_PAUSE) continue;
             seen.warned[i] = second;
             player.displayClientMessage(Component.translatable("message.aetherworks.node_effect.harm", sources[i].type().label(),
-                    Component.translatable("essence.aetherworks." + essence.id), describe(essence, AuraLevel.HARM, harmStrength(player))).withStyle(ChatFormatting.GOLD), true);
+                    Component.translatable("essence.aetherworks." + essence.id), Component.translatable("node_effect.aetherworks." + essence.id + ".warning")).withStyle(ChatFormatting.GOLD), true);
             return;
         }
     }

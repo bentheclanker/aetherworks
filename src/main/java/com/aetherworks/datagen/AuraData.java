@@ -16,7 +16,11 @@ final class AuraData implements FeatureData {
         effect(add, Essence.LUMEN, "You heal %s%% more, and no monsters appear under open sky", "You heal %1$s%% more, and %2$s%% fewer monsters appear under open sky",
                 "You heal %s%% less");
         effect(add, Essence.UMBRA, "Creatures notice you from %s%% less far", "Creatures notice you from %s%% less far", "Creatures notice and hunt you from %s%% farther");
-        add.accept("message.aetherworks.node_effect.harm", "%1$s %2$s node nearby: %3$s");
+        add.accept("message.aetherworks.node_effect.harm", "%1$s %2$s node: %3$s");
+        // Short enough for one line on a window 320 wide. The lens gives the numbers.
+        String[][] warnings = {{"ember", "fire hurts you more"}, {"tide", "you swim slower, with less air"}, {"terra", "you dig slower"},
+                {"gale", "you walk slower"}, {"lumen", "you heal less"}, {"umbra", "creatures hunt you sooner"}};
+        for (String[] warning : warnings) add.accept("node_effect.aetherworks." + warning[0] + ".warning", warning[1]);
     }
 
     private static void effect(BiConsumer<String, String> add, Essence essence, String help, String weak, String harm) {
