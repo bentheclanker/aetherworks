@@ -167,8 +167,8 @@ public class NodeBlockEntity extends BlockEntity {
     }
 
     /** Random essence, weighted by this node's mix. */
-    public Essence pickEssence(RandomSource random) {
-        return contents.pickEssence(random);
+    public Essence strongestEssence() {
+        return contents.strongestEssence();
     }
 
     /** Turns a troubled node into a stable one. Returns false if it already is. Lost capacity does not come back. */

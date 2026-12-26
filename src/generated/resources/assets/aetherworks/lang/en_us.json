@@ -1235,7 +1235,7 @@
   "guide.aetherworks.nodes.essence.terra": "Most common in forests, jungles and taiga.",
   "guide.aetherworks.nodes.essence.tide": "Most common in oceans, rivers, beaches and swamps.",
   "guide.aetherworks.nodes.essence.umbra": "Most common deep underground, in dark forests and in the End. The Infuser can also make it from an ender pearl.",
-  "guide.aetherworks.nodes.essence_use": "Each node holds a mix of six essences, set by its surroundings. A Node Tap makes shards to match.",
+  "guide.aetherworks.nodes.essence_use": "Each node holds a mix of six essences, set by its surroundings. A Node Tap only makes shards of the strongest one. The Node Engineering Chamber can change which that is.",
   "guide.aetherworks.nodes.essences": "Essences",
   "guide.aetherworks.nodes.intro": "Nodes are knots of aether that float above ground, in caves and in other dimensions. They are hard to see without help.",
   "guide.aetherworks.nodes.jar": "Use it on a node to pick the node up, and use it again to place it. Each move costs the node a little capacity.",

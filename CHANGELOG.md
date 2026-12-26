@@ -1,5 +1,10 @@
 # Aetherworks
 
+## 0.3.1
+
+### Changed
+- A Node Tap now only makes shards of the strongest essence of its node. Before, each shard was picked by chance from the whole mix. The Node Engineering Chamber can change which essence is the strongest
+
 ## 0.3.0 "The Network"
 
 **Back up your world before you open it with a new version, and copy the whole world folder.** What a memory crystal holds is kept in a file of that world, not in the crystal itself, so single chunks or player files are not enough. Worlds from 0.1 and 0.2 load as they were. The Tarnish needs no new world: a ritual opens the way to it. Minecraft may warn of experimental settings, because the mod adds a dimension.

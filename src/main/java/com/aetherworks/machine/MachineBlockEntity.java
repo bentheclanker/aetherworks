@@ -309,7 +309,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         if (energyRoom) energy.add(perAether * drawn, false);
         if (fluidRoom) tanks[0].fill(ModFluids.LIQUID_AETHER.stack(bonus == Effect.MORE_LIQUID ? 15 * drawn / 2 : 5 * drawn), IFluidHandler.FluidAction.EXECUTE);
         if (level.random.nextInt(60) == 0) {
-            insertOutput(new ItemStack(ModItems.essenceShard(node.pickEssence(level.random))));
+            insertOutput(new ItemStack(ModItems.essenceShard(node.strongestEssence())));
         }
         return drawn > 0;
     }

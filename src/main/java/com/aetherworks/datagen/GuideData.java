@@ -359,7 +359,7 @@ final class GuideData implements FeatureData {
                 .put("type.ravenous", "%s: pulls creatures in and hurts them. Stay behind a wall.")
                 .put("troubled", "The last four are troubled. The Node Stabilising ritual makes them stable.")
                 .put("essences", "Essences")
-                .put("essence_use", "Each node holds a mix of six essences, set by its surroundings. A Node Tap makes shards to match.")
+                .put("essence_use", "Each node holds a mix of six essences, set by its surroundings. A Node Tap only makes shards of the strongest one. The Node Engineering Chamber can change which that is.")
                 .put("essence.ember", "Most common in the Nether, badlands and hot lands.")
                 .put("essence.tide", "Most common in oceans, rivers, beaches and swamps.")
                 .put("essence.terra", "Most common in forests, jungles and taiga.")
