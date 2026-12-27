@@ -45,8 +45,8 @@ public class MachineMenu extends AbstractContainerMenu {
                 return switch (i) {
                     case ENERGY_LOW -> machine.energy.stored() & 0xFFFF;
                     case ENERGY_HIGH -> machine.energy.stored() >>> 16;
-                    case PROGRESS -> machine.maxProgress <= 0 ? 0 : (int) ((long) STEPS * machine.progress / machine.maxProgress);
-                    case MAX_PROGRESS -> Math.min(machine.maxProgress, Short.MAX_VALUE);
+                    case PROGRESS -> machine.maxProgress() <= 0 ? 0 : (int) ((long) STEPS * machine.progress() / machine.maxProgress());
+                    case MAX_PROGRESS -> Math.min(machine.maxProgress(), Short.MAX_VALUE);
                     case FORMED -> machine.formed ? 1 : 0;
                     case ESSENCE -> machine.essence() == null ? 0 : machine.essence().ordinal() + 1;
                     case USES -> Math.min(machine.essenceUses(), Short.MAX_VALUE);

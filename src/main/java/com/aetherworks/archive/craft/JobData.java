@@ -17,6 +17,7 @@ import com.aetherworks.archive.craft.Target.Refusal;
 import com.aetherworks.archive.craft.Target.Way;
 import com.aetherworks.config.Knob;
 import com.aetherworks.network.PipeNetworks;
+import com.corecrafting.Planner;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -94,15 +95,24 @@ public final class JobData extends SavedData implements JobBoard {
         @Nullable final UUID owner;
         final ArchiveKey key;
         final long amount;
-        final Planner planner;
+        final Planner<ArchiveKey, BlueprintData> planner;
         int asked;
 
-        Draft(@Nullable UUID owner, ArchiveKey key, long amount, Planner planner, int asked) {
+        Draft(@Nullable UUID owner, ArchiveKey key, long amount, Planner<ArchiveKey, BlueprintData> planner, int asked) {
             this.owner = owner;
             this.key = key;
             this.amount = amount;
             this.planner = planner;
             this.asked = asked;
+        }
+
+        PlanState state() {
+            return switch (planner.state()) {
+                case WORKING -> PlanState.WORKING;
+                case READY -> PlanState.READY;
+                case MISSING -> PlanState.MISSING;
+                case TOO_COMPLICATED -> PlanState.TOO_COMPLICATED;
+            };
         }
     }
 
@@ -630,8 +640,8 @@ public final class JobData extends SavedData implements JobBoard {
 
     @Override
     public UUID plan(@Nullable UUID owner, ArchiveKey key, long amount) {
-        var known = ways();
-        Draft draft = new Draft(owner, key, Math.max(1, amount), new Planner(archive.level(), key, Math.max(1, amount), k -> known.getOrDefault(k, List.of()), archive::amount), now());
+        var book = new PlanBook(archive.level(), ways(), archive::amount);
+        Draft draft = new Draft(owner, key, Math.max(1, amount), new Planner<>(book, key, Math.max(1, amount)), now());
         if (drafts.size() >= MAX_PLANS) drafts.remove(drafts.keySet().iterator().next());
         drafts.put(draft.id, draft);
         return draft.id;
@@ -643,7 +653,7 @@ public final class JobData extends SavedData implements JobBoard {
             plannedAt = now;
             planned = 0;
         }
-        for (Draft draft : drafts.values()) if (draft.planner.state() == PlanState.WORKING) planned += draft.planner.run(Math.max(LEAST_STEPS, STEPS_PER_TICK - planned));
+        for (Draft draft : drafts.values()) if (draft.state() == PlanState.WORKING) planned += draft.planner.run(Math.max(LEAST_STEPS, STEPS_PER_TICK - planned));
     }
 
     @Nullable
@@ -652,17 +662,17 @@ public final class JobData extends SavedData implements JobBoard {
         Draft draft = drafts.get(plan);
         if (draft == null) return null;
         draft.asked = now();
-        Planner p = draft.planner;
-        PlanState state = p.state();
+        var p = draft.planner;
+        PlanState state = draft.state();
         return state == PlanState.WORKING || state == PlanState.TOO_COMPLICATED ? new Plan(plan, draft.key, draft.amount, state, Map.of(), Map.of(), Map.of(), 0)
-                : new Plan(plan, draft.key, draft.amount, state, Map.copyOf(p.stored()), p.made(), Map.copyOf(p.missing()), p.aether());
+                : new Plan(plan, draft.key, draft.amount, state, Map.copyOf(p.stored()), p.made(), Map.copyOf(p.missing()), p.cost());
     }
 
     @Nullable
     @Override
     public UUID start(UUID plan) {
         Draft draft = drafts.get(plan);
-        if (draft == null || draft.planner.state() != PlanState.READY || !archive.online()) return null;
+        if (draft == null || draft.state() != PlanState.READY || !archive.online()) return null;
         Map<ArchiveKey, Long> wanted = draft.planner.stored();
         for (var entry : wanted.entrySet()) if (archive.extract(entry.getKey(), entry.getValue(), true) < entry.getValue()) return null;
         CraftJob job = new CraftJob(UUID.randomUUID(), draft.owner, draft.key, draft.amount);
@@ -795,7 +805,7 @@ public final class JobData extends SavedData implements JobBoard {
             return;
         }
         draft.asked = now;
-        PlanState state = draft.planner.state();
+        PlanState state = draft.state();
         if (state == PlanState.WORKING) return;
         entry.job = start(draft.id);
         if (entry.job != null) entry.most = Long.MAX_VALUE;

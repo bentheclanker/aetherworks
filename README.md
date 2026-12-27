@@ -16,7 +16,7 @@ The journal is part of the Aether Guide and leads from the first ores to the Eve
 
 ## Build
 
-Java 21 is needed, and the library Core Energy in a folder `CoreEnergy` beside this one. The finished jar already contains it.
+Java 21 is needed, and the libraries Core Energy and Core Crafting in the folders `CoreEnergy` and `CoreCrafting` beside this one. The finished jar already contains them.
 
 | Command | What it does |
 |---|---|

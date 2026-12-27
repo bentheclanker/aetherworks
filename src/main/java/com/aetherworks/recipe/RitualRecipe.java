@@ -1,6 +1,7 @@
 package com.aetherworks.recipe;
 
 import com.aetherworks.registry.ModContent;
+import com.corecrafting.Recipes;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,7 +18,6 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** An altar ritual: one item on the altar, others on pedestals, and aether drawn from nearby nodes. */
@@ -51,19 +51,8 @@ public record RitualRecipe(Ingredient center, List<Ingredient> pedestals, int ae
             RitualRecipe::new);
 
     public boolean matches(ItemStack altar, List<ItemStack> offered) {
-        if (!center.test(altar) || offered.size() != pedestals.size()) return false;
-        List<ItemStack> left = new ArrayList<>(offered);
-        for (Ingredient wanted : pedestals) {
-            boolean found = false;
-            for (int i = 0; i < left.size() && !found; i++) {
-                if (wanted.test(left.get(i))) {
-                    left.remove(i);
-                    found = true;
-                }
-            }
-            if (!found) return false;
-        }
-        return true;
+        // One item may suit several ingredients, so the order must not matter.
+        return center.test(altar) && offered.size() == pedestals.size() && Recipes.assign(pedestals.size(), offered.size(), (i, place) -> pedestals.get(i).test(offered.get(place))) != null;
     }
 
     @Override

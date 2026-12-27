@@ -1,5 +1,15 @@
 # Aetherworks
 
+## 1.2.1
+
+**Back up your world before you open it with this version, and copy the whole world folder.** Worlds from 1.0, 1.1 and 1.2.0 load as they were.
+
+### Fixed
+- A ritual could fail although everything was there, if an item on a pedestal suits two ingredients of the ritual
+
+### Changed
+- The rules of machines, upgrades, rituals and the plans of archives now come from the library Core Crafting, which is in the jar. Because of rounding, a job may take a tick or a little aether more or less than before
+
 ## 1.2.0
 
 **Back up your world before you open it with this version, and copy the whole world folder.** Worlds from 1.0 and 1.1 load as they were, and machines that are already built keep everything in them. Such a world cannot go back to an older version without losing the new items.

@@ -250,7 +250,7 @@ public class NodeChamberBlockEntity extends PlantBlockEntity {
             risk = Math.min(Order.MAX_RISK, risk + Order.RISK_ESSENCE);
             share = 0.75;
         }
-        return new Cost(Math.max(1, (int) Math.round(operation.time / speedFactor())), (int) Math.round(operation.energy * energyFactor() * share),
+        return new Cost((int) rates().time(operation.time), (int) Math.round(operation.energy * energyFactor() * share),
                 (int) (operation.liquidAether * share), (int) (operation.radiance * share), (int) (operation.stillwater() * share), risk);
     }
 

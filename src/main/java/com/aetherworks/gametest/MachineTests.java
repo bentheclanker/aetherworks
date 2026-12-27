@@ -7,6 +7,7 @@ import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.machine.MachineBlockEntity;
 import com.aetherworks.machine.MachineMenu;
 import com.aetherworks.machine.MachineType;
+import com.aetherworks.machine.OutputSlots;
 import com.aetherworks.machine.SideMode;
 import com.aetherworks.machine.Upgrades;
 import com.aetherworks.material.AetherMaterial;
@@ -534,6 +535,21 @@ public final class MachineTests {
             if (!registry.containsKey(Aetherworks.id(parts[1]))) missing.add(line);
         }
         helper.assertTrue(missing.isEmpty(), "gone since " + version + ": " + missing);
+        helper.succeed();
+    }
+
+    /** A data pack may name more than a stack as a result, even for a machine with one slot for it. */
+    @GameTest(template = "arena")
+    public static void largeResultsFitOneSlot(GameTestHelper helper) {
+        var items = new net.neoforged.neoforge.items.ItemStackHandler(2);
+        List<ItemStack> buckets = List.of(new ItemStack(Items.WATER_BUCKET, 2)), iron = List.of(new ItemStack(Items.IRON_INGOT, 40));
+        helper.assertTrue(OutputSlots.store(items, 1, 1, buckets, true) && items.getStackInSlot(1).isEmpty(), "two buckets do not fit, or trying it left something");
+        helper.assertTrue(OutputSlots.store(items, 1, 1, buckets, false) && items.getStackInSlot(1).getCount() == 2 && items.getStackInSlot(0).isEmpty(), "two buckets were not stored");
+        helper.assertFalse(OutputSlots.store(items, 1, 1, buckets, false), "a full slot takes more buckets");
+        // Usual results still stop at a stack.
+        helper.assertTrue(OutputSlots.store(items, 0, 1, iron, false), "iron does not fit");
+        helper.assertFalse(OutputSlots.store(items, 0, 1, iron, false), "more than a stack of iron fits");
+        helper.assertValueEqual(items.getStackInSlot(0).getCount(), 40, "iron");
         helper.succeed();
     }
 

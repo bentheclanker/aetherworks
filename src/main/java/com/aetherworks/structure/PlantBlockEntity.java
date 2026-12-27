@@ -250,14 +250,17 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
         return Upgrades.count(items, upgradeSlots, upgrade);
     }
 
-    /** Speed from the world's settings, upgrades and essence. */
-    public double speedFactor() {
-        return Upgrades.speedFactor(items, upgradeSlots, essence.has(Effect.FAST));
+    /** Time and aether use from the world's settings, upgrades and essence. */
+    public com.corecrafting.Upgrades rates() {
+        return Upgrades.rates(items, upgradeSlots, essence.has(Effect.FAST), essence.has(Effect.THRIFTY));
     }
 
-    /** Aether use from the world's settings, upgrades and essence. */
+    public double speedFactor() {
+        return Upgrades.speed(rates());
+    }
+
     public double energyFactor() {
-        return Upgrades.energyFactor(items, upgradeSlots, essence.has(Effect.THRIFTY));
+        return Upgrades.use(rates());
     }
 
     /** What is left of that much corruption after essence and Ward Upgrades. */

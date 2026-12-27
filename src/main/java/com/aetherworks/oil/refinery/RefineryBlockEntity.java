@@ -1,6 +1,7 @@
 package com.aetherworks.oil.refinery;
 
 import com.aetherworks.machine.EssenceBonus.Effect;
+import com.aetherworks.machine.OutputSlots;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.PartItems;
@@ -13,6 +14,8 @@ import com.aetherworks.structure.FixedPattern;
 import com.aetherworks.structure.Plant;
 import com.aetherworks.structure.PortMode;
 import com.aetherworks.structure.StructureContent;
+import com.corecrafting.Carry;
+import com.corecrafting.Recipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -92,7 +95,7 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
     /** Thousandths of a mB that may be worked up next. */
     private int work;
     /** Tenths of a coke and of a sulphur made, and of a caustic soda taken out of its slot but not yet used up. */
-    private int cokeTenths, sulfurTenths, sodaTenths;
+    private final Carry coke = new Carry(10), sulfur = new Carry(10), soda = new Carry(10);
     private double rate;
     /** The product that has no room, or -1. */
     private int blocked = -1;
@@ -205,11 +208,14 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
         energy.take(cost, false);
         rate = SPEED * fraction * speedFactor();
         int size = recipe.input().amount() * 1000;
-        work += (int) Math.round(rate * 1000);
+        Carry begun = new Carry(size);
+        begun.load(work);
+        begun.add(Math.round(rate * 1000));
         int most = (int) Math.ceil(rate * 1000 / size) + 1;
-        for (int done = 0; done < most && work >= size && batch(level, recipe, false); done++) work -= size;
+        for (int done = 0; done < most && begun.whole(0) > 0 && batch(level, recipe, false); done++) begun.take();
         // Nothing is saved up while the tower is held back, or it would rush through several batches later.
-        work = Math.min(work, size);
+        begun.limit();
+        work = (int) begun.held();
         useEssence(effect -> effect == Effect.FAST || effect == Effect.CLEAN && recipe.corruption() > 0);
         setChanged();
         return Status.REFINING;
@@ -218,12 +224,9 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
     /** The recipe for what is in the tank that makes use of the most trays. */
     @Nullable
     private RefiningRecipe recipe(ServerLevel level) {
-        RefiningRecipe best = null;
-        for (var holder : level.getRecipeManager().getAllRecipesFor(OilContent.REFINING.get())) {
-            RefiningRecipe recipe = holder.value();
-            if (recipe.minTrays() <= fraction && (best == null || recipe.minTrays() > best.minTrays()) && recipe.input().ingredient().test(crude.getFluid())) best = recipe;
-        }
-        return best;
+        var best = Recipes.choose(level.getRecipeManager().getAllRecipesFor(OilContent.REFINING.get()), holder -> holder.value().minTrays(),
+                holder -> holder.value().minTrays() <= fraction && holder.value().input().ingredient().test(crude.getFluid()), null);
+        return best == null ? null : best.value();
     }
 
     /** Works up one batch. Does nothing and returns false if any product except gas has no room, or gas with no flare to burn it. */
@@ -235,14 +238,14 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
         made[RESIDUE] -= cracked * CRACKED;
         made[NAPHTHA] += cracked * CRACKED_INTO;
         made[DIESEL] += cracked * CRACKED_INTO;
-        int washed = Math.min(Math.min(washing, MAX_WASHING), sodaTenths + 10 * items.getStackInSlot(SODA).getCount());
+        int washed = (int) Math.min(Math.min(washing, MAX_WASHING), soda.held() + 10 * items.getStackInSlot(SODA).getCount());
 
         for (int i = 0; i < made.length; i++) if (products.get(i).getSpace() < made[i] && (i != GAS || flare == null)) {
             blocked = i;
             return false;
         }
-        if (!store(COKE, PartItems.COKE.get(), (cokeTenths + cracked) / 10, true)
-                || !store(SULFUR, MaterialItems.item(AetherMaterial.SULFUR, Form.DUST), (sulfurTenths + washed) / 10, true)) return false;
+        if (!store(COKE, PartItems.COKE.get(), coke.whole(cracked), true)
+                || !store(SULFUR, MaterialItems.item(AetherMaterial.SULFUR, Form.DUST), sulfur.whole(washed), true)) return false;
         if (simulate) return true;
 
         crude.drain(recipe.input().amount(), FluidAction.EXECUTE);
@@ -251,17 +254,11 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
             int left = made[i] - products.get(i).fill(RefiningRecipe.PRODUCTS.get(i).stack(made[i]), FluidAction.EXECUTE);
             if (i == GAS) burnt = left;
         }
-        cokeTenths += cracked;
-        store(COKE, PartItems.COKE.get(), cokeTenths / 10, false);
-        cokeTenths %= 10;
-        if (washed > sodaTenths) {
-            items.extractItem(SODA, 1, false);
-            sodaTenths += 10;
-        }
-        sodaTenths -= washed;
-        sulfurTenths += washed;
-        store(SULFUR, MaterialItems.item(AetherMaterial.SULFUR, Form.DUST), sulfurTenths / 10, false);
-        sulfurTenths %= 10;
+        coke.add(cracked);
+        store(COKE, PartItems.COKE.get(), coke.takeAll(), false);
+        items.extractItem(SODA, (int) soda.spend(washed), false);
+        sulfur.add(washed);
+        store(SULFUR, MaterialItems.item(AetherMaterial.SULFUR, Form.DUST), sulfur.takeAll(), false);
 
         if (burnt > 0) burnedAt = level.getGameTime();
         pollute(level, (washed > 0 ? recipe.corruption() / 2 : recipe.corruption()) + FLARE_CORRUPTION * burnt / 1000);
@@ -269,12 +266,8 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
     }
 
     /** Puts items in an output slot. Returns whether they fit. */
-    private boolean store(int slot, Item item, int count, boolean simulate) {
-        if (count == 0) return true;
-        ItemStack there = items.getStackInSlot(slot), more = new ItemStack(item, there.getCount() + count);
-        if (!there.isEmpty() && !ItemStack.isSameItemSameComponents(there, more) || more.getCount() > more.getMaxStackSize()) return false;
-        if (!simulate) items.setStackInSlot(slot, more);
-        return true;
+    private boolean store(int slot, Item item, long count, boolean simulate) {
+        return count == 0 || OutputSlots.store(items, slot, 1, List.of(new ItemStack(item, (int) count)), simulate);
     }
 
     /** The fullest product tank, because that is what stops the tower. */
@@ -338,7 +331,7 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("Work", work);
-        tag.putIntArray("Tenths", new int[]{cokeTenths, sulfurTenths, sodaTenths});
+        tag.putIntArray("Tenths", new int[]{(int) coke.held(), (int) sulfur.held(), (int) soda.held()});
     }
 
     @Override
@@ -348,8 +341,8 @@ public class RefineryBlockEntity extends OilPlantBlockEntity {
         work = tag.getInt("Work");
         int[] tenths = tag.getIntArray("Tenths");
         if (tenths.length != 3) return;
-        cokeTenths = tenths[0];
-        sulfurTenths = tenths[1];
-        sodaTenths = tenths[2];
+        coke.load(tenths[0]);
+        sulfur.load(tenths[1]);
+        soda.load(tenths[2]);
     }
 }

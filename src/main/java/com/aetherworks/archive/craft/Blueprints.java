@@ -50,19 +50,23 @@ public final class Blueprints {
      * @param aether  about how much it uses
      * @param recipe  what a machine of this mod makes of the inputs, all of them at once, or null for any other work
      * @param single  the same for one job of the machine, when the inputs are enough for several
+     * @param run     inputs, outputs and aether once more, for the rules of Core Crafting
      */
-    public record Work(BlueprintData data, List<Amount> inputs, List<Amount> outputs, long aether, @Nullable MachineRecipe recipe, @Nullable MachineRecipe single) {
+    public record Work(BlueprintData data, List<Amount> inputs, List<Amount> outputs, long aether, @Nullable MachineRecipe recipe, @Nullable MachineRecipe single, com.corecrafting.Work<ArchiveKey> run) {
+        Work(BlueprintData data, List<Amount> inputs, List<Amount> outputs, long aether, @Nullable MachineRecipe recipe, @Nullable MachineRecipe single) {
+            this(data, inputs, outputs, aether, recipe, single, new com.corecrafting.Work<>(plain(inputs), plain(outputs), aether));
+        }
+
+        private static List<com.corecrafting.Amount<ArchiveKey>> plain(List<Amount> list) {
+            return list.stream().map(a -> new com.corecrafting.Amount<>(a.key(), a.amount())).toList();
+        }
+
         public long in(ArchiveKey key) {
-            return amount(inputs, key);
+            return run.in(key);
         }
 
         public long out(ArchiveKey key) {
-            return amount(outputs, key);
-        }
-
-        private static long amount(List<Amount> list, ArchiveKey key) {
-            for (Amount a : list) if (a.key().equals(key)) return a.amount();
-            return 0;
+            return run.out(key);
         }
 
         public Amount main() {
@@ -78,8 +82,7 @@ public final class Blueprints {
 
         /** What that many runs need of a kind, one after the other. What comes back, such as a bucket or a tool, is used again. */
         public long need(ArchiveKey key, long runs) {
-            long in = in(key), back = Math.min(in, out(key));
-            return runs <= 0 ? 0 : in * runs - back * (runs - 1);
+            return run.need(key, runs);
         }
     }
 

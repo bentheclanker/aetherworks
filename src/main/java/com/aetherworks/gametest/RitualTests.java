@@ -136,6 +136,16 @@ public final class RitualTests {
                 "drew " + spent + " aether instead of " + scene.recipe.aether());
     }
 
+    /** Up to 1.2.0 a ritual failed if a pedestal had something that suits two ingredients and the wrong one took it. */
+    @GameTest(template = "arena")
+    public static void theOrderOfThePedestalsDoesNotMatter(GameTestHelper helper) {
+        RitualRecipe recipe = new RitualRecipe(Ingredient.of(Items.STICK), List.of(Ingredient.of(Items.GOLD_INGOT, Items.IRON_INGOT), Ingredient.of(Items.GOLD_INGOT)), 0, RitualRecipe.Effect.CRAFT, new ItemStack(Items.DIAMOND));
+        ItemStack stick = new ItemStack(Items.STICK), gold = new ItemStack(Items.GOLD_INGOT), iron = new ItemStack(Items.IRON_INGOT);
+        helper.assertTrue(recipe.matches(stick, List.of(gold, iron)) && recipe.matches(stick, List.of(iron, gold)) && recipe.matches(stick, List.of(gold, gold)), "a ritual with everything it needs fails");
+        helper.assertFalse(recipe.matches(stick, List.of(iron, iron)) || recipe.matches(stick, List.of(gold)) || recipe.matches(stick, List.of(gold, iron, gold)) || recipe.matches(gold, List.of(gold, iron)), "a ritual without the right things works");
+        helper.succeed();
+    }
+
     // ---- Effects ----
 
     @GameTest(template = "arena", batch = "ritual_craft", timeoutTicks = 200)

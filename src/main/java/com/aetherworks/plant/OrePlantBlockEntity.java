@@ -2,6 +2,7 @@ package com.aetherworks.plant;
 
 import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.fluid.OilFluids;
+import com.aetherworks.machine.OutputSlots;
 import com.aetherworks.oil.OilTank;
 import com.aetherworks.oil.PortFluids;
 import com.aetherworks.structure.FixedPattern;
@@ -236,39 +237,12 @@ public class OrePlantBlockEntity extends PlantBlockEntity {
 
     /** Whether they fit into empty slots. */
     boolean couldEverHold(List<ItemStack> made) {
-        return merge(emptySlots(), made);
+        return OutputSlots.fitEmpty(OUTPUTS, made);
     }
 
     /** Puts stacks in the output slots: all of them, or none. */
     boolean store(List<ItemStack> stacks, boolean simulate) {
-        ItemStack[] slots = emptySlots();
-        for (int i = 0; i < OUTPUTS; i++) slots[i] = items.getStackInSlot(LANES + i).copy();
-        if (!merge(slots, stacks)) return false;
-        if (!simulate) for (int i = 0; i < OUTPUTS; i++) if (!ItemStack.matches(slots[i], items.getStackInSlot(LANES + i))) items.setStackInSlot(LANES + i, slots[i]);
-        return true;
-    }
-
-    private static ItemStack[] emptySlots() {
-        ItemStack[] slots = new ItemStack[OUTPUTS];
-        Arrays.fill(slots, ItemStack.EMPTY);
-        return slots;
-    }
-
-    /** Tops up matching stacks first, then uses empty slots. */
-    private static boolean merge(ItemStack[] slots, List<ItemStack> stacks) {
-        for (ItemStack stack : stacks) {
-            ItemStack left = stack.copy();
-            for (ItemStack slot : slots) {
-                if (left.isEmpty()) break;
-                if (slot.isEmpty() || !ItemStack.isSameItemSameComponents(slot, left)) continue;
-                int moved = Math.clamp(slot.getMaxStackSize() - slot.getCount(), 0, left.getCount());
-                slot.grow(moved);
-                left.shrink(moved);
-            }
-            for (int i = 0; i < slots.length && !left.isEmpty(); i++) if (slots[i].isEmpty()) slots[i] = left.copyAndClear();
-            if (!left.isEmpty()) return false;
-        }
-        return true;
+        return OutputSlots.store(items, LANES, OUTPUTS, stacks, simulate);
     }
 
     /** How full the output slots are, because full ones stop the plant. */

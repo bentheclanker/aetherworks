@@ -26,6 +26,10 @@ import com.aetherworks.registry.ModItems;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.PartItems;
+import com.corecrafting.Carry;
+import com.corecrafting.Fire;
+import com.corecrafting.Job;
+import com.corecrafting.Recipes;
 import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -91,18 +95,18 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     private final SideMode[] sides = new SideMode[6];
     private final int[] upgradeSlots;
 
-    int progress;
-    int maxProgress;
+    /** The recipe being worked on. Its id is saved, so reloading a world does not restart it. */
+    private final Job<ResourceLocation> job = new Job<>();
+    /** The fuel in machines that burn some. */
+    private final Fire fire = new Fire();
     boolean formed;
     private int formedCheck;
     private int stalled;
     private int lastSignal = -1;
     @Nullable private RecipeHolder<MachineRecipe> current;
-    /** The recipe that progress belongs to. Saved, so reloading a world does not restart it. */
-    @Nullable private ResourceLocation recipeId;
     private boolean recheck = true;
     /** Hundredths of a tick that a raised machine is ahead. */
-    private int ahead;
+    private final Carry ahead = new Carry(100);
     /** The time of the step that runs now. A raised machine has more steps than the world has ticks. */
     private long time;
     /** Whether it has a Conduit Upgrade. Kept, so that the network hears when it changes. */
@@ -183,10 +187,12 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         be.time = raised == 0 || be.time == 0 ? level.getGameTime() : be.time + 1;
         boolean active = be.step((ServerLevel) level);
         // The jobs of recipe machines are shorter instead, so that the screen can tell how long they take.
-        if (raised > 0 && be.type.kind != MachineType.Kind.RECIPE && (be.ahead += MachineType.SPEED_PER_LEVEL * raised) >= 100) {
-            be.ahead -= 100;
-            be.time++;
-            be.step((ServerLevel) level);
+        if (raised > 0 && be.type.kind != MachineType.Kind.RECIPE) {
+            be.ahead.add(MachineType.SPEED_PER_LEVEL * raised);
+            if (be.ahead.take()) {
+                be.time++;
+                be.step((ServerLevel) level);
+            }
         }
         // Short pauses, such as waiting one tick for power, should not make the front flicker.
         be.stalled = active ? 0 : Math.min(be.stalled + 1, 20);
@@ -217,26 +223,27 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             recheck = false;
             current = findRecipe(level);
             ResourceLocation id = current == null ? null : current.id();
-            if (!Objects.equals(id, recipeId)) progress = 0;
-            if (bonus != null && progress == 0 && current != null && !helps(bonus, current.value())) {
+            boolean begins = job.progress() == 0 || !Objects.equals(id, job.recipe());
+            if (bonus != null && begins && current != null && !helps(bonus, current.value())) {
                 // Paid for a job that was swapped for another.
                 bonus = null;
                 essenceUses++;
             }
-            recipeId = id;
-            maxProgress = current == null ? 0 : duration(current.value());
+            job.look(id, current == null ? 0 : duration(current.value()));
         }
         if (current == null) return false;
         MachineRecipe recipe = current.value();
-        if (energy.stored() < energyCost(recipe) || !fitsOutputs(recipe)) return false;
-        if (progress == 0 && bonus == null && helps(nextEffect(), recipe) && useEssence()) {
-            maxProgress = duration(recipe);
+        int cost = energyCost(recipe);
+        if (energy.stored() < cost || !fitsOutputs(recipe)) return false;
+        if (job.progress() == 0 && bonus == null && helps(nextEffect(), recipe) && useEssence()) {
+            job.look(job.recipe(), duration(recipe));
+            cost = energyCost(recipe);
             // More output needs more room.
             if (!fitsOutputs(recipe)) return false;
         }
-        energy.take(energyCost(recipe), false);
-        if (++progress >= maxProgress) {
-            progress = 0;
+        energy.take(cost, false);
+        if (job.advance()) {
+            job.restart();
             finish(recipe);
             if (recipe.corruption() > 0) Corruption.add(level, worldPosition, cleaned(recipe.corruption()));
             bonus = null;
@@ -257,14 +264,14 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     private boolean tickBurner(ServerLevel level) {
         // A full burner holds its fire, so no fuel is wasted.
         boolean room = energy.stored() < energy.capacity;
-        if (progress <= 0 && room) {
+        if (!fire.isLit() && room) {
             ItemStack fuel = items.getStackInSlot(0);
             int burn = fuel.getBurnTime(null);
             if (burn > 0) {
                 bonus = null;
                 if (nextEffect() != Effect.CLEAN || Corruption.enabled()) useEssence();
                 if (bonus == Effect.LONG_BURN) burn = burn * 3 / 2;
-                maxProgress = progress = Math.max(1, burn / 2);
+                fire.light(Math.max(1, burn / 2));
                 ItemStack remainder = fuel.getCraftingRemainingItem();
                 fuel.shrink(1);
                 if (fuel.isEmpty()) items.setStackInSlot(0, remainder);
@@ -272,9 +279,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
                 contentsChanged();
             }
         }
-        boolean burning = progress > 0 && room;
+        boolean burning = room && fire.burn();
         if (burning) {
-            progress--;
             energy.add(Knob.GENERATOR_OUTPUT.scale(BURNER_OUTPUT), false);
             if (time % 200 == 0) Corruption.add(level, worldPosition, cleaned(0.5f));
             setChanged();
@@ -285,7 +291,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
 
     /** Burns fluid fuel in units. A unit that has begun is saved, so nothing is lost to a full buffer or a reload. */
     private boolean tickEngine(ServerLevel level) {
-        if (progress <= 0 && tanks[0].getFluidAmount() >= EngineFuel.UNIT) {
+        if (!fire.isLit() && tanks[0].getFluidAmount() >= EngineFuel.UNIT) {
             EngineFuel fuel = EngineFuel.of(tanks[0].getFluid());
             if (fuel != null && energy.capacity - energy.stored() >= Knob.GENERATOR_OUTPUT.scale(fuel.output())) {
                 bonus = null;
@@ -293,7 +299,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
                 tanks[0].drain(EngineFuel.UNIT, IFluidHandler.FluidAction.EXECUTE);
                 engineOutput = fuel.output();
                 // Half ticks are given in turns, so that short units gain their full half as well.
-                maxProgress = progress = bonus == Effect.LONG_BURN ? (3 * fuel.ticks() + (essenceUses & 1)) / 2 : fuel.ticks();
+                fire.light(bonus == Effect.LONG_BURN ? (3 * fuel.ticks() + (essenceUses & 1)) / 2 : fuel.ticks());
                 engineCorruption += cleaned(fuel.corruption() * EngineFuel.UNIT / 1000f);
                 if (engineCorruption >= 0.5f) {
                     Corruption.add(level, worldPosition, engineCorruption);
@@ -301,10 +307,10 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
                 }
             }
         }
-        int made = progress > 0 ? Knob.GENERATOR_OUTPUT.scale(engineOutput) : 0;
+        int made = fire.isLit() ? Knob.GENERATOR_OUTPUT.scale(engineOutput) : 0;
         boolean burning = made > 0 && energy.capacity - energy.stored() >= made;
         if (burning) {
-            progress--;
+            fire.burn();
             energy.add(made, false);
         }
         pushEnergy(2000);
@@ -451,15 +457,15 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     @Nullable
     private RecipeHolder<MachineRecipe> findRecipe(ServerLevel level) {
         if (type.smelts()) return MachineRecipes.smelt(level, items.getStackInSlot(0));
-        RecipeHolder<MachineRecipe> best = null;
-        int bestSize = -1;
-        for (var holder : MachineRecipes.of(level, type).recipes) {
-            int size = holder.value().inputs().size() + holder.value().fluidInputs().size() + (holder.value().catalyst().isPresent() ? 1 : 0);
-            if (size < bestSize || size == bestSize && !holder.id().equals(recipeId) || !inputsMatch(holder.value())) continue;
-            best = holder;
-            bestSize = size;
-        }
-        return best;
+        return Recipes.choose(MachineRecipes.of(level, type).recipes, holder -> holder.value().inputs().size() + holder.value().fluidInputs().size() + (holder.value().catalyst().isPresent() ? 1 : 0),
+                holder -> inputsMatch(holder.value()), recipe(level, job.recipe()));
+    }
+
+    /** The recipe with that id, or null. */
+    @Nullable
+    @SuppressWarnings("unchecked")
+    private static RecipeHolder<MachineRecipe> recipe(ServerLevel level, @Nullable ResourceLocation id) {
+        return id == null ? null : (RecipeHolder<MachineRecipe>) level.getRecipeManager().byKey(id).filter(holder -> holder.value() instanceof MachineRecipe).orElse(null);
     }
 
     /** Whether what is in it now is enough for a job, even if it cannot begin yet. */
@@ -479,21 +485,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             free--;
             if (!recipe.catalyst().get().test(items.getStackInSlot(free))) return null;
         }
-        int[] chosen = new int[recipe.inputs().size()];
-        return chosen.length <= free && assign(recipe.inputs(), 0, chosen, new boolean[free]) ? chosen : null;
-    }
-
-    /** Tries every slot for ingredient i, because one stack may suit several ingredients. */
-    private boolean assign(List<SizedIngredient> wanted, int i, int[] chosen, boolean[] used) {
-        if (i == chosen.length) return true;
-        for (int slot = 0; slot < used.length; slot++) {
-            if (used[slot] || !wanted.get(i).test(items.getStackInSlot(slot))) continue;
-            used[slot] = true;
-            chosen[i] = slot;
-            if (assign(wanted, i + 1, chosen, used)) return true;
-            used[slot] = false;
-        }
-        return false;
+        return Recipes.assign(recipe.inputs().size(), free, (i, slot) -> recipe.inputs().get(i).test(items.getStackInSlot(slot)));
     }
 
     private boolean inputsMatch(MachineRecipe recipe) {
@@ -510,7 +502,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     public boolean canAccept(MachineRecipe recipe) {
         if (isRemoved() || !recipe.machine().equals(type.id) || recipe.fluidInputs().size() > type.tanksIn) return false;
         int free = type.catalyst ? type.itemsIn - 1 : type.itemsIn;
-        if (recipe.inputs().size() > free || !room(recipe.inputs(), 0, new boolean[free])) return false;
+        if (Recipes.assign(recipe.inputs().size(), free, (i, slot) -> hasRoom(recipe.inputs().get(i), slot)) == null) return false;
         for (int i = 0; i < recipe.fluidInputs().size(); i++) {
             var wanted = recipe.fluidInputs().get(i);
             FluidStack held = tanks[i].getFluid();
@@ -519,20 +511,12 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         return true;
     }
 
-    /** Tries every slot for ingredient i, as {@link #assign} does. A slot that holds the ingredient must take it, because pipes never use a second one. */
-    private boolean room(List<SizedIngredient> wanted, int i, boolean[] used) {
-        if (i == wanted.size()) return true;
-        SizedIngredient next = wanted.get(i);
-        for (int slot = 0; slot < used.length; slot++) {
-            ItemStack held = items.getStackInSlot(slot);
-            if (used[slot] || !held.isEmpty() && !next.ingredient().test(held)) continue;
-            int most = held.isEmpty() ? Arrays.stream(next.ingredient().getItems()).mapToInt(ItemStack::getMaxStackSize).max().orElse(0) : held.getMaxStackSize();
-            if (held.getCount() + next.count() > Math.min(most, items.getSlotLimit(slot))) continue;
-            used[slot] = true;
-            if (room(wanted, i + 1, used)) return true;
-            used[slot] = false;
-        }
-        return false;
+    /** Whether a slot could take that ingredient. One that holds it already must take all, because pipes never use a second one. */
+    private boolean hasRoom(SizedIngredient wanted, int slot) {
+        ItemStack held = items.getStackInSlot(slot);
+        if (!held.isEmpty() && !wanted.ingredient().test(held)) return false;
+        int most = held.isEmpty() ? Arrays.stream(wanted.ingredient().getItems()).mapToInt(ItemStack::getMaxStackSize).max().orElse(0) : held.getMaxStackSize();
+        return held.getCount() + wanted.count() <= Math.min(most, items.getSlotLimit(slot));
     }
 
     /** How much of a fluid that a recipe names really comes out, with the settings of the world. */
@@ -556,9 +540,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     }
 
     private boolean fitsOutputs(MachineRecipe recipe) {
-        ItemStack[] slots = outputSlots();
-        for (ItemStack output : recipe.outputs()) if (!mergeInto(slots, output.copy())) return false;
-        if (mayGiveMore() && !mergeInto(slots, recipe.outputs().getFirst().copyWithCount(1))) return false;
+        if (!store(recipe, mayGiveMore(), true)) return false;
         List<FluidStack> fluids = scaledFluids(recipe);
         for (int i = 0; i < fluids.size(); i++)
             if (tanks[type.tanksIn + i].fill(fluids.get(i), IFluidHandler.FluidAction.SIMULATE) < fluids.get(i).getAmount()) return false;
@@ -569,27 +551,6 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         return bonus == Effect.RICH_ORE || bonus == Effect.RICH_CRYSTAL || bonus == Effect.RICH_SPIN;
     }
 
-    private ItemStack[] outputSlots() {
-        ItemStack[] slots = new ItemStack[type.itemsOut];
-        for (int i = 0; i < slots.length; i++) slots[i] = items.getStackInSlot(type.itemsIn + i).copy();
-        return slots;
-    }
-
-    /** Tops up matching stacks first, then uses an empty slot. */
-    private static boolean mergeInto(ItemStack[] slots, ItemStack stack) {
-        for (ItemStack slot : slots) {
-            if (slot.isEmpty() || !ItemStack.isSameItemSameComponents(slot, stack)) continue;
-            int moved = Math.min(stack.getCount(), slot.getMaxStackSize() - slot.getCount());
-            slot.grow(moved);
-            stack.shrink(moved);
-        }
-        for (int i = 0; i < slots.length && !stack.isEmpty(); i++) {
-            if (!slots[i].isEmpty()) continue;
-            slots[i] = stack.copyAndClear();
-        }
-        return stack.isEmpty();
-    }
-
     private void finish(MachineRecipe recipe) {
         int[] chosen = matchItems(recipe);
         if (chosen == null) return;
@@ -598,8 +559,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         boolean spared = bonus == Effect.SPARING && level.random.nextInt(4) == 0;
         if (!spared) for (int i = 0; i < recipe.fluidInputs().size(); i++)
             tanks[i].drain(recipe.fluidInputs().get(i).amount(), IFluidHandler.FluidAction.EXECUTE);
-        for (ItemStack output : recipe.outputs()) insertOutput(output);
-        if (mayGiveMore() && level.random.nextInt(4) == 0) insertOutput(recipe.outputs().getFirst().copyWithCount(1));
+        store(recipe, mayGiveMore() && level.random.nextInt(4) == 0, false);
         List<FluidStack> fluids = scaledFluids(recipe);
         for (int i = 0; i < fluids.size(); i++) tanks[type.tanksIn + i].fill(fluids.get(i), IFluidHandler.FluidAction.EXECUTE);
         recheck = true;
@@ -607,28 +567,34 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
 
     /** Adds a copy of the stack to the output slots, or does nothing if it does not fit. */
     private void insertOutput(ItemStack stack) {
-        ItemStack[] slots = outputSlots();
-        if (mergeInto(slots, stack.copy()))
-            for (int i = 0; i < slots.length; i++) items.setStackInSlot(type.itemsIn + i, slots[i]);
+        OutputSlots.store(items, type.itemsIn, type.itemsOut, List.of(stack), false);
+    }
+
+    /** Puts the results in the output slots, with one more of the first if it is richer. Returns whether they fit. */
+    private boolean store(MachineRecipe recipe, boolean richer, boolean simulate) {
+        List<ItemStack> results = new ArrayList<>(recipe.outputs());
+        if (richer) results.add(results.getFirst().copyWithCount(1));
+        return OutputSlots.store(items, type.itemsIn, type.itemsOut, results, simulate);
     }
 
     private int upgrades(Item item) {
         return Upgrades.count(items, upgradeSlots, item);
     }
 
-    /** The speed that comes from its level alone. */
-    private double levelSpeed() {
-        return 1 + MachineType.SPEED_PER_LEVEL * raised() / 100.0;
+    private com.corecrafting.Upgrades rates() {
+        var rates = Upgrades.rates(items, upgradeSlots, bonus == Effect.FAST, bonus == Effect.THRIFTY);
+        // Faster, but no dearer: a job of a raised machine uses its aether in less time.
+        long level = com.corecrafting.Upgrades.ONE * (100 + MachineType.SPEED_PER_LEVEL * raised()) / 100;
+        rates.multiply(level, level);
+        return rates;
     }
 
     private int duration(MachineRecipe recipe) {
-        return Math.max(1, (int) Math.round(recipe.time() / (levelSpeed() * Upgrades.speedFactor(items, upgradeSlots, bonus == Effect.FAST))));
+        return (int) rates().time(recipe.time());
     }
 
     private int energyCost(MachineRecipe recipe) {
-        // Faster, but no dearer: a job of a raised machine uses its aether in less time.
-        double factor = levelSpeed() * Upgrades.energyFactor(items, upgradeSlots, bonus == Effect.THRIFTY);
-        return recipe.energy() == 0 ? 0 : Math.max(1, (int) Math.round(recipe.energy() * factor));
+        return (int) rates().cost(recipe.energy());
     }
 
     // ---- Energy output ----
@@ -892,8 +858,14 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         return formed;
     }
 
+    /** Ticks that the job has taken, or that the fuel still burns. */
     public int progress() {
-        return progress;
+        return (int) (type.kind == MachineType.Kind.RECIPE ? job.progress() : fire.left());
+    }
+
+    /** Ticks for the whole job, or for all of the fuel. */
+    int maxProgress() {
+        return (int) (type.kind == MachineType.Kind.RECIPE ? job.time() : fire.total());
     }
 
     void dropContents() {
@@ -968,8 +940,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         for (FluidTank tank : tanks) list.add(tank.writeToNBT(registries, new CompoundTag()));
         tag.put("Tanks", list);
         tag.putInt("Energy", energy.stored());
-        tag.putInt("Progress", progress);
-        tag.putInt("MaxProgress", maxProgress);
+        tag.putInt("Progress", progress());
+        tag.putInt("MaxProgress", maxProgress());
         if (finishedJobs != 0) tag.putInt("Finished", finishedJobs);
         if (essence != null) tag.putString("Essence", essence.id);
         tag.putInt("EssenceUses", essenceUses);
@@ -978,7 +950,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             tag.putInt("EngineOutput", engineOutput);
             tag.putFloat("EngineCorruption", engineCorruption);
         }
-        if (recipeId != null) tag.putString("Recipe", recipeId.toString());
+        if (job.recipe() != null) tag.putString("Recipe", job.recipe().toString());
         byte[] modes = new byte[6];
         for (int i = 0; i < 6; i++) modes[i] = (byte) sides[i].ordinal();
         tag.putByteArray("Sides", modes);
@@ -999,10 +971,9 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         energy.set(tag.getInt("Energy"));
         engineOutput = tag.getInt("EngineOutput");
         engineCorruption = tag.getFloat("EngineCorruption");
-        progress = tag.getInt("Progress");
-        maxProgress = tag.getInt("MaxProgress");
+        job.load(tag.contains("Recipe") ? ResourceLocation.tryParse(tag.getString("Recipe")) : null, tag.getInt("Progress"), tag.getInt("MaxProgress"));
+        fire.load(tag.getInt("Progress"), tag.getInt("MaxProgress"));
         finishedJobs = tag.getInt("Finished");
-        recipeId = tag.contains("Recipe") ? ResourceLocation.tryParse(tag.getString("Recipe")) : null;
         byte[] modes = tag.getByteArray("Sides");
         for (int i = 0; i < Math.min(6, modes.length); i++) sides[i] = SideMode.values()[Math.floorMod(modes[i], SideMode.values().length)];
         recheck = true;

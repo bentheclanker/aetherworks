@@ -3,6 +3,8 @@ package com.aetherworks.plant;
 import com.aetherworks.config.Knob;
 import com.aetherworks.corruption.Corruption;
 import com.aetherworks.machine.EssenceBonus.Effect;
+import com.aetherworks.machine.Upgrades;
+import com.corecrafting.Batch;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -33,6 +35,7 @@ public final class Lane {
     public static final int PATIENCE = 200;
     /** Short pauses, such as waiting one tick for aether, should not stop the drums. */
     private static final int COASTING = 20;
+    private static final int LUBRICANT = 0, WATER = 1, ACID = 2, SLUDGE = 3, AETHER = 4;
 
     /** Why a lane does or does not work. Sent by number. */
     public enum Status {
@@ -60,10 +63,9 @@ public final class Lane {
     private ItemStack held = ItemStack.EMPTY;
     @Nullable private ResourceLocation recipe;
     private Stage stage = Stage.CRUSH;
-    private int tick, time = 1;
-    private int water, lubricant, sludge;
+    /** What it needs and makes evenly, in the order of the numbers below. */
+    private Batch batch = new Batch(1, 0, 0, 0, 0, 0);
     private FluidStack acid = FluidStack.EMPTY;
-    private long energy;
     private float corruption;
     private List<ItemStack> results = List.of();
 
@@ -85,11 +87,11 @@ public final class Lane {
     }
 
     public int tick() {
-        return running() ? tick : 0;
+        return running() ? (int) batch.tick() : 0;
     }
 
     public int time() {
-        return running() ? time : 0;
+        return running() ? (int) batch.time() : 0;
     }
 
     public Status status() {
@@ -181,14 +183,14 @@ public final class Lane {
         Effect bonus = plant.essence.next();
         // With extreme settings, a full stack could give more than there are slots for.
         while (count > 1 && !plant.couldEverHold(resultsOf(r, count, bonus == Effect.RICH_LOAD))) count /= 2;
-        int batch = count;
+        int all = count;
         boolean richer = bonus == Effect.RICH_LOAD && extra(r, count) > 0;
         List<ItemStack> made = resultsOf(r, count, richer);
         if (!plant.hasRoom(made)) return Status.RESULTS_FULL;
 
         // If Terra would add nothing here, Lumen from the slot may take its place. That changes no result, so the room is still right.
-        if (plant.essence.next(effect -> effect == Effect.THRIFTY || effect == Effect.RICH_LOAD && extra(r, batch) > 0) != null) plant.essence.use();
-        double speed = plant.speedFactor(), use = plant.energyFactor();
+        if (plant.essence.next(effect -> effect == Effect.THRIFTY || effect == Effect.RICH_LOAD && extra(r, all) > 0) != null) plant.essence.use();
+        var rates = plant.rates();
         // Each lane has a batch of its own, so the bonus is settled here and not kept.
         plant.essence.endJob();
 
@@ -196,14 +198,10 @@ public final class Lane {
         lastCount = 0;
         recipe = holder.id();
         stage = r.stage();
-        tick = 0;
-        time = Math.max(1, (int) Math.round(r.time() / speed));
-        water = r.water() * count;
         acid = r.acid().isEmpty() ? FluidStack.EMPTY : r.acid().copyWithAmount(r.acid().getAmount() * count);
-        lubricant = r.lubricant() * count;
-        sludge = floor(r.sludge() * count * Knob.SLUDGE_AMOUNT.get());
         // Faster work takes more aether in a tick, but for fewer ticks.
-        energy = Math.round((double) r.energy() * count * use / speed);
+        long energy = Math.round((double) r.energy() * count * Upgrades.use(rates) / Upgrades.speed(rates));
+        batch = new Batch(rates.time(r.time()), r.lubricant() * count, r.water() * count, acid.getAmount(), floor(r.sludge() * count * Knob.SLUDGE_AMOUNT.get()), energy);
         corruption = plant.cleaned(r.corruption() * count);
         results = made;
         plant.setChanged();
@@ -240,14 +238,14 @@ public final class Lane {
 
     /** One tick of the batch: everything it needs goes in evenly, or nothing does. */
     private Status step(ServerLevel level) {
-        int oil = share(lubricant), wash = share(water), etch = share(acid.getAmount()), mud = share(sludge), power = share(energy);
+        int oil = due(LUBRICANT), wash = due(WATER), etch = due(ACID), mud = due(SLUDGE), power = due(AETHER);
         FluidTank acidTank = etch > 0 ? plant.acidTank(acid) : null;
         if (plant.lubricant.getFluidAmount() < oil) return Status.NO_LUBRICANT;
         if (plant.water.getFluidAmount() < wash) return Status.NO_WATER;
         if (etch > 0 && (acidTank == null || acidTank.getFluidAmount() < etch)) return Status.NO_ACID;
         if (plant.energy.stored() < power) return Status.NO_AETHER;
         if (plant.sludge.getSpace() < mud) return Status.SLUDGE_FULL;
-        boolean last = tick + 1 >= time;
+        boolean last = batch.isLast();
         // Their slots were kept free, but a command may have filled them.
         if (last && !plant.store(results, true)) return Status.RESULTS_FULL;
 
@@ -256,7 +254,7 @@ public final class Lane {
         if (etch > 0) acidTank.drain(etch, FluidAction.EXECUTE);
         if (mud > 0) plant.addSludge(mud);
         plant.energy.take(power, false);
-        tick++;
+        batch.advance();
         if (last) {
             List<ItemStack> made = results;
             clear();
@@ -267,9 +265,8 @@ public final class Lane {
         return Status.WORKING;
     }
 
-    /** What is due in this tick, so that after t of T ticks exactly floor(total * t / T) has moved. */
-    private int share(long total) {
-        return (int) (total * (tick + 1) / time - total * tick / time);
+    private int due(int thing) {
+        return (int) batch.due(thing);
     }
 
     /** Forgets the batch and its ore. */
@@ -314,13 +311,13 @@ public final class Lane {
         tag.put("Held", held.save(registries));
         if (recipe != null) tag.putString("Recipe", recipe.toString());
         tag.putString("Stage", stage.id);
-        tag.putInt("Tick", tick);
-        tag.putInt("Time", time);
-        tag.putInt("Water", water);
-        tag.putInt("Lubricant", lubricant);
-        tag.putInt("Sludge", sludge);
+        tag.putInt("Tick", (int) batch.tick());
+        tag.putInt("Time", (int) batch.time());
+        tag.putInt("Water", (int) batch.total(WATER));
+        tag.putInt("Lubricant", (int) batch.total(LUBRICANT));
+        tag.putInt("Sludge", (int) batch.total(SLUDGE));
         if (!acid.isEmpty()) tag.put("Acid", acid.save(registries));
-        tag.putLong("Energy", energy);
+        tag.putLong("Energy", batch.total(AETHER));
         tag.putFloat("Corruption", corruption);
         ListTag list = new ListTag();
         results.forEach(stack -> list.add(stack.save(registries)));
@@ -336,13 +333,9 @@ public final class Lane {
         recipe = ResourceLocation.tryParse(tag.getString("Recipe"));
         stage = Stage.CRUSH;
         for (Stage s : Stage.values()) if (s.id.equals(tag.getString("Stage"))) stage = s;
-        tick = tag.getInt("Tick");
-        time = Math.max(1, tag.getInt("Time"));
-        water = tag.getInt("Water");
-        lubricant = tag.getInt("Lubricant");
-        sludge = tag.getInt("Sludge");
         acid = FluidStack.parseOptional(registries, tag.getCompound("Acid"));
-        energy = tag.getLong("Energy");
+        batch = new Batch(Math.max(1, tag.getInt("Time")), Math.max(0, tag.getInt("Lubricant")), Math.max(0, tag.getInt("Water")), acid.getAmount(), Math.max(0, tag.getInt("Sludge")), Math.max(0, tag.getLong("Energy")));
+        batch.load(tag.getInt("Tick"));
         corruption = tag.getFloat("Corruption");
         List<ItemStack> made = new ArrayList<>();
         for (Tag stack : tag.getList("Results", Tag.TAG_COMPOUND)) made.add(ItemStack.parseOptional(registries, (CompoundTag) stack));
