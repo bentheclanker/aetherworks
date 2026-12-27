@@ -11,6 +11,27 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "block": "aetherworks:alloy_kiln",
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "block": "aetherworks:alloy_kiln",
+                    "condition": "minecraft:block_state_property",
+                    "properties": {
+                      "level": "0"
+                    }
+                  }
+                }
+              ],
+              "function": "minecraft:copy_state",
+              "properties": [
+                "level"
+              ]
+            }
+          ],
           "name": "aetherworks:alloy_kiln"
         }
       ],

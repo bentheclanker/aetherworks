@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
@@ -35,12 +36,14 @@ import org.jetbrains.annotations.Nullable;
 public class MachineBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    /** How often the machine was raised with a {@link MachineKitItem}. Players count from 1. */
+    public static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, MachineType.MAX_LEVEL);
     public final MachineType type;
 
     public MachineBlock(MachineType type, Properties properties) {
         super(properties);
         this.type = type;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(LEVEL, 0));
     }
 
     @Override
@@ -50,7 +53,7 @@ public class MachineBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT);
+        builder.add(FACING, LIT, LEVEL);
     }
 
     @Override
@@ -97,6 +100,10 @@ public class MachineBlock extends BaseEntityBlock {
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
+        if (stack.getItem() instanceof MachineKitItem kit) {
+            if (!level.isClientSide) kit.use(stack, level, pos, player);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (type.tanks() > 0 && FluidUtil.getFluidHandler(stack).isPresent()) {
             // Buckets may always use the machine, whatever its side settings are.
             if (level.isClientSide) return ItemInteractionResult.SUCCESS;
@@ -121,11 +128,11 @@ public class MachineBlock extends BaseEntityBlock {
         if (type.isMultiblock() && !state.is(newState.getBlock())) ForgePartBlockEntity.refreshNear(level, pos);
     }
 
-    /** An upgraded tap hands aether to its neighbours as a conduit does, so its network must notice new ones. */
+    /** With a Conduit Upgrade it hands aether to its neighbours as a conduit does, so its network must notice new ones. */
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moved) {
         super.neighborChanged(state, level, pos, block, from, moved);
-        if (type.kind == MachineType.Kind.TAP) PipeNetworks.invalidate(level, pos);
+        if (level.getBlockEntity(pos) instanceof MachineBlockEntity machine && machine.carries() != null) PipeNetworks.invalidate(level, pos);
     }
 
     @Override

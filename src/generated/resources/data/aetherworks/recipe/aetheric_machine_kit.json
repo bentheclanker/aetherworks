@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "aetherworks:aether_core"
+    },
+    "C": {
+      "item": "aetherworks:resonant_circuit"
+    },
+    "M": {
+      "item": "aetherworks:aether_motor"
+    },
+    "P": {
+      "tag": "c:plates/titanium"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "MAM",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:aetheric_machine_kit"
+  }
+}

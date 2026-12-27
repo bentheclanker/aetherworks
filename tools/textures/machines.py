@@ -530,7 +530,59 @@ SHARD = [
     '......011000....',
     '................']
 
+# ---- Machine levels ----
+
+# The metal of each kit, of the corners it puts on a machine and of the upgrades that need it
+LEVELS = {1: 0xD08A3C, 2: 0x35A89D, 3: 0x7D4FC0}
+
+KIT = [
+    '................',
+    '.....333333.....',
+    '....32....21....',
+    '....3......1....',
+    '.44444444444443.',
+    '.43333333333331.',
+    '.43322222222331.',
+    '.432kkkkkkkk231.',
+    '.d30kkGHHGkk03b.',
+    '.d30kkHHHHkk03b.',
+    '.432kkGHHGkk231.',
+    '.432kkkkkkkk231.',
+    '.43322222222331.',
+    '.31111111111110.',
+    '................',
+    '................']
+
+def metal(level): return {**palette(True), **ramp_palette(LEVELS[level])}
+
+def trim(level):
+    """Brackets on the corners of a block face. Each level adds something to them."""
+    img, tones = new(), ramp(LEVELS[level])
+    for right in (0, 1):
+        for low in (0, 1):
+            def dot(a, b, c): put(img, 15 - a if right else a, 15 - b if low else b, c)
+            for i in range(5):
+                dot(i, 0, tones[2 if low else 4]); dot(0, i, tones[2 if right else 4])
+                if i: dot(i, 1, tones[1 if low else 3]); dot(1, i, tones[1 if right else 3])
+            dot(0, 0, tones[1])
+            if level > 1:
+                for i in (2, 3): dot(i, 2, tones[0]); dot(2, i, tones[0])
+            if level > 2:
+                for a, b in ((5, 0), (6, 0), (0, 5), (0, 6)): dot(a, b, tones[3])
+    return img
+
+def better(rows, base, step):
+    """An upgrade on the metal of the kit it needs, with a light for each step."""
+    img = draw(rows, {**base, **ramp_palette(LEVELS[step])})
+    for i in range(step + 1): put(img, 8 - step + i * 2, 13, rgb(0xFFF2B0))
+    return img
+
 def generate():
+    for level, kit in ((1, 'reinforced'), (2, 'aetheric'), (3, 'umbral')):
+        save(draw(KIT, metal(level)), 'item/%s_machine_kit' % kit)
+        save(trim(level), 'block/machine_trim_%d' % level)
+    for name in ('speed_upgrade', 'efficiency_upgrade', 'siphon_upgrade'):
+        for step in (1, 2): save(better(ITEMS[name], palette(True), step), 'item/%s_%d' % (name, step + 1))
     for n, (name, rows) in enumerate(FRONTS.items()):
         tier = 1 if name in TIER_1 else 2
         side, top = BODY[name]

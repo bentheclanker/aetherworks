@@ -408,8 +408,8 @@ public final class AuraTests {
         NodeBlockEntity node = place(helper, new BlockPos(6, 3, 6), NodeType.STABLE, Essence.LUMEN, 800);
         ServerLevel level = helper.getLevel();
         BlockPos sky = helper.absolutePos(open), roof = helper.absolutePos(roofed);
-        helper.runAfterDelay(20, () -> {
-            helper.assertTrue(level.canSeeSky(sky) && !level.canSeeSky(roof), "the light is not as this test needs it");
+        // The game works light out in the background, which takes longer on a busy computer.
+        helper.startSequence().thenIdle(20).thenWaitUntil(() -> helper.assertTrue(level.canSeeSky(sky) && !level.canSeeSky(roof), "the light is not as this test needs it")).thenExecute(() -> {
             helper.assertTrue(isStopped(level, sky, EntityType.ZOMBIE, MobSpawnType.NATURAL), "a monster appears under open sky");
             helper.assertFalse(isStopped(level, roof, EntityType.ZOMBIE, MobSpawnType.NATURAL), "a monster under a roof is stopped");
             helper.assertFalse(isStopped(level, sky, EntityType.ZOMBIE, MobSpawnType.SPAWNER), "a monster from a spawner is stopped");

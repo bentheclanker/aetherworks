@@ -49,6 +49,7 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
     public final Plant plant;
     /** Number of slots before the upgrades. */
     public final int ownSlots;
+    private final int[] upgradeSlots;
     public final MachineEnergy energy;
     public final ItemStackHandler items;
     public final EssenceCharge essence;
@@ -64,6 +65,7 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
         super(type, pos, state);
         this.plant = plant;
         this.ownSlots = ownSlots;
+        upgradeSlots = Upgrades.slotsFrom(ownSlots);
         energy = new MachineEnergy(aether, this::setChanged);
         items = new ItemStackHandler(ownSlots + MachineType.UPGRADES + 1) {
             @Override protected void onContentsChanged(int slot) { contentsChanged(); }
@@ -235,31 +237,32 @@ public abstract class PlantBlockEntity extends BlockEntity implements StructureC
     public boolean acceptsItem(int slot, ItemStack stack) {
         if (slot < ownSlots) return acceptsOwn(slot, stack);
         if (slot == essenceSlot()) return essence.accepts(stack);
-        return acceptsUpgrade(stack) && (!Upgrades.isChronal(stack) || Upgrades.chronalFits(items, firstUpgrade(), slot));
+        return acceptsUpgrade(stack) && (!Upgrades.isChronal(stack) || Upgrades.chronalFits(items, upgradeSlots, slot));
     }
 
     /** Whether an upgrade is of any use here. */
     protected boolean acceptsUpgrade(ItemStack stack) {
-        return stack.is(ModItems.SPEED_UPGRADE.get()) || stack.is(ModItems.EFFICIENCY_UPGRADE.get()) || stack.is(PartItems.WARD_UPGRADE.get()) || Upgrades.isChronal(stack);
+        Upgrades.Module module = Upgrades.module(stack);
+        return module == null ? Upgrades.isChronal(stack) : module.kind() != Upgrades.Kind.SIPHON;
     }
 
     public int upgrades(Item upgrade) {
-        return Upgrades.count(items, firstUpgrade(), upgrade);
+        return Upgrades.count(items, upgradeSlots, upgrade);
     }
 
     /** Speed from the world's settings, upgrades and essence. */
     public double speedFactor() {
-        return Upgrades.speedFactor(items, firstUpgrade(), essence.has(Effect.FAST));
+        return Upgrades.speedFactor(items, upgradeSlots, essence.has(Effect.FAST));
     }
 
     /** Aether use from the world's settings, upgrades and essence. */
     public double energyFactor() {
-        return Upgrades.energyFactor(items, firstUpgrade(), essence.has(Effect.THRIFTY));
+        return Upgrades.energyFactor(items, upgradeSlots, essence.has(Effect.THRIFTY));
     }
 
     /** What is left of that much corruption after essence and Ward Upgrades. */
     public float cleaned(float corruption) {
-        return (essence.has(Effect.CLEAN) ? corruption / 4 : corruption) * Upgrades.corruptionFactor(upgrades(PartItems.WARD_UPGRADE.get()));
+        return (essence.has(Effect.CLEAN) ? corruption / 4 : corruption) * Upgrades.corruptionFactor(items, upgradeSlots);
     }
 
     // ---- Everything else ----

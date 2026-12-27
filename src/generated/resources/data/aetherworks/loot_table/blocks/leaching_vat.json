@@ -11,6 +11,27 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "block": "aetherworks:leaching_vat",
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "block": "aetherworks:leaching_vat",
+                    "condition": "minecraft:block_state_property",
+                    "properties": {
+                      "level": "0"
+                    }
+                  }
+                }
+              ],
+              "function": "minecraft:copy_state",
+              "properties": [
+                "level"
+              ]
+            }
+          ],
           "name": "aetherworks:leaching_vat"
         }
       ],

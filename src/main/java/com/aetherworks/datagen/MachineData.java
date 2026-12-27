@@ -14,12 +14,16 @@ import com.aetherworks.fluid.ModFluids;
 import com.aetherworks.machine.MachineBlock;
 import com.aetherworks.machine.EssenceBonus;
 import com.aetherworks.machine.MachineType;
+import com.aetherworks.machine.Upgrades;
+import com.aetherworks.material.PartItems;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.node.Essence;
 import com.aetherworks.registry.MaterialItems;
 import com.aetherworks.registry.ModBlocks;
 import com.aetherworks.registry.ModItems;
+import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.tags.BlockTags;
@@ -28,9 +32,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
+import net.minecraft.world.level.storage.loot.functions.LootItemFunction;
+import net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition;
+import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
+import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.crafting.CompoundIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -48,12 +58,23 @@ final class MachineData implements FeatureData {
 
     @Override
     public void blockStates(BlockStateProvider p) {
+        // Metal corners that lie on top of a raised machine, a little outside of it so that they do not flicker.
+        var trims = new ModelFile[MachineType.MAX_LEVEL];
+        for (int i = 0; i < trims.length; i++) {
+            var texture = p.modLoc("block/machine_trim_" + (i + 1));
+            trims[i] = p.models().getBuilder("machine_trim_" + (i + 1)).renderType("cutout").texture("particle", texture).texture("trim", texture)
+                    .element().from(-0.03f, -0.03f, -0.03f).to(16.03f, 16.03f, 16.03f).allFaces((side, face) -> face.uvs(0, 0, 16, 16).texture("#trim").cullface(side)).end();
+        }
         for (MachineType type : MachineType.values()) {
             var side = p.modLoc("block/" + type.id + "_side");
             var top = p.modLoc("block/" + type.id + "_top");
             var off = p.models().orientable(type.id, side, p.modLoc("block/" + type.id + "_front"), top);
             var on = p.models().orientable(type.id + "_on", side, p.modLoc("block/" + type.id + "_front_on"), top);
-            p.horizontalBlock(machine(type), state -> state.getValue(MachineBlock.LIT) ? on : off);
+            var parts = p.getMultipartBuilder(machine(type));
+            for (Direction facing : Direction.Plane.HORIZONTAL) for (boolean lit : new boolean[]{false, true})
+                parts.part().modelFile(lit ? on : off).rotationY((int) (facing.toYRot() + 180) % 360).addModel()
+                        .condition(MachineBlock.FACING, facing).condition(MachineBlock.LIT, lit).end();
+            for (int level = 1; level <= MachineType.MAX_LEVEL; level++) parts.part().modelFile(trims[level - 1]).addModel().condition(MachineBlock.LEVEL, level).end();
             p.simpleBlockItem(machine(type), off);
         }
         p.simpleBlockWithItem(ModBlocks.MACHINE_FRAME.get(), p.cubeAll(ModBlocks.MACHINE_FRAME.get()));
@@ -66,6 +87,8 @@ final class MachineData implements FeatureData {
                 ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE, ModItems.PLATE_DIE,
                 ModItems.GEAR_DIE, ModItems.ROD_DIE, ModItems.WIRE_DIE, ModItems.AETHER_CORE, ModItems.HOLLOW_CORE)) p.basicItem(item.get());
         for (Essence e : Essence.values()) p.basicItem(ModItems.essenceShard(e));
+        ModItems.MACHINE_KITS.forEach(kit -> p.basicItem(kit.get()));
+        for (Upgrades.Kind kind : Upgrades.Kind.values()) for (int step = 1; step < Upgrades.STEPS; step++) p.basicItem(kind.item(step));
     }
 
     @Override
@@ -77,11 +100,19 @@ final class MachineData implements FeatureData {
 
     @Override
     public void blockLoot(BlockLoot loot) {
-        for (MachineType type : MachineType.values()) if (type != MachineType.BATTERY) loot.dropSelf(machine(type));
+        for (MachineType type : MachineType.values()) if (type != MachineType.BATTERY)
+            loot.add(machine(type), LootTable.lootTable().withPool(LootPool.lootPool().when(ExplosionCondition.survivesExplosion())
+                    .add(LootItem.lootTableItem(machine(type)).apply(level(machine(type))))));
         loot.add(machine(MachineType.BATTERY), LootTable.lootTable().withPool(LootPool.lootPool().when(ExplosionCondition.survivesExplosion())
                 .add(LootItem.lootTableItem(machine(MachineType.BATTERY)).apply(CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
-                        .include(EquipmentContent.STORED_AETHER.get())))));
+                        .include(EquipmentContent.STORED_AETHER.get())).apply(level(machine(MachineType.BATTERY))))));
         loot.dropSelf(ModBlocks.MACHINE_FRAME.get());
+    }
+
+    /** A raised machine keeps its level. Others get nothing, so that they still stack with new ones. */
+    private static LootItemFunction.Builder level(Block machine) {
+        return CopyBlockState.copyState(machine).copy(MachineBlock.LEVEL).when(InvertedLootItemCondition.invert(LootItemBlockStatePropertyCondition.hasBlockStateProperties(machine)
+                .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(MachineBlock.LEVEL, 0))));
     }
 
     @Override
@@ -118,13 +149,15 @@ final class MachineData implements FeatureData {
         add.accept("gui.aetherworks.empty", "Empty");
         add.accept("gui.aetherworks.empty_tank", "Shift-click to throw away");
         add.accept("gui.aetherworks.upgrade_slot", "Upgrade slot");
-        item(add, "conduit_upgrade", "Conduit Upgrade", "Fits a Node Tap. Aether can then pass through it, as through a conduit.");
+        item(add, "conduit_upgrade", "Conduit Upgrade", "Fits every machine. Aether can then pass through it, as through a conduit.");
         add.accept("gui.aetherworks.upgrade_slot.hint.tap", "Conduit: lets aether pass through. Preservation: never harms the node");
         item(add, "preservation_upgrade", "Preservation Upgrade", "Fits a Node Tap. Its node never degrades, but below 10%% it is drawn at half speed.");
         item(add, "siphon_upgrade", "Siphon Upgrade", "Lets a machine power itself from a node within 4 blocks. Never takes the last 10%%.");
         essences(add);
-        add.accept("gui.aetherworks.upgrade_slot.hint", "Holds up to 2 speed, efficiency, siphon or ward upgrades, or one chronal upgrade");
-        add.accept("gui.aetherworks.upgrade_slot.hint.burner", "Holds up to 2 ward upgrades. Others do not help here");
+        levels(add);
+        add.accept("gui.aetherworks.upgrade_slot.hint", "Holds up to 2 speed, efficiency, siphon or ward upgrades, or one chronal or conduit upgrade");
+        add.accept("gui.aetherworks.upgrade_slot.more", "A machine kit adds another slot");
+        add.accept("gui.aetherworks.upgrade_slot.hint.burner", "Holds up to 2 ward upgrades, or one conduit upgrade. Others do not help here");
         add.accept("gui.aetherworks.incomplete", "Structure incomplete");
         add.accept("gui.aetherworks.incomplete.hint", "Finish the Aether Forge around this controller");
         add.accept("gui.aetherworks.running", "Running");
@@ -253,6 +286,12 @@ final class MachineData implements FeatureData {
         die(out, ModItems.WIRE_DIE, Ingredient.of(Tags.Items.STRINGS));
         save(out, shaped(ModItems.AETHER_CORE, 1, "WQW", "QAQ", "WQW").define('W', in(ELECTRUM, WIRE)).define('Q', Tags.Items.GEMS_AMETHYST).define('A', in(AETHERIUM, INGOT)),
                 MaterialItems.item(AETHERIUM, INGOT));
+        save(out, shaped(ModItems.MACHINE_KITS.get(0), 1, "PGP", "WRW", "PGP").define('P', in(INVAR, PLATE)).define('G', in(BRONZE, GEAR)).define('W', in(ELECTRUM, WIRE))
+                .define('R', Tags.Items.STORAGE_BLOCKS_REDSTONE), ModBlocks.MACHINE_FRAME);
+        save(out, shaped(ModItems.MACHINE_KITS.get(1), 1, "PCP", "MAM", "PCP").define('P', in(TITANIUM, PLATE)).define('C', PartItems.RESONANT_CIRCUIT).define('M', PartItems.AETHER_MOTOR)
+                .define('A', ModItems.AETHER_CORE), PartItems.RESONANT_CIRCUIT);
+        save(out, shaped(ModItems.MACHINE_KITS.get(2), 1, "PCP", "WMW", "PCP").define('P', in(MURKSTEEL, PLATE)).define('C', in(MNEMOSITE, CRYSTAL)).define('W', in(CHIMESILVER, WIRE))
+                .define('M', in(UMBRA, MOTE)), MaterialItems.item(MNEMOSITE, CRYSTAL));
         save(out, shaped(ModBlocks.MACHINE_FRAME, 1, "BIB", "ICI", "BIB").define('B', in(BRONZE, INGOT)).define('I', in(IRON, INGOT)).define('C', in(COPPER, INGOT)), bronze);
     }
 
@@ -337,7 +376,48 @@ final class MachineData implements FeatureData {
         });
     }
 
+    /** The kits that raise machines and the better versions of upgrades. */
+    private static void levels(BiConsumer<String, String> add) {
+        add.accept("item.aetherworks.reinforced_machine_kit", "Reinforced Machine Kit");
+        add.accept("item.aetherworks.aetheric_machine_kit", "Aetheric Machine Kit");
+        add.accept("item.aetherworks.umbral_machine_kit", "Umbral Machine Kit");
+        add.accept("tooltip.aetherworks.machine_kit", "Right-click a machine of level %s to raise it to level %s. Everything in it stays.");
+        add.accept("tooltip.aetherworks.machine_kit.gives", "%s upgrade slots, %s times the storage, %s%% faster");
+        add.accept("tooltip.aetherworks.machine_level", "Level %s");
+        add.accept("gui.aetherworks.machine_level", "%s (Level %s)");
+        add.accept("message.aetherworks.kit.done", "This machine is already level %s");
+        add.accept("message.aetherworks.kit.early", "This machine needs the %s first");
+        add.accept("message.aetherworks.kit.raised", "The machine is now level %s");
+        add.accept("tooltip.aetherworks.needs_level", "Needs a machine of level %s");
+        add.accept("tooltip.aetherworks.needs_level.or_plant", "Needs a machine of level %s, or any plant");
+        add.accept("tooltip.aetherworks.efficiency_most", "Efficiency Upgrades together save at most %s%%");
+        item(add, "speed_upgrade_2", "Speed Upgrade II", "Machine works 75%% faster and uses 100%% more aether.");
+        item(add, "speed_upgrade_3", "Speed Upgrade III", "Machine works 100%% faster and uses 130%% more aether.");
+        item(add, "efficiency_upgrade_2", "Efficiency Upgrade II", "Machine uses 30%% less aether.");
+        item(add, "efficiency_upgrade_3", "Efficiency Upgrade III", "Machine uses 40%% less aether.");
+        item(add, "siphon_upgrade_2", "Siphon Upgrade II", "As fast as two Siphon Upgrades.");
+        item(add, "siphon_upgrade_3", "Siphon Upgrade III", "As fast as three Siphon Upgrades.");
+        item(add, "ward_upgrade_2", "Ward Upgrade II", "Machine causes 50%% less corruption.");
+        item(add, "ward_upgrade_3", "Ward Upgrade III", "Machine causes 60%% less corruption.");
+    }
+
+    /** Each better upgrade is made from the one before it. */
+    private static void betterUpgrades(RecipeOutput out) {
+        better(out, Upgrades.Kind.SPEED, in(ZEPHYRITE, CRYSTAL), in(GALE, MOTE));
+        better(out, Upgrades.Kind.EFFICIENCY, in(TIDEGLASS, CRYSTAL), in(TIDE, MOTE));
+        better(out, Upgrades.Kind.SIPHON, shard(Essence.LUMEN), in(LUMEN, MOTE));
+        better(out, Upgrades.Kind.WARD, shard(Essence.UMBRA), in(UMBRA, MOTE));
+    }
+
+    private static void better(RecipeOutput out, Upgrades.Kind kind, Ingredient second, Ingredient third) {
+        job(MachineType.INFUSER, 300, 60).corruption(0.5f).input(Ingredient.of(kind.item(0)), 1).input(in(RESONANT_SILICON, CRYSTAL), 2).input(second, 4)
+                .fluid(ModFluids.LIQUID_AETHER.stack(500)).output(kind.item(1), 1).save(out, kind.id + "_2");
+        job(MachineType.INFUSER, 400, 80).corruption(1).input(Ingredient.of(kind.item(1)), 1).input(in(MNEMOSITE, CRYSTAL), 2).input(third, 1)
+                .fluid(ModFluids.LIQUID_AETHER.stack(1000)).output(kind.item(2), 1).save(out, kind.id + "_3");
+    }
+
     private static void infusing(RecipeOutput out) {
+        betterUpgrades(out);
         infusion(500).input(in(BRASS, GEAR), 1).input(Ingredient.of(Tags.Items.DUSTS_REDSTONE), 4).input(shard(Essence.GALE), 1).output(ModItems.SPEED_UPGRADE, 1).save(out, "speed_upgrade");
         infusion(500).input(in(INVAR, GEAR), 1).input(Ingredient.of(Tags.Items.GEMS_LAPIS), 4).input(shard(Essence.TERRA), 1).output(ModItems.EFFICIENCY_UPGRADE, 1).save(out, "efficiency_upgrade");
         infusion(500).input(in(ELECTRUM, PLATE), 1).input(Ingredient.of(ModBlocks.CONDUIT), 4).input(shard(Essence.LUMEN), 1).output(ModItems.CONDUIT_UPGRADE, 1).save(out, "conduit_upgrade");

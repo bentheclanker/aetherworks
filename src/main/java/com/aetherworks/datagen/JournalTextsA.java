@@ -109,7 +109,7 @@ final class JournalTextsA {
                         + "A Speed Upgrade takes a brass gear, 4 redstone and a Gale Shard. An Efficiency Upgrade takes an invar gear, 4 lapis lazuli and a Terra Shard. "
                         + "A Conduit Upgrade takes an electrum plate, 4 Aether Conduits and a Lumen Shard.",
                 "The shards come from a Node Tap, but each node gives only its strongest kind. Gale is common in mountains, terra in forests, and lumen in plains, deserts and snow. "
-                        + "The Conduit Upgrade fits only a Node Tap, and lets aether pass through it as through a conduit.");
+                        + "The Conduit Upgrade fits every machine, and lets aether pass through it as through a conduit.");
     }
 
     private static void forge(BiConsumer<String, String> add) {

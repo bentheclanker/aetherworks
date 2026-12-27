@@ -27,7 +27,12 @@ public enum MachineType implements StringRepresentable {
     public enum Kind { RECIPE, GENERATOR, BATTERY, TAP, PURIFIER, ENGINE }
 
     public static final int TANK_CAPACITY = 8000;
+    /** Upgrade slots of a plant, and of a machine that was never raised. */
     public static final int UPGRADES = 2;
+    /** How often a machine can be raised. Each time gives one more upgrade slot. */
+    public static final int MAX_LEVEL = 3;
+    /** How many hundredths faster a machine is for each level. A job still costs the same. */
+    public static final int SPEED_PER_LEVEL = 20;
 
     public final String id = name().toLowerCase(java.util.Locale.ROOT);
     public final String displayName;
@@ -53,16 +58,33 @@ public enum MachineType implements StringRepresentable {
     }
 
     public int slots() {
-        return itemsIn + itemsOut + UPGRADES + 1;
+        return essenceSlot() + 1 + MAX_LEVEL;
     }
 
     public int firstUpgrade() {
         return itemsIn + itemsOut;
     }
 
-    /** The last slot, for the essence shards that give the machine a bonus. */
+    /** The slot for the essence shards that give the machine a bonus. The upgrade slots of higher levels follow it, so that older machines keep everything in its place. */
     public int essenceSlot() {
         return firstUpgrade() + UPGRADES;
+    }
+
+    /** All upgrade slots, also those that a machine of a lower level does not have yet. */
+    public int[] upgradeSlots() {
+        int[] slots = new int[UPGRADES + MAX_LEVEL];
+        for (int i = 0; i < slots.length; i++) slots[i] = i < UPGRADES ? firstUpgrade() + i : essenceSlot() + 1 + i - UPGRADES;
+        return slots;
+    }
+
+    /** The level at which a machine has that slot. */
+    public int levelOf(int slot) {
+        return Math.max(0, slot - essenceSlot());
+    }
+
+    /** Buffers and tanks hold as many times more at that level. */
+    public static int storage(int level) {
+        return 1 + level;
     }
 
     public int tanks() {

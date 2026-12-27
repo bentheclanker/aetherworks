@@ -1,11 +1,12 @@
 package com.aetherworks.network;
 
+import com.coreenergy.EnergyPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-/** A member of a network: every conduit, and a Node Tap with a Conduit Upgrade. */
+/** A member of a network: every conduit, and a machine with a Conduit Upgrade. */
 public interface NetworkNode {
     Level getLevel();
 
@@ -29,6 +30,12 @@ public interface NetworkNode {
     /** False while a side is switched off by redstone. Unlike the others this may change without rebuilding the network. */
     default boolean active(Direction side) {
         return true;
+    }
+
+    /** Where it takes aether for itself, or null if it only passes it on. */
+    @Nullable
+    default EnergyPort wants() {
+        return null;
     }
 
     default int priority(Direction side) {

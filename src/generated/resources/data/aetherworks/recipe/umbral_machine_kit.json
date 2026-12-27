@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "aetherworks:mnemosite_crystal"
+    },
+    "M": {
+      "item": "aetherworks:umbra_mote"
+    },
+    "P": {
+      "item": "aetherworks:murksteel_plate"
+    },
+    "W": {
+      "item": "aetherworks:chimesilver_wire"
+    }
+  },
+  "pattern": [
+    "PCP",
+    "WMW",
+    "PCP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:umbral_machine_kit"
+  }
+}

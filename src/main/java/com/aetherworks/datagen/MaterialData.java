@@ -1,6 +1,7 @@
 package com.aetherworks.datagen;
 
 import com.aetherworks.Aetherworks;
+import com.aetherworks.machine.Upgrades;
 import com.aetherworks.material.AetherMaterial;
 import com.aetherworks.material.Form;
 import com.aetherworks.material.MaterialKind;
@@ -107,6 +108,7 @@ final class MaterialData implements FeatureData {
         tags.item(PartItems.PART_TAG, PartItems.parts().toArray(ItemLike[]::new));
         tags.item(PartItems.UPGRADE_TAG, ModItems.SPEED_UPGRADE, ModItems.EFFICIENCY_UPGRADE, ModItems.CONDUIT_UPGRADE,
                 ModItems.PRESERVATION_UPGRADE, ModItems.SIPHON_UPGRADE, PartItems.WARD_UPGRADE, PartItems.CHRONAL_UPGRADE);
+        for (Upgrades.Kind kind : Upgrades.Kind.values()) for (int step = 1; step < Upgrades.STEPS; step++) tags.item(PartItems.UPGRADE_TAG, kind.item(step));
         // Not in minecraft:coals, or coke would match the ordinary steel recipe.
         tags.item(common("coal_coke"), PartItems.COKE);
         tags.item(common("storage_blocks/coal_coke"), PartItems.COKE_BLOCK);

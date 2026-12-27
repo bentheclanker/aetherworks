@@ -8,6 +8,7 @@ import com.aetherworks.node.Essence;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,7 +26,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     public static final int ARROW_X = 83, ARROW_Y = 35;
     /** Set when a recipe viewer opens a machine's recipes from its progress arrow. */
     public static boolean arrowShowsRecipes;
-    private static final int TAB_X = 173, TAB_Y = 10, TAB_WIDTH = 31, TAB_HEIGHT = 72;
+    private static final int TAB_X = 173, TAB_Y = 10, TAB_HEIGHT = 72;
     private static final int ESSENCE_X = 181, ESSENCE_Y = 59;
     /** Free space right of the input slots, for text. */
     private static final int TEXT_CENTRE = 124, TEXT_WIDTH = 88;
@@ -35,6 +36,16 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     public MachineScreen(MachineMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.type = menu.type;
+    }
+
+    /** Wider when the machine has the slots of a higher level. */
+    private int tabWidth() {
+        return menu.machine.raised() > 0 ? 49 : 31;
+    }
+
+    /** Where the tab sticks out of the window. */
+    public Rect2i tabArea() {
+        return new Rect2i(leftPos + imageWidth, topPos + TAB_Y, TAB_X + tabWidth() - imageWidth, TAB_HEIGHT);
     }
 
     private int tankX(int tank) {
@@ -66,13 +77,13 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
 
     @Override
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
-        GuiParts.panel(g, leftPos + TAB_X, topPos + TAB_Y, TAB_WIDTH, TAB_HEIGHT);
+        GuiParts.panel(g, leftPos + TAB_X, topPos + TAB_Y, tabWidth(), TAB_HEIGHT);
         GuiParts.panel(g, leftPos, topPos, imageWidth, imageHeight);
-        for (Slot slot : menu.slots) GuiParts.slot(g, leftPos + slot.x, topPos + slot.y);
+        for (Slot slot : menu.slots) if (slot.isActive()) GuiParts.slot(g, leftPos + slot.x, topPos + slot.y);
         essence(g);
-        GuiParts.energyBar(g, leftPos + ENERGY_X, topPos + GAUGE_Y, ENERGY_WIDTH, GAUGE_HEIGHT, menu.energy() / (float) type.energy);
+        GuiParts.energyBar(g, leftPos + ENERGY_X, topPos + GAUGE_Y, ENERGY_WIDTH, GAUGE_HEIGHT, menu.energy() / (float) menu.machine.energy.capacity);
         for (int i = 0; i < type.tanks(); i++)
-            GuiParts.tank(g, leftPos + tankX(i), topPos + GAUGE_Y, TANK_WIDTH, GAUGE_HEIGHT, menu.fluid(i), MachineType.TANK_CAPACITY);
+            GuiParts.tank(g, leftPos + tankX(i), topPos + GAUGE_Y, TANK_WIDTH, GAUGE_HEIGHT, menu.fluid(i), menu.machine.tankCapacity());
 
         int x = leftPos + ARROW_X, y = topPos + ARROW_Y;
         switch (type.kind) {
@@ -112,7 +123,7 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         super.renderLabels(g, mouseX, mouseY);
         if (type.kind == MachineType.Kind.BATTERY)
-            centred(g, Component.translatable("gui.aetherworks.stored", number(menu.energy()), number(type.energy)), 30, GuiParts.TEXT);
+            centred(g, Component.translatable("gui.aetherworks.stored", number(menu.energy()), number(menu.machine.energy.capacity)), 30, GuiParts.TEXT);
         if (incomplete()) centred(g, Component.translatable("gui.aetherworks.incomplete"), 54, GuiParts.WARNING);
     }
 
@@ -140,20 +151,21 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (tank >= 0) {
             FluidStack fluid = menu.fluid(tank);
             lines.add(fluid.isEmpty() ? Component.translatable("gui.aetherworks.empty") : fluid.getHoverName());
-            lines.add(Component.translatable("gui.aetherworks.millibuckets", number(fluid.getAmount()), number(MachineType.TANK_CAPACITY)).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("gui.aetherworks.millibuckets", number(fluid.getAmount()), number(menu.machine.tankCapacity())).withStyle(ChatFormatting.GRAY));
             if (!fluid.isEmpty()) lines.add(Component.translatable("gui.aetherworks.empty_tank").withStyle(ChatFormatting.DARK_GRAY));
         } else if (isHovering(ENERGY_X, GAUGE_Y, ENERGY_WIDTH, GAUGE_HEIGHT, mouseX, mouseY)) {
             lines.add(Component.translatable("gui.aetherworks.aether"));
-            lines.add(Component.translatable("gui.aetherworks.amount", number(menu.energy()), number(type.energy)).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("gui.aetherworks.amount", number(menu.energy()), number(menu.machine.energy.capacity)).withStyle(ChatFormatting.GRAY));
         } else if (type.kind != MachineType.Kind.BATTERY && isHovering(ARROW_X, ARROW_Y, GuiParts.ARROW_WIDTH, GuiParts.ARROW_HEIGHT, mouseX, mouseY)) {
             progressTooltip(lines);
             if (arrowShowsRecipes && type.kind == MachineType.Kind.RECIPE)
                 lines.add(Component.translatable("gui.aetherworks.show_recipes").withStyle(ChatFormatting.DARK_GRAY));
         } else if (isHovering(ESSENCE_X, ESSENCE_Y, 16, 20, mouseX, mouseY) && (hoveredSlot == null || !hoveredSlot.hasItem())) {
             essenceTooltip(lines);
-        } else if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index >= type.firstUpgrade() && hoveredSlot.index < type.essenceSlot()) {
+        } else if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index >= type.firstUpgrade() && hoveredSlot.index < type.slots() && hoveredSlot.index != type.essenceSlot()) {
             lines.add(Component.translatable("gui.aetherworks.upgrade_slot"));
             lines.add(Component.translatable("gui.aetherworks.upgrade_slot.hint" + (type.kind == MachineType.Kind.TAP ? ".tap" : burnsFuel() ? ".burner" : "")).withStyle(ChatFormatting.GRAY));
+            if (menu.machine.raised() < MachineType.MAX_LEVEL) lines.add(Component.translatable("gui.aetherworks.upgrade_slot.more").withStyle(ChatFormatting.DARK_GRAY));
         }
         return lines;
     }
@@ -193,6 +205,6 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     /** The upgrade tab sticks out of the window, but clicks on it must not throw the held item away. */
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int button) {
-        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button) && !isHovering(TAB_X, TAB_Y, TAB_WIDTH, TAB_HEIGHT, mouseX, mouseY);
+        return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button) && !isHovering(TAB_X, TAB_Y, tabWidth(), TAB_HEIGHT, mouseX, mouseY);
     }
 }

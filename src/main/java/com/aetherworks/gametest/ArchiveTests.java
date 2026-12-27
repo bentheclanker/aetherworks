@@ -327,8 +327,10 @@ public final class ArchiveTests {
                     && items.getEntityLifespan(level) == Integer.MAX_VALUE, "a used crystal can be destroyed");
             chest.setItem(0, items);
             chest.setItem(1, fluids);
-        }).thenIdle(30).thenExecute(() -> {
+        // The file is written in the background, which takes longer on a busy computer.
+        }).thenIdle(30).thenWaitUntil(() -> {
             for (CellLink link : links) helper.assertTrue(Files.exists(cells(helper).path(link.id())), "no file for a crystal in a chest");
+        }).thenExecute(() -> {
             for (int i = 0; i < 2; i++) helper.assertTrue(other.crystals().insertItem(i, chest.removeItemNoUpdate(i), false).isEmpty(), "crystal refused");
         }).thenIdle(3).thenExecute(() -> {
             helper.assertValueEqual(second.amount(key(Items.DIRT)), 1000L, "dirt in the other archive");

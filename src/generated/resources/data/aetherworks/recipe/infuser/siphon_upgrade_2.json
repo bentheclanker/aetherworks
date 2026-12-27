@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 0.5,
+  "energy": 60,
+  "fluid_inputs": [
+    {
+      "amount": 500,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:siphon_upgrade"
+    },
+    {
+      "count": 2,
+      "item": "aetherworks:resonant_silicon_crystal"
+    },
+    {
+      "count": 4,
+      "item": "aetherworks:lumen_shard"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:siphon_upgrade_2"
+    }
+  ],
+  "time": 300
+}

@@ -186,10 +186,10 @@ public final class PowerTests {
             MachineBlockEntity copy = new MachineBlockEntity(tap.getBlockPos(), tap.getBlockState());
             copy.loadWithComponents(tap.saveWithoutMetadata(registries), registries);
             helper.assertTrue(copy.carries() == PipeKind.POWER, "the upgrade was forgotten");
-            // Only taps can use it.
+            // Every machine can use it since 1.2.
             ItemStack upgrade = new ItemStack(ModItems.CONDUIT_UPGRADE.get());
             MachineBlockEntity crusher = machine(helper, new BlockPos(1, 2, 1), MachineType.CRUSHER, Direction.NORTH);
-            helper.assertTrue(tap.acceptsItem(tap.type.firstUpgrade(), upgrade) && !crusher.acceptsItem(crusher.type.firstUpgrade(), upgrade), "wrong machines take the upgrade");
+            helper.assertTrue(tap.acceptsItem(tap.type.firstUpgrade(), upgrade) && crusher.acceptsItem(crusher.type.firstUpgrade(), upgrade), "a machine refuses the upgrade");
             helper.succeed();
         });
     }

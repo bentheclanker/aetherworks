@@ -6,6 +6,14 @@
     "aetherworks:preservation_upgrade",
     "aetherworks:siphon_upgrade",
     "aetherworks:ward_upgrade",
-    "aetherworks:chronal_upgrade"
+    "aetherworks:chronal_upgrade",
+    "aetherworks:speed_upgrade_2",
+    "aetherworks:speed_upgrade_3",
+    "aetherworks:efficiency_upgrade_2",
+    "aetherworks:efficiency_upgrade_3",
+    "aetherworks:siphon_upgrade_2",
+    "aetherworks:siphon_upgrade_3",
+    "aetherworks:ward_upgrade_2",
+    "aetherworks:ward_upgrade_3"
   ]
 }

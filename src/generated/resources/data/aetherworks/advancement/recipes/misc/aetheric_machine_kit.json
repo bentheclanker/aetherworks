@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_resonant_circuit": {
+      "conditions": {
+        "items": [
+          {
+            "items": "aetherworks:resonant_circuit"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "aetherworks:aetheric_machine_kit"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_resonant_circuit"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "aetherworks:aetheric_machine_kit"
+    ]
+  }
+}

@@ -11,6 +11,27 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "block": "aetherworks:fuel_engine",
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "block": "aetherworks:fuel_engine",
+                    "condition": "minecraft:block_state_property",
+                    "properties": {
+                      "level": "0"
+                    }
+                  }
+                }
+              ],
+              "function": "minecraft:copy_state",
+              "properties": [
+                "level"
+              ]
+            }
+          ],
           "name": "aetherworks:fuel_engine"
         }
       ],

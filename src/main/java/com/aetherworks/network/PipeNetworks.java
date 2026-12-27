@@ -79,6 +79,8 @@ public final class PipeNetworks {
     public static final class Network {
         private final PipeKind kind;
         private final List<NetworkNode> nodes = new ArrayList<>();
+        /** Those of the nodes that use aether themselves. They are part of the network and never one of its ends. */
+        private final List<NetworkNode> users = new ArrayList<>();
         /** That of the slowest conduit. */
         public ConduitTier tier = ConduitTier.BASIC;
         /** Highest priority first. Never air, but the target may lie in land that is not loaded: ask {@link #isReady(Place)} before looking at it. */
@@ -216,6 +218,7 @@ public final class PipeNetworks {
         while (!queue.isEmpty()) {
             NetworkNode node = queue.poll();
             network.nodes.add(node);
+            if (network.kind == PipeKind.POWER && node.wants() != null) network.users.add(node);
             if (node instanceof Conduit conduit && (slowest == null || conduit.tier.compareTo(slowest) < 0)) slowest = conduit.tier;
             for (Direction dir : Direction.values()) {
                 if (!node.joins(dir) && !node.delivers(dir)) continue;
@@ -326,6 +329,16 @@ public final class PipeNetworks {
             Set<Spot> found = new HashSet<>();
             for (int n = 0; n < reached.size(); n++) {
                 Reached now = reached.get(n);
+                for (NetworkNode node : now.network.users) {
+                    // Their sides have no colour, which counts as the first one.
+                    if (now.channel != ANY_CHANNEL && now.channel != 0) break;
+                    EnergyPort own = node.isRemoved() ? null : node.wants();
+                    if (own == null) continue;
+                    Spot spot = new Spot(node.getLevel(), node.getBlockPos());
+                    if (spot.equals(from) || !found.add(spot)) continue;
+                    ports.add(own);
+                    share.addTarget(0, n);
+                }
                 for (var end : now.network.endpoints) {
                     if (!end.serves(now.channel)) continue;
                     Spot owner = owner(end.target());

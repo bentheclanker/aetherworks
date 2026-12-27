@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "c:gears/bronze"
+    },
+    "P": {
+      "tag": "c:plates/invar"
+    },
+    "R": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "W": {
+      "tag": "c:wires/electrum"
+    }
+  },
+  "pattern": [
+    "PGP",
+    "WRW",
+    "PGP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "aetherworks:reinforced_machine_kit"
+  }
+}

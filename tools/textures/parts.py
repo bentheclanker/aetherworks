@@ -491,4 +491,6 @@ def generate():
     for name, (rows, palette) in PARTS.items():
         assert len(rows) == 16 and all(len(row) == 16 for row in rows), name
         save(draw(rows, palette), 'item/' + name)
+    from machines import better
+    for step in (1, 2): save(better(*PARTS['ward_upgrade'], step), 'item/ward_upgrade_%d' % (step + 1))
     save(coke_block(), 'block/coke_block')

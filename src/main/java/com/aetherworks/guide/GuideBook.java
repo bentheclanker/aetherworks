@@ -298,10 +298,14 @@ public final class GuideBook {
         w.craft(machine(MachineType.BATTERY), machine(MachineType.NODE_TAP), machine(MachineType.INFUSER), machine(MachineType.SLURRY_MIXER),
                         machine(MachineType.SLURRY_WASHER), machine(MachineType.CRYSTALLISER), machine(MachineType.PURIFIER))
                 .heading("infusing").jobs(MachineType.INFUSER)
-                .heading("upgrades").text("slots", MachineType.UPGRADES).entry(ModItems.SPEED_UPGRADE, "speed").entry(ModItems.EFFICIENCY_UPGRADE, "efficiency").entry(ModItems.CONDUIT_UPGRADE, "conduit_upgrade")
+                .heading("levels").text("levels_text", MachineType.MAX_LEVEL + 1, MachineType.SPEED_PER_LEVEL);
+        for (var kit : ModItems.MACHINE_KITS) w.entry(kit, "kit", kit.get().level, kit.get().level + 1).craft(kit);
+        w.heading("upgrades").text("slots", MachineType.UPGRADES).entry(ModItems.SPEED_UPGRADE, "speed").entry(ModItems.EFFICIENCY_UPGRADE, "efficiency").entry(ModItems.CONDUIT_UPGRADE, "conduit_upgrade")
                 .entry(ModItems.PRESERVATION_UPGRADE, "preservation_upgrade").entry(ModItems.SIPHON_UPGRADE, "siphon_upgrade", MachineBlockEntity.TAP_RANGE)
                 .entry(PartItems.WARD_UPGRADE, "ward_upgrade").entry(PartItems.CHRONAL_UPGRADE, "chronal_upgrade", Math.round(100 * Upgrades.CHRONAL))
-                .heading("essence").text("essence_text");
+                .heading("better").text("better_text", Math.round(100 * (1 - Upgrades.LEAST_USE)));
+        for (Upgrades.Kind kind : Upgrades.Kind.values()) for (int step = 1; step < Upgrades.STEPS; step++) w.entry(kind.item(step), "better_line", step + 1);
+        w.heading("essence").text("essence_text");
         for (MachineType type : MachineType.values()) {
             var bonuses = EssenceBonus.of(type);
             w.entry(machine(type), "essence_line", bonuses.get(0).name(), bonuses.get(0).text(), bonuses.get(1).name(), bonuses.get(1).text());

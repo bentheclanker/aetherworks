@@ -2,6 +2,7 @@ package com.aetherworks.client;
 
 import com.aetherworks.Aetherworks;
 import com.aetherworks.machine.EssenceBonus;
+import com.aetherworks.machine.MachineBlock;
 import com.aetherworks.machine.MachineType;
 import com.aetherworks.machine.Upgrades;
 import com.aetherworks.material.PartItems;
@@ -11,7 +12,10 @@ import com.aetherworks.registry.ModContent;
 import com.aetherworks.registry.ModItems;
 import com.aetherworks.structure.Plant;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
@@ -46,6 +50,24 @@ final class MachineClient {
                 event.getToolTip().add(Component.translatable(item.get().getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
         if (Upgrades.isChronal(event.getItemStack()))
             event.getToolTip().add(Component.translatable("item.aetherworks.chronal_upgrade.tooltip", Math.round(100 * Upgrades.CHRONAL)).withStyle(ChatFormatting.GRAY));
+    }
+
+    /** What the better upgrades do and which machines take them, and the level of a machine. */
+    @SubscribeEvent
+    static void levelTooltips(ItemTooltipEvent event) {
+        var stack = event.getItemStack();
+        Upgrades.Module module = Upgrades.module(stack);
+        if (module != null && module.step() > 0) {
+            event.getToolTip().add(Component.translatable(stack.getDescriptionId() + ".tooltip").withStyle(ChatFormatting.GRAY));
+            boolean plants = module.kind() != Upgrades.Kind.SIPHON;
+            event.getToolTip().add(Component.translatable("tooltip.aetherworks.needs_level" + (plants ? ".or_plant" : ""), module.step() + 1).withStyle(ChatFormatting.DARK_GRAY));
+        }
+        if (module != null && module.kind() == Upgrades.Kind.EFFICIENCY)
+            event.getToolTip().add(Component.translatable("tooltip.aetherworks.efficiency_most", Math.round(100 * (1 - Upgrades.LEAST_USE))).withStyle(ChatFormatting.DARK_GRAY));
+        if (Block.byItem(stack.getItem()) instanceof MachineBlock) {
+            Integer level = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(MachineBlock.LEVEL);
+            if (level != null && level > 0) event.getToolTip().add(Component.translatable("tooltip.aetherworks.machine_level", level + 1).withStyle(ChatFormatting.AQUA));
+        }
     }
 
     /** Tells which machines and plants a shard is good for. */

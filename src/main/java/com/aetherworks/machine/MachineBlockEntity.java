@@ -89,6 +89,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     /** The input and output slots, without the upgrades. */
     private final IItemHandler contents;
     private final SideMode[] sides = new SideMode[6];
+    private final int[] upgradeSlots;
 
     int progress;
     int maxProgress;
@@ -100,7 +101,11 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     /** The recipe that progress belongs to. Saved, so reloading a world does not restart it. */
     @Nullable private ResourceLocation recipeId;
     private boolean recheck = true;
-    /** Whether this is a tap with a Conduit Upgrade. Kept, so that the network hears when it changes. */
+    /** Hundredths of a tick that a raised machine is ahead. */
+    private int ahead;
+    /** The time of the step that runs now. A raised machine has more steps than the world has ticks. */
+    private long time;
+    /** Whether it has a Conduit Upgrade. Kept, so that the network hears when it changes. */
     private boolean conducting;
     /** Aether for each tick of the unit that the Fuel Engine is burning. Its tank may hold another fuel by now. */
     private int engineOutput;
@@ -117,7 +122,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     public MachineBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.MACHINE_BE.get(), pos, state);
         this.type = ((MachineBlock) state.getBlock()).type;
-        this.energy = new MachineEnergy(type.energy, this::setChanged);
+        this.upgradeSlots = type.upgradeSlots();
+        this.energy = new MachineEnergy(type.energy * MachineType.storage(raised()), this::setChanged);
         this.items = new ItemStackHandler(type.slots()) {
             @Override protected void onContentsChanged(int slot) { contentsChanged(); }
             @Override public boolean isItemValid(int slot, ItemStack stack) { return acceptsItem(slot, stack); }
@@ -126,10 +132,35 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         this.contents = type.firstUpgrade() == 0 ? EmptyItemHandler.INSTANCE : new RangedWrapper(items, 0, type.firstUpgrade());
         this.tanks = new FluidTank[type.tanks()];
         for (int i = 0; i < tanks.length; i++)
-            tanks[i] = new FluidTank(MachineType.TANK_CAPACITY) {
+            tanks[i] = new FluidTank(tankCapacity()) {
                 @Override protected void onContentsChanged() { contentsChanged(); }
             };
         Arrays.fill(sides, SideMode.BOTH);
+    }
+
+    /** How often it was raised: 0 for a new machine. */
+    public int raised() {
+        return getBlockState().getValue(MachineBlock.LEVEL);
+    }
+
+    public int tankCapacity() {
+        return MachineType.TANK_CAPACITY * MachineType.storage(raised());
+    }
+
+    /** The game calls this when a kit has raised the machine. Everything in it stays. */
+    @Override
+    public void setBlockState(BlockState state) {
+        int before = raised();
+        super.setBlockState(state);
+        if (raised() == before) return;
+        energy.resize(type.energy * MachineType.storage(raised()));
+        for (FluidTank tank : tanks) tank.setCapacity(tankCapacity());
+        recheck = true;
+    }
+
+    /** Whether the machine has that upgrade slot at its level. */
+    boolean hasSlot(int slot) {
+        return type.levelOf(slot) <= raised();
     }
 
     void contentsChanged() {
@@ -148,14 +179,15 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, MachineBlockEntity be) {
         be.siphon((ServerLevel) level);
-        boolean active = switch (be.type.kind) {
-            case RECIPE -> be.tickRecipe((ServerLevel) level);
-            case GENERATOR -> be.tickBurner((ServerLevel) level);
-            case BATTERY -> be.tickBattery((ServerLevel) level);
-            case TAP -> be.tickTap((ServerLevel) level);
-            case PURIFIER -> be.tickPurifier((ServerLevel) level);
-            case ENGINE -> be.tickEngine((ServerLevel) level);
-        };
+        int raised = be.raised();
+        be.time = raised == 0 || be.time == 0 ? level.getGameTime() : be.time + 1;
+        boolean active = be.step((ServerLevel) level);
+        // The jobs of recipe machines are shorter instead, so that the screen can tell how long they take.
+        if (raised > 0 && be.type.kind != MachineType.Kind.RECIPE && (be.ahead += MachineType.SPEED_PER_LEVEL * raised) >= 100) {
+            be.ahead -= 100;
+            be.time++;
+            be.step((ServerLevel) level);
+        }
         // Short pauses, such as waiting one tick for power, should not make the front flicker.
         be.stalled = active ? 0 : Math.min(be.stalled + 1, 20);
         boolean lit = active || (state.getValue(MachineBlock.LIT) && be.stalled < 20);
@@ -165,6 +197,17 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
             be.lastSignal = signal;
             level.updateNeighbourForOutputSignal(pos, state.getBlock());
         }
+    }
+
+    private boolean step(ServerLevel level) {
+        return switch (type.kind) {
+            case RECIPE -> tickRecipe(level);
+            case GENERATOR -> tickBurner(level);
+            case BATTERY -> tickBattery(level);
+            case TAP -> tickTap(level);
+            case PURIFIER -> tickPurifier(level);
+            case ENGINE -> tickEngine(level);
+        };
     }
 
     private boolean tickRecipe(ServerLevel level) {
@@ -233,7 +276,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         if (burning) {
             progress--;
             energy.add(Knob.GENERATOR_OUTPUT.scale(BURNER_OUTPUT), false);
-            if (level.getGameTime() % 200 == 0) Corruption.add(level, worldPosition, cleaned(0.5f));
+            if (time % 200 == 0) Corruption.add(level, worldPosition, cleaned(0.5f));
             setChanged();
         }
         pushEnergy(400);
@@ -274,7 +317,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         int gain = next == null ? 0 : Knob.GENERATOR_OUTPUT.scale(next == Effect.DARK_CHARGE ? 3 * ESSENCE_CHARGE : ESSENCE_CHARGE);
         if (gain > 0 && energy.capacity - energy.stored() >= gain && useEssence()) {
             energy.add(gain, false);
-            if (bonus == Effect.DARK_CHARGE && level.getGameTime() % 200 == 0) Corruption.add(level, worldPosition, 1);
+            if (bonus == Effect.DARK_CHARGE && time % 200 == 0) Corruption.add(level, worldPosition, 1);
         }
         EnergyPort item = items.getStackInSlot(0).getCapability(CoreEnergy.ITEM);
         if (item != null) energy.give(item, 1000);
@@ -285,7 +328,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
 
     private boolean tickTap(ServerLevel level) {
         pushEnergy(2000);
-        if (level.getGameTime() % 5 != 0) return stalled == 0;
+        if (time % 5 != 0) return stalled == 0;
         NodeBlockEntity node = NodeIndex.nearest(level, worldPosition, TAP_RANGE);
         if (node == null) return false;
         boolean overdraw = level.hasNeighborSignal(worldPosition);
@@ -296,7 +339,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         boolean gentle = upgrades(ModItems.PRESERVATION_UPGRADE.get()) > 0;
         int spare = node.aether() - node.safeLevel();
         // A careful tap slows down where others start to do harm.
-        if (gentle && overdraw && spare <= 0 && level.getGameTime() % 10 != 0) return stalled == 0;
+        if (gentle && overdraw && spare <= 0 && time % 10 != 0) return stalled == 0;
         int left = !overdraw || gentle && spare > 0 ? spare : node.aether();
         if (left <= 0) return false;
         bonus = null;
@@ -318,7 +361,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     /** With Siphon Upgrades a machine fills its own buffer from a node, but never takes so much that it does harm. */
     private void siphon(ServerLevel level) {
         if (level.getGameTime() % 5 != 0) return;
-        int count = upgrades(ModItems.SIPHON_UPGRADE.get());
+        int count = Upgrades.siphons(items, upgradeSlots);
         if (count == 0 || type.isSource()) return;
         int perAether = Knob.GENERATOR_OUTPUT.scale(TAP_ENERGY_PER_AETHER);
         int room = (energy.capacity - energy.stored()) / perAether;
@@ -330,7 +373,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     }
 
     private boolean tickPurifier(ServerLevel level) {
-        if (level.getGameTime() % 20 != 0) return stalled == 0;
+        if (time % 20 != 0) return stalled == 0;
         int cost = Knob.ENERGY_USE.scale(400);
         if (energy.stored() < cost) return false;
         boolean worked = false, sludge = tanks[0].getFluidAmount() >= 100 && tanks[1].fill(new FluidStack(Fluids.WATER, 90), IFluidHandler.FluidAction.SIMULATE) == 90;
@@ -390,7 +433,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
 
     /** What is left of that much corruption after essence and Ward Upgrades. */
     private float cleaned(float corruption) {
-        return (bonus == Effect.CLEAN ? corruption / 4 : corruption) * Upgrades.corruptionFactor(upgrades(PartItems.WARD_UPGRADE.get()));
+        return (bonus == Effect.CLEAN ? corruption / 4 : corruption) * Upgrades.corruptionFactor(items, upgradeSlots);
     }
 
     @Nullable
@@ -570,15 +613,21 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     }
 
     private int upgrades(Item item) {
-        return Upgrades.count(items, type.firstUpgrade(), item);
+        return Upgrades.count(items, upgradeSlots, item);
+    }
+
+    /** The speed that comes from its level alone. */
+    private double levelSpeed() {
+        return 1 + MachineType.SPEED_PER_LEVEL * raised() / 100.0;
     }
 
     private int duration(MachineRecipe recipe) {
-        return Math.max(1, (int) Math.round(recipe.time() / Upgrades.speedFactor(items, type.firstUpgrade(), bonus == Effect.FAST)));
+        return Math.max(1, (int) Math.round(recipe.time() / (levelSpeed() * Upgrades.speedFactor(items, upgradeSlots, bonus == Effect.FAST))));
     }
 
     private int energyCost(MachineRecipe recipe) {
-        double factor = Upgrades.energyFactor(items, type.firstUpgrade(), bonus == Effect.THRIFTY);
+        // Faster, but no dearer: a job of a raised machine uses its aether in less time.
+        double factor = levelSpeed() * Upgrades.energyFactor(items, upgradeSlots, bonus == Effect.THRIFTY);
         return recipe.energy() == 0 ? 0 : Math.max(1, (int) Math.round(recipe.energy() * factor));
     }
 
@@ -592,7 +641,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         if (energy.stored() <= 0 || !sides[side.ordinal()].output) return;
         EnergyPort target;
         if (conducting) {
-            // An upgraded tap reaches through links, as conduits do.
+            // With a Conduit Upgrade it reaches through links, as conduits do.
             Place next = PipeNetworks.neighbour(this, side);
             target = next == null || !PipeNetworks.isReady(next) ? null : next.level().getCapability(CoreEnergy.BLOCK, next.pos(), next.face());
         } else target = level.getCapability(CoreEnergy.BLOCK, worldPosition.relative(side), side.getOpposite());
@@ -604,11 +653,18 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     public boolean acceptsItem(int slot, ItemStack stack) {
         if (slot == type.essenceSlot()) return EssenceBonus.effect(type, EssenceBonus.shard(stack)) != null;
         if (slot >= type.firstUpgrade()) {
-            if (stack.is(ModItems.CONDUIT_UPGRADE.get()) || stack.is(ModItems.PRESERVATION_UPGRADE.get())) return type.kind == MachineType.Kind.TAP;
-            if (stack.is(ModItems.SIPHON_UPGRADE.get())) return !type.isSource();
-            if (stack.is(PartItems.WARD_UPGRADE.get())) return type.kind == MachineType.Kind.RECIPE || type.kind == MachineType.Kind.GENERATOR || type.kind == MachineType.Kind.ENGINE;
-            if (Upgrades.isChronal(stack)) return type.kind == MachineType.Kind.RECIPE && Upgrades.chronalFits(items, type.firstUpgrade(), slot);
-            return type.kind != MachineType.Kind.ENGINE && (stack.is(ModItems.SPEED_UPGRADE.get()) || stack.is(ModItems.EFFICIENCY_UPGRADE.get()));
+            if (!hasSlot(slot)) return false;
+            if (stack.is(ModItems.CONDUIT_UPGRADE.get())) return true;
+            if (stack.is(ModItems.PRESERVATION_UPGRADE.get())) return type.kind == MachineType.Kind.TAP;
+            if (Upgrades.isChronal(stack)) return type.kind == MachineType.Kind.RECIPE && Upgrades.chronalFits(items, upgradeSlots, slot);
+            Upgrades.Module module = Upgrades.module(stack);
+            // The better ones need a machine of a higher level.
+            if (module == null || module.step() > raised()) return false;
+            return switch (module.kind()) {
+                case SIPHON -> !type.isSource();
+                case WARD -> type.kind == MachineType.Kind.RECIPE || type.kind == MachineType.Kind.GENERATOR || type.kind == MachineType.Kind.ENGINE;
+                case SPEED, EFFICIENCY -> type.kind != MachineType.Kind.ENGINE;
+            };
         }
         if (slot >= type.itemsIn) return false;
         return switch (type.kind) {
@@ -639,10 +695,10 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         return sides[side.ordinal()];
     }
 
-    // ---- A tap with a Conduit Upgrade is part of the conduit network it touches ----
+    // ---- With a Conduit Upgrade a machine is part of the conduit network it touches ----
 
     private void updateConducting() {
-        boolean now = type.kind == MachineType.Kind.TAP && upgrades(ModItems.CONDUIT_UPGRADE.get()) > 0;
+        boolean now = upgrades(ModItems.CONDUIT_UPGRADE.get()) > 0;
         if (now == conducting) return;
         conducting = now;
         if (level == null) return;
@@ -672,21 +728,29 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
         return conducting && sides[side.ordinal()].output;
     }
 
+    /** A machine that uses aether, or a battery, takes its share of what passes through. */
+    @Nullable
+    @Override
+    public EnergyPort wants() {
+        return type.isSource() ? null : energy.view(true, false);
+    }
+
     @Override
     public void onLoad() {
         super.onLoad();
-        if (type.kind == MachineType.Kind.TAP) PipeNetworks.invalidate(level, worldPosition);
+        if (conducting) PipeNetworks.invalidate(level, worldPosition);
     }
 
     @Override
     public void setRemoved() {
         super.setRemoved();
-        if (type.kind == MachineType.Kind.TAP && level != null) PipeNetworks.invalidate(level, worldPosition);
+        if (conducting && level != null) PipeNetworks.invalidate(level, worldPosition);
     }
 
-    /** Passes aether on without storing it. Taking aether out still uses the tap's own buffer. */
+    /** Shares aether out to the whole network, this machine included. Taking aether out still uses its own buffer. */
     private EnergyPort conductingView(@Nullable Direction side, SideMode mode) {
-        EnergyPort own = energy.view(false, mode.output);
+        boolean gives = type.isSource() || type.kind == MachineType.Kind.BATTERY && (side == null || side == getBlockState().getValue(MachineBlock.FACING));
+        EnergyPort own = energy.view(false, gives && mode.output);
         return new EnergyPort() {
             @Override
             public long insert(long amount, boolean simulate) {
@@ -696,7 +760,7 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
 
             @Override public long extract(long amount, boolean simulate) { return own.extract(amount, simulate); }
             @Override public long stored() { return own.stored(); }
-            // Always shows some room, or other mods would stop sending when the tap's own buffer is full.
+            // Always shows some room, or other mods would stop sending when its own buffer is full.
             @Override public long capacity() { return own.capacity() + PipeNetworks.CONDUIT_LIMIT; }
             @Override public boolean canExtract() { return own.canExtract(); }
             @Override public boolean canInsert() { return conducting && mode.input; }
@@ -709,11 +773,11 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
     public EnergyPort energyView(@Nullable Direction side) {
         SideMode mode = side == null ? SideMode.BOTH : sides[side.ordinal()];
         if (mode == SideMode.OFF) return null;
+        if (conducting) return conductingView(side, mode);
         if (type.kind == MachineType.Kind.BATTERY) {
             boolean front = side == getBlockState().getValue(MachineBlock.FACING);
             return energy.view(mode.input && !front, mode.output && (side == null || front));
         }
-        if (conducting) return conductingView(side, mode);
         return energy.view(!type.isSource() && mode.input, type.isSource() && mode.output);
     }
 
@@ -887,7 +951,8 @@ public class MachineBlockEntity extends BlockEntity implements MenuProvider, Net
 
     @Override
     public Component getDisplayName() {
-        return getBlockState().getBlock().getName();
+        var name = getBlockState().getBlock().getName();
+        return raised() == 0 ? name : Component.translatable("gui.aetherworks.machine_level", name, raised() + 1);
     }
 
     @Override

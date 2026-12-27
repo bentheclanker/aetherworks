@@ -18,6 +18,25 @@
                 "aetherworks:stored_aether"
               ],
               "source": "block_entity"
+            },
+            {
+              "block": "aetherworks:battery",
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "block": "aetherworks:battery",
+                    "condition": "minecraft:block_state_property",
+                    "properties": {
+                      "level": "0"
+                    }
+                  }
+                }
+              ],
+              "function": "minecraft:copy_state",
+              "properties": [
+                "level"
+              ]
             }
           ],
           "name": "aetherworks:battery"

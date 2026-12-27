@@ -5,14 +5,23 @@ import com.coreenergy.EnergyPort;
 
 /** A machine's own buffer. External access goes through {@link #view}. */
 public final class MachineEnergy {
-    public final int capacity;
-    private final EnergyBuffer buffer;
+    public int capacity;
+    private EnergyBuffer buffer;
     private final Runnable changed;
 
     public MachineEnergy(int capacity, Runnable changed) {
         this.capacity = capacity;
         this.buffer = new EnergyBuffer(capacity);
         this.changed = changed;
+    }
+
+    /** Keeps what is in it, as far as it fits. */
+    void resize(int capacity) {
+        if (capacity == this.capacity) return;
+        int kept = Math.min(stored(), capacity);
+        this.capacity = capacity;
+        buffer = new EnergyBuffer(capacity);
+        buffer.set(kept);
     }
 
     /** Never more than the capacity, so it fits an int. */

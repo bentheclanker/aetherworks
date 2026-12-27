@@ -69,6 +69,12 @@ public class MachineMenu extends AbstractContainerMenu {
             @Override public int getMaxStackSize(ItemStack stack) { return Upgrades.PER_SLOT; }
         });
         addSlot(new MachineSlot(machine.items, type.essenceSlot(), 181, 59));
+        // The slots of higher levels, in a second column. They only show once the machine has them.
+        for (int i = 0; i < MachineType.MAX_LEVEL; i++) addSlot(new MachineSlot(machine.items, type.essenceSlot() + 1 + i, 199, 17 + i * 18) {
+            @Override public int getMaxStackSize() { return Upgrades.PER_SLOT; }
+            @Override public int getMaxStackSize(ItemStack stack) { return Upgrades.PER_SLOT; }
+            @Override public boolean isActive() { return machine.hasSlot(getSlotIndex()); }
+        });
         for (int row = 0; row < 3; row++)
             for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(new Slot(inventory, col, 8 + col * 18, 142));
@@ -146,8 +152,8 @@ public class MachineMenu extends AbstractContainerMenu {
         int own = type.slots();
         if (index < own) {
             if (!moveItemStackTo(stack, own, slots.size(), true)) return ItemStack.EMPTY;
-        } else if (!moveItemStackTo(stack, type.firstUpgrade(), type.essenceSlot(), false) && !moveItemStackTo(stack, 0, type.itemsIn, false)
-                && !moveItemStackTo(stack, type.essenceSlot(), own, false)) {
+        } else if (!moveItemStackTo(stack, type.firstUpgrade(), type.essenceSlot(), false) && !moveItemStackTo(stack, type.essenceSlot() + 1, own, false)
+                && !moveItemStackTo(stack, 0, type.itemsIn, false) && !moveItemStackTo(stack, type.essenceSlot(), type.essenceSlot() + 1, false)) {
             int hotbar = slots.size() - 9;
             if (index < hotbar ? !moveItemStackTo(stack, hotbar, slots.size(), false) : !moveItemStackTo(stack, own, hotbar, false))
                 return ItemStack.EMPTY;

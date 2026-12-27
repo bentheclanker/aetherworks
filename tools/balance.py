@@ -72,7 +72,8 @@ FREE_MATERIALS = {
 OTHER_USES = {}
 # From low to high. Each must cost more than the one before it. The families of pipes, gear and crystals are found by name.
 LADDERS = [
-    ["storage_cell", "charge_cell", "dense_charge_cell"], ["conveyor_belt", "fast_conveyor_belt"], ["speed_upgrade", "chronal_upgrade"], ["aether_staff", "ascendant_staff"],
+    ["storage_cell", "charge_cell", "dense_charge_cell"], ["conveyor_belt", "fast_conveyor_belt"], ["speed_upgrade", "chronal_upgrade"], ["reinforced_machine_kit", "aetheric_machine_kit", "umbral_machine_kit"],
+    *[[f"{u}_upgrade", f"{u}_upgrade_2", f"{u}_upgrade_3"] for u in ("speed", "efficiency", "siphon", "ward")], ["aether_staff", "ascendant_staff"],
     ["memory_crystal_4k", "memory_crystal_32k", "memory_crystal_262k", "memory_crystal_2m"], ["fluid_crystal_64", "fluid_crystal_512", "fluid_crystal_4k", "fluid_crystal_32k"],
     ["steel_helmet", "voidsteel_helmet", "murksteel_helmet", "ascendant_crown"], ["steel_chestplate", "voidsteel_chestplate", "murksteel_chestplate", "ascendant_plate"],
     ["steel_leggings", "voidsteel_leggings", "murksteel_leggings", "ascendant_greaves"], ["steel_boots", "voidsteel_boots", "murksteel_boots", "ascendant_boots"],
@@ -111,9 +112,8 @@ class Numbers:
         self.knobs = {k: tuple(float(x) for x in v) for k, *v in re.findall(r"^\s+([A-Z_]+)\(\"\w+\", ([\d.]+), ([\d.]+), ([\d.]+),", java("config/Knob.java"), re.M)}
         if "MACHINE_SPEED" not in self.knobs:
             raise Broken("config/Knob.java")
-        self.efficiency = number("machine/Upgrades.java", r"Math\.pow\((0\.\d+), efficiencyCount\)")
+        self.efficiency = number("machine/Upgrades.java", r"LEAST_USE = (0\.\d+)")  # all efficiency upgrades together, in any number
         self.thrifty = number("machine/Upgrades.java", r"thrifty \? (0\.\d+)")
-        self.efficiency_most = 2 * number("machine/Upgrades.java", r"PER_SLOT = (\d+)")
         be = "machine/MachineBlockEntity.java"
         self.burner = number(be, r"BURNER_OUTPUT = " + NUM)
         self.tap_draw = number(be, r"TAP_AETHER = " + NUM)
@@ -526,7 +526,7 @@ def played(r, n, preset, best=False):
         if "SPARING" in r.bonus:
             ins = [(o, c * n.sparing) if o[0].startswith("fluid:") else (o, c) for o, c in ins]
         if r.kind in n.bonus or r.kind.startswith("ore_plant") or r.kind in ("refinery", "pumpjack"):
-            energy *= n.efficiency ** n.efficiency_most * (n.thrifty if "THRIFTY" in r.bonus else 1)
+            energy *= n.efficiency * (n.thrifty if "THRIFTY" in r.bonus else 1)
     return ins, outs, energy, ticks, r.corruption * n.knob("CORRUPTION_GAIN", preset)
 
 

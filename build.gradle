@@ -139,6 +139,11 @@ dependencies {
     // Aetherworks only touches these classes from compat/modulararms.
     compileOnly fileTree(dir: 'libs', include: ['modulararms-*.jar'])
 
+    // Jade, only to keep it from showing our aether as FE. Its jar is copied into libs/ too.
+    compileOnly fileTree(dir: 'libs', include: ['Jade-*.jar'])
+    // ./gradlew runClient -PwithJade
+    if (providers.gradleProperty('withJade').present) localRuntime fileTree(dir: 'libs', include: ['Jade-*.jar'])
+
     // ./gradlew runClient -PwithModularArms=core  (core module only)
     // ./gradlew runClient -PwithModularArms=all   (every module that has no third-party requirement)
     def arms = providers.gradleProperty('withModularArms').getOrElse('none')

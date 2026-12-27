@@ -1,0 +1,33 @@
+{
+  "type": "aetherworks:machine",
+  "corruption": 1.0,
+  "energy": 80,
+  "fluid_inputs": [
+    {
+      "amount": 1000,
+      "fluid": "aetherworks:liquid_aether"
+    }
+  ],
+  "inputs": [
+    {
+      "count": 1,
+      "item": "aetherworks:ward_upgrade_2"
+    },
+    {
+      "count": 2,
+      "item": "aetherworks:mnemosite_crystal"
+    },
+    {
+      "count": 1,
+      "item": "aetherworks:umbra_mote"
+    }
+  ],
+  "machine": "infuser",
+  "outputs": [
+    {
+      "count": 1,
+      "id": "aetherworks:ward_upgrade_3"
+    }
+  ],
+  "time": 400
+}

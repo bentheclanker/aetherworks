@@ -129,7 +129,7 @@ public final class AetherJeiPlugin implements IModPlugin {
             /** Keeps JEI's item list off the upgrade tab. */
             @Override
             public List<Rect2i> getGuiExtraAreas(MachineScreen screen) {
-                return List.of(new Rect2i(screen.getGuiLeft() + screen.getXSize(), screen.getGuiTop() + 10, 28, 72));
+                return List.of(screen.tabArea());
             }
 
             /** The progress arrow, as in vanilla's furnace. */

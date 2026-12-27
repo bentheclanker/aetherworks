@@ -11,6 +11,27 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "functions": [
+            {
+              "block": "aetherworks:chemical_reactor",
+              "conditions": [
+                {
+                  "condition": "minecraft:inverted",
+                  "term": {
+                    "block": "aetherworks:chemical_reactor",
+                    "condition": "minecraft:block_state_property",
+                    "properties": {
+                      "level": "0"
+                    }
+                  }
+                }
+              ],
+              "function": "minecraft:copy_state",
+              "properties": [
+                "level"
+              ]
+            }
+          ],
           "name": "aetherworks:chemical_reactor"
         }
       ],

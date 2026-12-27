@@ -1,5 +1,18 @@
 # Aetherworks
 
+## 1.2.0
+
+**Back up your world before you open it with this version, and copy the whole world folder.** Worlds from 1.0 and 1.1 load as they were, and machines that are already built keep everything in them. Such a world cannot go back to an older version without losing the new items.
+
+### New
+- Machines have levels. Right-click a machine with a Reinforced, Aetheric or Umbral Machine Kit to raise it, up to level 4. Each level gives one more upgrade slot (2 to 5), more room for aether and fluids, and makes the machine 20% faster at the same cost for each job. Everything in it stays, and a broken machine keeps its level. Large plants cannot be raised
+- Speed, Efficiency, Siphon and Ward Upgrades come in versions II and III, each made from the one before in the Infuser. Version II needs a machine of level 2, and version III one of level 3. Plants take them too, except siphons
+
+### Changed
+- The Conduit Upgrade fits every machine, not only the Node Tap. Aether passes through the machine to others, and it takes its own share
+- Efficiency Upgrades together save at most 59%, as much as four plain ones did before
+- Jade no longer shows FE on machines, conduits and other blocks of Aetherworks. They run on aether, and still trade it with machines that use FE
+
 ## 1.1.2
 
 **Back up your world before you open it with this version, and copy the whole world folder.** Worlds from 1.0 and 1.1 load as they were.
