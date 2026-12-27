@@ -1,5 +1,13 @@
 # Aetherworks
 
+## 1.1.2
+
+**Back up your world before you open it with this version, and copy the whole world folder.** Worlds from 1.0 and 1.1 load as they were.
+
+### Fixed
+- Archives could "make" what you ordered out of the same thing from storage, for example an ingot out of nuggets out of an ingot. Now you always get as many more as you ordered, or the plan says what is missing
+- Archives counted a tool that comes back as used up if the recipe also takes other tools, and wanted to make another one
+
 ## 1.1.1
 
 **Back up your world before you open it with this version, and copy the whole world folder.** Worlds from 1.0 and 1.1.0 load as they were.

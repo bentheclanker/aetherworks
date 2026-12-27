@@ -33,6 +33,8 @@ final class Planner {
     private static final int MAX_WAYS = 4;
     /** Mixtures of substitutes for one blueprint. */
     private static final int MAX_MIXTURES = 32;
+    /** How often one way is tried with more, to pay back what it borrows of the ordered thing. */
+    private static final int MAX_LOANS = 8;
     private static final long TOO_MUCH = 1_000_000_000_000L;
 
     /**
@@ -175,6 +177,11 @@ final class Planner {
         long bestMissing = Long.MAX_VALUE, missingBefore;
         int mark;
         boolean last;
+        /** How much more is made, to pay back what was borrowed of the ordered thing itself, like the seeds for more seeds. */
+        long extra;
+        int loans;
+        /** Nothing is borrowed any more. */
+        boolean alone;
 
         /** @param fresh do not take it from storage, because it was ordered */
         Need(ArchiveKey key, long n, boolean fresh) {
@@ -186,6 +193,7 @@ final class Planner {
         @Override
         public boolean step() {
             if (trying < 0) return begin();
+            if (fresh && !alone && payBack()) return false;
             if (last) return done();
             long lack = missingSum - missingBefore;
             if (lack == 0) return done();
@@ -199,8 +207,27 @@ final class Planner {
                 trying = best;
                 last = true;
             }
+            extra = loans = 0;
+            alone = false;
             stack.push(new Make(options.get(trying), key, n));
             return false;
+        }
+
+        /** Tries the same way again if it took more of the ordered thing from storage than it gives back. Returns whether it does. */
+        private boolean payBack() {
+            long lent = stored.getOrDefault(key, 0L), all = n + extra;
+            if (lent <= extra) return false;
+            rollBack(mark);
+            // First exactly that much more. If that borrows even more, a guess of where it will end.
+            extra = loans == 0 ? lent : lent >= all ? 2 * lent : lent <= Integer.MAX_VALUE && n <= Integer.MAX_VALUE ? Math.max(lent, Math.ceilDiv(lent * n, all - lent)) : lent;
+            if (++loans > MAX_LOANS || n + extra > TOO_MUCH) {
+                // It only goes round and round, like an ingot out of nuggets out of an ingot.
+                alone = true;
+                extra = 0;
+                change(stock, key, -inStock(key));
+            }
+            stack.push(new Make(options.get(trying), key, n + extra));
+            return true;
         }
 
         private boolean done() {
@@ -332,11 +359,19 @@ final class Planner {
                     used.merge(chosen, 1L, Long::sum);
                     grid.add(Optional.of(chosen));
                 }
+                Crafting actual = new Crafting(data.recipe(), grid, data.result(), true);
+                // What comes back, like a tool, is there again for the next run.
+                Work work = Blueprints.work(level, actual);
+                Map<ItemKey, Long> back = new HashMap<>();
+                if (work != null) used.forEach((key, n) -> back.put(key, Math.min(n, work.out(key))));
                 long times = runs;
-                for (var entry : used.entrySet()) if (!made.contains(entry.getKey())) times = Math.min(times, left.get(entry.getKey()) / entry.getValue());
+                for (var entry : used.entrySet()) {
+                    long kept = back.getOrDefault(entry.getKey(), 0L), gone = entry.getValue() - kept;
+                    if (gone > 0 && !made.contains(entry.getKey())) times = Math.min(times, (left.get(entry.getKey()) - kept) / gone);
+                }
                 times = Math.max(1, times);
-                for (var entry : used.entrySet()) left.merge(entry.getKey(), -entry.getValue() * times, Long::sum);
-                mixed.merge(new Crafting(data.recipe(), grid, data.result(), true), times, Long::sum);
+                for (var entry : used.entrySet()) left.merge(entry.getKey(), (back.getOrDefault(entry.getKey(), 0L) - entry.getValue()) * times, Long::sum);
+                mixed.merge(actual, times, Long::sum);
                 runs -= times;
             }
             mixed.forEach((crafting, times) -> {

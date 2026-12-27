@@ -397,6 +397,25 @@ public final class CraftTests {
         helper.succeed();
     }
 
+    /** What an order takes of the ordered thing itself is made as well. Taking ingots apart to make them again is no way to get more. */
+    @GameTest(template = "arena")
+    public static void ordersOnlyBorrowWhatTheyMake(GameTestHelper helper) {
+        Site site = new Site(helper);
+        site.foreman(MIDDLE, work(List.of(of(Items.IRON_NUGGET, 9)), of(Items.IRON_INGOT, 1)), work(List.of(of(Items.IRON_INGOT, 1)), of(Items.IRON_NUGGET, 9)),
+                work(List.of(of(Items.RAW_IRON, 1)), of(Items.IRON_INGOT, 1)), work(List.of(of(Items.WHEAT_SEEDS, 1), of(Items.BONE_MEAL, 1)), of(Items.WHEAT_SEEDS, 2)));
+        site.put(Items.IRON_INGOT, 100);
+        Plan plan = site.plan(key(Items.IRON_INGOT), 2);
+        helper.assertTrue(plan.state() == PlanState.MISSING && plan.stored().isEmpty(), "ingots out of ingots: " + plan);
+        site.put(Items.RAW_IRON, 5);
+        plan = site.plan(key(Items.IRON_INGOT), 2);
+        helper.assertTrue(plan.state() == PlanState.READY && plan.stored().equals(Map.of(key(Items.RAW_IRON), 2L)), "takes " + plan.stored() + ", lacks " + plan.missing());
+        site.put(Items.WHEAT_SEEDS, 1);
+        site.put(Items.BONE_MEAL, 9);
+        plan = site.plan(key(Items.WHEAT_SEEDS), 5);
+        helper.assertTrue(plan.state() == PlanState.READY && plan.stored().equals(Map.of(key(Items.WHEAT_SEEDS), 1L, key(Items.BONE_MEAL), 5L)), "takes " + plan.stored() + ", lacks " + plan.missing());
+        helper.succeed();
+    }
+
     /** Two branches use the same thing, the leftovers of one are used by the other, and a mould comes back each time. */
     @GameTest(template = "arena")
     public static void plansShareAndUseLeftovers(GameTestHelper helper) {
